@@ -26,6 +26,7 @@ import urllib.request
 import cv2
 import numpy as np
 import os
+import re
 import sys
 import time
 
@@ -1447,9 +1448,19 @@ def merge_contracts(docs, out_path, file, pages):
     dedup = mark_cross_page_repeats(items)
     review_all = [it for it in items if it.get("review_required")]
     # 2026-12-09 拆双队列（与 output_contract.build 同口径）
+    # ⚠ 这里是**第二份实现**：改 build 的分流规则必须同步改这里，
+    #   否则多页件（走 merge_contracts）与单页件（走 build）口径不一致（本次踩过）。
     _ANNOT = {"dimension", "form_tol", "tolerance", "datum", "range"}
-    review = [it for it in review_all if (it.get("domain") or "") in _ANNOT]
-    aux = [it for it in review_all if (it.get("domain") or "") not in _ANNOT]
+    _RE_DATUM_GLYPH_M = re.compile(r"^[A-Z]{1,2}\d?$")
+
+    def _is_datum_glyph_m(it):
+        if (it.get("domain") or "") != "datum":
+            return False
+        return bool(_RE_DATUM_GLYPH_M.match((it.get("token") or "").strip()))
+
+    review = [it for it in review_all
+              if (it.get("domain") or "") in _ANNOT and not _is_datum_glyph_m(it)]
+    aux = [it for it in review_all if it not in review]
     tables = []
     for d in docs:
         for t in (d.get("extra") or {}).get("tables") or []:

@@ -485,9 +485,20 @@ def build(file, route, items, metrics, fingerprints=None, page=1,
     #   aux_queue    = 参考文字/碎片的可疑项（技术要求/表头/噪声）→ 低优先核对
     # 零丢弃不变：两队列并集 == 所有 review_required 项。
     ANNOT_DOMAINS = {"dimension", "form_tol", "tolerance", "datum", "range"}
+
+    # 2026-12-09：datum 基准字母不进标注队列（见文件头 DU 注释）。
+    # 判据窄：只认 datum 域 + `A` / `AB` / `A5` 这种基准记号形态。
+    _RE_DATUM_GLYPH = re.compile(r"^[A-Z]{1,2}\d?$")
+
+    def _is_datum_glyph(o):
+        if (o.get("domain") or "") != "datum":
+            return False
+        return bool(_RE_DATUM_GLYPH.match((o.get("token") or "").strip()))
+
     review_all = [o for o in outs if o["review_required"]]
-    review = [o for o in review_all if (o.get("domain") or "") in ANNOT_DOMAINS]
-    aux = [o for o in review_all if (o.get("domain") or "") not in ANNOT_DOMAINS]
+    review = [o for o in review_all
+              if (o.get("domain") or "") in ANNOT_DOMAINS and not _is_datum_glyph(o)]
+    aux = [o for o in review_all if o not in review]
     _mark_struct_dups(outs)
 
     quality = dict(quality or {})

@@ -50,13 +50,13 @@ _RE_BRACKET_CODE = re.compile(r"^[\[\(【〈]\s*(\d{1,2})\s*[\]\)】〉]")
 _RE_BARE_CODE = re.compile(r"^(\d{1,2})(?=[^\d.\-/~]|$)")
 
 # 形位公差框尾巴的基准序列：`A B C` / `ABC` / `A B C(M)` / `(M)` / `Ⓜ`
-_RE_DATUM_TAIL = re.compile(r"^\s*[（(]?\s*[A-Z](?:\s*[A-Z]){0,2}\s*(?:\([MmⓂ]\))?\s*[)）]?\s*$")
+_RE_DATUM_TAIL = re.compile(r"^\s*[（(]?\s*[A-Z](?:\s*(?:\([MmⓂ]\))?\s*[A-Z]){0,4}\s*(?:\([MmⓂ]\))?\s*[)）]?\s*$")
 
 # 形位框整体：`⊕` + 可选 φ + 数值 + 可选公差 + 可选基准序列（用 search，允许前面已剥掉符号）
 _RE_FORM_FRAME = re.compile(
     r"^(?P<sym>[" + _FORM_CHARS + r"])\s*"
     r"(?P<body>[φ∅ØΦø⌀]?\s*\d+(?:\.\d+)?(?:\s*[±+\-]\s*\d+(?:\.\d+)?)?)"
-    r"(?:\s+(?P<datum>[A-Z](?:\s*[A-Z]){0,2}(?:\([MmⓂ]\))?))?\s*$"
+    r"(?:\s+(?P<datum>[A-Z](?:\s*(?:\([MmⓂ]\))?\s*[A-Z]){0,4}\s*(?:\([MmⓂ]\))?))?\s*$"
 )
 
 
@@ -94,8 +94,8 @@ def split_container(text):
     设计要点：
       1. 连续多个容器符号（`▽▽[0.1]0.5`）循环剥，symbol 记最后一个有意义的；
       2. 方括号编号优先于裸编号，且**剥出来就不再回灌数值**；
-      3. 形位框若整串就是框本身（含基准尾），整串标记 kind=form 并原样留在 rest，
-         由 grammar 当单元处理，**不在这里拆散**；
+      3. 形位框若整串就是框本身（含基准尾），标记 kind=form，**rest 只给数值部分**
+         （符号/基准进 info）；原实现把整串回灌导致调用方解析失败（2026-12-09 修）；
       4. 不抛异常、不改数字语义，纯切割。
     """
     s = (text or "").strip().replace("　", " ")
@@ -108,7 +108,10 @@ def split_container(text):
         info["symbol"] = mfrm.group("sym")
         info["kind"] = "form"
         info["datum"] = (mfrm.group("datum") or "").strip() or None
-        return "", s, info
+        # 2026-12-09 修：原实现 return "", s, info（整串回灌），
+        # 调用方 parse_dimension 还要靠 rest 解析数值，拿回整串必然失败
+        # （G68 `⊕Ø0.5 A B C D(M)` → nominal=None）。rest 只给数值部分。
+        return "", (mfrm.group("body") or "").strip(), info
 
     changed = True
     while changed and s:
@@ -144,7 +147,7 @@ def split_container(text):
 
     # 形位框但前面还粘了别的（极少见）：把基准尾从 rest 里摘出来单独记
     if info["kind"] == "form" and info["datum"] is None:
-        md = re.search(r"\s+([A-Z](?:\s*[A-Z]){0,2}(?:\([MmⓂ]\))?)\s*$", s)
+        md = re.search(r"\s+([A-Z](?:\s*(?:\([MmⓂ]\))?\s*[A-Z]){0,4}\s*(?:\([MmⓂ]\))?)\s*$", s)
         if md and _RE_DATUM_TAIL.match(md.group(1)):
             info["datum"] = md.group(1).strip()
             s = s[:md.start()].strip()

@@ -83,8 +83,8 @@ n, _ = rp.repair("26111A00263-01")
 ck("P0-2 件号不误伤", n == "26111A00263-01", n)
 ck("P0-2 件号不进尺寸", dim("26111A00263-01").get("nominal") is None)
 ck("P0-2 纯小数 0.5 保留", nom(dim("0.5")) == "0.5")
-xfail("P0-2 10-3.5 正则不退化为3.5（基线range，记账）", nom(dim("10-3.5")) == "10", dim("10-3.5"),
-      reason="10-3.5 仍按数量前缀+plain 读，range 语义待 P1")
+ck("P0-2 10-3.5 → range（P2-A6 已落地）", nom(dim("10-3.5")) == "10" and dim("10-3.5").get("mode") == "range",
+   dim("10-3.5"))
 
 # ---------- P0-3 上下偏差 ----------
 d = dim("855 +0.6/-0")
@@ -95,11 +95,14 @@ d = dim("10+0.1")
 ck("P0-3 单侧 lower=None 不补", nom(d) == "10" and d.get("upper") == "+0.1" and d.get("lower") is None, d)
 
 # ---------- P0-4 噪声 ----------
-for junk in ("0", "222", "333"):
+# P2-A7 已落地：同数字连打 ≥3 判废；单个 `0` 不匹配 {2,}，仍待做
+for junk in ("222", "333", "3333"):
     p = rp.plausibility(junk)
     ok = (not p.get("plausible")) if isinstance(p, dict) else (not p)
-    xfail("P0-4 repair 判废 %r" % junk, ok, p,
-          reason="repair.plausibility 未加裸数字连打判废规则")
+    ck("P0-4 repair 判废 %r（P2-A7 已落地）" % junk, ok, p)
+p = rp.plausibility("0")
+xfail("P0-4 repair 判废 '0'", (not p.get("plausible")) if isinstance(p, dict) else (not p), p,
+      reason="单个裸 0 不在 A7 的连打规则内，需单独的端点判据")
 d = dim("8-0")
 ck("P0-4 8-0 不造 nominal=0", d.get("nominal") is None, d)
 

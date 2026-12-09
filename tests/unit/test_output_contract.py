@@ -39,8 +39,10 @@ d = oc.parse_dimension("5-4.5")
 # 2026-12-09 P0 口径更新：`n-x` 在真实图纸里是**数量-尺寸**（全批 36 条实测：6-5±0.15、
 # 4-5.2±0.1、10-3.5±0.1、2-9±0.1，没有一条是范围）。旧断言把 `5-4.5` 当 range（5~4.5），
 # 且 5>4.5 的递减"范围"本身不合理。数量语义优先后 range 通道被前缀截获，见 DEBT.md。
-check("解析: 数量-尺寸（n-x）",
-      d["mode"] == "plain" and d["nominal"] == "4.5" and d.get("count") == 5, str(d))
+# 2026-12-09 P2-A6 落地：`n-裸小数` 判范围（图纸不会写 4.5 处）。
+# 与 P0 的"数量优先"是同一批数据推出的更深一层判据：带 Ø/公差 的仍算数量。
+check("解析: 裸小数范围（n-x）",
+      d["mode"] == "range" and d["nominal"] == "5" and d["upper"] == "4.5", str(d))
 
 d = oc.parse_dimension("φ48")
 check("解析: 无公差", d["mode"] == "plain" and d["nominal"] == "φ48", str(d))

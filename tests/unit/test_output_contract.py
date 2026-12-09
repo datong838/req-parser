@@ -36,7 +36,11 @@ check("解析: 单侧公差 lower 必须为 None（不猜）",
       d["mode"] == "one" and d["upper"] == "+0.6" and d["lower"] is None, str(d))
 
 d = oc.parse_dimension("5-4.5")
-check("解析: 范围", d["mode"] == "range" and d["nominal"] == "5", str(d))
+# 2026-12-09 P0 口径更新：`n-x` 在真实图纸里是**数量-尺寸**（全批 36 条实测：6-5±0.15、
+# 4-5.2±0.1、10-3.5±0.1、2-9±0.1，没有一条是范围）。旧断言把 `5-4.5` 当 range（5~4.5），
+# 且 5>4.5 的递减"范围"本身不合理。数量语义优先后 range 通道被前缀截获，见 DEBT.md。
+check("解析: 数量-尺寸（n-x）",
+      d["mode"] == "plain" and d["nominal"] == "4.5" and d.get("count") == 5, str(d))
 
 d = oc.parse_dimension("φ48")
 check("解析: 无公差", d["mode"] == "plain" and d["nominal"] == "φ48", str(d))

@@ -284,3 +284,27 @@
 | D-012 去重/tile 参数无真值 | **D3**（真重复正样本）+ **D4**（tile 上限） | 真重复对相似度分布 vs 异类上界 0.706 |
 | D-013 OCR 成本缺失 | **D4**（接 L1/L2） | 同 27 页测 秒/页；拿不到就不对外承诺工期 |
 | D-014 `TEXT_PARTIAL` 过宽 | **D2** | 标"只有印章"的页，验 `stamp_only` 降级是否漏字 |
+
+## DEBT-P0-01 数量前缀挡住了 range 通道（2026-12-09 引入，需 P1 补判据）
+
+**现象**：P0 补丁让 `n-x` 形态走"数量-尺寸"分支（`count=n, nominal=x`），
+`parse_dimension` 的前缀匹配在 `_parse_core` 之前，于是 `_parse_core._RE_RANGE` 永远收不到 `5-4.5` 这类串。
+
+**影响**：
+- `5-4.5` / `10-3.5` 从 `mode=range` 变成 `mode=plain, count=n`（`test_output_contract` 断言已同步更新）
+- 真实范围形态（`2-3` 表示 2~3mm）如果存在，现在会被误读成"2 处 3mm"
+
+**为什么这么改**：全批实测 36 条 `n-x` 形态**全部**是数量-尺寸（`6-5±0.15`、`4-5.2±0.1`、
+`10-3.5±0.1`、`2-9±0.1`…），没有一条是范围。数量语义优先符合真实数据。
+
+**P1 待做**：加判据区分——如同处有 `~`/`～`、或上下限差值>某阈值、或形态是 `a-b` 且 a<b 且两者接近，
+才走 range。判据要用真实样本验证，不能拍脑袋。
+
+## DEBT-P0-02 形位框内数值未抽出（container_sym 已分符号/基准）
+
+`⊕φ0.4 A B C` → `form_sym='⊕', datum='A B C'`，但 `nominal` 仍是 None。
+`test_p0_annot_regression` 里对应断言已标 `xfail`（P1 待做）。影响 G68 的 ⊕ 类 5 条。
+
+## DEBT-P0-03 repair.plausibility 未加裸数字连打判废
+
+`0` / `222` / `333` 仍判 `plausible=True`。`test_p0_annot_regression` 对应断言已标 `xfail`（P1 待做）。

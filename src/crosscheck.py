@@ -63,7 +63,10 @@ def iou(a, b):
 
 
 def _has_pos(tok):
-    b = tok.get("bbox")
+    if isinstance(tok, (list, tuple)):
+        b = tok
+    else:
+        b = tok.get("bbox")
     if not b or len(b) != 4:
         return False
     return [float(v) for v in b] != [0.0, 0.0, 0.0, 0.0]
@@ -780,9 +783,33 @@ def fuse(tokens_by_engine, expected_engines=None, enforce=True,
                 })
 
     # ---- 结构证据（L3）：进契约、可溯源，但不参与尺寸投票、不占人工队列 ----
+    # P2-1（G68 汇总 #8/#9、#10/#11、#47/#48 同位置同值出两行实测）：
+    # 结构证据若与已落地的投票项「同页 + 同值 + 位置重叠」，就不再单独成条，
+    # 把证据并进那条的 struct_support——否则 380 条契约里 126 条 STRUCT 大半是重复行，
+    # 分母被灌水，"无人值守率"失真。零丢弃纪律不破：证据挂在投票项上，仍可溯源。
+    def _dup_of(val, t):
+        k = _k3(val)
+        pg = t.get("page", PAGE_BASE)
+        bb = [float(v) for v in (t.get("bbox") or [0.0, 0.0, 0.0, 0.0])]
+        for it in items:
+            if it.get("page", PAGE_BASE) != pg:
+                continue
+            if it["status"] == STATUS_STRUCT or _k3(it["token"]) != k:
+                continue
+            if _has_pos(bb) and _has_pos(it["bbox"]) and not _near(bb, it["bbox"]):
+                continue
+            return it
+        return None
+
     for eng, t in structural:
         val = (t.get("text") or "").strip()
         if not val:
+            continue
+        _dup = _dup_of(val, t)
+        if _dup is not None:
+            _dup.setdefault("struct_support_parts", []).append(eng)
+            _dup["note"] = ((_dup.get("note") or "")
+                            + "｜结构证据同值同位已并入（不重复成条:%s）" % eng).strip("｜")
             continue
         items.append({
             "token": val,
@@ -807,15 +834,50 @@ def fuse(tokens_by_engine, expected_engines=None, enforce=True,
     def _k3(t):
         kk = normalize.loose_key(t or "")
         return kk if kk else normalize.compare_key(t or "")
-    _sk = {_k3(it["token"]) for it in items if it["status"] == STATUS_STRUCT}
+    # ⚠ P0-4（2026-12-09，G68 汇总 #10 `26111`、#16 `23192`、#26 `1`、#33 `0` 实测）：
+    #   旧实现只比 `loose_key`，**不比页、不比位置、不比域**——标题栏/明细栏里的
+    #   零件号截断值、序号列里的 `0`/`1`/`2` 只要同值，就把图形区单源读数直接盖成 ACCEPT。
+    #   现在三条同时满足才认：① 同页 ② 位置重叠（有框的必须 _near）
+    #   ③ 域相符（尺寸/公差/形位/基准只对结构证据里的同域项；标题栏 kv/label 不得佐证尺寸）。
+    #   拦下的不静默丢：留 `struct_support="C016_REJECTED_<原因>"`，照旧进人工队列。
+    _C016_DOMAINS = {"dimension", "tolerance", "form_tol", "datum", "range"}
+    _struct_by_key = {}
     for it in items:
-        if it["status"] == STATUS_SINGLE and _k3(it["token"]) in _sk:
-            it["status"] = STATUS_ACCEPT
-            it["review_required"] = False
-            it["struct_support"] = "C016"
-            it["resolved_by"] = "C016_STRUCT_CORROBORATION"
-            it["note"] = ((it.get("note") or "")
-                          + "｜结构证据同值佐证（L3 独立通道）").strip("｜")
+        if it["status"] == STATUS_STRUCT:
+            _struct_by_key.setdefault((it.get("page", PAGE_BASE), _k3(it["token"])), []).append(it)
+    for it in items:
+        if it["status"] != STATUS_SINGLE:
+            continue
+        _cands = _struct_by_key.get((it.get("page", PAGE_BASE), _k3(it["token"])), [])
+        _hit = None
+        _why = None
+        for sit in _cands:
+            sd = sit.get("domain") or domain_of(sit["token"])
+            dd = it.get("domain") or domain_of(it["token"])
+            if dd in _C016_DOMAINS:
+                if sd not in _C016_DOMAINS:
+                    _why = "DOMAIN_MISMATCH:%s" % (sd or "none")
+                    continue
+            # 位置：两边都有框就必须重叠；单边无框（unlocated/region）不足以为据
+            if _has_pos(sit) and _has_pos(it):
+                if not _near(it["bbox"], sit["bbox"]):
+                    _why = "POS_FAR"
+                    continue
+            else:
+                _why = _why or "NO_POS"
+                continue
+            _hit = sit
+            break
+        if _hit is None:
+            if _cands:
+                it["struct_support"] = "C016_REJECTED_%s" % (_why or "NO_POS")
+            continue
+        it["status"] = STATUS_ACCEPT
+        it["review_required"] = False
+        it["struct_support"] = "C016"
+        it["resolved_by"] = "C016_STRUCT_CORROBORATION"
+        it["note"] = ((it.get("note") or "")
+                      + "｜结构证据同值佐证（同页+同域+位置重叠，L3 独立通道）").strip("｜")
 
     # ---- 片段佐证（R11 的片段形态）----
     # L3 常把整条 NOTE 读全（`5.表面不可脏污、破损,不可缺料、弯曲、变形。`），

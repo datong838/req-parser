@@ -25,6 +25,9 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 
+# ===== 探索性代码试验区（用户写、AI 检查；验证通过后整理进正式链路）=====
+spike/
+
 # ===== 一次性产物 / 临时文件 =====
 _zoom_test.png
 解析_真值候选_3G68.md
@@ -34,3 +37,4 @@ _zoom_test.png
 Thumbs.db
 .vscode/
 .idea/
+.obsidian/

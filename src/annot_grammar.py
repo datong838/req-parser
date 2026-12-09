@@ -179,6 +179,50 @@ def _strip_anchor(s):
     return s, anchor
 
 
+# ---------------------------------------------------------------- P1：形位框抽值
+# M50 实测：形位框 `⊕Ø0.4 A B C` 被 OCR 读成一行时，噪声夹在符号与数值之间
+# （`⊕00.4ABC`、`⊕10.4ABC`）或数值重复（`0.40.4`）。FSM 的 FORM 分支只认"符号紧跟
+# 干净数字"，于是全变成 value=None。这里在 FSM 之前保守规整：只能唯一确定一个数时才改写。
+_FORM_RE0 = re.compile("^([\u2295\u2337\u25CE\u22A5\u2225\u2220\u2333\u2322\u23E5\u25CB\u233D\u2197\u25B1\u25A1])\\s*[\u00F8\u03C6\u2300]\\s*(\\d+(?:\\.\\d+)?)\\s*([A-Z]?(?:\\s*[A-Z](?:\\(M\\))?)*)$")
+_FORM_LEAD_NOISE = re.compile(
+    r"^([\u2295\u2337\u25CE\u22A5\u2225\u2220\u2333\u2322\u23E5\u25CB\u233D\u2197\u25B1\u25A1])\s*"
+    r"(?:[0OQo\u25CB\u00F8\u03C6\u2300]\s*)?"          # Ø 被读成 0/O，或 Ø+多余 0
+    r"([1Iil]?\d+(?:\.\d+)?)"                              # 数值（允许夹一个前导 1/I 噪声）
+    r"\s*([A-Z]?(?:\s*[A-Z](?:\(M\))?)*)$"
+)
+_FORM_DUP_VALUE = re.compile(
+    r"^([\u2295\u2337\u25CE\u22A5\u2225\u2220\u2333\u2322\u23E5\u25CB\u233D\u2197\u25B1\u25A1])\s*"
+    r"(\d+(?:\.\d+)?)(?:\s*\2)+\s*"
+    r"([A-Z]?(?:\s*[A-Z](?:\(M\))?)*)$"
+)
+
+
+def rescue_form_text(s):
+    """形位框一行串 → 规整成 `⊕0.4 A B C`；救不了原样返回（不造数据）。"""
+    if not s:
+        return s
+    t = s.strip()
+    def _fix(m):
+        sym, num = m.group(1), m.group(2)
+        if len(num) > 1 and num[0] == "0" and num[1] != ".":     # ⊕0Ø04/⊕00.4 类多余前导0
+            num = num.lstrip("0") or "0"
+        return sym + num
+    _t2 = _FORM_LEAD_NOISE.sub(_fix, t)
+    m0 = _FORM_RE0.match(_t2)
+    if m0 and (m0.group(3) or "").strip():
+        return "%s%s %s" % (m0.group(1), m0.group(2), m0.group(3).strip())
+    m = _FORM_DUP_VALUE.match(t)
+    if m:
+        return "%s%s %s" % (m.group(1), m.group(2), m.group(3).strip())
+    m = _FORM_LEAD_NOISE.match(t)
+    if not m:
+        return s
+    sym, val, tail = m.group(1), m.group(2), (m.group(3) or "").strip()
+    if tail and not re.search(r"[A-Z](\(M\))?$", tail):        # 尾巴不像基准字母 → 不救
+        return s
+    return "%s%s%s" % (sym, val, (" " + tail) if tail else "")
+
+
 # ---------------------------------------------------------------- 有限状态机
 
 def parse(text, require_shape=False):
@@ -200,6 +244,7 @@ def parse(text, require_shape=False):
         out["fail_state"] = "ANCHOR"
         return out
 
+    s = rescue_form_text(s)   # P1：形位框一行串规整（非形位符号开头原样返回）
     state = "ANCHOR"
     try:
         # ---- ANCHOR ----

@@ -23,6 +23,11 @@ HEAD = """# 原因码注册表 v1（`{version}`）
 > **本文档由 `schema/reason_codes.json` 自动生成，禁止手改。**
 > 改原因码 = 改 JSON → 跑 `python scripts/gen_reason_codes_doc.py`。
 > 校验：`python src/reason_codes.py`（含编号格式/重复/字段完整性/段位一致）。
+>
+> ⚠ **禁止用 Markdown 编辑器（Obsidian/Prettier 等）对此文件"格式化表格"**。
+> 2026-12-09 实测：Obsidian 自动对齐了 D 段表格的填充空格，
+> 导致 `test_reason_codes` 5.1「生成文档与注册表一致」误报不一致（24→23）。
+> 本文件只需纯文本；格式化请关掉，或先关 vault 再跑生成器。
 
 ## 为什么要有这张表
 

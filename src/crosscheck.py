@@ -293,6 +293,65 @@ def direct(tokens, engine="pdf_text", space=None):
     return res
 
 
+# ---------------------------------------------------------------- P1：前导噪声裁决
+# 难题①：`1650.6`(L1) vs `650.6`(L2)——引线箭头/框线被读成一个前导 `1`。旧逻辑里
+# "首个数按数值相等"不成立 → 假冲突，或被 C015 粒度规则挑了长的那条。
+# ⚠ 风险（使用说明已声明）：若真实值本身就是 1650.6、而两家都多读了前导 1，
+#   本规则会把 650.6 判对。故只在"所有长串都恰好多一个前导噪声字符"时生效，
+#   且 confidence 不抬高——仍需 G68 真值抽查（见 DEBT-P1-01）。
+_LEAD_NOISE_DIGITS = "17lI|"
+
+
+def leading_noise_pair(a, b):
+    """('1650.6','650.6') -> ('650.6','1650.6','1')；非前导噪声关系 -> None。
+
+    保守：长串只多 1 个前导噪声字符，去掉后与短串完全相等，短串像尺寸且非孤零。
+    """
+    sa = re.sub(r"\s+", "", (a or ""))
+    sb = re.sub(r"\s+", "", (b or ""))
+    if not sa or not sb or sa == sb:
+        return None
+    short, long_ = (sa, sb) if len(sa) < len(sb) else (sb, sa)
+    if len(long_) != len(short) + 1:
+        return None
+    if long_[0] not in _LEAD_NOISE_DIGITS or long_[1:] != short:
+        return None
+    if not re.match(r"^\d", short) or re.match(r"^0(\D|$)", short):
+        return None
+    return short, long_, long_[0]
+
+
+def _tok_text(tok):
+    """兼容 {text}/{token}/{value} 与 (engine, tok) 两种结构。"""
+    if isinstance(tok, dict):
+        return str(tok.get("text") or tok.get("token") or tok.get("value") or "")
+    if isinstance(tok, (tuple, list)) and len(tok) == 2:
+        return _tok_text(tok[1])
+    return str(tok)
+
+
+def pick_leading_noise(cluster):
+    """簇内分歧仅是前导噪声 -> (短串token, 说明)；否则 None。
+
+    要求每个持长串的读数都只多一个前导噪声字符（第三家读数完全不同则不判）。
+    """
+    ents = cluster["tokens"]
+    if ents and isinstance(ents[0], dict) and ("text" in ents[0] or "token" in ents[0]
+                                               or "value" in ents[0]):
+        ents = [("?", t) for t in ents]          # 兼容 [{text:...}] 结构
+    texts = [_tok_text(t) for _e, t in ents]
+    if not texts or len(texts) < 2 or len(set(texts)) < 2:
+        return None
+    shortest = min(texts, key=len)
+    for tx in texts:
+        if tx == shortest:
+            continue
+        if not leading_noise_pair(shortest, tx):
+            return None
+    win = next(t for _e, t in ents if _tok_text(t) == shortest)
+    return win, "前导引线噪声裁决（去前导1/7取短串）: %s" % (texts,)
+
+
 def _prefix_noise_hint(votes_map):
     """冲突时判断是否"仅差一个前导数字"（图纸引线箭头常被读成 1/7）。
 
@@ -407,6 +466,12 @@ def _decide(cluster, participating_n, expected_n):
     msg = "无多数（%d 家读数不一致）: %s" % (n_vote, votes_map)
     if hint:
         msg += " ｜ " + hint
+    # P1：更严格的成对判据（要求每个长串都只多一个前导噪声字符，第三家不同则不判）。
+    # **只作补充证据，不改 status**——D-04 不选边：分不清真值多一位还是噪声多一位。
+    _ln = pick_leading_noise(cluster)
+    if _ln is not None:
+        msg += " ｜ P1成对判据成立（候选短串 %s），仍交人工/真值裁决" % (
+            _tok_text(_ln[0]),)
     return (STATUS_CONFLICT, msg, top_key, votes_map)
 
 
@@ -841,9 +906,20 @@ def fuse(tokens_by_engine, expected_engines=None, enforce=True,
     #   ③ 域相符（尺寸/公差/形位/基准只对结构证据里的同域项；标题栏 kv/label 不得佐证尺寸）。
     #   拦下的不静默丢：留 `struct_support="C016_REJECTED_<原因>"`，照旧进人工队列。
     _C016_DOMAINS = {"dimension", "tolerance", "form_tol", "datum", "range"}
+
+    def _struct_usable(sit):
+        """P1 收紧：结构证据得"真能当佐证"——同域、有位置、不是图号截断。"""
+        tk = (sit.get("token") or "").strip()
+        if (sit.get("domain") or domain_of(tk)) not in _C016_DOMAINS:
+            return False
+        # 图号截断位（26111 / 23192 这类 4 位以上纯数字）不是尺寸，不能给尺寸佐证
+        if re.fullmatch(r"\d{4,}", tk):
+            return False
+        return bool(sit.get("bbox")) and _has_pos(sit)
+
     _struct_by_key = {}
     for it in items:
-        if it["status"] == STATUS_STRUCT:
+        if it["status"] == STATUS_STRUCT and _struct_usable(it):
             _struct_by_key.setdefault((it.get("page", PAGE_BASE), _k3(it["token"])), []).append(it)
     for it in items:
         if it["status"] != STATUS_SINGLE:

@@ -1,0 +1,217 @@
+{
+  "total": 21,
+  "ok": 21,
+  "failed": 0,
+  "results": [
+    {
+      "group": "2",
+      "side": "internal",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\结果内部图纸\\2 M50\\955D外管内部加工图.dwg",
+      "dst": "tests\\validate\\dxf\\g02\\internal\\01.dxf",
+      "md5_src": "d5a2aa0949b3255eee35885e6efe06b7",
+      "ok": true,
+      "detail": "1325841 字节",
+      "out_size": 1325841
+    },
+    {
+      "group": "2",
+      "side": "internal",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\结果内部图纸\\2 M50\\M50外管 铝挤图 XD-251A.dwg",
+      "dst": "tests\\validate\\dxf\\g02\\internal\\02.dxf",
+      "md5_src": "a687181e7c41a95563aa727e7c4fbbdc",
+      "ok": true,
+      "detail": "1010295 字节",
+      "out_size": 1010295
+    },
+    {
+      "group": "3",
+      "side": "internal",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\结果内部图纸\\3 G68\\G68外管 铝挤图-常顺CS-XD-238A配下模.dwg",
+      "dst": "tests\\validate\\dxf\\g03\\internal\\01.dxf",
+      "md5_src": "bcfc778d84a1f02522257aa6dcd454bc",
+      "ok": true,
+      "detail": "859127 字节",
+      "out_size": 859127
+    },
+    {
+      "group": "3",
+      "side": "internal",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\结果内部图纸\\3 G68\\G68外管内部加工图.dwg",
+      "dst": "tests\\validate\\dxf\\g03\\internal\\02.dxf",
+      "md5_src": "0bc5055f26c8d154de44e41c92d7367b",
+      "ok": true,
+      "detail": "1146038 字节",
+      "out_size": 1146038
+    },
+    {
+      "group": "4",
+      "side": "internal",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\结果内部图纸\\4 Blamc\\Blanc内部加工图.dwg",
+      "dst": "tests\\validate\\dxf\\g04\\internal\\01.dxf",
+      "md5_src": "a60d7acbce31496f595fdb718736ca6d",
+      "ok": true,
+      "detail": "1239036 字节",
+      "out_size": 1239036
+    },
+    {
+      "group": "4",
+      "side": "internal",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\结果内部图纸\\4 Blamc\\Blanc铝挤图-4145A.dwg",
+      "dst": "tests\\validate\\dxf\\g04\\internal\\02.dxf",
+      "md5_src": "eea439d5ace668414d5b212bbee421f8",
+      "ok": true,
+      "detail": "239062 字节",
+      "out_size": 239062
+    },
+    {
+      "group": "5",
+      "side": "demand",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\需求客户图纸\\5 H67A\\13201-0152-A_ҳ_1.dwg",
+      "dst": "tests\\validate\\dxf\\g05\\demand\\01.dxf",
+      "md5_src": "9694b2ae091b518fd1e35ad21629f20c",
+      "ok": true,
+      "detail": "37168799 字节",
+      "out_size": 37168799
+    },
+    {
+      "group": "5",
+      "side": "internal",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\结果内部图纸\\5 H67A\\H67A侧窗 内部加工图.dwg",
+      "dst": "tests\\validate\\dxf\\g05\\internal\\01.dxf",
+      "md5_src": "9e02548f19a18ef57ed90b1f5e2091a9",
+      "ok": true,
+      "detail": "594074 字节",
+      "out_size": 594074
+    },
+    {
+      "group": "5",
+      "side": "internal",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\结果内部图纸\\5 H67A\\H67A侧窗铝挤图 XD-4134.dwg",
+      "dst": "tests\\validate\\dxf\\g05\\internal\\02.dxf",
+      "md5_src": "448d001cee2bb91bfa0d356ca909853b",
+      "ok": true,
+      "detail": "425933 字节",
+      "out_size": 425933
+    },
+    {
+      "group": "6",
+      "side": "internal",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\结果内部图纸\\6 H66A二排\\H66A侧窗 铝挤图 XD-4147.dwg",
+      "dst": "tests\\validate\\dxf\\g06\\internal\\01.dxf",
+      "md5_src": "5a6bbb3f1c33f4d6374750954958c118",
+      "ok": true,
+      "detail": "327558 字节",
+      "out_size": 327558
+    },
+    {
+      "group": "6",
+      "side": "internal",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\结果内部图纸\\6 H66A二排\\H66A内部加工图.dwg",
+      "dst": "tests\\validate\\dxf\\g06\\internal\\02.dxf",
+      "md5_src": "9f876eb94c2c0b5dce16e4a699066ef3",
+      "ok": true,
+      "detail": "741028 字节",
+      "out_size": 741028
+    },
+    {
+      "group": "7",
+      "side": "demand",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\需求客户图纸\\7 H66A三排\\10.9.外管L H66A三排侧窗遮阳帘.dwg",
+      "dst": "tests\\validate\\dxf\\g07\\demand\\01.dxf",
+      "md5_src": "6fb77cfcfc8bd742f22f4221bed91299",
+      "ok": true,
+      "detail": "38201110 字节",
+      "out_size": 38201110
+    },
+    {
+      "group": "7",
+      "side": "internal",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\结果内部图纸\\7 H66三排\\H66A三排侧窗内部加工图.dwg",
+      "dst": "tests\\validate\\dxf\\g07\\internal\\01.dxf",
+      "md5_src": "2f39a9a0d9f2ed8fc0716c5363b610f8",
+      "ok": true,
+      "detail": "1065021 字节",
+      "out_size": 1065021
+    },
+    {
+      "group": "7",
+      "side": "internal",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\结果内部图纸\\7 H66三排\\H66A三排侧窗铝挤图-4148.dwg",
+      "dst": "tests\\validate\\dxf\\g07\\internal\\02.dxf",
+      "md5_src": "fba81fc1c317bf13b2e1b8756b79799f",
+      "ok": true,
+      "detail": "216881 字节",
+      "out_size": 216881
+    },
+    {
+      "group": "8",
+      "side": "demand",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\需求客户图纸\\8 557\\DP13201-0137-A A版 外管_L U557E侧窗遮阳帘.dwg",
+      "dst": "tests\\validate\\dxf\\g08\\demand\\01.dxf",
+      "md5_src": "8296905b3fb3950111769aa01650de58",
+      "ok": true,
+      "detail": "2376150 字节",
+      "out_size": 2376150
+    },
+    {
+      "group": "8",
+      "side": "internal",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\结果内部图纸\\8 557\\557外管L 内部加工图.dwg",
+      "dst": "tests\\validate\\dxf\\g08\\internal\\01.dxf",
+      "md5_src": "6940ef19793524739fdbe785decaa85c",
+      "ok": true,
+      "detail": "1484118 字节",
+      "out_size": 1484118
+    },
+    {
+      "group": "8",
+      "side": "internal",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\结果内部图纸\\8 557\\557外管 铝挤图-同成 4129.dwg",
+      "dst": "tests\\validate\\dxf\\g08\\internal\\02.dxf",
+      "md5_src": "291a085ed0831cc7a0fba7c696fe0c90",
+      "ok": true,
+      "detail": "1339050 字节",
+      "out_size": 1339050
+    },
+    {
+      "group": "9",
+      "side": "internal",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\结果内部图纸\\9 761\\761D外管内部加工图.dwg",
+      "dst": "tests\\validate\\dxf\\g09\\internal\\01.dxf",
+      "md5_src": "bc6c7fcde6559eafd2cf9ac26f0e4843",
+      "ok": true,
+      "detail": "346413 字节",
+      "out_size": 346413
+    },
+    {
+      "group": "9",
+      "side": "internal",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\结果内部图纸\\9 761\\761外管铝挤图 XD-246.dwg",
+      "dst": "tests\\validate\\dxf\\g09\\internal\\02.dxf",
+      "md5_src": "349a58b5dc76e998bba89f5b134a41cf",
+      "ok": true,
+      "detail": "437863 字节",
+      "out_size": 437863
+    },
+    {
+      "group": "10",
+      "side": "internal",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\结果内部图纸\\10 L97\\L97外管内部加工图.dwg",
+      "dst": "tests\\validate\\dxf\\g10\\internal\\01.dxf",
+      "md5_src": "00458cf114ab98df78cb928602a38481",
+      "ok": true,
+      "detail": "1429395 字节",
+      "out_size": 1429395
+    },
+    {
+      "group": "10",
+      "side": "internal",
+      "src": "D:\\work\\projects\\工程实例\\测试例子批次2\\结果内部图纸\\10 L97\\L97外管铝挤图CS-XD-244.dwg",
+      "dst": "tests\\validate\\dxf\\g10\\internal\\02.dxf",
+      "md5_src": "82408e8cb25edd298ccbddbb94a01b35",
+      "ok": true,
+      "detail": "1230967 字节",
+      "out_size": 1230967
+    }
+  ]
+}

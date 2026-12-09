@@ -1,0 +1,899 @@
+# -*- coding: utf-8 -*-
+"""chain.py — 业务链路最小闭环（按 L0 分派走不同通道）。
+
+为什么单独一个脚本，而不是改 e2e_pipeline
+----------------------------------------
+`e2e_pipeline` 是"一律渲染 + 三引擎"的实验链路，不认 L0 的分派结论：
+TEXT_RICH 的页也照样跑 OCR，等于把最准的文本源（PDF 文本层）当不存在。
+本脚本把 **M1b → L0 → 读数 → 互证 → L4 → 契约** 串成一条，且**路由决定通道**：
+
+  TEXT_RICH / TEXT_PARTIAL  → 文本层直读（零 OCR）+ L2-a 符号 + L3 结构
+  RENDER_ONLY / PSEUDO      → 渲染 300dpi + L1 OCR + L2-a + L3
+
+纪律（继承各层契约，不在链路里重新解释）
+- 弃权 ≠ 反对票：`crosscheck.fuse(abstain_reasons=...)` 带原因。
+- 截断/退化不进契约：`output_contract.assert_finish_reason` + `vlm_parse.is_degenerate`。
+- 坐标统一到像素：PDF 文本层 bbox 是 pt，必须按 dpi/72 放大，否则和 L1/L2 不在一个坐标系。
+
+用法：
+  python scripts/chain.py "path/4 Blanc/13201-0176-A_页_1.pdf" --page 1
+  python scripts/chain.py "path/9 761外管/26111A00262-0101.pdf" --page 1 --out out/chain/761
+"""
+import argparse
+import json
+import os
+import sys
+import time
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(ROOT, "src"))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+
+import decode_lock  # noqa: E402
+import engines as _engines  # noqa: E402
+import field_projection  # noqa: E402
+import gpu_lease  # noqa: E402
+import l3_tasks  # noqa: E402
+import l4_arbitrate  # noqa: E402
+import m1b  # noqa: E402
+import otsl  # noqa: E402
+import output_contract as oc  # noqa: E402
+import range_table  # noqa: E402
+import pdf_channel  # noqa: E402
+import vlm_parse  # noqa: E402
+import crosscheck  # noqa: E402
+import ground  # noqa: E402
+import text_blocks  # noqa: E402
+import tol_conform  # noqa: E402
+
+DPI = 300
+TEXT_ROUTES = ("L0_TEXT",)
+# 允许跨页去重的域：都是"短字段/页面家具"类。尺寸、公差、符号不放进来——
+# 不同页的同值尺寸是两个特征，合并会把真读数吃掉。
+CROSS_PAGE_FIELDS = ("text", "text_en", "date", "scale", "kv", "label")
+
+
+def _log(msg):
+    print(msg, flush=True)
+
+
+def scale_bbox(bbox, dpi=DPI):
+    """PDF 文本层 bbox（pt）→ 像素。不换算就和 L1/L2 不在一个坐标系，聚不到一起。"""
+    k = dpi / 72.0
+    return [round(float(v) * k, 1) for v in bbox]
+
+
+def gate_finish(infos):
+    """交付闸门：返回阻断项列表（空=可以出契约）。
+
+    只认**参与投票且没弃权**的通道：弃权（退化/散文/空）本来就没进三票，
+    它的 length 不该拦交付；但真内容被截断必须 fail-closed。
+    """
+    blockers = []
+    for k in ("pdf_text", "paddle_l1", "hunyuan_l2"):
+        i = infos.get(k) or {}
+        if i.get("abstain") or not i.get("finish"):
+            continue
+        if i["finish"] != "stop":
+            blockers.append("%s:%s" % (k, i["finish"]))
+    for z in ((infos.get("teleocr_l3") or {}).get("truncated_zones") or []):
+        blockers.append("l3:%s:length" % z)
+    return blockers
+
+
+def read_text_layer(path, page, dpi=DPI):
+    """文本层直读：PDF 文本 → token（bbox 从 pt 放大到 px）。
+
+    这一步存在的意义：TEXT_RICH 页的文本层是**最准的文本源**（比 OCR 准），
+    走 OCR 等于用 100 倍算力买更差的结果（方案 §十五）。
+    """
+    toks = pdf_channel.extract_text_tokens(path, pages=[page - 1])
+    out = []
+    for t in toks:
+        out.append({"text": t["text"], "bbox": scale_bbox(t["bbox"], dpi),
+                    "page": page, "engine": "pdf_text"})
+    # PDF span 粒度太细：`310.2` 与 `±0.2` 会被切成两条，尺寸语义直接丢。
+    # 合并成行后再进互证，和 L1 的 output 粒度对齐。
+    return text_blocks.merge_text_lines(out)
+
+
+def read_l1(png, page):
+    import ocr_l1
+    toks = ocr_l1.run(png)
+    return [{"text": t["text"], "bbox": t["bbox"], "page": page,
+             "engine": "paddle_l1", "conf": t.get("conf")} for t in toks]
+
+
+def channel_disposition(finish, degenerate=False, prose=False):
+    """单个读数通道的处置：返回弃权原因（None=可用）。
+
+    顺序有讲究：复读退化优先于截断——退化即使 finish=stop 也不能用；
+    截断是"内容不全"，只能整通道弃权，不能挑着用半份。
+    """
+    if degenerate:
+        return "degenerate"
+    if prose:
+        return "prose"
+    if finish != "stop":
+        return "truncated"
+    return None
+
+
+def read_l2a(png, page, w, h, prefer="ocr"):
+    """L2-a 读数：**ocr prompt 优先，spot 兜底**。
+
+    依据（2026-12-02 A30 实测，同一页同一 4096 上限）：
+      spot prompt → 5543~5813 字符、18.7s、finish=length / 复读退化
+      ocr  prompt → 783~952 字符、4.4s、finish=stop
+    容量是硬的：300dpi 图约 5221 token，ctx 10240 只剩 4096 输出，抬不上去。
+
+    坐标从哪来：ocr prompt 不带 spotting 坐标，但链路里本来就要
+    `ground.ground()` 用 L1/pdf_text 锚点补坐标；spot 的"原生坐标"不是必需项。
+    因此**默认先跑 ocr**（4.5s 就收），只有 ocr 也不可用时才回退 spot。
+    """
+    cfg = _engines.get("hunyuan_l2")
+    order = (("spot", cfg["spot_prompt"], decode_lock.max_tokens_for("hunyuan_l2", "spot")),
+             ("ocr", cfg["prompt"], decode_lock.max_tokens_for("hunyuan_l2", "ocr")))
+    if prefer == "ocr":
+        order = tuple(reversed(order))
+
+    info, total = {}, 0.0
+    for tag, prompt, mt in order:
+        r = gpu_lease.run_lease("hunyuan_l2", png, prompt=prompt, max_tokens=mt)
+        total += r["elapsed_ocr"]
+        why = channel_disposition(r["finish_reason"],
+                                  degenerate=vlm_parse.is_degenerate(r["text"]))
+        info = {"engine": "hunyuan_l2", "prompt": tag, "finish": r["finish_reason"],
+                "chars": len(r["text"]), "sec": round(total, 1), "peak": r["vram_peak"]}
+        if why is None:
+            if tag != order[0][0]:
+                info["fallback_from"] = order[0][0]
+            if vlm_parse.has_spot_format(r["text"]):
+                toks = vlm_parse.parse_hunyuan_spot(r["text"], w, h)
+                return [{"text": t["text"], "bbox": t["bbox"], "page": page,
+                         "engine": "hunyuan_l2", "spot": True} for t in toks], info
+            s = vlm_parse.parse_hunyuan(r["text"])
+            if vlm_parse.output_quality(s)["prose"]:
+                info["abstain"] = "prose"
+                return [], info
+            return vlm_parse.to_tokens(s, "hunyuan_l2", page), info
+        info["last_fail"] = why
+
+    # 两条 prompt 都不可用：整通道弃权（原因如实带回）
+    info["abstain"] = info.pop("last_fail", "truncated")
+    return [], info
+
+
+def read_l3(png, page, art_dir):
+    """L3 读数 + **表格结构**。
+
+    2026-12-03 实测（761 p4）：OTSL 输出被 `to_tokens` 扁平化后，行/列关系全丢了——
+    `bottom` 区读回来的 4 行里带 `序号/特性符号/试验项目/试验标准/判定基准/责任方/备注`
+    表头与 `17`/`16` 两行条款，但契约里只剩一串散 token，等于把"表"降级成"字"。
+    现在结构一并带回（`tables`），但**读数仍只从 token 走**：结构不参与投票，
+    只在契约里给下游/人工看"这张表长什么样、对不对齐"。
+    版面输出（模型走错分支）另走 `layouts`：同样只进 `extra.layout` 作证据，
+    一个 token 都不许进三票（`parse_hunyuan` 会把 `<box:…>` 当读数，实测污染）。
+    """
+    plans = l3_tasks.plan(png, art_dir)
+    outs = l3_tasks.run(plans)
+    toks, info = [], {"zones": len(outs), "abstain_zones": [], "finish": set()}
+    tables, layouts = [], []
+    for p, o in zip(plans, outs):
+        info["finish"].add(o.get("finish_reason"))
+        if o.get("abstain"):
+            info["abstain_zones"].append(p["zone"])
+            continue
+        if o.get("truncated"):
+            info.setdefault("truncated_zones", []).append(p["zone"])
+            continue                      # 截断内容不进契约（fail-closed）
+        txt = o["text"]
+        # 版面输出（`<box:…><label:…><up>`）是**模型走错任务分支的证据，不是读数**。
+        # 必须在任何读数解析之前拦下：`parse_hunyuan()` 会把整串 markup 当一行文本，
+        # 且 `output_quality()` 对它不判散文 → 假读数会进三票（2026-12-03 实测）。
+        # 证据本身留下（A21）：换算成页面像素坐标进 `extra.layout`，不参与投票。
+        if vlm_parse.is_layout_output(txt):
+            cb = p.get("crop_bbox") or p.get("bbox") or [0, 0, 0, 0]
+            for r in vlm_parse.parse_layout(txt):
+                layouts.append({"zone": p["zone"], "page": page, "label": r["label"],
+                                "bbox": vlm_parse.map_layout_bbox(r["bbox_norm"], cb)})
+            info.setdefault("layout_zones", []).append(p["zone"])
+            continue
+        if p["task"] == "table" and ("<fcel>" in txt or "<lcel>" in txt):
+            # 结构走 otsl（展开并格、补齐等宽、给 records）；
+            # 不能用 parse_teleocr_rows——它丢掉空单元/并格，行必然参差，
+            # 会把工程图里**正常的合并单元格**误报成"错位"（2026-12-03 实测）。
+            st = vlm_parse.structured(txt)
+            grid = st["grid"]
+            n_rows, n_cols = st["n_rows"], st["n_cols"]
+            tot = n_rows * n_cols
+            filled = sum(1 for row in grid for c in row if (c or "").strip())
+            density = round(filled / tot, 2) if tot else 0.0
+            # 首行必须**每格都有字**才敢当表头：标题栏那种"标签+并格"布局首行是空的，
+            # 拿它当表头会产出 {'col1': '文件编号'} 这种假记录（实测）。
+            hdr = vlm_parse.pick_header(grid)
+            # 表头之后至少要有 1 行"含 ≥2 个不同非空格"的数据行——否则拿并格行当数据
+            # 会产出 {Item Code: F-KRD8341 F} 这种把图号值当键名的假记录（实测 p4 title）。
+            # 数据行 = 除表头行以外、含 ≥2 个不同非空格的行。
+            # 不能只看"表头之后"——工程图表头常印在底部（p4），数据全在它上方。
+            data_rows = [row for i, row in enumerate(grid)
+                         if i != hdr
+                         and len({(c or "").strip() for c in row if (c or "").strip()}) >= 2]
+            usable = (bool(st["ok"]) and hdr is not None and n_cols >= 2
+                      and density >= 0.4 and len(data_rows) >= 1)
+            if usable:
+                # 表头可能在中/底部：把表头行提到最前再交给 to_records，
+                # 其余行按原顺序跟在后面（p4 的技术要求表表头就印在底部）。
+                ordered = [grid[hdr]] + grid[:hdr] + grid[hdr + 1:]
+                recs, rec_why = otsl.to_records(ordered)
+            else:
+                recs, rec_why = [], "结构不可当表读"
+            # 有结构不代表有内容：标题栏那类"表单"能过表头判定，但记录里的值基本是空的
+            # （实测 Blanc title 区 18 条记录全空）。填充不足一半 → 不当表读。
+            if usable:
+                filled = [r for r in recs
+                          if sum(1 for v in r.values() if (v or "").strip()) >= 2]
+                if not recs or len(filled) * 2 < len(recs):
+                    usable = False
+                    recs, rec_why = [], "记录值填充不足，结构可看但不可当表读"
+            tables.append({"zone": p["zone"], "page": page,
+                           "rows": grid, "n_rows": n_rows, "n_cols": n_cols,
+                           "density": density, "spans": st["spans"],
+                           "header_row": hdr, "data_rows": len(data_rows),
+                           "usable": usable,
+                           "records": recs, "records_reason": rec_why,
+                           "reason": st.get("reason") or ""})
+            s = vlm_parse.parse_teleocr(txt)
+        else:
+            s = vlm_parse.parse_hunyuan(txt)
+        if vlm_parse.output_quality(s)["prose"]:
+            continue
+        toks.extend(vlm_parse.to_tokens(s, "teleocr_l3", page))
+    # 切块把一张表切成 #1/#2：表头只可能落在其中一块（工程图常印在底部）。
+    # 表头借给同表的其它块——否则 19/18 那半张"有数据没有列名"，records 出不来。
+    by_base = {}
+    for tb in tables:
+        by_base.setdefault(tb["zone"].split("#")[0], []).append(tb)
+    for _, parts in by_base.items():
+        src = next((p for p in parts if p["header_row"] is not None), None)
+        if not src:
+            continue
+        names = [(c or "").strip() for c in src["rows"][src["header_row"]]]
+        for tb in parts:
+            if tb["header_row"] is not None or not tb["rows"]:
+                continue
+            recs = []
+            for row in tb["rows"]:
+                if len({(c or "").strip() for c in row if (c or "").strip()}) < 2:
+                    continue
+                rec = {}
+                for i, name in enumerate(names):
+                    key = name or "col%d" % (i + 1)
+                    rec[key] = (row[i] if i < len(row) else "") or ""
+                recs.append(rec)
+            if recs and tb["density"] >= 0.4:
+                tb["records"] = recs
+                tb["records_reason"] = "表头借用同表 %s" % src["zone"]
+                tb["header_borrowed_from"] = src["zone"]
+                tb["usable"] = True
+
+    # 区间表（公差带）：同 base 的切块行拼起来再认——一张表被切在 #1/#2，
+    # 单块往往只有 1 行（不够 min_rows），拼起来才是完整的 6 档。
+    groups = {}
+    for tb in tables:
+        groups.setdefault(tb["zone"].split("#")[0], []).append(tb)
+    rts = []
+    for base, parts in groups.items():
+        rows = []
+        for p in parts:
+            rows += p.get("rows") or []
+        r = range_table.parse(rows)
+        if r["ok"]:
+            # 跨块重复的档位（同表被切时常见）按区间键去重，保留先出现的
+            seen, entries = set(), []
+            for e in r["entries"]:
+                k = (e["lo"], e["hi"], e["lo_open"], e["hi_open"])
+                if k in seen:
+                    continue
+                seen.add(k)
+                entries.append(e)
+            entries.sort(key=lambda x: x["lo"])
+            # 列名：找表头行（首格 RANGE 或含 TOLERANCE），取后面非空格做列名。
+            # 折叠连续重复、丢掉粘连的标题栏字段（`Name:外管…`），拿不到就 col1..colN。
+            names = []
+            for row in rows:
+                hit = ((row[0] if row else "").strip().upper() == "RANGE"
+                       or any("TOLERANCE" in (c or "").upper() for c in row[:2]))
+                if not hit:
+                    continue
+                cand = [c for c in row[1:] if c and ":" not in c and "：" not in c
+                        and len(c) <= 10]
+                cand = [c for i, c in enumerate(cand) if i == 0 or c != cand[i - 1]]
+                if len(cand) >= 2:
+                    names = cand
+            ncol = max(len(e["tolerances"]) for e in entries)
+            rts.append({"zones": [p["zone"] for p in parts], "orientation": r["orientation"],
+                        "entries": entries, "n": len(entries), "hits": r["hits"],
+                        "columns": (names + ["col%d" % (i + 1) for i in range(len(names), ncol)])[:ncol]})
+    # 同一张表常被两个区各读一部分（Blanc：`title` 区又横读了一遍 0~300/600/1200）。
+    # 与更大的那张重叠 ≥50% 的，标 `partial_duplicate_of`，不当成两张独立表。
+    for a in rts:
+        keys_a = {(e["lo"], e["hi"]) for e in a["entries"]}
+        for b in rts:
+            if a is b or b["n"] <= a["n"]:
+                continue
+            keys_b = {(e["lo"], e["hi"]) for e in b["entries"]}
+            if keys_a and len(keys_a & keys_b) / len(keys_a) >= 0.5:
+                a["partial_duplicate_of"] = b["zones"]
+                break
+    rts = [a for a in rts if not a.get("partial_duplicate_of")] + \
+          [a for a in rts if a.get("partial_duplicate_of")]
+
+    info["range_tables"] = rts
+
+    info["finish"] = ",".join(sorted(str(f) for f in info["finish"]))
+    info["tables"] = {"zones": len(tables),
+                      "usable": sum(1 for t in tables if t["usable"])}
+    info["layout"] = len(layouts)
+    if not toks and info.get("truncated_zones"):
+        info["abstain"] = "truncated"
+    return toks, info, tables, layouts
+
+
+def table_counts(tables):
+    """表格区数/可用数——单页契约与链路冒烟闸门共用的唯一口径。
+
+    `usable` 只认布尔 True：真值（1/"yes"）不是本链路产出的形态，
+    混进来应被闸门当结构错误抓住，而不是静默算作可用。
+    """
+    tabs = tables or []
+    return {"table_zones": len(tabs),
+            "table_usable": sum(1 for t in tabs if t.get("usable") is True)}
+
+
+def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
+    t_all = time.time()
+    out_dir = out_dir or os.path.join(ROOT, "out", "chain", os.path.splitext(os.path.basename(path))[0])
+    os.makedirs(out_dir, exist_ok=True)
+
+    # ---- M1b 入口 ----
+    gate = m1b.admit(path, deep=False)
+    _log("[M1b] %s | %s | %s" % (gate["admission"], gate["cls"] or "-", gate["why"][:60]))
+    if gate["admission"] in (m1b.ADMIT_REJECT, m1b.ADMIT_DUPLICATE):
+        return {"stage": "m1b", "admission": gate["admission"], "gate": gate}
+
+    # ---- L0 分派 ----
+    route = gate["route"] or "L0_UNKNOWN"
+    use_text_layer = route in TEXT_ROUTES
+    _log("[L0] %s → %s" % (route, "文本层直读（零 OCR）" if use_text_layer else "渲染 + OCR"))
+
+    png = pdf_channel.render_pages(path, dpi=DPI, outdir=os.path.join(out_dir, "pages"),
+                                   pages=[page])[0]["png"]
+    from PIL import Image
+    W, H = Image.open(png).size
+
+    # ---- 读数 ----
+    reads, infos = {}, {}
+    if use_text_layer:
+        reads["pdf_text"] = read_text_layer(path, page)
+        infos["pdf_text"] = {"n": len(reads["pdf_text"]), "src": "PDF 文本层",
+                             "sec": round(time.time() - t_all, 1)}
+        _log("[L1] 文本层直读 %d 条（零 OCR）" % len(reads["pdf_text"]))
+    elif l1_tokens is not None:
+        # 批量模式：L1 已在所有页上并行跑完（CPU 可并行，见 bench_l1 实测 6 worker 2.9×）
+        reads["paddle_l1"] = l1_tokens
+        infos["paddle_l1"] = {"n": len(l1_tokens), "sec": None, "batch": True}
+        _log("[L1] 复用批量 OCR 结果 %d 条" % len(l1_tokens))
+    else:
+        t0 = time.time()
+        reads["paddle_l1"] = read_l1(png, page)
+        infos["paddle_l1"] = {"n": len(reads["paddle_l1"]), "sec": round(time.time() - t0, 1)}
+        _log("[L1] OCR %d 条 / %.1fs" % (len(reads["paddle_l1"]), time.time() - t0))
+
+    t0 = time.time()
+    reads["hunyuan_l2"], infos["hunyuan_l2"] = read_l2a(png, page, W, H)
+    _log("[L2-a] %d 条 / %s / %.1fs" % (len(reads["hunyuan_l2"]),
+                                        infos["hunyuan_l2"].get("abstain") or "ok",
+                                        time.time() - t0))
+
+    t0 = time.time()
+    reads["teleocr_l3"], infos["teleocr_l3"], tables, layouts = read_l3(
+        png, page, os.path.join(out_dir, "l3"))
+    _log("[L3] %d 条 / 区间 finish=%s / 弃权区 %s / 表格 %d 区(可用 %d) / 版面区 %s / %.1fs"
+         % (len(reads["teleocr_l3"]), infos["teleocr_l3"]["finish"],
+            infos["teleocr_l3"]["abstain_zones"] or "无",
+            infos["teleocr_l3"]["tables"]["zones"], infos["teleocr_l3"]["tables"]["usable"],
+            infos["teleocr_l3"].get("layout_zones") or "无",
+            time.time() - t0))
+
+    # ---- 诊断落盘：接地前的各引擎原始读数（不改裁决，仅供误读复盘）----
+    # 背景：I0047 被 L1 误读为 704.2±0.1（图纸真值 792.2 +0.6/−0），
+    # 需区分 VLM 是「没读到」还是「读到正确值但被接地规则判无锚丢失」。
+    # 落盘 fuse 前原始 token，供复核；失败不影响主流程。
+    try:
+        _raw = {
+            "page": page,
+            "engines": {k: v for k, v in reads.items() if v},
+            "infos": {k: v for k, v in infos.items()
+                      if k in ("paddle_l1", "hunyuan_l2", "teleocr_l3")},
+        }
+        with open(os.path.join(out_dir, "reads_raw_p%d.json" % page), "w", encoding="utf-8") as _f:
+            json.dump(_raw, _f, ensure_ascii=False, indent=1, default=str)
+    except Exception as _e:
+        _log("[diag] reads_raw 落盘失败：%s" % _e)
+
+    # ---- 接地：VLM 读数按文本锚点落坐标 ----
+    # 不接地的话 L2/L3 的 token 没有可用 bbox，互证聚不到一起 → 全判单源
+    # （2026-12-02 首次跑通时就是这样：217 项全 SINGLE，L3 的 98 条一个都没进票）。
+    anchors = reads.get("pdf_text") or reads.get("paddle_l1") or []
+    for k in ("hunyuan_l2", "teleocr_l3"):
+        if reads.get(k):
+            reads[k] = ground.ground(reads[k], anchors, page=page)
+    gs = {k: ground.ground_stats(reads[k]) for k in ("hunyuan_l2", "teleocr_l3") if reads.get(k)}
+    for k, v in gs.items():
+        _log("[ground] %s 接地率 %.0f%%（%d/%d）" % (k, v["ground_rate"] * 100, v["n"], v["n"]))
+
+    # ---- 互证（弃权带原因）----
+    reasons = {}
+    if infos["hunyuan_l2"].get("abstain"):
+        reasons["hunyuan_l2"] = infos["hunyuan_l2"]["abstain"]
+    if infos["teleocr_l3"].get("abstain"):
+        reasons["teleocr_l3"] = infos["teleocr_l3"]["abstain"]
+    elif infos["teleocr_l3"]["abstain_zones"]:
+        reasons["teleocr_l3"] = "degenerate"
+    expected = list(reads.keys())
+    fused = crosscheck.fuse({k: v for k, v in reads.items() if v}, expected, abstain_reasons=reasons)
+    st = fused["stats"]
+    _log("[互证] %d 项 | 直采 %d / 采信 %d / 单源 %d / 冲突 %d | 参与 %d 家 弃权 %d 家"
+         % (st["n_items"], st["auto"], st["accept"], st["single"], st["conflict"],
+            st["participating"], st["abstained"]))
+
+    # ---- L4 ----
+    l4 = l4_arbitrate.arbitrate_items(fused["items"])
+    _log("[L4] accept %d / need_confirm %d / 不参与 %d"
+         % (l4["stats"]["accept"], l4["stats"]["need_confirm"], l4["stats"]["not_required"]))
+    for d in l4["unresolved"][:5]:
+        _log("     · %-14s %s" % (d["token"][:14], d["reason_code"]))
+
+    # ---- 契约 ----
+    # 交付闸门：只有**参与投票**且**没弃权**的通道才决定能不能出契约。
+    # 弃权的通道（退化/散文/空）本来就没进三票，它的 length 不该拦交付；
+    # 但真内容被截断（非退化）必须 fail-closed，不许交半份契约。
+    blockers = gate_finish(infos)
+    if blockers:
+        raise oc.ParseIncomplete("通道未正常收尾 %s → 拒绝出契约" % ",".join(blockers))
+    fin = "stop"
+    # 表格结构 / 版面证据独立于读数：读数走 items/互证，它们只作呈现与下游还原。
+    # 表格块即使为空也显式落盘：缺键与“真没表”是两回事，下游/闸门无法区分
+    # （RP-02 五块完整性：空块也是一个块）。
+    extra = {"tables": tables}
+    if layouts:
+        extra["layout"] = layouts
+    doc = oc.build(file=path, route=route, items=fused["items"], metrics=crosscheck.report(fused),
+                   page=page, quality={"contract_view": fused["contract"],
+                                       "reads": infos, "l4": l4["stats"]},
+                   img_size=(W, H), finish_reason=fin,
+                   extra=(extra or None))
+    # 公差合规自检：读数 × 公差带表 → 只有"比标准还松"的才可疑（见 tol_conform 模块头）。
+    # 必须放在 build 之后：`dimension` 的解析是 build 里做的，pre-build 的 items 没有。
+    rts = infos["teleocr_l3"].get("range_tables") or []
+    tcr = tol_conform.check(doc["items"], rts)
+    if tcr["suspects"]:
+        by_id = {i["id"]: i for i in doc["items"]}
+        for sp in tcr["suspects"]:
+            it = by_id.get(sp.get("id"))
+            if it:
+                # 已在复核队列里的也要补 note——人工得知道"为什么这条要特别看"
+                if sp["note"] not in (it.get("note") or ""):
+                    it["note"] = (it.get("note") or "") + "｜公差自检：" + sp["note"]
+                it["review_required"] = True
+        # 复核队列与计数必须跟着走（validate 会校验三者一致）
+        doc["review_queue"] = [i for i in doc["items"] if i["review_required"]]
+        doc["review_groups"] = oc.group_review(doc["review_queue"])
+        doc["counts"]["review"] = len(doc["review_queue"])
+        doc["counts"]["review_groups"] = len(doc["review_groups"])
+        doc["counts"]["by_status"] = oc._count_by(doc["items"], "status")
+        n = max(1, len(doc["items"]))
+        doc["metrics"]["review_count"] = len(doc["review_queue"])
+        doc["metrics"]["review_count_total"] = len(doc["review_queue"])
+        doc["metrics"]["unattended_rate"] = round((len(doc["items"]) - len(doc["review_queue"])) / n, 4)
+
+    # 字段投影：把"读到的 token"整理成"这张图的图号/版本/材料/比例/日期…"。
+    # 只做映射不推断（见 field_projection 模块头），标题栏信息在 tables 里时也一起看。
+    fld = field_projection.project(doc["items"], path, tables)
+    doc.setdefault("extra", {})["fields"] = fld
+    # 档位表块同样显式落盘（空 list）：否则“本图无公差”与“链路漏写”在契约里同形。
+    doc["extra"]["range_tables"] = rts
+    doc["counts"]["table_range"] = len(rts)
+    doc["extra"]["tol_conform"] = {k: v for k, v in tcr.items() if k != "suspects"}
+    doc["extra"]["tol_conform"]["suspects"] = tcr["suspects"][:50]
+    doc["counts"]["fields_found"] = len(field_projection.KEY_ALIASES) - len(fld["missing"])
+    doc["counts"]["fields_conflict"] = len(fld["conflicts"])
+    # 表格区数/可用数与 extra.tables 成对落 counts：下游按 counts 判"有没有表"，
+    # 只写 extra.tables 会让"证据块有、计数没有"的漂移静默通过（RP-02 链路冒烟）。
+    # 多页合并分支早已有这两个键（见 merge_contracts），单页这里补齐。
+    doc["counts"].update(table_counts(tables))
+
+    oc.validate(doc)
+    oc.dump(doc, os.path.join(out_dir, "contract.json"))
+
+    summary = {
+        "file": os.path.basename(path), "page": page, "route": route,
+        "admission": gate["admission"], "cls": gate["cls"],
+        "engines": {k: len(v) for k, v in reads.items()},
+        "abstain_reasons": reasons,
+        "fused": {"items": st["n_items"], "auto": st["auto"], "accept": st["accept"],
+                  "single": st["single"], "conflict": st["conflict"]},
+        "l4": l4["stats"],
+        "by_domain": {k: v["n"] for k, v in fused["contract"]["by_domain"].items()},
+        "contract": os.path.join(out_dir, "contract.json"),
+        "tables": {"zones": len(tables), "usable": sum(1 for t in tables if t["usable"]),
+                   "range_tables": len(infos["teleocr_l3"].get("range_tables") or []),
+                   "range_steps": sum(len(rt["entries"])
+                                      for rt in infos["teleocr_l3"].get("range_tables") or [])},
+        "layout": {"regions": len(layouts)},
+        "fields": {k: v["value"] for k, v in fld["fields"].items()
+                   if k in field_projection.KEY_ALIASES},
+        "tol_conform": {k: v for k, v in tcr.items() if k != "suspects"},
+        "fields_missing": fld["missing"],
+        "fields_conflict": fld["conflicts"],
+        "review": doc["counts"]["review"],
+        "review_groups": doc["counts"].get("review_groups"),
+        "wall_s": round(time.time() - t_all, 1),
+    }
+    with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as f:
+        json.dump(summary, f, ensure_ascii=False, indent=2)
+    _log("[字段] 图号=%s 版本=%s 材料=%s 比例=%s 日期=%s ｜ 缺 %d 项 冲突 %s"
+         % (summary["fields"].get("item_code") or "-", summary["fields"].get("revision") or "-",
+            (summary["fields"].get("material") or "-")[:16],
+            summary["fields"].get("scale") or "-",
+            summary["fields"].get("date")
+            or ((fld["fields"].get("date_others") or {}).get("value") and
+                "仅发行(%s)" % fld["fields"]["date_others"]["value"]) or "-",
+            len(summary["fields_missing"]), summary["fields_conflict"] or "无"))
+    if summary["tables"]["range_tables"]:
+        _log("[区间表] %d 张 / %d 档" % (summary["tables"]["range_tables"],
+                                        summary["tables"]["range_steps"]))
+    if tcr["checked"]:
+        _log("[公差自检] 检 %d 条：等档 %d / 更紧 %d / **比标准松 %d** / 超档 %d"
+             % (tcr["checked"], tcr["exact"], tcr["tighter"], tcr["suspect"], tcr["out_of_range"]))
+        for sp in tcr["suspects"][:3]:
+            _log("     · %s" % sp["note"])
+    _log("[交付] %s（%d 项 / 待人工 %d 项 → 聚合后 %s 组 / %.1fs）"
+         % (summary["contract"], doc["counts"]["items"], doc["counts"]["review"],
+            doc["counts"].get("review_groups"), summary["wall_s"]))
+    return summary
+
+
+def _pages_of(path, page=1, pages=None, all_pages=False):
+    """该件要跑哪些页：单页 / 指定页 / 全部页。"""
+    if not (all_pages or pages):
+        return [page]
+    import pymupdf
+    n = len(pymupdf.open(path))
+    if all_pages:
+        return list(range(1, n + 1))
+    return [p for p in pages if 1 <= p <= n]
+
+
+def run_batch(paths, page=1, workers=6, out_root=None, pages=None, all_pages=False):
+    """批量：L1 全页并行（CPU），L2/L3 仍串行（GPU 单卡租约）。
+
+    为什么分两阶段：L1 是 CPU、可并行且占显存 0；L2/L3 必须串行租约。
+    混在一起跑会让 GPU 空转等 CPU，是浪费。
+
+    **多页 × 批量**（2026-12-03）：`--batch` 之前只认单页，多页件进不来。
+    现在按 (件, 页) 展开作业：L1 跨件跨页一起并行，L2/L3 仍串行；
+    单页件输出路径不变（`out/<name>/contract.json`），多页件逐页跑完再
+    `merge_contracts` 合成**一件一份**（`out/<name>/contract.json`）。
+    """
+    import multiprocessing as mp
+
+    out_root = out_root or os.path.join(ROOT, "out", "chain_batch")
+    os.makedirs(out_root, exist_ok=True)
+    plans, need = [], []
+    for p in paths:
+        gate = m1b.admit(p, deep=False)
+        pgs = _pages_of(p, page=page, pages=pages, all_pages=all_pages)
+        plan = {"path": p, "gate": gate, "pages": pgs, "jobs": []}
+        for pg in pgs:
+            png = pdf_channel.render_pages(p, dpi=DPI, outdir=os.path.join(out_root, "_pages"),
+                                           pages=[pg])[0]["png"]
+            job = {"page": pg, "png": png, "l1": None}
+            plan["jobs"].append(job)
+            if (gate["route"] or "") not in TEXT_ROUTES:
+                need.append((job, png))
+        plans.append(plan)
+
+    if need:
+        t0 = time.time()
+        import ocr_l1
+        ctx = mp.get_context("spawn")
+        with ctx.Pool(processes=min(workers, len(need))) as pool:
+            outs = pool.map(ocr_l1.run, [png for _, png in need])
+        for (job, _), toks in zip(need, outs):
+            job["l1"] = [{"text": t["text"], "bbox": t["bbox"], "page": job["page"],
+                          "engine": "paddle_l1", "conf": t.get("conf")} for t in toks]
+        _log("[批量] L1 并行 %d 页 / %d worker / %.1fs"
+             % (len(need), min(workers, len(need)), time.time() - t0))
+
+    results = []
+    for plan in plans:
+        name = os.path.splitext(os.path.basename(plan["path"]))[0]
+        try:
+            if len(plan["jobs"]) == 1:
+                j = plan["jobs"][0]
+                r = run(plan["path"], page=j["page"], out_dir=os.path.join(out_root, name),
+                        l1_tokens=j["l1"])
+            else:
+                r = run_doc(plan["path"], plan["pages"], out_dir=os.path.join(out_root, name),
+                            l1_by_page={j["page"]: j["l1"] for j in plan["jobs"]})
+        except Exception as e:                       # noqa: BLE001
+            r = {"file": os.path.basename(plan["path"]), "error": repr(e)}
+            _log("[失败] %s: %r" % (name, e))
+        results.append(r)
+    with open(os.path.join(out_root, "batch_summary.json"), "w", encoding="utf-8") as f:
+        json.dump(results, f, ensure_ascii=False, indent=2)
+    ok = [r for r in results if "error" not in r]
+    _log("[批量] 完成 %d/%d 件 / 总项 %d / 待人工 %d"
+         % (len(ok), len(results),
+            sum(int(r.get("items") or r.get("fused", {}).get("items", 0)) for r in ok),
+            sum(int((r.get("review") if "review" in r else r.get("l4", {}).get("need_confirm", 0)))
+                for r in ok)))
+    return results
+
+
+def mark_cross_page_repeats(items):
+    """跨页同值去重：**只降人工负担，不删项**。
+
+    实测 761 四页（2026-12-03）：19 组跨页同值 / 68 项，绝大多数是
+    **页面家具**（技术文件中心、发行章、2026.10.20、Scale 1:4、F-KRD8341 F、
+    Item Code:DP26111A00262-01）和**续页表头**（试验项目/试验标准/判定基准）。
+    这些每页都印一遍，人工却只需确认一次。
+
+    纪律：
+      - `items` 一条不少，加 `repeat_of`（首次出现的 id）与 `repeat_scope`；
+      - 只对 **长度 ≥4 且属于短字段类**（text/text_en/date/scale/kv/label）去重：
+        不同页的 `1`/`2`/`4` 之类单字符是**不同特征**（图号位、数量、尺寸），
+        误并会吃掉真读数，宁可不并；
+      - 组内首个按原状态进复核，后续不再单独进 `review_queue`（值只判一次）。
+    """
+    import normalize
+    first, hits, stats = {}, {}, {"items": 0, "groups": 0, "freed_review": 0}
+    for it in items:
+        tok = (it.get("token") or "").strip()
+        if len(tok) < 4 or it.get("domain") not in CROSS_PAGE_FIELDS:
+            continue
+        k = (it.get("domain"), normalize.compare_key(tok))
+        if k not in first:
+            first[k] = it
+            continue
+        head = first[k]
+        it["repeat_of"] = head["id"]
+        it["repeat_scope"] = "cross_page"
+        stats["items"] += 1
+        hits[k] = hits.get(k, 1) + 1
+        if it.get("review_required"):
+            it["review_required"] = False
+            it["note"] = (it.get("note") or "") + "｜跨页重复，随 %s 一次判定" % head["id"]
+            stats["freed_review"] += 1
+    stats["groups"] = len(hits)
+    return stats
+
+
+_TOL_SUM_KEYS = ("checked", "exact", "tighter", "suspect", "out_of_range",
+                 "asym", "recorded")
+
+
+def _merge_tol_conform(docs, id_maps=None):
+    """逐页公差自检汇总成一件：计数求和、可疑清单重映射 id 后截断 50。
+
+    不重跑 `tol_conform.check`：各页已按**本页**档位表判过，合并重判会改结论。
+    这里只负责把第五块补齐，让多页契约也有 `extra.tol_conform`——缺了它，
+    链路冒烟会把整件判成“五块不齐”，而人工看到的逐页判断其实都在。
+    """
+    out = {k: 0 for k in _TOL_SUM_KEYS}
+    kinds, suspects, tables, reasons = {}, [], [], []
+    for idx, d in enumerate(docs):
+        tc = ((d.get("extra") or {}).get("tol_conform") or {})
+        for k in _TOL_SUM_KEYS:
+            out[k] += int(tc.get(k) or 0)
+        for k, v in (tc.get("recorded_kinds") or {}).items():
+            kinds[k] = kinds.get(k, 0) + int(v or 0)
+        remap = (id_maps[idx] if id_maps and idx < len(id_maps) else {})
+        for sp in tc.get("suspects") or []:
+            sp = dict(sp)
+            sp["id"] = remap.get(sp.get("id"), sp.get("id"))
+            suspects.append(sp)
+        for z in tc.get("table") or []:
+            if z not in tables:
+                tables.append(z)
+        if tc.get("reason"):
+            reasons.append(str(tc["reason"]))
+    out["recorded_kinds"] = kinds
+    out["suspects"] = suspects[:50]
+    out["table"] = tables
+    if not out["checked"] and not tables:
+        # 空块也要能自解释：没有档位表时单页 check 会给 reason，合并件同理。
+        out["reason"] = reasons[0] if reasons else "各页均无公差档位表/公差标注"
+    return out
+
+
+def merge_contracts(docs, out_path, file, pages):
+    """把多页契约合并成**一件一份**（逐页跑 + 契约层合并，不改单页路径）。
+
+    纪律：
+    - `items` 全保留，`page` 字段区分来源页（不合并跨页同值——不同页的同一尺寸是不同特征）；
+    - `review_groups` 按 (domain, token) 跨页聚合，但 occurrences 保留页码，能追到具体页；
+    - `quality.pages[]` 逐页记录读数条数与弃权，页级失败不许被合并掩盖；
+    - 跨页**同值短字段**（页脚/标题栏/续页表头）标 `repeat_of` 且只判一次（见
+      `mark_cross_page_repeats`），既不删项也不重复问人。
+    """
+    items, page_quality, id_maps = [], [], []
+    for pg, d in zip(pages, docs):
+        base = len(items)
+        remap = {}
+        for i, it in enumerate(d["items"]):
+            it = dict(it)
+            nid = "I%04d" % (base + i + 1)
+            remap[it.get("id")] = nid
+            it["id"] = nid
+            it["page"] = it.get("page") or pg
+            items.append(it)
+        id_maps.append(remap)
+        page_quality.append({"page": pg,
+                             "items": len(d["items"]),
+                             "review": d["counts"]["review"],
+                             "groups": d["counts"].get("review_groups"),
+                             "quality": d.get("quality")})
+    dedup = mark_cross_page_repeats(items)
+    review = [it for it in items if it.get("review_required")]
+    tables = []
+    for d in docs:
+        for t in (d.get("extra") or {}).get("tables") or []:
+            tables.append(dict(t))
+    # 版面证据逐页带上（page 字段已在单页证据里），合并只做汇总不改判定。
+    layouts = []
+    for d in docs:
+        for l in (d.get("extra") or {}).get("layout") or []:
+            layouts.append(dict(l))
+    merged = {
+        "schema": "ParsedRequirement", "schema_version": docs[0]["schema_version"],
+        "source": dict(docs[0]["source"], pages=list(pages)),
+        "items": items,
+        "review_queue": review,
+        "review_groups": oc.group_review(review),
+        # 合并口径：捕获率仍按"读到的不丢"（=1.0），无人值守率按合并后重算；
+        # 逐页明细留在 per_page，别用单页值平均（页大小差太多会失真）。
+        "metrics": {"n_items": len(items),
+                    "capture_rate": 1.0 if items else 0.0,
+                    "unattended_rate": round((len(items) - len(review)) / len(items), 4) if items else 0.0,
+                    "review_count": len(review),
+                    "review_count_total": len(review),
+                    "per_page": [d.get("metrics") for d in docs]},
+        "engines": docs[0].get("engines") or {},
+        "quality": {"pages": page_quality, "cross_page": dedup},
+        "counts": {"items": len(items), "review": len(review),
+                   "review_groups": len(oc.group_review(review)),
+                   "cross_page_repeats": dedup["items"],
+                   "by_status": oc._count_by(items, "status")},
+    }
+    merged["counts"].update(table_counts(tables))
+    rts = [rt for d in docs for rt in ((d.get("extra") or {}).get("range_tables") or [])]
+    merged["counts"]["table_range"] = len(rts)
+    # 五块显式落盘：空表/空档位/空字段也是块。旧合并只在非空时才写，导致
+    # “无表件”要么缺 extra.tables、要么在写 fields 时 KeyError（RP-02 五块完整性）。
+    merged["extra"] = {"tables": tables, "range_tables": rts}
+    if layouts:
+        merged["extra"]["layout"] = layouts
+        merged["counts"]["layout_regions"] = len(layouts)
+    # 一件多页：字段以**首页**（标题栏所在页）为准，逐页结果留在 extra.fields_by_page，
+    # 页间不一致不静默覆盖——那是"续页改了图号"这种真问题的信号。
+    fbp = {d["source"].get("page"): (d.get("extra") or {}).get("fields")
+           for d in docs if (d.get("extra") or {}).get("fields")}
+    if fbp:
+        merged["extra"]["fields"] = fbp.get(min(fbp))
+        merged["extra"]["fields_by_page"] = sorted(fbp)
+        fields = merged["extra"]["fields"]
+        merged["counts"]["fields_found"] = len(fields.get("fields") or {})
+        merged["counts"]["fields_conflict"] = len(fields.get("conflicts") or [])
+    merged["extra"]["tol_conform"] = _merge_tol_conform(docs, id_maps)
+    oc.validate(merged)
+    oc.dump(merged, out_path)
+    return merged
+
+
+def run_doc(path, pages, out_dir=None, l1_by_page=None):
+    """一件多页：逐页跑，再合并成一份契约。
+
+    `l1_by_page` 允许复用批量阶段已并行跑好的 L1 结果（{页码: tokens}），
+    避免批量多页模式把 L1 又串行跑一遍。
+    """
+    out_dir = out_dir or os.path.join(ROOT, "out", "chain", os.path.splitext(os.path.basename(path))[0])
+    os.makedirs(out_dir, exist_ok=True)
+    docs, ok_pages, per_page = [], [], []
+    for pg in pages:
+        r = run(path, page=pg, out_dir=os.path.join(out_dir, "p%d" % pg),
+                l1_tokens=(l1_by_page or {}).get(pg))
+        if r.get("stage") == "m1b":
+            continue
+        docs.append(json.load(open(r["contract"], encoding="utf-8")))
+        ok_pages.append(pg)
+        per_page.append(r)
+    if not docs:
+        return {"file": os.path.basename(path), "error": "所有页都被入口拦截或无输出"}
+    merged_path = os.path.join(out_dir, "contract.json")
+    merged = merge_contracts(docs, merged_path, path, ok_pages)
+    summary = {"file": os.path.basename(path), "pages": ok_pages,
+               "items": merged["counts"]["items"],
+               "review": merged["counts"]["review"],
+               "review_groups": merged["counts"]["review_groups"],
+               "cross_page_repeats": merged["counts"].get("cross_page_repeats"),
+               "table_zones": merged["counts"].get("table_zones"),
+               "table_usable": merged["counts"].get("table_usable"),
+               "layout_regions": merged["counts"].get("layout_regions"),
+               "by_status": merged["counts"]["by_status"],
+               "contract": merged_path,
+               "per_page": [{"page": x["page"], "items": x["fused"]["items"],
+                             "route": x["route"], "cls": x["cls"],
+                             "abstain": x["abstain_reasons"]} for x in per_page]}
+    with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as f:
+        json.dump(summary, f, ensure_ascii=False, indent=2)
+    _log("[合并] %s：%d 页 / %d 项 / 待人工 %d 项 → %d 组 / 跨页重复 %s 项"
+         % (os.path.basename(path), len(ok_pages), summary["items"],
+            summary["review"], summary["review_groups"],
+            summary["cross_page_repeats"]))
+    return summary
+
+
+def parse_page_spec(spec):
+    """`1-4` / `1,3` → [1,2,3,4] / [1,3]。"""
+    out = []
+    for part in (spec or "").split(","):
+        part = part.strip()
+        if not part:
+            continue
+        if "-" in part:
+            lo, hi = part.split("-")
+            out += list(range(int(lo), int(hi) + 1))
+        else:
+            out.append(int(part))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("pdf", nargs="?")
+    ap.add_argument("--page", type=int, default=1)
+    ap.add_argument("--pages", default=None, help="页码列表，如 1-4 或 1,3")
+    ap.add_argument("--all-pages", action="store_true")
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--batch", nargs="+", default=None, help="批量：文件或目录")
+    ap.add_argument("--workers", type=int, default=6)
+    a = ap.parse_args()
+    if a.batch:
+        paths = []
+        for x in a.batch:
+            if os.path.isdir(x):
+                paths += sorted(__import__("glob").glob(os.path.join(x, "**", "*.pdf"),
+                                                        recursive=True))
+            else:
+                paths.append(x)
+        run_batch(paths, page=a.page, workers=a.workers, out_root=a.out,
+                  pages=parse_page_spec(a.pages), all_pages=a.all_pages)
+        return 0
+    if a.all_pages or a.pages:
+        import pymupdf
+        n = len(pymupdf.open(a.pdf))
+        pages = list(range(1, n + 1)) if a.all_pages else parse_page_spec(a.pages)
+        r = run_doc(a.pdf, pages, out_dir=a.out)
+        return 0 if "error" not in r else 1
+    r = run(a.pdf, page=a.page, out_dir=a.out)
+    if r.get("stage") == "m1b":
+        print("入口拦截：%s（%s）" % (r["admission"], r["gate"]["why"]))
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

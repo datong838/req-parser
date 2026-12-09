@@ -1,0 +1,431 @@
+{
+  "registry_version": "reason-codes/1.6",
+  "frozen_at": "2026-12-08",
+  "note": "三段合流：A=文件级(M1b入口) B=页级(处理中) C=字段级(交付/四态) D=协议级(回执)。编号一旦分配永不复用；废弃用 deprecated:true 保留。",
+  "rules": [
+    "原因码是审计凭据，不是日志文本——禁止自由文本写 reason_code 字段",
+    "一个对象可以有多个原因码（reasons 数组），但必须有且仅有一个 primary",
+    "原因码改变语义必须升 minor 版本，不允许原地改含义",
+    "deprecated 的码保留在表里，永不删除（历史数据要能解释）"
+  ],
+  "segments": {
+    "A": {
+      "name": "文件级（M1b 入口拦截）",
+      "scope": "整件 PDF/图片/DXF，在入队前或入队时判定",
+      "codes": [
+        {
+          "code": "A001_FILE_UNREADABLE",
+          "zh": "文件无法打开",
+          "cause": "损坏、截断、权限不足、伪扩展名",
+          "disposition": "failed/",
+          "terminal": true
+        },
+        {
+          "code": "A002_FILE_ENCRYPTED",
+          "zh": "文件加密需口令",
+          "cause": "PDF 有 owner/user password",
+          "disposition": "failed/",
+          "terminal": true
+        },
+        {
+          "code": "A003_FILE_ZERO_PAGE",
+          "zh": "零页文件",
+          "cause": "页树为空（常见于导出中断）",
+          "disposition": "failed/",
+          "terminal": true
+        },
+        {
+          "code": "A004_FILE_TOO_LARGE",
+          "zh": "超出单件体积上限",
+          "cause": "单件 > 上限（阈值待定，进 DEBT）",
+          "disposition": "quarantine/",
+          "terminal": true
+        },
+        {
+          "code": "A005_NOT_ENGINEERING_DRAWING",
+          "zh": "非工程图纸",
+          "cause": "合同/发票/说明书/邮件导出等，无图框无标题栏",
+          "disposition": "reject_register（登记不删）",
+          "terminal": true
+        },
+        {
+          "code": "A006_DUP_EXACT",
+          "zh": "完全重复",
+          "cause": "内容指纹强一致（sha256 级），双证的第二证命中",
+          "disposition": "duplicate/（不删，指向首件）",
+          "terminal": true
+        },
+        {
+          "code": "A007_DUP_NEAR",
+          "zh": "疑似重复",
+          "cause": "bge-m3 相似度 ≥ 0.85 粗簇命中，但指纹不一致",
+          "disposition": "照常处理 + suspected_duplicate 标记（终闸在 KB 侧）",
+          "terminal": false
+        },
+        {
+          "code": "A008_TEXT_LAYER_PSEUDO",
+          "zh": "假文本层",
+          "cause": "质量闸不过（可读率 < 0.98 或乱码比 > 0.01）",
+          "disposition": "降级为 OCR 单通道，仍处理",
+          "terminal": false
+        },
+        {
+          "code": "A009_AUTHORITY_SUPPLEMENTARY",
+          "zh": "来源权威性不足",
+          "cause": "第三方站/论坛/转载，非客户正式发布",
+          "disposition": "照常处理但 authority=supplementary，永不进依据链",
+          "terminal": false
+        },
+        {
+          "code": "A010_DEGRADED_SINGLE_CHANNEL",
+          "zh": "降级单通道",
+          "cause": "文本层不可信或缺失且某引擎不可用，只剩单通道路径",
+          "disposition": "照常处理，产出全域最高 need_confirm",
+          "terminal": false
+        },
+        {
+          "code": "A011_FORMAT_UNSUPPORTED",
+          "zh": "格式不支持",
+          "cause": "非 PDF/DXF/STEP/常见位图",
+          "disposition": "reject_register",
+          "terminal": true
+        },
+        {
+          "code": "A012_ORPHAN_SIDECAR",
+          "zh": "孤件（配套件缺失）",
+          "cause": "如 3D 数模/公差表被图纸引用但未随件提供",
+          "disposition": "照常处理 + 引用缺口登记",
+          "terminal": false
+        },
+        {
+          "code": "A013_VECTOR_TEXT_OUTLINED",
+          "zh": "矢量通道无文字（文字已转曲线）",
+          "cause": "DWG/DXF 实体数多但 TEXT/MTEXT=0：文字被转成曲线/多段线，矢量直读读不到字",
+          "disposition": "强制 L0_RENDER：渲染 300dpi + OCR/VLM",
+          "terminal": false
+        }
+      ]
+    },
+    "B": {
+      "name": "页级（处理中）",
+      "scope": "单页，在渲染/OCR/互证过程中判定",
+      "codes": [
+        {
+          "code": "B001_RENDER_FAIL",
+          "zh": "渲染失败",
+          "cause": "pymupdf 渲染异常或输出空图",
+          "disposition": "failed/",
+          "terminal": true,
+          "retryable": true
+        },
+        {
+          "code": "B002_OCR_ENGINE_FAIL",
+          "zh": "OCR 引擎失败",
+          "cause": "引擎崩溃/超时/模型加载失败（单引擎）",
+          "disposition": "退化为其余引擎，全失败才 failed/",
+          "terminal": false,
+          "retryable": true
+        },
+        {
+          "code": "B003_OOM_BATCH_REDUCE",
+          "zh": "OOM 缩批重试",
+          "cause": "batch size 上探触顶，缩批后重试",
+          "disposition": "内部重试，写 run 元数据",
+          "terminal": false,
+          "retryable": true
+        },
+        {
+          "code": "B004_OOM_HARD",
+          "zh": "硬性 OOM",
+          "cause": "缩到 batch=1 仍 OOM",
+          "disposition": "failed/",
+          "terminal": true
+        },
+        {
+          "code": "B005_VRAM_HEADROOM_LOW",
+          "zh": "显存余量不足",
+          "cause": "空闲显存 − 预算 < 2G 安全余量",
+          "disposition": "不硬跑，整批中止并报错",
+          "terminal": true
+        },
+        {
+          "code": "B006_TILE_REMAP_DRIFT",
+          "zh": "切片回映射偏移超限",
+          "cause": "反算后偏差 > 2pt，说明裁切元数据丢失或错配",
+          "disposition": "failed/（不硬凑坐标）",
+          "terminal": true
+        },
+        {
+          "code": "B007_ENGINE_TIMEOUT",
+          "zh": "引擎超时",
+          "cause": "单页处理超时上限",
+          "disposition": "重试一次，仍败进 failed/",
+          "terminal": false,
+          "retryable": true
+        },
+        {
+          "code": "B008_BLANK_PAGE",
+          "zh": "空白页",
+          "cause": "渲染后无有效墨迹且文本层为空",
+          "disposition": "跳过（登记，不算失败）",
+          "terminal": false
+        },
+        {
+          "code": "B009_PAGE_HASH_DUP",
+          "zh": "同件内重复页",
+          "cause": "page_hash 与同 run 已处理页一致",
+          "disposition": "复用已有结果，不重跑",
+          "terminal": false
+        },
+        {
+          "code": "B010_CROSSCHECK_ALL_FAIL",
+          "zh": "互证全失败",
+          "cause": "栅格通道三引擎全无产出",
+          "disposition": "failed/",
+          "terminal": true
+        },
+        {
+          "code": "B011_IMAGE_DECODE_FAIL",
+          "zh": "内嵌图像解码失败",
+          "cause": "JBIG2/JPX 等不支持的编码",
+          "disposition": "降级用整页渲染，仍可处理",
+          "terminal": false
+        },
+        {
+          "code": "B012_VECTOR_PARSE_FAIL",
+          "zh": "矢量通道解析失败",
+          "cause": "DXF 版本/编码问题，ezdxf 抛错",
+          "disposition": "退化为仅栅格通道，标记 dual_anchor 缺失",
+          "terminal": false
+        }
+      ]
+    },
+    "C": {
+      "name": "字段级（四态归因）",
+      "scope": "单个 field/item，决定 extracted / need_confirm / conflict / missing",
+      "codes": [
+        {
+          "code": "C001_SINGLE_SOURCE",
+          "zh": "单源",
+          "cause": "仅 1 家引擎给出该字段（票型 SINGLE）",
+          "disposition": "need_confirm（永不 AUTO_PASS）",
+          "terminal": false
+        },
+        {
+          "code": "C002_TWO_SOURCE_NO_ARB",
+          "zh": "两家一致但未经仲裁",
+          "cause": "票型 2/3，L4 尚未裁决（或裁决挂起）",
+          "disposition": "need_confirm（2 家永不升 AUTO_PASS）",
+          "terminal": false
+        },
+        {
+          "code": "C003_L4_NO_DECISION",
+          "zh": "仲裁判『都不对』",
+          "cause": "L4 有界裁决输出降级分支",
+          "disposition": "need_confirm + 附两候选值",
+          "terminal": false
+        },
+        {
+          "code": "C004_CONTRADICT",
+          "zh": "三家冲突",
+          "cause": "票型 CONFLICT（无 2 家一致）",
+          "disposition": "conflict（进 L4 工单）",
+          "terminal": false
+        },
+        {
+          "code": "C005_OCR_GAP_VALUE",
+          "zh": "缺口区 OCR 产出值",
+          "cause": "值来自文本层未覆盖区，仅 OCR 单通道",
+          "disposition": "最高 need_confirm；尺寸域必须 L2/L3 复核才可 extracted",
+          "terminal": false
+        },
+        {
+          "code": "C006_THREAD_GENDER_INFERRED",
+          "zh": "螺纹旋向依赖推断",
+          "cause": "6H/6g 等公差带只是线索，非显式声明；契约要求显式",
+          "disposition": "need_confirm（禁止推断）",
+          "terminal": false
+        },
+        {
+          "code": "C007_UNIT_OUT_OF_RANGE",
+          "zh": "单位超本仓值域",
+          "cause": "本仓 schema 仅 mm；角度 deg 无落点",
+          "disposition": "need_confirm + 原值原单位保留",
+          "terminal": false
+        },
+        {
+          "code": "C008_FIELD_NOT_IN_CONTRACT",
+          "zh": "字段在 B 区契约无对应",
+          "cause": "G1~G9 缺口（material/heat/roughness/pattern.pcd/thread.gender 等）",
+          "disposition": "本仓保留，标 no_downstream_path；不硬造 B 区路径",
+          "terminal": false
+        },
+        {
+          "code": "C009_OFFSET_AMBIGUOUS",
+          "zh": "基准/偏移不明确",
+          "cause": "图纸只给绝对坐标，未给相对基准；B 区拒收裸坐标",
+          "disposition": "存原值 + coord_sys=drawing_model_abs，换算责任在 KB",
+          "terminal": false
+        },
+        {
+          "code": "C010_TOL_UNPARSED",
+          "zh": "公差串无法解析",
+          "cause": "形位公差框/复合公差超出解析器文法",
+          "disposition": "need_confirm + raw_text 原样保留",
+          "terminal": false
+        },
+        {
+          "code": "C011_KB_REJECTED",
+          "zh": "知识库拒收该条目",
+          "cause": "batch_rejected 回执指向具体 item_id",
+          "disposition": "回写 + 同 run_id 重投（修正后）",
+          "terminal": false
+        },
+        {
+          "code": "C012_AMBIGUOUS_REF",
+          "zh": "引用目标不唯一",
+          "cause": "如『见 A 处』在多视图下有歧义",
+          "disposition": "need_confirm",
+          "terminal": false
+        },
+        {
+          "code": "C013_GEOM_AUTHORITY_MATCH",
+          "zh": "几何权威佐证一致",
+          "cause": "STP 三维量测值与某项读数在容差内一致（几何独立于 OCR，可作第三方佐证）",
+          "disposition": "accept(provisional)",
+          "terminal": false
+        },
+        {
+          "code": "C014_GEOM_AUTHORITY_CONFLICT",
+          "zh": "几何权威与读数冲突",
+          "cause": "同域存在 STP 量测值，但该项全部候选都不在容差内（读数与数模不是同一特征或读错）",
+          "disposition": "need_confirm",
+          "terminal": false
+        },
+        {
+          "code": "C015_GRANULARITY_DIFF",
+          "zh": "粒度差异（取细粒度）",
+          "cause": "同一内容被一家读成词、另一家读成整行（子串关系），非读数分歧；按用户 2026-12-07 裁决取细粒度那条",
+          "disposition": "accept(provisional)",
+          "terminal": false
+        },
+        {
+          "code": "C016_STRUCT_CORROBORATION",
+          "zh": "结构证据独立佐证",
+          "cause": "该值仅 L1 读到（SINGLE），但同页 L3 结构证据（技术要求/表格/标题栏）读到同值，属跨引擎独立佐证",
+          "disposition": "accept(provisional)",
+          "terminal": false
+        },
+        {
+          "code": "C017_NUM_TRUNCATED",
+          "zh": "数值截断",
+          "cause": "同一处读数里长数字被截短（`340`→`3`/`4`），或位数不足",
+          "disposition": "accept 位数完整那条",
+          "terminal": true
+        },
+        {
+          "code": "C018_CONTAINER_READ",
+          "zh": "容器内读数",
+          "cause": "读数的数值由几何容器（▽三角/形位框）内的位置给出，不是靠文本猜测",
+          "disposition": "可 accept（仅当 conf≥闸门且几何合法）",
+          "terminal": true
+        },
+        {
+          "code": "C019_GRAMMAR_ILLEGAL",
+          "zh": "标注形态非法",
+          "cause": "候选不满足标注语法的合法性判据（无名义值 / tol 与尾巴矛盾 / 分数分子≥分母 / 处数>50），说明被容器编号或相邻字符污染",
+          "disposition": "不得升格；作为冲突时优先淘汰的对象",
+          "terminal": false
+        },
+        {
+          "code": "C020_GRAMMAR_FILTER",
+          "zh": "按语法合法性裁决",
+          "cause": "多值冲突里只有一条候选形态合法（其余为污染），据此采信合法方",
+          "disposition": "accept（记淘汰理由）",
+          "terminal": true
+        },
+        {
+          "code": "C021_FOCUS_SYMBOL_REFILL",
+          "zh": "聚焦符号补读（双视觉票互证）",
+          "cause": "交付 token 疑似丢形状符号（竖排 / 同处有符号读数 / vote 有符号），按 bbox 紧凑裁剪重读；hunyuan_l2 与 qwen_l2b 读到同一符号且名义数值一致，才补符号",
+          "disposition": "可 accept（留 superseded_token 与两路原始读数；只补符号不改数值）",
+          "terminal": true
+        },
+        {
+          "code": "C022_FOCUS_SYMBOL_SINGLE",
+          "zh": "聚焦符号补读单票命中",
+          "cause": "聚焦重读只有一个视觉通道读到符号，或两个通道符号不一致 / 名义数值不一致",
+          "disposition": "不得自动改 token；转人工复核",
+          "terminal": false
+        },
+        {
+          "code": "C023_OCR_NOISE_FRAGMENT",
+          "zh": "OCR 碎片（形态不可信，占人工队列）",
+          "cause": "单源读到、但形态不成立（形位框/粗糙度符号被拆散：`⊕ O A`、`+`、`'c'`、空串、`Λ`）；零丢弃原则下不进阴影区，仍占人工队列",
+          "disposition": "记录并占人工队列；人工快筛后可剔除，不得自动并入相邻尺寸",
+          "terminal": false
+        }
+      ]
+    },
+    "D": {
+      "name": "协议级（回执/校验）",
+      "scope": "JSONL 投递与回执环节",
+      "codes": [
+        {
+          "code": "D001_SCHEMA_INVALID",
+          "zh": "不合本仓 schema",
+          "cause": "additionalProperties:false 被违反或必填缺失",
+          "disposition": "本地拦截，不投递",
+          "terminal": true
+        },
+        {
+          "code": "D002_ENVELOPE_MISSING",
+          "zh": "信封字段缺失",
+          "cause": "缺 run_id / page_hash / schema_version",
+          "disposition": "本地拦截",
+          "terminal": true
+        },
+        {
+          "code": "D003_PAGE_HASH_MISMATCH",
+          "zh": "页哈希与声明不符",
+          "cause": "重算 page_hash ≠ 声明值",
+          "disposition": "本地拦截（防错配重投）",
+          "terminal": true
+        },
+        {
+          "code": "D004_BATCH_AGG_FAIL",
+          "zh": "批次聚合校验失败",
+          "cause": "KB 侧批级校验器拒收（八段全量未凑齐/跨页引用断）",
+          "disposition": "batch_rejected，按 item_id 归因",
+          "terminal": false
+        },
+        {
+          "code": "D005_RECEIPT_TIMEOUT",
+          "zh": "回执超时",
+          "cause": "投递后 72h 无回执",
+          "disposition": "标记 stale，人工确认后重投",
+          "terminal": false
+        }
+      ]
+    }
+  },
+  "cross_reference": {
+    "guards_discipline_codes": {
+      "note": "以下是**守卫纪律码**（拦自己人不犯错），与上面的**对象原因码**是两套东西，不要混用字段",
+      "codes": [
+        "G1_FAIL_CLOSED",
+        "G2_SINGLE_DROPPED",
+        "G3_NO_POSITION_ANCHOR",
+        "G4_METRIC_MISSING",
+        "G4_METRIC_TYPE",
+        "G4_SINGLE_METRIC_100",
+        "G5_PUBLIC_ROOT_MODIFIED",
+        "G6_WEIGHTS_IN_DELIVERABLE",
+        "G7_MODEL_IN_MAIN",
+        "G8_ORPHAN_SERVER",
+        "G8_VRAM_NOT_RELEASED"
+      ],
+      "existing_in_code": "src/guards.py: DisciplineViolation(code, msg)"
+    }
+  }
+}

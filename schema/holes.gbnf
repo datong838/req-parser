@@ -1,0 +1,28 @@
+# ParsedRequirement 受控解码文法 v2（holes 数组版）
+#
+# 【状态：2026-11-26 起用于对照实验 C 组】
+#
+# 为什么需要这一版：
+#   实验 B（只靠 prompt 要求 JSON）时，模型输出了
+#     {"φ62": ["φ62","φ62","φ62"], "φ48 H10": [...]}
+#   —— 字段名自作主张、值重复 3 次。prompt 管不住，只能靠文法在采样前禁止。
+#
+# 本文法只允许一种形状：
+#   {"holes": [{"dia": <数>, "code": "<代号>" | null}, ...]}
+# 别的键、别的嵌套、重复键、解释文字、代码块，在 token 层面就生成不出来。
+
+root ::= "{" ws kv-holes ws "}"
+
+kv-holes ::= "\"holes\"" ws ":" ws "[" ws holes ws "]"
+holes ::= "" | hole (ws "," ws hole)*
+
+hole ::= "{" ws kv-dia ws "," ws kv-code ws "}"
+kv-dia ::= "\"dia\"" ws ":" ws num
+kv-code ::= "\"code\"" ws ":" ws (code-str | "null")
+
+code-str ::= "\"" letter letter? digit digit? "\""
+letter ::= [A-Za-z]
+digit ::= [0-9]
+
+num ::= ( "0" | [1-9] [0-9]* ) ( "." [0-9]+ )?
+ws ::= [ \t\n\r]*

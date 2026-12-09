@@ -1,0 +1,12 @@
+# req-parser · .gitignore 式清理约定（无需 git 也可用）
+
+# 可删（自动重建/重下）
+tests/artifacts/
+models/*.bin
+models/*.onnx
+models/*.safetensors
+__pycache__/
+*.pyc
+
+# 不可删（交付+回归资产）
+# src/ config/ docs/ tests/unit/ tests/integration/ tests/evidence/ scripts/*.py

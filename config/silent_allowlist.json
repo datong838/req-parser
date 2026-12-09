@@ -1,0 +1,162 @@
+{
+  "schema": "SilentAllowlist/2",
+  "note": "只收『吞掉之后不影响结论对错』的地方。每条必须写 reason；没写 reason 的条目脚本会忽略（防止白名单变垃圾桶）。有风险的（如坐标归零、代理解码失败）一律不收，留着红当债务。v2 起按指纹匹配：(file, func, snippet)，不再按行号——行号会在任何一次插入代码后漂移，反向还可能遮蔽新问题（2026-11-26 实测）。",
+  "allow": [
+    {
+      "file": "src/constants.py",
+      "func": "rel_pair_tol",
+      "snippet": "except (TypeError, ValueError): pass",
+      "reason": "rel_pair_tol 收到非法 text_height（None/非数字）时回落到显式传入的 fallback，调用方已给定默认值"
+    },
+    {
+      "file": "src/constants.py",
+      "func": "rel_shape_tol",
+      "snippet": "except (TypeError, ValueError): pass",
+      "reason": "rel_shape_tol 同上：非法输入回落 fallback，不产生错误判据"
+    },
+    {
+      "file": "src/constants.py",
+      "func": "rel_link_tol",
+      "snippet": "except (TypeError, ValueError): pass",
+      "reason": "rel_link_tol 同上：非法输入回落 fallback，不产生错误判据"
+    },
+    {
+      "file": "src/svg_render.py",
+      "func": "_layer_props",
+      "snippet": "except Exception: pass",
+      "reason": "单个图元取包围盒失败 → 跳过该图元，只影响配图完整性，不参与任何判定"
+    },
+    {
+      "file": "src/svg_render.py",
+      "func": "_layer_props",
+      "snippet": "except Exception: pass",
+      "reason": "单个图元的图层属性（颜色/线宽）读取失败 → 该图元用默认样式绘制，只影响配图观感，不参与任何判定"
+    },
+    {
+      "file": "src/svg_render.py",
+      "func": "walk",
+      "snippet": "except Exception: pass",
+      "reason": "文字宽度估算失败 → 用默认宽度，只影响排版"
+    },
+    {
+      "file": "scripts/dwg2dxf.py",
+      "func": "convert_one",
+      "snippet": "except OSError: pass",
+      "reason": "删除旧的输出文件失败：下次会覆盖，不影响转换结果"
+    },
+    {
+      "file": "scripts/dwg2dxf.py",
+      "func": "convert_one",
+      "snippet": "except OSError: pass",
+      "reason": "删除临时 scr 失败：文件在系统 temp 目录，由系统清理"
+    },
+    {
+      "file": "src/gpu_lease.py",
+      "func": "wait_ready",
+      "snippet": "except Exception: pass",
+      "reason": "终止子进程失败：进程可能已退出，随后由 watchdog 外部巡检兜底（原条目写的是 L46，实际在 L47，指纹化前一直没生效）"
+    },
+    {
+      "file": "src/frames.py",
+      "func": "_bbox_center",
+      "snippet": "except Exception: pass",
+      "reason": "实体算不出包围盒 → 返回 (0,0) 作为锚点兜底；_anchor 只有在 CIRCLE/LINE/DIMENSION/TEXT 分支全失败时才走到这里，且差分对零锚单独成组，不会与真实原点混淆"
+    },
+    {
+      "file": "src/frames.py",
+      "func": "_anchor",
+      "snippet": "except Exception: pass",
+      "reason": "同 _bbox_center：取定位点失败 → 退回包围盒中心；两者都失败才落 (0,0)，该实体在差分里必落 missing/extra"
+    },
+    {
+      "file": "src/frames.py",
+      "func": "_geom",
+      "snippet": "except Exception: pass",
+      "reason": "HATCH pattern 读取失败 → 角度记 None、线段数记 0（字段存在但为空），不是漏字段；剖面线方向真值由 T03-1/T05-2 与 SYMBOL 43 条测试守"
+    },
+    {
+      "file": "src/frames.py",
+      "func": "_geom",
+      "snippet": "except Exception: pass",
+      "reason": "DIMENSION 测量值读取失败 → meas=None；标注文字仍参与比较，且 DIM_TEXT 50 条测试覆盖文本路径"
+    },
+    {
+      "file": "src/frames.py",
+      "func": "_geom",
+      "snippet": "except Exception: pass",
+      "reason": "_geom 外层兜底：任何未预期异常 → 返回空 dict（g 里各字段缺失）。风险已知：曾因漏 import 被吞成「字段不存在」（2026-11-26 实测），由 DXF_DIFF 51 条（含尺寸文字差异）守"
+    },
+    {
+      "file": "src/guards.py",
+      "func": "find_orphan_servers",
+      "snippet": "except Exception: # noqa: BLE001 —— 失败已记在 _LAST_ORPHAN_SCAN_OK pass",
+      "reason": "tasklist 失败 → 返回空 list，但失败状态记在 _LAST_ORPHAN_SCAN_OK；assert_no_orphan_servers 会因该标志 fail-closed（查不到 ≠ 没有）"
+    },
+    {
+      "file": "src/guards.py",
+      "func": "kill_orphan_servers",
+      "snippet": "except Exception: pass",
+      "reason": "taskkill 单个 PID 失败：进程可能已退出；返回值是「成功清理条数」，失败不计入，且下一次巡检会再次发现"
+    },
+    {
+      "file": "src/guards.py",
+      "func": "require_frames",
+      "snippet": "except Exception: # noqa: BLE001 pass",
+      "reason": "报错信息收集（图层/INSERT 名）失败 → 诊断文案变简；fail-closed 的判定本身不依赖这里"
+    },
+    {
+      "file": "src/manifest.py",
+      "func": "_rel",
+      "snippet": "except ValueError: pass",
+      "reason": "跨盘符无法算相对路径 → 退回绝对路径（清单仍可用，只是不可移植）"
+    },
+    {
+      "file": "src/proxy_content.py",
+      "func": "_skip",
+      "snippet": "except Exception: pass",
+      "reason": "单个 TEXT 字高取不到 → 不参与 hmax 统计（该字段只用于筛选候选，不作为结论）"
+    },
+    {
+      "file": "src/settings.py",
+      "func": "_load",
+      "snippet": "except Exception: pass",
+      "reason": "config/paths.json 读取失败 → 用内置默认值继续；首次运行会自动重建该文件"
+    },
+    {
+      "file": "src/title_block.py",
+      "func": "read_attrib_records",
+      "snippet": "except Exception: pass",
+      "reason": "块属性读取失败 → 该块无属性（返回空 dict）；下游把缺项记为 unknown，不猜"
+    },
+    {
+      "file": "src/feature_extract.py",
+      "func": "_union_box",
+      "snippet": "except Exception: # noqa: BLE001 pass",
+      "reason": "单实体 bbox 失败 → 跳过该实体；本函数只用于「切不出视图时的退化包围盒」，且退化值会被 COV_DELIVER 的 bbox 检查拦住"
+    },
+    {
+      "file": "scripts/build_review_pack.py",
+      "func": "main",
+      "snippet": "except Exception: # noqa: BLE001 pass",
+      "reason": "裁剪图 SVG 写失败 → 跳过配图，但该行仍输出（显示「无裁剪图」）。不影响清单条数，只影响配图完整性"
+    },
+    {
+      "file": "scripts/circuit_breaker.py",
+      "func": "read_timesheet",
+      "snippet": "except (TypeError, ValueError): pass",
+      "reason": "工时表某格非数字 → 该格按 0 计；整表缺失会走「未记录」分支告警，不会当成 0"
+    },
+    {
+      "file": "scripts/pdf_dxf_agree.py",
+      "func": "dxf_numbers",
+      "snippet": "except Exception: # noqa: BLE001 —— 取不到就少一条，不当 0 pass",
+      "reason": "单条 DIMENSION 的 measurement 读取失败 → 少一票（对照分母少一条）；对照函数对分母如实报 n_dxf，不会把缺的当 0"
+    },
+    {
+      "file": "src/feature_extract.py",
+      "func": "_ent_bbox",
+      "snippet": "except Exception: # noqa: BLE001 —— 算不出就说算不出，由调用方兜底 pass",
+      "reason": "实体包围盒计算失败 → 返回 None，调用方（anchor.bbox）退回文本估算；HAR 判据会核对最终 bbox 与证据实体的 IoU，配不上会红"
+    }
+  ]
+}

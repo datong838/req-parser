@@ -1,0 +1,18 @@
+{
+ "schema": "R16Baseline/1",
+ "date": "2026-11-26T17:35:00+08:00",
+ "purpose": "方案 §8.5 退役判据 R16：归档审计探针前后，VAL 指标变动必须 <0.001（本机无五指标，用三项代理：结构可用件数/整组可用/发现总数+分布）",
+ "ver": "1098/1098",
+ "val_structure_ok": "18/21",
+ "val_groups_ok": "9/9",
+ "val_files_ok": "18/18",
+ "findings_total": 4,
+ "by_check": {
+  "标注值 vs 实测值": 4
+ },
+ "by_level": {
+  "high": 4
+ },
+ "mainline_ratio": 0.7044,
+ "next": "归档 symbol_probe/thread_probe/tolerance_probe/section_probe/dxf_diff 后重测，三项代理须不变"
+}

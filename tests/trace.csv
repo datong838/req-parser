@@ -1,0 +1,24 @@
+﻿req_id,field,ver_case,val_case,val_status,note
+REQ-COV-R1,特征kind与计数,tests/unit/test_evidence.py;tests/unit/test_feature_extract.py,scripts/l4_triage.py,covered,VAL=分诊单（kind 39 条全 inferred 如实）；真值口径等 truth_pack 回填
+REQ-COV-R2,直径/宽度/深度数值,tests/unit/test_feature_extract.py;tests/unit/test_dim_text.py,scripts/run_validate.py;scripts/scan_agree.py,covered,VAL=数值对照（组5 双源7/组8 双源2）+ score_truth_pack override 检出 4/4
+REQ-COV-R3,公差（tol/fit）,tests/unit/test_tol_compare.py,scripts/score_truth_pack.py,waiting,VAL 等待 truth_pack 回填（18 条带公差行）；TERR=0 已在 21 组等价对上实测
+REQ-COV-R4,几何公差框格与基准,tests/unit/test_manifest.py;tests/unit/test_cov_deliver.py,—,not_applicable,留出集 40 件无几何公差标注（实测 0 TOLERANCE 实体——组8需求版 10 条除外，该件英文图未进切分）
+REQ-COV-R5,表面结构Ra,tests/unit/test_cov_deliver.py;tests/unit/test_perturbation.py,—,not_applicable,留出集 40 件无 Ra 标注（开发集 T04 有，VER 已覆盖）
+REQ-COV-R6,材料牌号,tests/unit/test_evidence.py,scripts/run_validate.py,covered,VAL=材料互证 5 组（ACCEPT 1/SINGLE 7/CONFLICT 1）
+REQ-COV-R7,材料互证(顶层),tests/unit/test_cov_deliver.py,scripts/run_validate.py,covered,VAL=组4 冲突如实报（T5 vs 无态）
+REQ-COV-R8,热处理,tests/unit/test_feature_extract.py;tests/unit/test_cov_deliver.py,scripts/make_v2_sample.py,covered,VAL=开发集 3/3（make_v2_sample 契约 heat_treatment）+ 留出集实测 6 条（g02/g03/g08/g09/g10 共 6 条，本批 23:20 复核）
+REQ-COV-R9,技术要求条款,tests/unit/test_cov_deliver.py,scripts/make_v2_sample.py,covered,VAL=开发集 37/37 带出处与坐标（make_v2_sample）+ 留出集实测（g03 8 条等，排样图去重 24→8）
+REQ-COV-R10,anchor.bbox与view_id,tests/unit/test_cov_deliver.py,scripts/run_validate.py,covered,VAL=结构可用 18/21（R11 退化 bbox 检查在 VAL 每次跑）
+REQ-COV-R11,多源冲突项,tests/unit/test_cov_deliver.py,scripts/run_validate.py,covered,VAL=组4 材料冲突进契约 material.status=conflict
+REQ-COV-R12,视图role与bbox,tests/unit/test_cov_deliver.py,scripts/run_validate.py,covered,VAL=27 真视图（修复后）/几何壳 2 件如实拒绝
+REQ-FEAT-DIA,特征直径数值双源,tests/unit/test_feature_extract.py,scripts/run_validate.py,covered,VAL=39/39 双源确认（measurement+文本）
+REQ-FEAT-KIND,特征类型第二通道,tests/unit/test_evidence.py;tests/unit/test_dim_text.py,scripts/l4_triage.py,waiting,VAL=78 条 L4 工单（kind 39 全缺第二通道，D-010 等知识库）
+REQ-FEAT-TOL,公差第二通道,tests/unit/test_tol_compare.py,scripts/l4_triage.py,waiting,VAL=tol 39 全单源 inferred（D-010 同上）
+REQ-SPEC-MATERIAL,材料互证票型,tests/unit/test_evidence.py,scripts/spec_agree.py,covered,VAL=5 组实测（两源一致/单源/冲突三分）
+REQ-SPEC-GENTOL,一般公差表对照,tests/unit/test_evidence.py,scripts/spec_agree.py,covered,VAL=共同公差值对照（组2 5/13）
+REQ-SCAN-ROUTE,扫描件 OCR→token,tests/unit/test_scan_route.py,scripts/scan_route.py,covered,VAL=组5 25 条带公差尺寸、166 token
+REQ-SCAN-AGREE,OCR↔DXF 数值对照,tests/unit/test_scan_agree.py,scripts/scan_agree.py,covered,VAL=组5 7 双源一致+组8 2；版本差异 22/27 报客户
+REQ-CONTRACT-PARTS,契约零件维度,tests/unit/test_contract_parts.py,scripts/smoke_cli.py,covered,VAL=契约通道 3/3（出结果或明确拒绝）
+REQ-CONTRACT-V2,契约 v2 字段级证据,tests/unit/test_contract_v2.py,scripts/smoke_cli.py,covered,VAL=39 特征/12 行覆盖度/L4 工单 78 字段落盘
+REQ-DECODE-LOCK,finish_reason 门禁,tests/unit/test_decode_lock.py,scripts/release_gate.py,covered,VAL=TERR=0（21 组）/HAR=0（0/100）
+REQ-DETERMINISM,契约确定性,tests/unit/test_manifest.py,scripts/check_determinism.py,covered,VAL=3 次字节一致（G9）

@@ -1,0 +1,68 @@
+{
+  "lock": true,
+  "schema": "DecodeLock/1",
+  "note": "解码参数**唯一出处**。lock=true 时：缺项、类型错、或 lock 被改成 false 都会在启动/请求前抛错（方案 §7.5 第一层：推理配置必须进版本控制，改它必须走 PR）。任何『少传一个参数就吃后端默认值』的情况，都由这里堵死。",
+  "global": {
+    "temperature": 0.0,
+    "top_k": 1,
+    "top_p": 1.0,
+    "repeat_penalty": 1.0,
+    "presence_penalty": 0.0,
+    "seed": 20261126,
+    "ctx": 10240,
+    "max_tokens": 2048,
+    "require_finish_reason": [
+      "stop"
+    ],
+    "_source": {
+      "temperature": "gb/greedy：temp=0 等价取 logits 最大者，保证可复现",
+      "top_k": "同 temperature",
+      "repeat_penalty": "gb/assumed：强格式图纸里 ⌀20⌀20⌀20 属合法重复，惩罚必须=1.0",
+      "presence_penalty": "gb/assumed：同上，必须=0（方案 §7.5 明确）",
+      "seed": "project：temp=0 下不左右结果，但入档以便复现",
+      "ctx": "measured：10240 实测峰值 3.6GB；4096 会把输出挤到 13 字符（图像 token 先吃掉 ctx）",
+      "max_tokens": "measured：全局 2048 不变。2026-12-02 实测 cov_13201_p2 整页 table 任务在 2048 与 4096 都 top-to-length 且末尾测试表重复；根治为 L3 按版面分区+单任务调用(engines.tasks.table=2048)，不是全局抬高。分区后逐区 finish=stop。同页 L2 spotting 2048 也被砍（3309 token 才能收尾），按任务登记 hunyuan_l2.tasks.spot=4096，全局仍 2048。"
+    }
+  },
+  "engines": {
+    "hunyuan_l2": {
+      "tasks": {
+        "ocr": {"max_tokens": 2048},
+        "spot": {"max_tokens": 4096}
+      }
+    },
+    "qwen_l2b": {
+      "_degenerate_note": "2026-12-02 批次2 实测：密集图页整图对照会退化复读（`no凹陷等不良` 反复 8087 字符）；抬到 4096 只是把复读拉长到 56.6s，仍 finish=length。故**不设 escalate_to**，改由 vlm_parse.repetition_ratio 判退化 → 弃权。"
+    },
+    "teleocr_l3": {
+      "repeat_penalty": 1.1,
+      "presence_penalty": 0.3,
+      "_degenerate_note": "2026-12-02 批次2 实测：图形区（main）table/text 两种 prompt 均退化（`<fcel>6<nl>` / `209.5+0.3` 反复）；2048→4096 仅延长复读。故 ①main 区不发 L3 ②按 repetition_ratio 判弃权。",
+      "escalate_to": 4096,
+      "_escalate_note": "只对**非退化**的 length 生效（gpu_lease.run_batch 的 escalate_guard）：真内容被截断才值得重发；复读退化重发只是把垃圾拉长。批次2 实测 44 区里 2 区属后者。",
+      "tasks": {
+        "table": {"max_tokens": 2048},
+        "text": {"max_tokens": 2048},
+        "layout": {"max_tokens": 512}
+      },
+      "deviation": {
+        "from": "global",
+        "reason": "temp=0 + repeat_penalty=1.0 时该模型陷入 <lcel> 空标签死循环（实测 8190 字符 / finish=length）",
+        "evidence": "2026-11-25 实测：1.0→8190字符死循环；1.10→T01 仍 4091 字符；+presence_penalty=0.3→1011字符/stop",
+        "risk": "方案 §7.5 警告：提高 presence/repeat 惩罚会把 ⌀20⌀20⌀20 这类**合法均布标注**改错。本偏离未经留出集 TERR 验证，属已知风险",
+        "exit_condition": "上 GBNF/受控解码后，把两项回归 0 / 1.0 并重跑留出集；未回归前不得用于交付结论",
+        "status": "UNRESOLVED"
+      }
+    }
+  },
+  "model_shape": {
+    "_note": "plan_ctx 的显存反算参数。weights/kv 由实测反推（ctx=10240 峰值 3.6GB，Q8_0 权重约 1.0GB），不是猜的；换模型必须重新标定。 2026-12-02：现有 weight_gb=1.0/kv=266240 是按 L3 TeleOCR Q8_0(768M) 反推；L2-b Qwen2.5-VL Q4_K_M 权重 4.68GB，用本 shape 算 plan_ctx 会低估。两个模型必须分别标定（qwen_l2b 的 shape 待实测后补 engines 级 shape 覆盖）。",
+    "weight_gb": 1.0,
+    "kv_bytes_per_token": 266240,
+    "lease_gb": 16.0,
+    "lease_ratio": 0.85,
+    "_source": "measured",
+    "tokens_per_mp": 300,
+    "_tokens_per_mp_note": "实测校准（2026-11-26）：A4竖向300dpi=17.4MP，llama-server 报 prompt_tokens=4118 → 约 237 token/MP（模型内部会把大图 resize，不是按原始像素折算）。v1 取 1400 是拿'无 resize'的假设硬算，导致 300dpi 正常图被误拦（估算 24365 vs 实际 4118）。取 300 留约 25% 余量：17.4MP→5220，配 max_out 2048 仍 < ctx 10240。"
+  }
+}

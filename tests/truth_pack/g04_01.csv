@@ -1,0 +1,28 @@
+﻿# 组 g04 ｜ 01.dxf ｜ 26 条 ｜ 坐标为 WCS mm，可对照 CAD 查看
+handle,meas,raw_text,plain,tol_str,parsed,x,y,cad_is_diameter,truth_tol,truth_kind,text_overridden,note
+1315,828.8001,<>,828.8001,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",973.1,1806.7,True,,,,
+1323,11.9996,9-<>,9-11.9996,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",570.2,1667.6,True,,,,
+1330,5.0,9-<>,9-5,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",517.1,1700.1,True,,,,
+133F,10.3801,12-<>,12-10.3801,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",1320.0,1675.6,False,,,,
+134E,2.5292,12-<>,12-2.5292,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",1237.1,1710.1,True,,,,
+135D,23.9545,,23.9545,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",883.8,1676.9,False,,,,
+136C,4.9992,,4.9992,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",805.9,1688.2,True,,,,
+137B,10.1764,,10.1764,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",1104.5,1671.8,False,,,,
+138A,4.1769,,4.1769,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",1046.3,1704.8,True,,,,
+1399,5.2,,5.2,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",991.5,1708.6,False,,,,
+13B4,30.0,8-<>+0.5\P{\C1;(CNC\fSimSun|b0|i0|c134|p2;尺寸）},8-30+0.5(CNC尺寸）,+0.5,"{'kind': 'asymmetric', 'up': '0.5', 'low': None, 'code': None}",1208.2,1484.3,True,,,,
+13D2,63.8,<>\P{\C1;(CNC\fSimSun|b0|i0|c134|p2;尺寸\Ftxt|c134;)},63.8(CNC尺寸),,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",1431.7,1269.1,True,,,,
+13FF,9.1724,5-<>±0.15,5-9.1724±0.15,±0.15,"{'kind': 'symmetric', 'up': '0.15', 'low': '-0.15', 'code': None}",1226.2,1378.9,False,,,,
+140E,8.001,5-8.2±0.15,5-8.2±0.15,±0.15,"{'kind': 'symmetric', 'up': '0.15', 'low': '-0.15', 'code': None}",1129.8,1345.9,False,,,yes,"程序已发现（review_pack 第3条）：标注与测量差>0.5%——请核""真问题/误报"""
+141D,7.9717,2-<>±0.1,2-7.9717±0.1,±0.1,"{'kind': 'symmetric', 'up': '0.1', 'low': '-0.1', 'code': None}",669.1,1390.2,False,,,,
+142C,5.8542,2-6±0.1,2-6±0.1,±0.1,"{'kind': 'symmetric', 'up': '0.1', 'low': '-0.1', 'code': None}",592.3,1361.3,False,,,yes,"程序已发现（review_pack 第1条）：标注与测量差>0.5%——请核""真问题/误报"""
+143B,6.1724,<>±0.1,6.1724±0.1,±0.1,"{'kind': 'symmetric', 'up': '0.1', 'low': '-0.1', 'code': None}",970.0,1385.1,False,,,,
+144A,5.8542,6±0.1,6±0.1,±0.1,"{'kind': 'symmetric', 'up': '0.1', 'low': '-0.1', 'code': None}",912.7,1345.9,True,,,yes,"程序已发现（review_pack 第2条）：标注与测量差>0.5%——请核""真问题/误报"""
+1459,25.9704,<>,25.9704,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",1420.5,1371.5,True,,,,
+1477,18.9345,9-<>,9-18.9345,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",1403.0,1723.2,False,,,,
+1495,13.7134,,13.7134,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",1425.5,1575.4,True,,,,
+14A4,2.5712,,2.5712,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",1459.9,1414.4,True,,,,
+298F,3.1795,<>\P{\C1;(CNC\fSimSun|b0|i0|c134|p2;尺寸\Ftxt|c134;)},3.1795(CNC尺寸),,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",1489.9,1525.7,True,,,,
+299E,1.9796,<>\P{\C1;CNC\fSimSun|b0|i0|c134|p2;尺寸},1.9796CNC尺寸,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",1482.8,1480.4,True,,,,
+573C,35.0,10-<>-0.5\P{\C1;(CNC\fSimSun|b0|i0|c134|p2;尺寸\Ftxt|c134;)},10-35-0.5(CNC尺寸),,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",1200.8,1532.1,True,,,,
+5792,12.5,<>\P{\C1;(CNC\fSimSun|b0|i0|c134|p2;尺寸\Ftxt|c134;)},12.5(CNC尺寸),,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",1431.7,1315.6,True,,,,

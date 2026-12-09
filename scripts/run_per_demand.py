@@ -1,0 +1,203 @@
+# -*- coding: utf-8 -*-
+"""run_per_demand.py — 按「需求」逐个执行五通道·七层链路，产物落各需求目录的解析子目录。
+
+治理口径（2026-12-07 用户指令）
+--------------------------------
+- 治理单元 = 每个需求（客户目录），不是全量一个 out 根。
+- 每个需求目录下新增 `解析/` 子目录，只增不改原始图纸。
+- 用最新逻辑：PDF 走 chain.py（M1b→L0→读数→互证→L4→契约，按 route 分派）；
+  DWG 走 L0 矢量直读（dwg2dxf→dxf_channel.read）；STEP/NL 通道未建，只登记不伪造。
+
+目录结构
+--------
+  <需求目录>/解析/
+    需求汇总.json
+    <图号 stem>/contract.json + summary.json + pages/ + l3/     # PDF（多页 merge 成一件一份）
+    <dwg stem>/dwg_l0.json                                       # DWG L0 直读
+
+用法
+----
+  python scripts/run_per_demand.py --dry-run
+  python scripts/run_per_demand.py --only "5 H67A"
+  python scripts/run_per_demand.py                    # 全部 9 个需求
+"""
+import argparse
+import datetime
+import json
+import os
+import subprocess
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DEMAND_ROOT = "D:/work/projects/工程实例/测试例子批次2/需求客户图纸"
+CHAIN = os.path.join(ROOT, "scripts", "chain.py")
+DXF_ROOT = os.path.join(ROOT, "tests", "validate", "dxf")
+OUTDIR_NAME = "解析"
+
+# 需求目录名 -> 校验集组号（dwg2dxf.py 已按此约定转换，convert_report 可核）
+GROUP_OF = {
+    "10 L97": "10", "2 M50": "02", "3 G68": "03", "4 Blanc": "04",
+    "5 H67A": "05", "6 H66A二排": "06", "7 H66A三排": "07",
+    "8 557": "08", "9 761外管": "09",
+}
+
+
+def py():
+    return sys.executable
+
+
+def log(msg):
+    print("[%s] %s" % (datetime.datetime.now().strftime("%H:%M:%S"), msg), flush=True)
+
+
+def page_count(pdf):
+    try:
+        import pymupdf
+        with pymupdf.open(pdf) as d:
+            return len(d)
+    except Exception:
+        return None
+
+
+def dwg_dxf_path(demand, stem):
+    """优先用已转换的 demand DXF；按组号定位。返回 (dxf_path, 来源说明)。"""
+    g = GROUP_OF.get(demand)
+    if g:
+        p = os.path.join(DXF_ROOT, "g%s" % g, "demand", "01.dxf")
+        if os.path.exists(p):
+            return p, "tests/validate/dxf/g%s/demand/01.dxf（dwg2dxf 已转换）" % g
+    return None, "无现成 DXF，需 dwg2dxf 现场转换"
+
+
+def run_pdf(pdf, out_dir):
+    n = page_count(pdf)
+    cmd = [py(), CHAIN, pdf, "--out", out_dir]
+    if n and n > 1:
+        cmd.append("--all-pages")
+    else:
+        cmd += ["--page", "1"]
+    log("    PDF %d页 -> %s" % (n or 0, os.path.basename(pdf)))
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    tail = [l for l in (r.stdout or "").splitlines() if l.strip()][-3:]
+    ok = r.returncode == 0 and os.path.exists(os.path.join(out_dir, "contract.json"))
+    return {
+        "file": os.path.basename(pdf), "type": "pdf", "pages": n,
+        "outdir": os.path.relpath(out_dir, DEMAND_ROOT).replace("\\", "/"),
+        "status": "done" if ok else "failed", "returncode": r.returncode,
+        "tail": tail, "stderr_tail": (r.stderr or "").splitlines()[-2:],
+    }
+
+
+def run_dwg(demand, dwg, out_dir):
+    stem = os.path.splitext(os.path.basename(dwg))[0]
+    dxf, src = dwg_dxf_path(demand, stem)
+    sys.path.insert(0, os.path.join(ROOT, "src"))
+    if not dxf:
+        return {"file": os.path.basename(dwg), "type": "dwg", "status": "needs_convert",
+                "note": src, "outdir": os.path.relpath(out_dir, DEMAND_ROOT).replace("\\", "/")}
+    import dxf_channel as DC
+    r = DC.read(dxf)
+    toks = r.get("tokens", [])
+    dims = DC.split_dims(toks)
+    outlined = len(toks) == 0
+    rec = {
+        "file": os.path.basename(dwg), "type": "dwg", "status": "l0_direct_ok" if not outlined else "text_outlined",
+        "source_dxf": src, "n_entities": r.get("n_entities"), "n_tokens": len(toks),
+        "n_dim_like": len(dims), "n_layers": len(r.get("layers") or {}),
+        "errors": r.get("errors"), "stats": r.get("stats"),
+        # 文案必须说真话：run_dwg 只做 dxf_channel.read()，并没有实现渲染 OCR。
+        # A28 的"转渲染 OCR"是 **PDF 侧** L0_RENDER_ONLY 的职责；同一需求里
+        # 同图号的 PDF 会走完整链路覆盖这张 DWG。旧文案"A28 渲染 OCR"误导成
+        # "这里会自动补读"，实测目录只有 dwg_l0.json、无任何 OCR 产物。
+        "fallback": "无" if not outlined else (
+            "L0 矢量无文本（文字已转曲线）；本通道不渲染 OCR，"
+            "由同图号 PDF 走完整链路覆盖（A28 是 PDF 侧 L0_RENDER_ONLY 的职责）"),
+        "outdir": os.path.relpath(out_dir, DEMAND_ROOT).replace("\\", "/"),
+        "sample_tokens": [t.get("text") for t in toks[:15]],
+    }
+    os.makedirs(out_dir, exist_ok=True)
+    payload = dict(rec)
+    payload["generated_at"] = datetime.datetime.now().isoformat(timespec="seconds")
+    payload["tokens"] = toks
+    with open(os.path.join(out_dir, "dwg_l0.json"), "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=1)
+    return rec
+
+
+def process_demand(demand_path, dry=False):
+    demand = os.path.basename(demand_path.rstrip("/\\"))
+    parse_dir = os.path.join(demand_path, OUTDIR_NAME)
+    log("需求 [%s] -> %s" % (demand, parse_dir if dry else os.path.relpath(parse_dir, DEMAND_ROOT)))
+    files = sorted(os.listdir(demand_path))
+    pdfs = [f for f in files if f.lower().endswith(".pdf")]
+    dwgs = [f for f in files if f.lower().endswith(".dwg")]
+    stps = [f for f in files if f.lower().endswith((".stp", ".step"))]
+    if dry:
+        for f in pdfs:
+            print("    [DRY] PDF -> %s/%s/" % (OUTDIR_NAME, os.path.splitext(f)[0]))
+        for f in dwgs:
+            print("    [DRY] DWG -> %s/%s/dwg_l0.json" % (OUTDIR_NAME, os.path.splitext(f)[0]))
+        for f in stps:
+            print("    [DRY] STP -> 登记未建通道（不解析）")
+        return {"demand": demand, "pdf": len(pdfs), "dwg": len(dwgs), "stp": len(stps), "dry": True}
+
+    os.makedirs(parse_dir, exist_ok=True)
+    records = []
+    for f in pdfs:
+        stem = os.path.splitext(f)[0]
+        rec = run_pdf(os.path.join(demand_path, f), os.path.join(parse_dir, stem))
+        records.append(rec)
+    for f in dwgs:
+        stem = os.path.splitext(f)[0]
+        rec = run_dwg(demand, os.path.join(demand_path, f), os.path.join(parse_dir, stem))
+        records.append(rec)
+    for f in stps:
+        records.append({"file": f, "type": "step", "status": "channel_not_built",
+                        "note": "STEP 通道未建（五通道之一，感知层当前无 STEP 解析能力）；只登记，不伪造结果"})
+    summary = {
+        "demand": demand,
+        "generated_at": datetime.datetime.now().isoformat(timespec="seconds"),
+        "chain": "chain.py（五通道·七层主链路：M1b→L0→读数→互证→L4→契约，按 route 分派）@ 2026-12-07 最新逻辑",
+        "outdir": OUTDIR_NAME,
+        "counts": {
+            "pdf": sum(1 for r in records if r["type"] == "pdf"),
+            "pdf_done": sum(1 for r in records if r["type"] == "pdf" and r["status"] == "done"),
+            "dwg_l0_ok": sum(1 for r in records if r["type"] == "dwg" and r["status"] == "l0_direct_ok"),
+            "dwg_outlined": sum(1 for r in records if r["type"] == "dwg" and r["status"] == "text_outlined"),
+            "step_not_built": sum(1 for r in records if r["type"] == "step"),
+        },
+        "records": records,
+    }
+    with open(os.path.join(parse_dir, "需求汇总.json"), "w", encoding="utf-8") as fh:
+        json.dump(summary, fh, ensure_ascii=False, indent=1)
+    log("  完成：PDF %d/%d, DWG 直读 %d 转曲线 %d, STEP 未建 %d" % (
+        summary["counts"]["pdf_done"], summary["counts"]["pdf"],
+        summary["counts"]["dwg_l0_ok"], summary["counts"]["dwg_outlined"],
+        summary["counts"]["step_not_built"]))
+    return summary
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", default=DEMAND_ROOT)
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--only", default=None, help="只跑指定需求目录名，如 '5 H67A'")
+    a = ap.parse_args()
+    dirs = sorted([d for d in os.listdir(a.root) if os.path.isdir(os.path.join(a.root, d))])
+    if a.only:
+        dirs = [d for d in dirs if d == a.only]
+        if not dirs:
+            print("未找到需求：%s" % a.only)
+            return 1
+    results = []
+    for d in dirs:
+        results.append(process_demand(os.path.join(a.root, d), dry=a.dry_run))
+    if not a.dry_run:
+        with open(os.path.join(a.root, "_全需求汇总.json"), "w", encoding="utf-8") as f:
+            json.dump({"generated_at": datetime.datetime.now().isoformat(timespec="seconds"),
+                       "demands": results}, f, ensure_ascii=False, indent=1)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

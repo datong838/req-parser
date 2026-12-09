@@ -1,0 +1,46 @@
+{
+  "files": {
+    "default": {
+      "pdf": "36111A00937-0101A.PDF",
+      "n_items": 177,
+      "auto": 20,
+      "accept": 48,
+      "single": 38,
+      "conflict": 0,
+      "symbol_suspect": 0,
+      "accept_zoom": 62,
+      "asym_tolerance": 2,
+      "low_conf": 0,
+      "unattended_rate": 0.774,
+      "review_count": 40
+    },
+    "36111A00937-0101A": {
+      "file": "36111A00937-0101A.PDF",
+      "n_items": 177,
+      "auto": 20,
+      "accept": 49,
+      "single": 38,
+      "conflict": 0,
+      "symbol_suspect": 0,
+      "accept_zoom": 61,
+      "asym_tolerance": 2,
+      "low_conf": 0,
+      "unattended_rate": 0.774,
+      "review_count": 40
+    },
+    "T01_矩形花键套-正确图纸": {
+      "file": "T01_矩形花键套-正确图纸.pdf",
+      "n_items": 65,
+      "auto": 0,
+      "accept": 5,
+      "single": 41,
+      "conflict": 2,
+      "symbol_suspect": 0,
+      "accept_zoom": 16,
+      "asym_tolerance": 0,
+      "low_conf": 0,
+      "unattended_rate": 0.3385,
+      "review_count": 43
+    }
+  }
+}

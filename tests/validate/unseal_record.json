@@ -1,0 +1,20 @@
+{
+  "schema": "UnsealRecord/1",
+  "unsealed_at": "2026-11-26T16:05:30",
+  "code_fingerprint": "31d1d57ae2e32a23",
+  "n_files": 58,
+  "scope": [
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+  ],
+  "promise": "封存集首次解封评分。结果如实记录，**不据此修改任何判据/阈值**，包括 anchor_gap、图框策略、检查项。若分数低，只能等新一批图纸再改。违反此承诺则该批失去留出集效力。",
+  "design_reference_already_used": [
+    "2"
+  ]
+}

@@ -1,0 +1,164 @@
+# -*- coding: utf-8 -*-
+"""标注语法层（annot_grammar）单元回归。
+
+样本全部取自 2026-12-08 批次2 实图（M50 p1/p2、L97 p2）的**图上原文**，
+不是构造的。每条样本后面注释"图上长什么样 / 链路原来错成什么"。
+"""
+import os
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "src"))
+
+import annot_grammar as G  # noqa: E402
+
+results = []
+
+
+def check(name, cond, detail=""):
+    results.append((name, bool(cond), detail))
+
+
+# ---------------------------------------------------------------- 1. 形态解析（11 种）
+
+CASES = [
+    # (原文, kind, nominal, shape, count, tol_mode, tol_val)
+    ("100", "lin", 100.0, None, None, None, None),
+    ("100±0.1", "sym", 100.0, None, None, "sym", 0.1),
+    ("[11]855 +0.6/-0", "asym", 855.0, None, None, "asym", (0.6, 0.0)),
+    ("570.9-0.3", "one", 570.9, None, None, "one", (None, 0.3)),
+    ("[1]Ø5.2±0.1", "dia_sym", 5.2, "dia", None, "sym", 0.1),
+    ("R5", "rad", 5.0, "rad", None, None, None),
+    ("[12]6-Ø7±0.1", "count_dia_sym", 7.0, "dia", 6, "sym", 0.1),
+    ("4-7.2±0.1", "count_sym", 7.2, None, 4, "sym", 0.1),
+    ("3/8-Ø5.8±0.2", "frac_dia_sym", 5.8, "dia", None, "sym", 0.2),
+    ("M6", "thr", 6.0, "thr", None, None, None),
+    ("⊕Ø0.4 A B C", "form", 0.4, None, None, None, None),
+    ("▽▱0.5", "form", 0.5, None, None, None, None),
+    ("A", "datum", None, None, None, None, None),
+    ("Ra3.2", "rough", 3.2, None, None, None, None),
+    ("6~15", "range", None, None, None, None, None),
+    ("45°", "angle", 45.0, None, None, None, None),
+    ("C1", "chamfer", 1.0, None, None, None, None),
+]
+
+for raw, kind, nom, shape, cnt, mode, tv in CASES:
+    p = G.parse(raw)
+    ok = p["ok"] and p["kind"] == kind and p["nominal"] == nom \
+        and p["shape"] == shape and p["count"] == cnt and p["tol"]["mode"] == mode
+    if tv is not None:
+        if isinstance(tv, tuple):
+            ok = ok and p["tol"]["up"] == tv[0] and p["tol"]["down"] == tv[1]
+        else:
+            ok = ok and p["tol"]["sym"] == tv
+    check("解析 %-18r → %s" % (raw, kind), ok,
+          "实得 kind=%s nom=%s shape=%s cnt=%s tol=%s"
+          % (p["kind"], p["nominal"], p["shape"], p["count"], p["tol"]))
+
+
+# ---------------------------------------------------------------- 2. 容器 code 剥离
+
+# `▽10-5.5±0.1` 的 10 是"10 处"，**不能**被当锚点编号吃掉
+# （原实现带 rest.startswith("-") 就吃，导致剩下 `-5.5±0.1` 直接 FSM 失败）
+p = G.parse("▽10-5.5±0.1")
+check("▽10-5.5±0.1 的 10 是处数不是编号",
+      p["ok"] and p["count"] == 10 and p["nominal"] == 5.5 and p["anchor"]["code"] is None,
+      "code=%s count=%s" % (p["anchor"]["code"], p["count"]))
+
+p = G.parse("▽2-Ø2.4±0.1")
+check("▽2-Ø2.4±0.1 的 2 是处数", p["ok"] and p["count"] == 2 and p["nominal"] == 2.4,
+      "count=%s nom=%s" % (p["count"], p["nominal"]))
+
+p = G.parse("▽12Ø5.2")
+check("▽12Ø5.2 的 12 是编号（紧跟 Ø）",
+      p["ok"] and p["anchor"]["code"] == "12" and p["nominal"] == 5.2,
+      "code=%s nom=%s" % (p["anchor"]["code"], p["nominal"]))
+
+p = G.parse("[8]4-7.2±0.1")
+check("[8]4-7.2±0.1 → code=8 count=4 nom=7.2",
+      p["ok"] and p["anchor"]["code"] == "8" and p["count"] == 4 and p["nominal"] == 7.2,
+      "code=%s count=%s nom=%s" % (p["anchor"]["code"], p["count"], p["nominal"]))
+
+
+# ---------------------------------------------------------------- 3. 上下偏差与形位框细节
+
+p = G.parse("▽0.5 +0.3/-0.1")
+check("▽0.5 +0.3/-0.1 合成 asym（不是三条散条目）",
+      p["ok"] and p["tol"]["mode"] == "asym" and p["tol"]["up"] == 0.3
+      and p["tol"]["down"] == 0.1,
+      str(p["tol"]))
+
+p = G.parse("⊕Ø0.6 A B C(M)")
+check("(M) 挂在最后一个基准 C 上（不是新增第 4 个基准）",
+      p["ok"] and p["form"]["datums"] == ["A", "B", "C"]
+      and p["form"]["mmc"] == [False, False, True],
+      "datums=%s mmc=%s" % (p["form"]["datums"], p["form"]["mmc"]))
+
+p = G.parse("▽[0.7]0.5")
+check("▽[0.7]0.5 是非法形态（图上实际没有 0.7，框里只有 0.5）",
+      p["ok"] is False,
+      "ok=%s kind=%s" % (p["ok"], p["kind"]))
+
+
+# ---------------------------------------------------------------- 4. 消歧（容器 code 约束）
+
+DISAMB = [
+    (["105.2±0.1", "Ø5.2±0.1"], "1", "Ø5.2±0.1"),
+    (["176-07±0.1", "6-Ø7±0.1"], "12", "6-Ø7±0.1"),
+    # `8/4-7.2±0.1` 现在能被正确剥成 `4-7.2±0.1`（编号8+4处），两条等价，
+    # 只要 reconcile 结果解析后与期望同名就算过（不再要求必须选字符串后者）
+    (["8/4-7.2±0.1", "4-7.2±0.1"], "8", "4-7.2±0.1"),
+    (["4520.1", "4-5.2±0.1"], "3", "4-5.2±0.1"),
+    (["1030.1", "10-3.5±0.1"], "9", "10-3.5±0.1"),
+    (["2-02.4±0.1", "2-Ø2.4±0.1"], None, "2-Ø2.4±0.1"),
+    (["W855", "855+0.6/-0"], None, "855+0.6/-0"),
+]
+for cands, code, want in DISAMB:
+    best, why = G.reconcile(cands, code=code)
+    _pb, _pw = G.parse(best or ""), G.parse(want)
+    _same = (best == want) or (_pb.get("ok") and _pw.get("ok")
+                               and _pb["kind"] == _pw["kind"]
+                               and _pb["nominal"] == _pw["nominal"]
+                               and _pb["tol"] == _pw["tol"])
+    check("消歧 %s code=%s → %s" % (cands, code, want), _same,
+          "实得 %r [%s]" % (best, why))
+
+
+# ---------------------------------------------------------------- 5. 按处聚合
+
+ents = [
+    {"token": "[12]", "bbox": [100, 100, 140, 130]},
+    {"token": "6-Ø7", "bbox": [145, 105, 240, 135]},
+    {"token": "±0.1", "bbox": [245, 108, 300, 135]},
+    {"token": "855", "bbox": [900, 400, 960, 430]},
+    {"token": "+0.6", "bbox": [965, 398, 1010, 430]},
+    {"token": "-0", "bbox": [1012, 428, 1040, 450]},
+]
+units = G.unit_of(ents, gap=70)
+check("按处聚合出 2 个标注单元", len(units) == 2, "实得 %d 个" % len(units))
+if len(units) == 2:
+    u0 = sorted(units, key=lambda u: u["bbox"][0])[0]
+    check("单元1 解析出 count=6 nom=7 dia",
+          u0["parsed"] and u0["parsed"]["count"] == 6 and u0["parsed"]["nominal"] == 7.0
+          and u0["parsed"]["shape"] == "dia",
+          str(u0["parsed"] and (u0["parsed"]["kind"], u0["parsed"]["nominal"])))
+    u1 = sorted(units, key=lambda u: u["bbox"][0])[1]
+    check("单元2 解析出 855 +0.6/-0",
+          u1["parsed"] and u1["parsed"]["nominal"] == 855.0
+          and u1["parsed"]["tol"]["mode"] == "asym",
+          str(u1["parsed"] and (u1["parsed"]["kind"], u1["parsed"]["nominal"])))
+
+
+# ---------------------------------------------------------------- 汇总
+
+def main():
+    ok = sum(1 for _n, c, _d in results if c)
+    for n, c, d in results:
+        if not c:
+            print("  FAIL %s | %s" % (n, d))
+    print("ANNOT_GRAMMAR TEST %d/%d" % (ok, len(results)))
+    return 0 if ok == len(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,215 @@
+{
+  "schema": "ValScore/1",
+  "groups": [
+    "10",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "files": 18,
+  "ok": 18,
+  "failed": [],
+  "findings_total": 4,
+  "by_level": {
+    "high": 4
+  },
+  "by_check": {
+    "标注值 vs 实测值": 4
+  },
+  "detail": [
+    {
+      "group": "2",
+      "file": "955D外管内部加工图.dwg",
+      "ok": true,
+      "frames": 2,
+      "parts": 2,
+      "findings": 0,
+      "by_level": {},
+      "by_check": {}
+    },
+    {
+      "group": "2",
+      "file": "M50外管 铝挤图 XD-251A.dwg",
+      "ok": true,
+      "frames": 1,
+      "parts": 1,
+      "findings": 0,
+      "by_level": {},
+      "by_check": {}
+    },
+    {
+      "group": "3",
+      "file": "G68外管 铝挤图-常顺CS-XD-238A配下模.dwg",
+      "ok": true,
+      "frames": 1,
+      "parts": 1,
+      "findings": 0,
+      "by_level": {},
+      "by_check": {}
+    },
+    {
+      "group": "3",
+      "file": "G68外管内部加工图.dwg",
+      "ok": true,
+      "frames": 2,
+      "parts": 2,
+      "findings": 0,
+      "by_level": {},
+      "by_check": {}
+    },
+    {
+      "group": "4",
+      "file": "Blanc内部加工图.dwg",
+      "ok": true,
+      "frames": 1,
+      "parts": 1,
+      "findings": 3,
+      "by_level": {
+        "high": 3
+      },
+      "by_check": {
+        "标注值 vs 实测值": 3
+      }
+    },
+    {
+      "group": "4",
+      "file": "Blanc铝挤图-4145A.dwg",
+      "ok": true,
+      "frames": 1,
+      "parts": 1,
+      "findings": 0,
+      "by_level": {},
+      "by_check": {}
+    },
+    {
+      "group": "5",
+      "file": "H67A侧窗 内部加工图.dwg",
+      "ok": true,
+      "frames": 1,
+      "parts": 1,
+      "findings": 0,
+      "by_level": {},
+      "by_check": {}
+    },
+    {
+      "group": "5",
+      "file": "H67A侧窗铝挤图 XD-4134.dwg",
+      "ok": true,
+      "frames": 1,
+      "parts": 1,
+      "findings": 0,
+      "by_level": {},
+      "by_check": {}
+    },
+    {
+      "group": "6",
+      "file": "H66A侧窗 铝挤图 XD-4147.dwg",
+      "ok": true,
+      "frames": 1,
+      "parts": 1,
+      "findings": 0,
+      "by_level": {},
+      "by_check": {}
+    },
+    {
+      "group": "6",
+      "file": "H66A内部加工图.dwg",
+      "ok": true,
+      "frames": 2,
+      "parts": 2,
+      "findings": 0,
+      "by_level": {},
+      "by_check": {}
+    },
+    {
+      "group": "7",
+      "file": "H66A三排侧窗内部加工图.dwg",
+      "ok": true,
+      "frames": 2,
+      "parts": 2,
+      "findings": 0,
+      "by_level": {},
+      "by_check": {}
+    },
+    {
+      "group": "7",
+      "file": "H66A三排侧窗铝挤图-4148.dwg",
+      "ok": true,
+      "frames": 1,
+      "parts": 1,
+      "findings": 0,
+      "by_level": {},
+      "by_check": {}
+    },
+    {
+      "group": "8",
+      "file": "557外管L 内部加工图.dwg",
+      "ok": true,
+      "frames": 1,
+      "parts": 1,
+      "findings": 0,
+      "by_level": {},
+      "by_check": {}
+    },
+    {
+      "group": "8",
+      "file": "557外管 铝挤图-同成 4129.dwg",
+      "ok": true,
+      "frames": 2,
+      "parts": 2,
+      "findings": 0,
+      "by_level": {},
+      "by_check": {}
+    },
+    {
+      "group": "9",
+      "file": "761D外管内部加工图.dwg",
+      "ok": true,
+      "frames": 1,
+      "parts": 1,
+      "findings": 1,
+      "by_level": {
+        "high": 1
+      },
+      "by_check": {
+        "标注值 vs 实测值": 1
+      }
+    },
+    {
+      "group": "9",
+      "file": "761外管铝挤图 XD-246.dwg",
+      "ok": true,
+      "frames": 1,
+      "parts": 1,
+      "findings": 0,
+      "by_level": {},
+      "by_check": {}
+    },
+    {
+      "group": "10",
+      "file": "L97外管内部加工图.dwg",
+      "ok": true,
+      "frames": 2,
+      "parts": 2,
+      "findings": 0,
+      "by_level": {},
+      "by_check": {}
+    },
+    {
+      "group": "10",
+      "file": "L97外管铝挤图CS-XD-244.dwg",
+      "ok": true,
+      "frames": 1,
+      "parts": 1,
+      "findings": 0,
+      "by_level": {},
+      "by_check": {}
+    }
+  ],
+  "note": "只统计『报了什么』，不含准确率——留出集无真值。准确率需人工核对后另算。"
+}

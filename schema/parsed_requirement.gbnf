@@ -1,0 +1,32 @@
+# ParsedRequirement 受控解码文法（GBNF，llama.cpp）
+#
+# 【状态：资产，未接入流程】2026-11-26
+#
+# 为什么现在接入不了：
+#   当前 L2/L3 通道让模型输出**自由文本**（OCR 行 / markdown 表格），再由
+#   vlm_parse 的正则去清洗。GBNF 的作用是"在采样前把非法 token 的 logits 置为 -∞"，
+#   它只能约束**模型直接生成的 JSON**。要让 GBNF 生效，必须先改造通道：
+#   让模型输出结构化特征对象，而不是"读到的文字"。
+#
+#   方案 §7.5 第二层说这是"E⑤性价比最高的一刀"，指的是**替代事后正则清洗**。
+#   事后清洗的问题是"洗成什么"无法自证（正是 C① 同型错误）；GBNF 从根上不产生脏数据。
+#   但那要求流程先变。
+#
+# 所以：文法先备好（下面这份能生成一个合法的 hole 特征对象），
+#      接入排在 D4「VLM 直接输出结构化特征」，届时用 llama-server 的 `grammar` 字段。
+#
+# 本文件覆盖范围：单个 hole 特征对象（最小可用）。
+# 未覆盖：thread/slot 等其他 kind、tolerance 的嵌套、数组包裹。
+# 扩写时按 kind 加分支，不要复制粘贴出多份不一致的文法。
+
+root ::= feature
+
+feature ::= "{" ws "\"fid\":" ws fid ws "," ws "\"kind\":" ws "\"hole\"" ws "," ws "\"params\":" ws params ws "," ws "\"status\":" ws status ws "}"
+
+fid ::= "\"" "F" digit digit digit "\""
+params ::= "{" ws "\"dia\":" ws dia ws "}"
+dia ::= num
+num ::= ( "0" | [1-9] [0-9]* ) ( "." [0-9]+ )?
+status ::= "\"confirmed\"" | "\"unknown\""
+digit ::= [0-9]
+ws ::= [ \t\n\r]*

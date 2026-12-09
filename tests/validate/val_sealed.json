@@ -1,0 +1,478 @@
+{
+  "hash_ok": true,
+  "hash_checked": 40,
+  "hash_bad": [],
+  "files": 19,
+  "files_usable": 16,
+  "groups": 8,
+  "groups_usable": 8,
+  "verdict": "VAL 部分可用：16/19 件",
+  "detail": [
+    {
+      "id": "3",
+      "names": {
+        "internal": "3 G68",
+        "demand": "3 G68"
+      },
+      "items": [
+        {
+          "side": "internal",
+          "file": "G68外管 铝挤图-常顺CS-XD-238A配下模.dwg",
+          "ok": true,
+          "ents": 1368,
+          "insert": 0,
+          "frames": 1,
+          "dims": 48,
+          "proxy": 0,
+          "layers": [
+            "0",
+            "DIM",
+            "DEFPOINTS",
+            "图框",
+            "PLINE",
+            "1",
+            "标注",
+            "BORD",
+            "slide"
+          ],
+          "usable": true,
+          "dxf": "tests\\validate\\dxf\\g03\\internal\\01.dxf"
+        },
+        {
+          "side": "internal",
+          "file": "G68外管内部加工图.dwg",
+          "ok": true,
+          "ents": 3092,
+          "insert": 0,
+          "frames": 2,
+          "dims": 36,
+          "proxy": 0,
+          "layers": [
+            "0",
+            "Defpoints",
+            "DIM",
+            "图框",
+            "标注"
+          ],
+          "usable": true,
+          "dxf": "tests\\validate\\dxf\\g03\\internal\\02.dxf"
+        }
+      ],
+      "role": "sealed"
+    },
+    {
+      "id": "4",
+      "names": {
+        "internal": "4 Blamc",
+        "demand": "4 Blanc"
+      },
+      "items": [
+        {
+          "side": "internal",
+          "file": "Blanc内部加工图.dwg",
+          "ok": true,
+          "ents": 3858,
+          "insert": 0,
+          "frames": 1,
+          "dims": 26,
+          "proxy": 0,
+          "layers": [
+            "0",
+            "Defpoints",
+            "图框",
+            "PLINE"
+          ],
+          "usable": true,
+          "dxf": "tests\\validate\\dxf\\g04\\internal\\01.dxf"
+        },
+        {
+          "side": "internal",
+          "file": "Blanc铝挤图-4145A.dwg",
+          "ok": true,
+          "ents": 329,
+          "insert": 0,
+          "frames": 1,
+          "dims": 11,
+          "proxy": 0,
+          "layers": [
+            "0",
+            "Defpoints",
+            "DIM",
+            "图框",
+            "标注",
+            "BORD",
+            "1"
+          ],
+          "usable": true,
+          "dxf": "tests\\validate\\dxf\\g04\\internal\\02.dxf"
+        }
+      ],
+      "role": "sealed"
+    },
+    {
+      "id": "5",
+      "names": {
+        "internal": "5 H67A",
+        "demand": "5 H67A"
+      },
+      "items": [
+        {
+          "side": "internal",
+          "file": "H67A侧窗 内部加工图.dwg",
+          "ok": true,
+          "ents": 1167,
+          "insert": 0,
+          "frames": 1,
+          "dims": 26,
+          "proxy": 0,
+          "layers": [
+            "0",
+            "Defpoints",
+            "图框"
+          ],
+          "usable": true,
+          "dxf": "tests\\validate\\dxf\\g05\\internal\\01.dxf"
+        },
+        {
+          "side": "internal",
+          "file": "H67A侧窗铝挤图 XD-4134.dwg",
+          "ok": true,
+          "ents": 796,
+          "insert": 0,
+          "frames": 1,
+          "dims": 26,
+          "proxy": 0,
+          "layers": [
+            "0",
+            "Defpoints",
+            "DIM",
+            "图框",
+            "标注",
+            "BORD"
+          ],
+          "usable": true,
+          "dxf": "tests\\validate\\dxf\\g05\\internal\\02.dxf"
+        },
+        {
+          "side": "demand",
+          "file": "13201-0152-A_ҳ_1.dwg",
+          "ok": true,
+          "ents": 5389,
+          "insert": 0,
+          "frames": 0,
+          "dims": 0,
+          "proxy": 0,
+          "layers": [
+            "0",
+            "Defpoints"
+          ],
+          "usable": false,
+          "dxf": "tests\\validate\\dxf\\g05\\demand\\01.dxf"
+        }
+      ],
+      "role": "sealed"
+    },
+    {
+      "id": "6",
+      "names": {
+        "internal": "6 H66A二排",
+        "demand": "6 H66A二排"
+      },
+      "items": [
+        {
+          "side": "internal",
+          "file": "H66A侧窗 铝挤图 XD-4147.dwg",
+          "ok": true,
+          "ents": 234,
+          "insert": 0,
+          "frames": 1,
+          "dims": 11,
+          "proxy": 0,
+          "layers": [
+            "0",
+            "Defpoints",
+            "DIM",
+            "图框",
+            "标注",
+            "BORD"
+          ],
+          "usable": true,
+          "dxf": "tests\\validate\\dxf\\g06\\internal\\01.dxf"
+        },
+        {
+          "side": "internal",
+          "file": "H66A内部加工图.dwg",
+          "ok": true,
+          "ents": 1912,
+          "insert": 0,
+          "frames": 2,
+          "dims": 46,
+          "proxy": 0,
+          "layers": [
+            "0",
+            "图框",
+            "PLINE",
+            "Defpoints"
+          ],
+          "usable": true,
+          "dxf": "tests\\validate\\dxf\\g06\\internal\\02.dxf"
+        }
+      ],
+      "role": "sealed"
+    },
+    {
+      "id": "7",
+      "names": {
+        "internal": "7 H66三排",
+        "demand": "7 H66A三排"
+      },
+      "items": [
+        {
+          "side": "internal",
+          "file": "H66A三排侧窗内部加工图.dwg",
+          "ok": true,
+          "ents": 2974,
+          "insert": 0,
+          "frames": 2,
+          "dims": 52,
+          "proxy": 0,
+          "layers": [
+            "0",
+            "Defpoints",
+            "图框",
+            "PLINE"
+          ],
+          "usable": true,
+          "dxf": "tests\\validate\\dxf\\g07\\internal\\01.dxf"
+        },
+        {
+          "side": "internal",
+          "file": "H66A三排侧窗铝挤图-4148.dwg",
+          "ok": true,
+          "ents": 242,
+          "insert": 1,
+          "frames": 1,
+          "dims": 8,
+          "proxy": 0,
+          "layers": [
+            "0",
+            "Defpoints",
+            "DIM",
+            "图框",
+            "标注",
+            "BORD"
+          ],
+          "usable": true,
+          "dxf": "tests\\validate\\dxf\\g07\\internal\\02.dxf"
+        },
+        {
+          "side": "demand",
+          "file": "10.9.外管L H66A三排侧窗遮阳帘.dwg",
+          "ok": true,
+          "ents": 5390,
+          "insert": 0,
+          "frames": 0,
+          "dims": 0,
+          "proxy": 0,
+          "layers": [
+            "0",
+            "Defpoints"
+          ],
+          "usable": false,
+          "dxf": "tests\\validate\\dxf\\g07\\demand\\01.dxf"
+        }
+      ],
+      "role": "sealed"
+    },
+    {
+      "id": "8",
+      "names": {
+        "internal": "8 557",
+        "demand": "8 557"
+      },
+      "items": [
+        {
+          "side": "internal",
+          "file": "557外管L 内部加工图.dwg",
+          "ok": true,
+          "ents": 1294,
+          "insert": 0,
+          "frames": 1,
+          "dims": 28,
+          "proxy": 0,
+          "layers": [
+            "0",
+            "DIM",
+            "DEFPOINTS",
+            "1",
+            "TOP",
+            "3",
+            "C1",
+            "图框",
+            "hatch",
+            "DIVIDE",
+            "标注图层"
+          ],
+          "usable": true,
+          "dxf": "tests\\validate\\dxf\\g08\\internal\\01.dxf"
+        },
+        {
+          "side": "internal",
+          "file": "557外管 铝挤图-同成 4129.dwg",
+          "ok": true,
+          "ents": 486,
+          "insert": 0,
+          "frames": 2,
+          "dims": 29,
+          "proxy": 0,
+          "layers": [
+            "0",
+            "DIM",
+            "DEFPOINTS",
+            "1",
+            "TOP",
+            "3",
+            "C1",
+            "图框",
+            "hatch",
+            "DIVIDE",
+            "标注图层",
+            "标注"
+          ],
+          "usable": true,
+          "dxf": "tests\\validate\\dxf\\g08\\internal\\02.dxf"
+        },
+        {
+          "side": "demand",
+          "file": "DP13201-0137-A A版 外管_L U557E侧窗遮阳帘.dwg",
+          "ok": true,
+          "ents": 3412,
+          "insert": 4,
+          "frames": 0,
+          "dims": 118,
+          "proxy": 0,
+          "layers": [
+            "0",
+            "DIM",
+            "DEFPOINTS",
+            "1",
+            "TOP",
+            "3",
+            "C1",
+            "图框",
+            "hatch",
+            "DIVIDE",
+            "标注图层"
+          ],
+          "usable": false,
+          "dxf": "tests\\validate\\dxf\\g08\\demand\\01.dxf"
+        }
+      ],
+      "role": "sealed"
+    },
+    {
+      "id": "9",
+      "names": {
+        "internal": "9 761",
+        "demand": "9 761外管"
+      },
+      "items": [
+        {
+          "side": "internal",
+          "file": "761D外管内部加工图.dwg",
+          "ok": true,
+          "ents": 580,
+          "insert": 0,
+          "frames": 1,
+          "dims": 22,
+          "proxy": 0,
+          "layers": [
+            "0",
+            "Defpoints",
+            "图框",
+            "标注"
+          ],
+          "usable": true,
+          "dxf": "tests\\validate\\dxf\\g09\\internal\\01.dxf"
+        },
+        {
+          "side": "internal",
+          "file": "761外管铝挤图 XD-246.dwg",
+          "ok": true,
+          "ents": 315,
+          "insert": 0,
+          "frames": 1,
+          "dims": 15,
+          "proxy": 0,
+          "layers": [
+            "0",
+            "DIM",
+            "DEFPOINTS",
+            "图框",
+            "PLINE",
+            "1",
+            "标注",
+            "BORD",
+            "slide"
+          ],
+          "usable": true,
+          "dxf": "tests\\validate\\dxf\\g09\\internal\\02.dxf"
+        }
+      ],
+      "role": "sealed"
+    },
+    {
+      "id": "10",
+      "names": {
+        "internal": "10 L97",
+        "demand": "10 L97"
+      },
+      "items": [
+        {
+          "side": "internal",
+          "file": "L97外管内部加工图.dwg",
+          "ok": true,
+          "ents": 3908,
+          "insert": 0,
+          "frames": 2,
+          "dims": 44,
+          "proxy": 0,
+          "layers": [
+            "0",
+            "slide",
+            "Defpoints",
+            "DIM",
+            "图框",
+            "标注"
+          ],
+          "usable": true,
+          "dxf": "tests\\validate\\dxf\\g10\\internal\\01.dxf"
+        },
+        {
+          "side": "internal",
+          "file": "L97外管铝挤图CS-XD-244.dwg",
+          "ok": true,
+          "ents": 2366,
+          "insert": 1,
+          "frames": 1,
+          "dims": 60,
+          "proxy": 0,
+          "layers": [
+            "0",
+            "DIM",
+            "DEFPOINTS",
+            "图框",
+            "PLINE",
+            "1",
+            "标注",
+            "BORD",
+            "slide"
+          ],
+          "usable": true,
+          "dxf": "tests\\validate\\dxf\\g10\\internal\\02.dxf"
+        }
+      ],
+      "role": "sealed"
+    }
+  ]
+}

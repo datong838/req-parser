@@ -1,0 +1,17 @@
+﻿# 组 g09 ｜ 02.dxf ｜ 15 条 ｜ 坐标为 WCS mm，可对照 CAD 查看
+handle,meas,raw_text,plain,tol_str,parsed,x,y,cad_is_diameter,truth_tol,truth_kind,text_overridden,note
+2BE16,49.4,,49.4,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",-693.4,1419.6,True,,,,
+2BE17,44.9,,44.9,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",-796.5,1512.1,True,,,,
+2BE18,1.2003,{\fSimSun|b0|i0|c134|p2;<>},1.2003,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",-687.0,1446.7,True,,,,
+2BE19,17.8562,,17.8562,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",-824.1,1460.7,True,,,,
+2BE1A,5.65,,5.65,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",-758.3,1519.2,True,,,,
+2C0F9,4.6,,4.6,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",-740.5,1517.8,True,,,,
+2C102,2.5999,,2.5999,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",-716.3,1527.2,True,,,,
+2C345,49.5,,49.5,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",-416.6,1647.9,False,,,,
+2C352,45.0,,45,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",-456.2,1684.4,False,,,,
+2C35F,17.8115,,17.8115,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",-381.8,1692.2,False,,,,
+2C36C,1.3,,1.3,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",-417.7,1653.9,False,,,,
+2C422,49.3,,49.3,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",-414.9,1451.2,False,,,,
+2C42F,44.7999,,44.7999,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",-457.7,1484.0,False,,,,
+2C43C,18.0058,,18.0058,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",-373.8,1466.8,False,,,,
+2C449,1.1,,1.1,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",-423.1,1529.9,False,,,,

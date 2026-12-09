@@ -1,0 +1,51 @@
+{
+ "schema": "FreezeBaseline/1",
+ "note": "审计侧模块的哈希基线（等价于方案的 src/audit/FROZEN）。改动必须先有 docs/exemptions/EXEMPT-xxx.md，再 --update。",
+ "modules": {
+  "diff_detect.py": {
+   "sha256": "73fd596eb24e112e770f192257efc0b60439a3ef52d09f346a723d1fe372b3cf",
+   "loc": 319,
+   "updated": "2026-11-26"
+  },
+  "dxf_diff.py": {
+   "sha256": "0051a12e7ee37e7231a8861e80a21f64bde9041c9096f079be86d636f422f042",
+   "loc": 293,
+   "updated": "2026-11-26"
+  },
+  "proxy_content.py": {
+   "sha256": "2e7b84a48ef81a32448e7ef11296d210bd2f0ada380837adfafde0afa4e71147",
+   "loc": 278,
+   "updated": "2026-11-26"
+  },
+  "report_check.py": {
+   "sha256": "95dd66e94ef3ab354de433fb6b4cac0b665cfd6f7aaf57ee9a85edf0bda43a3d",
+   "loc": 153,
+   "updated": "2026-11-26"
+  },
+  "section_probe.py": {
+   "sha256": "500e0caeecaa860b4d6502f6e43aa19a4f160dc6cfe404218af5524a4414b3ed",
+   "loc": 121,
+   "updated": "2026-11-26"
+  },
+  "selfcheck.py": {
+   "sha256": "d7bf5858c3afb90ae9d0da8558d35456890a8ca6189aebaea89a955f64b82dcf",
+   "loc": 79,
+   "updated": "2026-11-26"
+  },
+  "symbol_probe.py": {
+   "sha256": "ffba0a38c551a79ab2e318afb5a7770845139a066c6740946dbaf0c36121ab5d",
+   "loc": 387,
+   "updated": "2026-11-26"
+  },
+  "thread_probe.py": {
+   "sha256": "f529b3e2e205fdc271a429c6ac7a9c926906ab6662ceae304f1a59009a85631a",
+   "loc": 149,
+   "updated": "2026-11-26"
+  },
+  "tolerance_probe.py": {
+   "sha256": "6a5e77bfb02e890f0f06cbf34dae2482d6b71a7e56b712a8d3bffc48270e67a0",
+   "loc": 82,
+   "updated": "2026-11-26"
+  }
+ }
+}

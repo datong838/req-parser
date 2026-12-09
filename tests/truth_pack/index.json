@@ -1,0 +1,76 @@
+{
+ "schema": "TruthPack/1",
+ "note": "留出集字段级真值标注包。填 truth_tol / truth_kind / text_overridden 三列；填完跑 scripts/score_truth_pack.py。",
+ "groups": [
+  {
+   "group": "g02",
+   "dxf": "01.dxf",
+   "csv": "tests\\truth_pack\\g02_01.csv",
+   "n_dims": 56,
+   "n_with_tol": 2
+  },
+  {
+   "group": "g02",
+   "dxf": "02.dxf",
+   "csv": "tests\\truth_pack\\g02_02.csv",
+   "n_dims": 26,
+   "n_with_tol": 0
+  },
+  {
+   "group": "g04",
+   "dxf": "01.dxf",
+   "csv": "tests\\truth_pack\\g04_01.csv",
+   "n_dims": 26,
+   "n_with_tol": 7
+  },
+  {
+   "group": "g04",
+   "dxf": "02.dxf",
+   "csv": "tests\\truth_pack\\g04_02.csv",
+   "n_dims": 11,
+   "n_with_tol": 0
+  },
+  {
+   "group": "g05",
+   "dxf": "01.dxf",
+   "csv": "tests\\truth_pack\\g05_01.csv",
+   "n_dims": 26,
+   "n_with_tol": 0
+  },
+  {
+   "group": "g05",
+   "dxf": "02.dxf",
+   "csv": "tests\\truth_pack\\g05_02.csv",
+   "n_dims": 26,
+   "n_with_tol": 0
+  },
+  {
+   "group": "g07",
+   "dxf": "01.dxf",
+   "csv": "tests\\truth_pack\\g07_01.csv",
+   "n_dims": 52,
+   "n_with_tol": 0
+  },
+  {
+   "group": "g07",
+   "dxf": "02.dxf",
+   "csv": "tests\\truth_pack\\g07_02.csv",
+   "n_dims": 8,
+   "n_with_tol": 0
+  },
+  {
+   "group": "g09",
+   "dxf": "01.dxf",
+   "csv": "tests\\truth_pack\\g09_01.csv",
+   "n_dims": 22,
+   "n_with_tol": 9
+  },
+  {
+   "group": "g09",
+   "dxf": "02.dxf",
+   "csv": "tests\\truth_pack\\g09_02.csv",
+   "n_dims": 15,
+   "n_with_tol": 0
+  }
+ ]
+}

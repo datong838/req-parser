@@ -1,0 +1,10 @@
+﻿# 组 g07 ｜ 02.dxf ｜ 8 条 ｜ 坐标为 WCS mm，可对照 CAD 查看
+handle,meas,raw_text,plain,tol_str,parsed,x,y,cad_is_diameter,truth_tol,truth_kind,text_overridden,note
+111,48.8676,,48.8676,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",564.9,423.5,False,,,,
+11F,76.07,,76.07,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",605.0,465.5,False,,,,
+136,2.5999,2-<>,2-2.5999,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",600.3,451.2,True,,,,
+13F,24.55,,24.55,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",552.2,510.1,True,,,,
+14C,1.2,,1.2,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",594.5,438.4,True,,,,
+15B,8.5,,8.5,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",558.0,518.1,False,,,,
+22D,30.5,,30.5,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",543.1,454.7,True,,,,
+3DA,5.6391,,5.6391,,"{'kind': 'none', 'up': None, 'low': None, 'code': None}",555.9,488.9,False,,,,

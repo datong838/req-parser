@@ -1,0 +1,78 @@
+# -*- coding: utf-8 -*-
+"""ground.py — 把无坐标的 VLM 文本"落地"到 L1 的 bbox 上（位置锚继承）。
+
+为什么必须有这一步（盲区 6）：
+  L2/L3 是纯文本输出，**没有坐标**；crosscheck 靠位置 IoU 聚类。
+  不落地 → VLM token 全是零框 → 全落 SINGLE，三票制形同废纸。
+
+落地策略（保守、可解释、确定性）：
+  1. 用 normalize.dimension_key 归一后做**精确文本匹配**（φ48 == Ø48）
+  2. 一对一贪心：每个 L1 token 最多被一个 VLM token 占用（避免重复文字全挤一处）
+  3. 匹配成功 → 继承该 L1 token 的 bbox（标记 grounded=True）
+  4. 匹配失败 → **保留零框**（→ crosscheck 落 SINGLE 必复核）
+     —— 这是有意的 fail-closed：VLM 独有读法未经位置验证，不可直采。
+
+绝不做"模糊位置推断"（例如按顺序排队赋坐标）——那会造假锚点。
+"""
+import os
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(ROOT, "src"))
+
+import normalize  # noqa: E402
+
+
+def _key(text):
+    """落地用**宽松键**：忽略符号前缀（V/∅/φ），只比数字；
+    无数字时回落到归一文本。符号域冲突留给 crosscheck 用严格键判定。"""
+    k = normalize.loose_key(text)
+    if k:
+        return ("NUM",) + k
+    t = normalize.normalize_symbols(text).lower()
+    return ("TXT", t) if t else None
+
+
+def ground(vlm_tokens, l1_tokens, page=None):
+    """把 vlm_tokens 落到 l1_tokens 的位置上。返回新的 token 列表（不改入参）。
+
+    page: 若指定，只在该页内匹配。
+    """
+    l1 = [t for t in l1_tokens
+          if (page is None or t.get("page") == page) and _key(t.get("text", ""))]
+    used = set()
+    out = []
+    for vt in vlm_tokens:
+        k = _key(vt.get("text", ""))
+        best = None
+        if k:
+            for idx, lt in enumerate(l1):
+                if idx in used:
+                    continue
+                if _key(lt.get("text", "")) == k:
+                    best = idx
+                    break
+        nt = dict(vt)
+        if best is not None:
+            used.add(best)
+            nt["bbox"] = list(l1[best]["bbox"])
+            nt["grounded"] = True
+            nt["grounded_from"] = l1[best].get("engine", "paddle_l1")
+        else:
+            nt["bbox"] = [0.0, 0.0, 0.0, 0.0]
+            nt["grounded"] = False
+        out.append(nt)
+    return out
+
+
+def ground_stats(tokens):
+    n = len(tokens)
+    g = sum(1 for t in tokens if t.get("grounded"))
+    return {"n": n, "grounded": g,
+            "ground_rate": round(g / n, 4) if n else 0.0,
+            "ungrounded": n - g}
+
+
+def ground_batch(vlm_by_engine, l1_tokens):
+    """对多个引擎的 VLM token 批量落地。返回 {engine: grounded_tokens}。"""
+    return {eng: ground(toks, l1_tokens) for eng, toks in vlm_by_engine.items()}

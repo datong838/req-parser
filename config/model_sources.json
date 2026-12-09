@@ -1,0 +1,21 @@
+{
+  "_note": "模型权重的单一事实源：URL、预期字节数、sha256。换机/换镜像只改这里，不改代码。2026-12-02 实测 HF 直连 502、镜像 261kB/s、ModelScope 1.35MB/s 且支持 Range(206)，故源指向 ModelScope。",
+  "groups": {
+    "qwen_vl25": [
+      {
+        "dest": "models/qwen_vl25/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf",
+        "url": "https://www.modelscope.cn/models/unsloth/Qwen2.5-VL-7B-Instruct-GGUF/resolve/master/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf",
+        "bytes": 4683072384,
+        "purpose": "L2-b 整图对照主权重",
+        "origin": "unsloth/Qwen2.5-VL-7B-Instruct-GGUF @ ModelScope（与 HF 同源同哈希）"
+      },
+      {
+        "dest": "models/qwen_vl25/mmproj-F16.gguf",
+        "url": "https://www.modelscope.cn/models/unsloth/Qwen2.5-VL-7B-Instruct-GGUF/resolve/master/mmproj-F16.gguf",
+        "bytes": 1354163040,
+        "purpose": "L2-b 视觉投影（llama-server --mmproj 必需）",
+        "origin": "unsloth/Qwen2.5-VL-7B-Instruct-GGUF @ ModelScope"
+      }
+    ]
+  }
+}

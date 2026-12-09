@@ -1,0 +1,308 @@
+{
+  "_README": "values/sources 供代码读取（扁平，不变）；meta 是阈值的来源与生命周期（方案 §6.3），由 scripts/threshold_lint.py 检查。改值先改 meta 的 expires。",
+  "values": {
+    "RENDER_DPI": 300,
+    "VLM_CTX": 10240,
+    "VLM_MAX_TOKENS": 4096,
+    "VLM_MAX_TOKENS_EFFECTIVE": 2048,
+    "IOU_MATCH": 0.3,
+    "CONF_LOW": 0.9,
+    "POS_TOL": 1.0,
+    "SIZE_MAX_CHANGE": 0.5,
+    "SYMBOL_SHAPE_RND": 0.1,
+    "SYMBOL_SHAPE_TOL": 1.0,
+    "SYMBOL_MIN_SAMPLES": 3,
+    "SYMBOL_PAIR_TOL": 20.0,
+    "SYMBOL_MOVE_TOL": 2.0,
+    "SYMBOL_TAIL_DV": 0.5,
+    "SYMBOL_SIDE_EPS": 0.5,
+    "SYMBOL_SIDE_PENALTY": 1000.0,
+    "SYMBOL_ROT_TOL": 0.5,
+    "PROXY_PAIR_TOL": 20.0,
+    "THREAD_SWEEP_MIN": 240.0,
+    "THREAD_SWEEP_MAX": 300.0,
+    "THREAD_CENTER_TOL": 0.5,
+    "THREAD_RADIUS_TOL": 0.5,
+    "TOL_CASE_MIN_MARGIN": 2,
+    "ARROW_LINK_TOL": 10.0,
+    "ARROW_MATCH_TOL": 5.0,
+    "VIEW_GAP": 8.0,
+    "VIEW_MIN_ENTITIES": 3,
+    "SVG_WIDTH_PX": 900,
+    "SVG_DEFAULT_LW": 25,
+    "SVG_ARC_STEP_DEG": 6.0,
+    "SVG_SPLINE_TOL": 0.3,
+    "SVG_BOX_MARGIN": 2.0,
+    "SVG_BOX_CLAMP": 60.0,
+    "REL_PAIR_TOL_H": 6.0,
+    "REL_SHAPE_TOL_H": 0.3,
+    "REL_LINK_TOL_H": 3.0
+  },
+  "sources": {
+    "RENDER_DPI": "project：三引擎 bbox 都基于 300dpi 像素坐标",
+    "VLM_CTX": "measured：4096 截断（finish=length 仅 13 字符）、8192 完整、10240 为官方推荐",
+    "VLM_MAX_TOKENS": "gb：llama.cpp 官方 --n-predict 4096",
+    "VLM_MAX_TOKENS_EFFECTIVE": "measured：单页有效内容 30~60 token，2048 留 30x 余量",
+    "IOU_MATCH": "measured：L1/L2 bbox 实测 IoU 0.55~0.79，阈值取 0.30 保守",
+    "CONF_LOW": "measured：Paddle 对垃圾也给 1.00，故只作弱信号",
+    "POS_TOL": "geom：矢量坐标精确，1mm 仅吸收重画舍入",
+    "SIZE_MAX_CHANGE": "geom：半径/长度变化 >50% 视为不同图元（r=10 与 r=40 不是同一个圆改小）",
+    "SYMBOL_SHAPE_RND": "geom：局部坐标舍入，避免浮点脏数据",
+    "SYMBOL_SHAPE_TOL": "measured：53 个符号同形状 Hausdorff≈0；1.0mm 容忍重画误差",
+    "SYMBOL_MIN_SAMPLES": "assumed：少于 3 个同类符号无法确立图内惯例",
+    "SYMBOL_PAIR_TOL": "measured：T02 Ra6.3 被挪 11.7mm 仍需配上；20mm 为该图符号间距量级",
+    "SYMBOL_MOVE_TOL": "geom：超过 2mm 才在差分里提位置",
+    "SYMBOL_TAIL_DV": "measured：延伸线尾段两端 v 差 ≤0.5mm（Ra 3.2 尾端 u=9.2、Ra 12.5 为 10.4）",
+    "SYMBOL_SIDE_EPS": "geom：质心在阅读方向偏移 <0.5mm 视为居中",
+    "SYMBOL_SIDE_PENALTY": "geom：非真实距离，仅用于排除候选档",
+    "SYMBOL_ROT_TOL": "geom：文本旋转角差异 0.5°",
+    "PROXY_PAIR_TOL": "measured：T01 公差框整体挪 18.1mm，仍需配上",
+    "THREAD_SWEEP_MIN": "gb：GB/T 4459.1 螺纹牙底线约 3/4 圈；240° 为下限容差",
+    "THREAD_SWEEP_MAX": "gb：同上，300° 为上限容差",
+    "THREAD_CENTER_TOL": "geom：同圆心 0.5mm",
+    "THREAD_RADIUS_TOL": "geom：同半径 0.5mm",
+    "TOL_CASE_MIN_MARGIN": "measured：T03 为 H7×3+h7×1（差 2 报）；T01 错误版 1:1（差 0 不报）",
+    "ARROW_LINK_TOL": "measured：箭头配套图元最远 9.3mm（T04 实测）",
+    "ARROW_MATCH_TOL": "geom：两版箭头组配对 5mm",
+    "VIEW_GAP": "measured：8mm 时 9 图框稳定分成 3~5 视图；5mm 会碎、20mm 会并",
+    "VIEW_MIN_ENTITIES": "assumed：少于 3 个图元算碎片",
+    "SVG_WIDTH_PX": "project：A3 图框输出 900px，0.5mm 线宽约 1.1px",
+    "SVG_DEFAULT_LW": "project：缺省线宽 0.25mm",
+    "SVG_ARC_STEP_DEG": "project：6° 折线化，整圆 60 段",
+    "SVG_SPLINE_TOL": "project：样条展平 0.3mm",
+    "SVG_BOX_MARGIN": "geom：viewBox 外扩 2mm 防切边",
+    "SVG_BOX_CLAMP": "project：超图框 60mm 的游离图元不参与定框",
+    "REL_PAIR_TOL_H": "geom：配对容差按符号文本高度 h 的倍数（6h≈21mm@h=3.5），随图比例自动缩放",
+    "REL_SHAPE_TOL_H": "geom：形状容差 0.3h（≈1.05mm@h=3.5）",
+    "REL_LINK_TOL_H": "geom：构件联结容差 3h（≈10.5mm@h=3.5）"
+  },
+  "meta": {
+    "THREAD_SWEEP_MIN": {
+      "source": "gb",
+      "gb": "GB/T 4459.1",
+      "value_note": "螺纹牙底线约 3/4 圈，240° 为下限容差",
+      "derived_from": "GB/T 4459.1 螺纹画法：3/4 圈≈270°，取 ±30° 容差",
+      "fallback": "fail-closed"
+    },
+    "THREAD_SWEEP_MAX": {
+      "source": "gb",
+      "gb": "GB/T 4459.1",
+      "value_note": "同上，300° 为上限容差",
+      "derived_from": "同上",
+      "fallback": "fail-closed"
+    },
+    "POS_TOL": {
+      "source": "geom",
+      "expr": "1.0*mm_round",
+      "derived_from": "矢量坐标精确；1mm 只吸收重画舍入量级",
+      "fallback": "fail-closed"
+    },
+    "SIZE_MAX_CHANGE": {
+      "source": "geom",
+      "expr": "0.5*ratio",
+      "derived_from": "半径/长度变化 >50% 视为不同图元（r=10→r=40 不是同一个圆改小）",
+      "fallback": "fail-closed"
+    },
+    "SYMBOL_SHAPE_RND": {
+      "source": "geom",
+      "expr": "0.1*mm_round",
+      "derived_from": "局部坐标舍入，避免浮点脏数据",
+      "fallback": "fail-closed"
+    },
+    "SYMBOL_ROT_TOL": {
+      "source": "geom",
+      "expr": "0.5*deg",
+      "derived_from": "文本旋转角量化步长（DXF 以度存）",
+      "fallback": "fail-closed"
+    },
+    "SYMBOL_MOVE_TOL": {
+      "source": "geom",
+      "expr": "2.0*mm_round",
+      "derived_from": "超过 2mm 才在差分里提位置（小于此属重画）",
+      "fallback": "fail-closed"
+    },
+    "SYMBOL_SIDE_EPS": {
+      "source": "geom",
+      "expr": "0.5*mm_round",
+      "derived_from": "质心在阅读方向偏移 <0.5mm 视为居中",
+      "fallback": "fail-closed"
+    },
+    "SYMBOL_SIDE_PENALTY": {
+      "source": "geom",
+      "expr": "1000.0*penalty_unit",
+      "derived_from": "非真实距离，仅用于排除候选档（量纲为罚分）",
+      "fallback": "fail-closed"
+    },
+    "THREAD_CENTER_TOL": {
+      "source": "geom",
+      "expr": "0.5*mm_round",
+      "derived_from": "同圆心判定，取重画舍入量级",
+      "fallback": "fail-closed"
+    },
+    "THREAD_RADIUS_TOL": {
+      "source": "geom",
+      "expr": "0.5*mm_round",
+      "derived_from": "同半径判定，同上",
+      "fallback": "fail-closed"
+    },
+    "ARROW_MATCH_TOL": {
+      "source": "geom",
+      "expr": "5.0*mm_round",
+      "derived_from": "两版箭头组配对；矢量坐标精确，5mm 吸收重画与微移",
+      "fallback": "fail-closed"
+    },
+    "SVG_BOX_MARGIN": {
+      "source": "geom",
+      "expr": "2.0*mm_round",
+      "derived_from": "viewBox 外扩防切边",
+      "fallback": "fail-closed"
+    },
+    "REL_PAIR_TOL_H": {
+      "source": "geom",
+      "expr": "6.0*h_text",
+      "derived_from": "配对容差按符号文本高度折算（6h≈21mm@h=3.5），随图比例自动缩放",
+      "fallback": "fail-closed"
+    },
+    "REL_SHAPE_TOL_H": {
+      "source": "geom",
+      "expr": "0.3*h_text",
+      "derived_from": "形状容差 0.3h（≈1.05mm@h=3.5）",
+      "fallback": "fail-closed"
+    },
+    "REL_LINK_TOL_H": {
+      "source": "geom",
+      "expr": "3.0*h_text",
+      "derived_from": "构件联结容差 3h（≈10.5mm@h=3.5）",
+      "fallback": "fail-closed"
+    },
+    "ARROW_LINK_TOL": {
+      "source": "measured",
+      "measured_on": "T04 图框6 @2026-11-26",
+      "derived_from": "箭头与配套图元最远 9.3mm，取整到 10",
+      "expires": "2026-12-10",
+      "holdout_check": "none：留出集无剖切箭头真值",
+      "fallback": "fail-closed"
+    },
+    "PROXY_PAIR_TOL": {
+      "source": "measured",
+      "measured_on": "T01 图框1/5 @2026-11-26",
+      "derived_from": "公差框整体挪 18.1mm 仍需配上，取 20",
+      "expires": "2026-12-10",
+      "holdout_check": "none：留出集无代理实体真值",
+      "fallback": "fail-closed"
+    },
+    "SYMBOL_PAIR_TOL": {
+      "source": "measured",
+      "measured_on": "T02 图框2 @2026-11-26",
+      "derived_from": "Ra6.3 被挪 11.7mm 仍需配上；20mm 为该图符号间距量级",
+      "expires": "2026-12-10",
+      "holdout_check": "none：留出集无符号真值",
+      "fallback": "fail-closed"
+    },
+    "SYMBOL_SHAPE_TOL": {
+      "source": "measured",
+      "measured_on": "T01–T05 共 53 个符号 @2026-11-26",
+      "derived_from": "同形状 Hausdorff≈0；1.0mm 容忍重画误差",
+      "expires": "2026-12-10",
+      "holdout_check": "none",
+      "fallback": "fail-closed"
+    },
+    "SYMBOL_TAIL_DV": {
+      "source": "measured",
+      "measured_on": "T02 图框2 @2026-11-26",
+      "derived_from": "延伸线尾段两端 v 差 ≤0.5mm（Ra3.2 尾端 u=9.2、Ra12.5 为 10.4）",
+      "expires": "2026-12-10",
+      "holdout_check": "none",
+      "fallback": "fail-closed"
+    },
+    "TOL_CASE_MIN_MARGIN": {
+      "source": "measured",
+      "measured_on": "T03 @2026-11-26",
+      "derived_from": "T03 为 H7×3+h7×1（差 2 报）；T01 错误版 1:1（差 0 不报）",
+      "expires": "2026-12-10",
+      "holdout_check": "none：属判据偏好而非加工错误",
+      "fallback": "human_review"
+    },
+    "VIEW_GAP": {
+      "source": "measured",
+      "measured_on": "T01–T05 九图框 @2026-11-26",
+      "derived_from": "8mm 时稳定分成 3~5 视图；5mm 会碎、20mm 会并",
+      "expires": "2026-12-10",
+      "holdout_check": "g03/g05 结构可用性",
+      "fallback": "needs_zoom",
+      "upgrade_path": "方案表9：视图间距无国标 → 改相对量 ≥3×中位数(同图标注框宽)；当前不可升级"
+    },
+    "VLM_CTX": {
+      "source": "project",
+      "derived_from": "4096 截断（finish=length 仅 13 字符）、8192 完整、10240 为官方推荐",
+      "fallback": "fail-closed",
+      "why_not_measured": "模型上下文是设备参数，不随真图变；原标 measured 属分类错误"
+    },
+    "VLM_MAX_TOKENS_EFFECTIVE": {
+      "source": "project",
+      "derived_from": "单页有效内容 30~60 token，2048 留 30x 余量",
+      "fallback": "fail-closed"
+    },
+    "CONF_LOW": {
+      "source": "assumed",
+      "derived_from": "Paddle 对垃圾也给 1.00，置信度只作弱信号",
+      "expires": "2026-12-10",
+      "fallback": "human_review",
+      "upgrade_path": "需换成能区分真伪的置信度源（如换引擎后实测分布），否则删该信号"
+    },
+    "IOU_MATCH": {
+      "source": "assumed",
+      "derived_from": "L1/L2 bbox 实测 IoU 0.55~0.79，阈值取 0.30 保守",
+      "expires": "2026-12-10",
+      "fallback": "needs_zoom",
+      "upgrade_path": "需在留出集上测出 IoU 分布再定；当前无该类真值"
+    },
+    "SYMBOL_MIN_SAMPLES": {
+      "source": "assumed",
+      "derived_from": "少于 3 个同类符号无法确立图内惯例",
+      "expires": "2026-12-10",
+      "fallback": "human_review"
+    },
+    "VIEW_MIN_ENTITIES": {
+      "source": "assumed",
+      "derived_from": "少于 3 个图元算碎片",
+      "expires": "2026-12-10",
+      "fallback": "human_review"
+    },
+    "RENDER_DPI": {
+      "source": "project",
+      "derived_from": "三引擎 bbox 都基于 300dpi 像素坐标",
+      "fallback": "fail-closed"
+    },
+    "SVG_ARC_STEP_DEG": {
+      "source": "project",
+      "derived_from": "6° 折线化，整圆 60 段",
+      "fallback": "fail-closed"
+    },
+    "SVG_BOX_CLAMP": {
+      "source": "project",
+      "derived_from": "超图框 60mm 的游离图元不参与定框",
+      "fallback": "fail-closed"
+    },
+    "SVG_DEFAULT_LW": {
+      "source": "project",
+      "derived_from": "缺省线宽 0.25mm",
+      "fallback": "fail-closed"
+    },
+    "SVG_SPLINE_TOL": {
+      "source": "project",
+      "derived_from": "样条展平 0.3mm",
+      "fallback": "fail-closed"
+    },
+    "SVG_WIDTH_PX": {
+      "source": "project",
+      "derived_from": "A3 图框输出 900px，0.5mm 线宽约 1.1px",
+      "fallback": "fail-closed"
+    },
+    "VLM_MAX_TOKENS": {
+      "source": "project",
+      "derived_from": "llama.cpp 官方 --n-predict 4096（非国标，原标 gb 属分类错误）",
+      "fallback": "fail-closed"
+    }
+  }
+}

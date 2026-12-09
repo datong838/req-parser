@@ -1,0 +1,15 @@
+{
+  "ocr_root": "D:/work/projects/ocr",
+  "samples_root": "D:/work/projects/工程实例",
+  "models_dir": "models",
+  "samples": [
+    {
+      "name": "36111A00937-0101A",
+      "path": "测试例子/需求/36111A00937-0101A.PDF"
+    },
+    {
+      "name": "T01_矩形花键套-正确图纸",
+      "path": "工程图审核/T01_矩形花键套-正确图纸.pdf"
+    }
+  ]
+}

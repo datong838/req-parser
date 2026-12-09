@@ -1,0 +1,36 @@
+# ===== 数据与权重（不入库，共 ~22GB）=====
+# 模型权重 17GB：靠 config/model_sources.json + scripts/fetch_model.py 复现
+models/
+# 解析产物 1.4GB：可重跑生成
+out/
+# 运行日志与显存采样 4GB
+runtime/
+# 临时文件（裁剪图、探针产物）
+tmp/
+# 外部参考资料 230MB
+external-refs/
+# 运行时状态
+state/
+
+# 解析通道凭证与台账（契约：token 不进仓库，2026-12-03）
+runtime/parse_channel/
+
+# 工具链
+.loopx/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# ===== 一次性产物 / 临时文件 =====
+_zoom_test.png
+解析_真值候选_3G68.md
+
+# ===== 编辑器 / 系统 =====
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

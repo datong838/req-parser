@@ -1,0 +1,403 @@
+{
+  "schema": "HeldoutSet/1",
+  "root": "D:\\work\\projects\\工程实例\\测试例子批次2",
+  "note": "留出集：仅登记元数据（路径/大小/MD5），不记录内容。跑 VAL 前必须校验哈希，对不上即拒绝打分。结果只用于打分，不得据此修改判据。 第 1 组 VW416 经 MD5 核实与开发集重复，已排除并删除；其哈希保留在 excluded 中，若日后重现可按哈希识别并再次拒绝。",
+  "excluded": [
+    {
+      "id": "1",
+      "names": {
+        "demand": "1 VW416",
+        "internal": "1 VW416-6"
+      },
+      "removed_at": "2026-11-26",
+      "reason": "与开发集 工程实例/测试例子/ 字节一致（MD5 已逐件核对），属开发集重复投放，非留出集；已从本目录删除。此处保留哈希作为凭据，防止日后被重新混入。",
+      "files": [
+        {
+          "rel": "结果内部图纸/1 VW416-6/VW416-6外管 内部加工图.dwg",
+          "rel_note": "测试例子/结果/VW416-6外管 内部加工图.dwg",
+          "size": 159360,
+          "md5": "378f518dff87268152e66e261b526efe"
+        },
+        {
+          "rel": "结果内部图纸/1 VW416-6/VW416-6外管 铝挤图XD-254.dwg",
+          "rel_note": "测试例子/结果/VW416-6外管 铝挤图XD-254.dwg",
+          "size": 109792,
+          "md5": "d70f37b4876aae9abcd13b5611f1c23b"
+        },
+        {
+          "rel": "需求客户图纸/1 VW416/36111A00937-0101A.PDF",
+          "rel_note": "测试例子/需求/36111A00937-0101A.PDF",
+          "size": 1190163,
+          "md5": "aeefa276326c26a5a9d6ac8ffc6aeced"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "2",
+      "names": {
+        "internal": "2 M50",
+        "demand": "2 M50"
+      },
+      "demand": [
+        {
+          "rel": "36111A00939-0101A.PDF",
+          "ext": "pdf",
+          "size": 941269,
+          "md5": "6eeae31a26ee1b3cc436bd537a44dc25"
+        },
+        {
+          "rel": "M50.stp",
+          "ext": "stp",
+          "size": 1038701,
+          "md5": "5279be4c0e5f32c8451466a67983080c"
+        }
+      ],
+      "internal": [
+        {
+          "rel": "955D外管内部加工图.dwg",
+          "ext": "dwg",
+          "size": 229472,
+          "md5": "d5a2aa0949b3255eee35885e6efe06b7"
+        },
+        {
+          "rel": "M50外管 铝挤图 XD-251A.dwg",
+          "ext": "dwg",
+          "size": 223392,
+          "md5": "a687181e7c41a95563aa727e7c4fbbdc"
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "names": {
+        "internal": "3 G68",
+        "demand": "3 G68"
+      },
+      "demand": [
+        {
+          "rel": "DP36111A00935-0101A外管组-L-1.pdf",
+          "ext": "pdf",
+          "size": 786366,
+          "md5": "1229ac09bca1af61d7cc6c01fec05f92"
+        },
+        {
+          "rel": "DP36111A00935-0101A外管组-L-2.pdf",
+          "ext": "pdf",
+          "size": 294779,
+          "md5": "780fd833c531db04223d347faf7a53a7"
+        },
+        {
+          "rel": "G68 外管 20260525.stp",
+          "ext": "stp",
+          "size": 1005745,
+          "md5": "2fec6b4125f3720245a758449a15b921"
+        }
+      ],
+      "internal": [
+        {
+          "rel": "G68外管 铝挤图-常顺CS-XD-238A配下模.dwg",
+          "ext": "dwg",
+          "size": 236288,
+          "md5": "bcfc778d84a1f02522257aa6dcd454bc"
+        },
+        {
+          "rel": "G68外管内部加工图.dwg",
+          "ext": "dwg",
+          "size": 216768,
+          "md5": "0bc5055f26c8d154de44e41c92d7367b"
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "names": {
+        "internal": "4 Blamc",
+        "demand": "4 Blanc"
+      },
+      "demand": [
+        {
+          "rel": "13201-0176-A_页_1.pdf",
+          "ext": "pdf",
+          "size": 162168,
+          "md5": "b8f0de2605389ac6eb5d59c70a9566bf"
+        },
+        {
+          "rel": "13201-0176-A_页_2.pdf",
+          "ext": "pdf",
+          "size": 146029,
+          "md5": "c90a1214f371ae9c7631cf90eedc612e"
+        },
+        {
+          "rel": "P0445513-waiguan-0918.stp",
+          "ext": "stp",
+          "size": 5200321,
+          "md5": "f4cfc6497d480e0cb507f5ed63a8ea99"
+        }
+      ],
+      "internal": [
+        {
+          "rel": "Blanc内部加工图.dwg",
+          "ext": "dwg",
+          "size": 276416,
+          "md5": "a60d7acbce31496f595fdb718736ca6d"
+        },
+        {
+          "rel": "Blanc铝挤图-4145A.dwg",
+          "ext": "dwg",
+          "size": 55661,
+          "md5": "eea439d5ace668414d5b212bbee421f8"
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "names": {
+        "internal": "5 H67A",
+        "demand": "5 H67A"
+      },
+      "demand": [
+        {
+          "rel": "13201-0152-A_ҳ_1.dwg",
+          "ext": "dwg",
+          "size": 9870929,
+          "md5": "9694b2ae091b518fd1e35ad21629f20c"
+        },
+        {
+          "rel": "DP13201-0152-A 外管L H67A侧窗遮阳帘.pdf",
+          "ext": "pdf",
+          "size": 549920,
+          "md5": "939fca9acfc462bcd474016b616fb4dd"
+        },
+        {
+          "rel": "H67Awaiguan.stp",
+          "ext": "stp",
+          "size": 797339,
+          "md5": "c7876b225da72ed42fafeee8b79e8866"
+        }
+      ],
+      "internal": [
+        {
+          "rel": "H67A侧窗 内部加工图.dwg",
+          "ext": "dwg",
+          "size": 137120,
+          "md5": "9e02548f19a18ef57ed90b1f5e2091a9"
+        },
+        {
+          "rel": "H67A侧窗铝挤图 XD-4134.dwg",
+          "ext": "dwg",
+          "size": 126080,
+          "md5": "448d001cee2bb91bfa0d356ca909853b"
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "names": {
+        "internal": "6 H66A二排",
+        "demand": "6 H66A二排"
+      },
+      "demand": [
+        {
+          "rel": "DP13201-0173-A A版 外管L H66A二排侧窗遮阳帘.pdf",
+          "ext": "pdf",
+          "size": 573181,
+          "md5": "e7b552ce9d2a90ef8d31ab1da163f0a0"
+        },
+        {
+          "rel": "waiguan.07.01.stp",
+          "ext": "stp",
+          "size": 716059,
+          "md5": "469086fbe5d9a37401c5d8fd7e1e034b"
+        }
+      ],
+      "internal": [
+        {
+          "rel": "H66A侧窗 铝挤图 XD-4147.dwg",
+          "ext": "dwg",
+          "size": 96640,
+          "md5": "5a6bbb3f1c33f4d6374750954958c118"
+        },
+        {
+          "rel": "H66A内部加工图.dwg",
+          "ext": "dwg",
+          "size": 192800,
+          "md5": "9f876eb94c2c0b5dce16e4a699066ef3"
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "names": {
+        "internal": "7 H66三排",
+        "demand": "7 H66A三排"
+      },
+      "demand": [
+        {
+          "rel": "10.9.外管L H66A三排侧窗遮阳帘.dwg",
+          "ext": "dwg",
+          "size": 10166945,
+          "md5": "6fb77cfcfc8bd742f22f4221bed91299"
+        },
+        {
+          "rel": "DP13201-0178-A A版 外管-L H66A三排侧窗遮阳帘.pdf",
+          "ext": "pdf",
+          "size": 632865,
+          "md5": "80033fbce46102d50bd5a652ec00a474"
+        },
+        {
+          "rel": "waiguan.09.11.stp",
+          "ext": "stp",
+          "size": 925397,
+          "md5": "e8e374b4ce15df84c412cf00142e99ca"
+        }
+      ],
+      "internal": [
+        {
+          "rel": "H66A三排侧窗内部加工图.dwg",
+          "ext": "dwg",
+          "size": 208128,
+          "md5": "2f39a9a0d9f2ed8fc0716c5363b610f8"
+        },
+        {
+          "rel": "H66A三排侧窗铝挤图-4148.dwg",
+          "ext": "dwg",
+          "size": 54700,
+          "md5": "fba81fc1c317bf13b2e1b8756b79799f"
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "names": {
+        "internal": "8 557",
+        "demand": "8 557"
+      },
+      "demand": [
+        {
+          "rel": "DP13201-0137-A A版 外管_L U557E侧窗遮阳帘.dwg",
+          "ext": "dwg",
+          "size": 404704,
+          "md5": "8296905b3fb3950111769aa01650de58"
+        },
+        {
+          "rel": "waiguan_L+R.stp",
+          "ext": "stp",
+          "size": 1055412,
+          "md5": "7f6c6b7b79d8dd63d334d63e4f914629"
+        }
+      ],
+      "internal": [
+        {
+          "rel": "557外管L 内部加工图.dwg",
+          "ext": "dwg",
+          "size": 278240,
+          "md5": "6940ef19793524739fdbe785decaa85c"
+        },
+        {
+          "rel": "557外管 铝挤图-同成 4129.dwg",
+          "ext": "dwg",
+          "size": 312928,
+          "md5": "291a085ed0831cc7a0fba7c696fe0c90"
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "names": {
+        "internal": "9 761",
+        "demand": "9 761外管"
+      },
+      "demand": [
+        {
+          "rel": "26111A00262-0101.pdf",
+          "ext": "pdf",
+          "size": 1982033,
+          "md5": "8e57bdcfab1cd094282ae2812ba99e28"
+        },
+        {
+          "rel": "外管.stp",
+          "ext": "stp",
+          "size": 256611,
+          "md5": "6c4a3be1c58692a406e2833367449ba1"
+        }
+      ],
+      "internal": [
+        {
+          "rel": "761D外管内部加工图.dwg",
+          "ext": "dwg",
+          "size": 87328,
+          "md5": "bc6c7fcde6559eafd2cf9ac26f0e4843"
+        },
+        {
+          "rel": "761外管铝挤图 XD-246.dwg",
+          "ext": "dwg",
+          "size": 143648,
+          "md5": "349a58b5dc76e998bba89f5b134a41cf"
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "names": {
+        "internal": "10 L97",
+        "demand": "10 L97"
+      },
+      "demand": [
+        {
+          "rel": "26111A00257-0102A.PDF",
+          "ext": "pdf",
+          "size": 717288,
+          "md5": "781ada933b6dd8250374f25cb033fc3a"
+        },
+        {
+          "rel": "L97 DS M 外管0512.stp",
+          "ext": "stp",
+          "size": 1915833,
+          "md5": "5161710f879d1a289caf1e13a7bef45f"
+        }
+      ],
+      "internal": [
+        {
+          "rel": "L97外管内部加工图.dwg",
+          "ext": "dwg",
+          "size": 250976,
+          "md5": "00458cf114ab98df78cb928602a38481"
+        },
+        {
+          "rel": "L97外管铝挤图CS-XD-244.dwg",
+          "ext": "dwg",
+          "size": 272192,
+          "md5": "82408e8cb25edd298ccbddbb94a01b35"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "groups": 9,
+    "excluded": 1,
+    "demand": 22,
+    "internal": 18,
+    "files": 40,
+    "by_ext": {
+      "pdf": 10,
+      "stp": 9,
+      "dwg": 21
+    }
+  },
+  "design_reference": [
+    "2"
+  ],
+  "design_note": "组 2（M50）被选为**设计参考**：为把图框识别从『只认块』扩成『块优先→锚点兜底』，必须有一组可以看的真实图纸。代价明确记账：组 2 从此不算干净留出集，不再用于最终评分。其余 8 组（3~10）保持封存，直到策略定稿。",
+  "sealed": [
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "req-parse/0.1",
+  "title": "需求文档解析输出（智能体 A）",
+  "type": "object",
+  "required": ["schema_version", "doc_id", "tenant", "units", "parsed_at", "parser", "source", "items", "trace", "open_questions"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "req-parse/0.1" },
+    "doc_id": { "type": "string", "pattern": "^req-[0-9]{8}-[0-9]{3}$", "description": "req-YYYYMMDD-NNN，同日递增" },
+    "tenant": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$", "description": "ASCII 代号，脱敏纪律见 _语料/README.md" },
+    "project": { "type": "string", "pattern": "^[A-Za-z0-9_-]*$", "description": "ASCII 代号，可空" },
+    "units": { "enum": ["mm", "deg"], "description": "值域逐字复用 B 区 data-dictionary enums.units；文档出现 inch 等契约外表述 → 该条 need_confirm + unmapped_phrases，不产契约外值" },
+    "parsed_at": { "type": "string", "format": "date-time" },
+    "parser": {
+      "type": "object",
+      "required": ["model", "prompt_version"],
+      "additionalProperties": false,
+      "properties": {
+        "model": { "type": "string", "description": "如 qwen-vl-72b / deepseek-vl2，含版本" },
+        "host": { "enum": ["16g-gpu", "cloud"] },
+        "prompt_version": { "type": "string", "description": "如 parse-v0.1，必须与提示词文件版本号一致" }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["kind", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["text", "image", "pdf", "dwg", "mixed"] },
+        "page_count": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "对脱敏副本文件算，原件指纹不外出" }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/item" },
+      "description": "逐条需求事实；一条原文可拆多条 item，一条 item 只承载一个字段"
+    },
+    "trace": {
+      "type": "object",
+      "description": "MUST_TRACE 投影块。11 个键与 B 区 data-dictionary.json → requirement_trace.MUST_TRACE 逐字对齐（权威定义在 B 区，此处只投影不定义）。允许 null，禁止缺键。",
+      "additionalProperties": false,
+      "required": ["profile.through", "profile.through_mode", "profile.depth_mode", "thread.gender", "thread.spec", "pattern.kind", "pattern.count", "pattern.pcd", "profile.diameter", "profile.depth", "units"],
+      "properties": {
+        "profile.through":       { "$ref": "#/$defs/traceVal" },
+        "profile.through_mode":  { "$ref": "#/$defs/traceVal" },
+        "profile.depth_mode":    { "$ref": "#/$defs/traceVal" },
+        "thread.gender":         { "$ref": "#/$defs/traceVal" },
+        "thread.spec":           { "$ref": "#/$defs/traceVal" },
+        "pattern.kind":          { "$ref": "#/$defs/traceVal" },
+        "pattern.count":         { "$ref": "#/$defs/traceVal" },
+        "pattern.pcd":           { "$ref": "#/$defs/traceVal" },
+        "profile.diameter":      { "$ref": "#/$defs/traceVal" },
+        "profile.depth":         { "$ref": "#/$defs/traceVal" },
+        "units":                 { "$ref": "#/$defs/traceVal" }
+      }
+    },
+    "unmapped_phrases": {
+      "type": "array",
+      "description": "疑似需求决策但 MAP_TABLE 无登记路径的措辞。A 区只暴露候选，不判 UNTRACED_DECISION（那是 B 区接收侧判定）。",
+      "items": {
+        "type": "object",
+        "required": ["raw_text", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "raw_text": { "type": "string" },
+          "reason": { "type": "string" },
+          "evidence": { "$ref": "#/$defs/evidence" }
+        }
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "description": "反问话术（对应草案 ③ 缺口追问层的输入）",
+      "items": {
+        "type": "object",
+        "required": ["ask", "about_item_ids"],
+        "additionalProperties": false,
+        "properties": {
+          "ask": { "type": "string", "description": "面向用户的反问，参数名用预定义枚举，不造新词" },
+          "about_item_ids": { "type": "array", "items": { "type": "string", "pattern": "^i[0-9]{3}$" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "required": ["page", "locator", "quote"],
+      "additionalProperties": false,
+      "properties": {
+        "page": { "type": "integer", "minimum": 1 },
+        "locator": { "type": "string", "description": "图号 / 表格坐标（如 表1行3）/ 段落号，三选一并写明类型前缀" },
+        "quote": { "type": "string", "maxLength": 40, "description": "原文逐字摘录 ≤40 字，不许改写" }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": ["item_id", "path", "status", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "item_id": { "type": "string", "pattern": "^i[0-9]{3}$", "description": "文档内递增，小写；产出后可直挂 B 区溯源锚点 req:<item_id>（field_grammar.source 兼容）" },
+        "path": { "type": "string", "description": "字段路径，必须在 _设计/字段清单与MUST_TRACE投影_2026-12-01.md 登记清单内；清单外字段 = 违规，不许现场造字段名" },
+        "value": { "description": "类型化值；missing/conflict 时可为 null" },
+        "raw_text": { "type": "string", "description": "承载该字段的原文片段" },
+        "evidence": { "$ref": "#/$defs/evidence" },
+        "status": { "enum": ["extracted", "need_confirm", "conflict", "missing"] },
+        "conflict_with": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^i[0-9]{3}$" },
+          "description": "仅 status=conflict 时必填，指向对方 item_id"
+        },
+        "note": { "type": "string", "description": "≤80字，只写判定依据，不写推测" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "conflict" } } },
+          "then": { "required": ["conflict_with", "value"] }
+        },
+        {
+          "if": { "properties": { "status": { "const": "extracted" } } },
+          "then": { "required": ["value"] }
+        }
+      ]
+    },
+    "traceVal": {
+      "oneOf": [
+        { "type": "null", "description": "文档未提及；不造默认值" },
+        {
+          "type": "object",
+          "required": ["value", "item_ids"],
+          "additionalProperties": false,
+          "properties": {
+            "value": { "description": "契约值；措辞→契约值只能经 B 区 MAP_TABLE 已登记路径" },
+            "item_ids": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^i[0-9]{3}$" }, "description": "回指 items 中的支撑条目；trace 无回指 = 翻译环节自造，按违规记录" }
+          }
+        }
+      ]
+    }
+  }
+}

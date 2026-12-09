@@ -1,0 +1,330 @@
+{
+  "schema": "TruthBaseline",
+  "schema_version": "1.0",
+  "source": "工程实例/工程图审核/AI零件图审核要求（图纸：T01-T05）.docx",
+  "note": "客户填写的纠错点清单（32 条）。status 为人工标注的当前检出状态，expect 为用于交叉校验的关键字符串（应在对应检查的输出里出现）。新增能力或被改坏时，本文件的 status 必须同步更新——否则视为标注过期。 2026-11-26 更新：符号朝向类 4 条改为 detected（代理实体 proxy_graphic 可解码）。 2026-11-26 补：3 条 missed 标 expected_status=unknown + deferred（缺口③划界），VAL/检出率统计不计漏检，单列能力边界覆盖率，定义见 docs 第十九部分。",
+  "status_legend": {
+    "detected": "已检出（有明确输出证据）",
+    "missed": "技术上可检但当前未实现或未检出",
+    "unreachable": "当前技术线不可达（有实测依据说明原因）"
+  },
+  "items": [
+    {
+      "drawing": "T01",
+      "no": "1",
+      "desc": "ø72的最大圆柱直径尺寸是缺失的；",
+      "status": "detected",
+      "check": "双版矢量差分 + PDF 文本差分",
+      "evidence": "DXF：仅框架1有 DIMENSION 72 且 3 个同心圆(r=36/29.5/31)缺失；PDF：φ72 缺失",
+      "expect": "measurement': 72.0",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T01",
+      "no": "2",
+      "desc": "该处标注的角度为90°是明显与图纸形状不符的；",
+      "status": "detected",
+      "check": "标注 vs 实测（单版可检）",
+      "evidence": "DXF：框架5 标注写 90 但实测 330；双版差分 text 330→90°",
+      "expect": "实际测量是 `330`",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T01",
+      "no": "3",
+      "desc": "花键的标注符号被更改为了矩形符号，图纸表达错误；",
+      "status": "detected",
+      "check": "PDF 文本差分",
+      "evidence": "PDF：8×42×48×8 EQS → □8×42×48×8 EQS",
+      "expect": "□8×42×48×8 EQS",
+      "expect_source": "pdf"
+    },
+    {
+      "drawing": "T01",
+      "no": "4",
+      "desc": "该长度尺寸（110mm）标注则形成了封闭式尺寸链，是不可取的；",
+      "status": "detected",
+      "check": "双版矢量差分",
+      "evidence": "DXF：仅错误版有 DIMENSION 110（PDF 因 OCR 漏读看不到）",
+      "expect": "measurement': 110.0",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T01",
+      "no": "5",
+      "desc": "局部放大图的剖面线应与主视图剖面线保持一致；",
+      "status": "detected",
+      "check": "双版矢量差分 + 图内自洽（单版可检）",
+      "evidence": "DXF：HATCH pattern_angle 45→135；单版检查：框架5 出现 2 种方向",
+      "expect": "pattern_angle",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T01",
+      "no": "6",
+      "desc": "该处的几何公差形状标注错误，该形状为平面，与圆形无关；",
+      "status": "detected",
+      "check": "代理内容差分（双版）",
+      "evidence": "解码 proxy_graphic：公差框文本由 j/i/0.02/m/0.015/A/A 变为 j/r/0.02/m/0.015/A/A，第一格码位 i→r（字库 i=平面度、r=圆度）",
+      "expect": "'i' → 'r'",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T01",
+      "no": "7",
+      "desc": "局部向视图放置位置偏离正投影方向，需加以投影符号标识；",
+      "status": "detected",
+      "check": "双版矢量差分（整体位移）",
+      "evidence": "DXF：区域整体变形/位移 27 个图元，dx −3.2~+2.5、dy −19.7~−8.4",
+      "expect": "区域整体变形/位移",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T01",
+      "no": "8",
+      "desc": "ø48H7的孔公差带标注错误，h7为轴公差带等级。",
+      "status": "detected",
+      "check": "PDF 文本差分",
+      "evidence": "PDF：φ42 H7 → φ42 h7（大小写差异 = 公差带等级错误）",
+      "expect": "φ42 h7",
+      "expect_source": "pdf"
+    },
+    {
+      "drawing": "T02",
+      "no": "1",
+      "desc": "Ø62 f7圆柱为配合面，所标注的粗糙度符号是错误的；",
+      "status": "detected",
+      "check": "双版符号差分",
+      "evidence": "代理实体解码：φ62 f7 旁 Ra 3.2（距 9.6mm）符号本体由 2 段变 1 段（表面线丢失）→ 符号构成错误；具体语义仍需人工确认",
+      "expect": "图元 2→1 段",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T02",
+      "no": "2",
+      "desc": "锥度1：10的符号方向是相反的；",
+      "status": "detected",
+      "check": "双版符号差分",
+      "evidence": "代理实体解码：锥度三角形本体镜像（尖端方向相反），文本 1:10 位置未变",
+      "expect": "朝向镜像",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T02",
+      "no": "3",
+      "desc": "锥形孔的深度值是缺失的；",
+      "status": "detected",
+      "check": "双版矢量差分",
+      "evidence": "DXF：仅框架2有 DIMENSION 16.0",
+      "expect": "measurement': 16.0",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T02",
+      "no": "4",
+      "desc": "表面粗糙度6.3的符号标注方向是不正确的，符号与数值相反；",
+      "status": "detected",
+      "check": "符号方向自洽（单版可检）",
+      "evidence": "符号本体换算到数值文本局部系后为 180° 旋转（同图其余 5 处一致，仅此 1 处异常）；双版差分同步印证",
+      "expect": "旋转 180°",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T02",
+      "no": "5",
+      "desc": "分布孔的中心线所使用的线性是错误的，不应是双点画线；",
+      "status": "detected",
+      "check": "双版矢量差分",
+      "evidence": "DXF：CIRCLE layer 3中心线层 → 9双点划线层",
+      "expect": "9双点划线层",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T02",
+      "no": "6",
+      "desc": "该线为圆弧过渡线，不能绘制成螺纹线，导致图形表达错误。",
+      "status": "detected",
+      "check": "画法语义（整圆/3/4 弧，双版）",
+      "evidence": "同一圆心同一半径 r=23.3：正确版为整圆（2细线层），待审版为 3/4 弧（扫掠 269.6°）——按 GB/T 4459.1 即螺纹牙底线画法；本图全图无螺纹标注（无 M 规格）",
+      "expect": "整圆 → 3/4 圆弧",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T03",
+      "no": "1",
+      "desc": "剖面线方向不一致；",
+      "status": "detected",
+      "check": "图内自洽（单版可检）",
+      "evidence": "selfcheck：框架4 图内出现 2 种剖面线方向（45°/135°）",
+      "expect": "剖面线出现 2 种方向",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T03",
+      "no": "2",
+      "desc": "Ø20圆在主视图上的表达是缺失的；",
+      "status": "missed",
+      "check": "—",
+      "evidence": "实测否决'φ尺寸缺圆'路线：φ20 无 r=10 圆，但标注点 15.3mm 处存在间距 20mm 的平行线（剖视图已表达），缺的是**主视图的圆**；判定需视图切分 + 投影关系，属能力边界",
+      "expect": "",
+      "expected_status": "unknown",
+      "deferred": "projection_inference"
+    },
+    {
+      "drawing": "T03",
+      "no": "3",
+      "desc": "Ø55的圆孔的公差带等级是错误的，不应为h7;",
+      "status": "detected",
+      "check": "公差带大小写一致性（单版可检）",
+      "evidence": "同图直径公差带 H7×3（φ35/φ10/φ16）+ h7×1（φ55）：孔的公差带应用大写（GB/T 1800.1），φ55 为中央孔 → h7 应为 H7",
+      "expect": "公差带为小写",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T03",
+      "no": "4",
+      "desc": "技术要求中写错了塑料制件的工艺要求，与图纸不符；",
+      "status": "unreachable",
+      "check": "—",
+      "evidence": "措辞级差异（'成形后制件应光整'这类表述），无关键词可判；且单版",
+      "expect": ""
+    },
+    {
+      "drawing": "T03",
+      "no": "5",
+      "desc": "30的定位尺寸是缺失的；",
+      "status": "missed",
+      "check": "—",
+      "evidence": "'30 定位尺寸缺失'需判断'该处本应有一个定位尺寸'——依赖尺寸链完整性与基准体系推理，当前不可达",
+      "expect": "",
+      "expected_status": "unknown",
+      "deferred": "shape_semantics"
+    },
+    {
+      "drawing": "T03",
+      "no": "6",
+      "desc": "局部剖切线的线宽是错误的，应采用细实线，而非轮廓线。",
+      "status": "unreachable",
+      "check": "—",
+      "evidence": "全库 1293 个实体均 BYLAYER，图层线宽符合国标；错误表现为'画错图层'，需'这条线是什么线'的语义",
+      "expect": ""
+    },
+    {
+      "drawing": "T04",
+      "no": "1",
+      "desc": "顶尖标注的90°与图纸形状严重不符；",
+      "status": "detected",
+      "check": "标注 vs 实测（单版可检）",
+      "evidence": "DXF：框架6 标注写 90 但实测 300；双版差分 text 90°→300",
+      "expect": "实际测量是 `300`",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T04",
+      "no": "2",
+      "desc": "断面图的槽口形状不应用轮廓线封闭；",
+      "status": "unreachable",
+      "check": "—",
+      "evidence": "实测否决：HATCH 边界本应与轮廓线重合（否则填充溢出），正确版框架8 重合率也有 54%",
+      "expect": ""
+    },
+    {
+      "drawing": "T04",
+      "no": "3",
+      "desc": "局部剖切线的边界线应为细实线，而非虚线;",
+      "status": "detected",
+      "check": "双版矢量差分",
+      "evidence": "DXF：SPLINE layer 4虚线层 → 2细线层",
+      "expect": "4虚线层",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T04",
+      "no": "4",
+      "desc": "粗糙度标注的方向不正确；",
+      "status": "detected",
+      "check": "符号方向自洽（单版可检）",
+      "evidence": "框架6 的 Ra 1.6 符号本体为 180° 旋转（同图其余 6 处一致）；双版差分同步印证",
+      "expect": "旋转 180°",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T04",
+      "no": "5",
+      "desc": "标题栏中的零件材料与图纸中的零件工艺要求不符；",
+      "status": "detected",
+      "check": "材料-工艺相容性（单版可检）",
+      "evidence": "title_block：框架6 材料 PLA（塑料）与技术要求「渗碳淬火」不相容",
+      "expect": "塑料不能做金属热处理",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T04",
+      "no": "6",
+      "desc": "当前移除断面图的剖切符号应给出投影方向。",
+      "status": "detected",
+      "check": "剖切符号投影方向（双版）",
+      "evidence": "正确版有 2 组投影方向箭头（实心 SOLID 5×1.7mm + 5mm 短线 + 10mm 端线，均在 8符号标注层，@125.8,254.1 / @125.8,163.9）；待审版 0 组",
+      "expect": "剖切符号的投影方向箭头",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T05",
+      "no": "1",
+      "desc": "尺寸类型标注错误，缺失直径符号Ø；",
+      "status": "detected",
+      "check": "双版矢量差分（尺寸文字）",
+      "evidence": "DXF：DIMENSION text 'φ80' → '80'（错误版缺 %%c 直径控制码）",
+      "expect": "'φ80'→'80'",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T05",
+      "no": "2",
+      "desc": "重合断面图不应将视图轮廓封闭；",
+      "status": "unreachable",
+      "check": "—",
+      "evidence": "同 T04-2：判据语义前提错（重合是正常的）",
+      "expect": ""
+    },
+    {
+      "drawing": "T05",
+      "no": "3",
+      "desc": "主视图剖切线选用错误，非金属材质表达样式;",
+      "status": "detected",
+      "check": "剖面图案 × 材料（单版可检）",
+      "evidence": "title_block：框架9 材料 HT200（金属）但剖面用 ANSI37（非金属交叉网格）",
+      "expect": "非金属材质的交叉网格",
+      "expect_source": "dxf"
+    },
+    {
+      "drawing": "T05",
+      "no": "4",
+      "desc": "缺失主孔直径尺寸数值；",
+      "status": "unreachable",
+      "check": "—",
+      "evidence": "两版 CIRCLE 与直径标注完全相同；判'哪个是主孔'属语义，需零件类别知识",
+      "expect": ""
+    },
+    {
+      "drawing": "T05",
+      "no": "5",
+      "desc": "剖切符号的端线线宽应采用粗实线，且略粗于轮廓线（~0.7mm）；",
+      "status": "unreachable",
+      "check": "—",
+      "evidence": "T04 两版确有 lineweight=70 的端线且一致；T05 全 BYLAYER → 需'这条线是剖切端线'的语义",
+      "expect": ""
+    },
+    {
+      "drawing": "T05",
+      "no": "6",
+      "desc": "主视图表达的形状与剖切符号给出的位置不符，视图表达错误。",
+      "status": "missed",
+      "check": "—",
+      "evidence": "需比较'视图形状'与'剖切位置'的几何一致性，属图形语义",
+      "expect": "",
+      "expected_status": "unknown",
+      "deferred": "shape_semantics"
+    }
+  ]
+}

@@ -1,0 +1,811 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "parsed_requirement.schema.json",
+  "title": "ParsedRequirement",
+  "description": "需求解析契约 v1.1.0。设计四原则：①未知是一等公民（不许缺省/null/空串）②证据与结论同体（每个叶子带 provenance）③事实与判断分层（fact/inferred/review）④机器契约零展示（人读信息进 _display.json）。来源：docs/任务方向_方案.md §8.2。v1.1.0 相对 §8.2 草案的三处增补：parts 零件维度（一份 DXF 可含 N 张图纸）、deferred 能力边界声明（缺口③）、view.role=geometric 由 lint 禁用（缺口④）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "doc_id",
+    "unit",
+    "frame_policy",
+    "parts",
+    "features",
+    "material",
+    "tech_reqs",
+    "views",
+    "deferred",
+    "provenance_meta",
+    "quality"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.1.0"
+    },
+    "doc_id": {
+      "type": "string",
+      "minLength": 8,
+      "description": "源文件 sha256[:16] + 页码，禁止用文件名（换名即失联）"
+    },
+    "unit": {
+      "enum": [
+        "mm"
+      ],
+      "description": "非毫米一律 fail-closed，不在此处转换"
+    },
+    "frame_policy": {
+      "const": "WCS",
+      "description": "所有坐标一律世界/图纸坐标；视图局部坐标只许出现在 view.transform"
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "description": "零件清单。一份源文件可含多张图纸（本项目实测：1 个 DXF 9 个图框 / 5 个零件）。features 与 tech_reqs 通过 part_id 归属到零件；同一图样代号出现在多个图框 = 同一零件的多张图（多视图/多页），归入同一个 part，不拆。",
+      "items": {
+        "$ref": "#/$defs/part"
+      }
+    },
+    "deferred": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "本版本明确不做、并在对外文档中以『能力边界表』披露的能力（方案 §10 缺口③）。声明在这里的项，其对应结果一律 status=unknown，VAL 不计漏检但单列覆盖率——不许静默猜对。",
+      "items": {
+        "enum": [
+          "projection_inference",
+          "shape_semantics"
+        ]
+      }
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/feature"
+      },
+      "uniqueItems": true
+    },
+    "material": {
+      "$ref": "#/$defs/field_string"
+    },
+    "heat_treatment": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/field_string"
+      },
+      "default": []
+    },
+    "tech_reqs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tech_req"
+      }
+    },
+    "views": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/view"
+      }
+    },
+    "relations": {
+      "type": "array",
+      "description": "特征关联图边：归属/基准/对称/均布阵列/配合",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "src",
+          "dst",
+          "status",
+          "provenance"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "dimension_of",
+              "datum_of",
+              "pattern_of",
+              "mates_with",
+              "section_of"
+            ]
+          },
+          "src": {
+            "type": "string"
+          },
+          "dst": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/$defs/status"
+          },
+          "provenance": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/prov"
+            }
+          }
+        }
+      }
+    },
+    "provenance_meta": {
+      "$ref": "#/$defs/prov_meta"
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blocked",
+        "cgr",
+        "channels",
+        "decode"
+      ],
+      "properties": {
+        "blocked": {
+          "const": false,
+          "description": "刻意的强约束：能通过本 Schema 的契约必须 blocked=false。blocked=true 的契约不许进交付目录，只能走 needs_review/ 通道（方案 §8.2 约束①）"
+        },
+        "cgr": {
+          "type": "number",
+          "minimum": 0.99,
+          "description": "**全量**字段级接地率 = 已确认字段数 / 全部字段数（dia/kind/tol 三个叶子）。不是 feature 级、不是裁剪后。低于 0.99 即不可交付"
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "pdf_vector",
+              "pdf_raster",
+              "dxf",
+              "ocr",
+              "vlm"
+            ]
+          }
+        },
+        "decode": {
+          "$ref": "#/$defs/prov_meta"
+        },
+        "thresholds_used": {
+          "type": "object",
+          "description": "本次生效的 measured/assumed 阈值回显（换环境时可复现）"
+        },
+        "cgr_delivered": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "**交付内容**的字段级接地率。与 cgr 并列是为了让裁剪无处躲：cgr 永远按全量算（0.8034），cgr_delivered 按裁剪后的交付内容算（1.0）。只报后者就是 18.1 说的「把不会做的题划掉之后算的正确率」。"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "零件。part_id 取图样代号（稳定、跨版本可比），读不到代号时退化为 frame 序号（frame01）——不猜代号。同一代号跨多图框时合并为一个 part，frames 记录它占了哪些图框。",
+      "required": [
+        "part_id",
+        "drawing_no",
+        "name",
+        "frames",
+        "bbox",
+        "material"
+      ],
+      "properties": {
+        "part_id": {
+          "type": "string",
+          "pattern": "^\\S{1,48}$"
+        },
+        "drawing_no": {
+          "$ref": "#/$defs/field_string",
+          "description": "图上『图样代号』原文；读不到 = status:unknown + value:null，不许用文件名代替"
+        },
+        "name": {
+          "$ref": "#/$defs/field_string",
+          "description": "图上『图样名称』原文"
+        },
+        "frames": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "占用的图框序号（1-based，按 split_by_frames 的顺序）。一个图框只属于一个零件——lint 查重复引用"
+        },
+        "bbox": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number"
+          },
+          "description": "该零件全部图框的并集包围盒 [x0,y0,x1,y1]，WCS"
+        },
+        "material": {
+          "$ref": "#/$defs/field_string",
+          "description": "标题栏『产品名称或材料标记』。同一零件多个图框材料不一致 → status:conflict（不许挑一个当真）"
+        },
+        "scale": {
+          "$ref": "#/$defs/field_string",
+          "description": "标题栏『比例』原文，如 1:1。仅影响呈现，不参与几何求解"
+        }
+      }
+    },
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fid",
+        "part_id",
+        "kind",
+        "field_status",
+        "status",
+        "provenance"
+      ],
+      "properties": {
+        "fid": {
+          "type": "string",
+          "pattern": "^F[0-9]{3}$",
+          "description": "稳定 ID，排序与 diff 只许按它（治 C⑨：遍历序决定输出序）。fid 在全文档唯一，不按零件重新编号——diff 跨零件也能对齐"
+        },
+        "part_id": {
+          "type": "string",
+          "pattern": "^\\S{1,48}$",
+          "description": "所属零件，必须是 parts[].part_id 之一（lint 查悬空）。不给默认值：不知道该孔属于哪个零件，就是解析没做完"
+        },
+        "kind": {
+          "enum": [
+            "unknown",
+            "hole",
+            "slot",
+            "thread",
+            "spline",
+            "keyway",
+            "chamfer",
+            "fillet",
+            "pocket",
+            "boss",
+            "datum",
+            "surface",
+            "other"
+          ],
+          "description": "特征类型。**不知道就填 unknown，不许拿 hole 兜底**——2026-11-26 实测：39 条 φ 里只有 18 条找得到同直径圆，旧实现在另外 21 条上填 \"hole\"，等于把猜测写成结论（C①）。kind=unknown 时 params 仍可带 dia（数值有 CAD measurement 佐证）。"
+        },
+        "params": {
+          "type": "object",
+          "description": "按 kind 由子 Schema 约束（见 allOf）：hole 必含 dia、thread 必含 spec；其余 kind 暂为开放对象，待 D4 补"
+        },
+        "tolerance": {
+          "$ref": "#/$defs/tol"
+        },
+        "fit": {
+          "$ref": "#/$defs/field_string",
+          "description": "如 H7，与 tolerance 并存不互替"
+        },
+        "surface": {
+          "$ref": "#/$defs/field_string",
+          "description": "GB/T 131 结构，如 Ra1.6"
+        },
+        "geom_tol": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gt_frame"
+          }
+        },
+        "anchor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "view_id",
+            "page",
+            "bbox"
+          ],
+          "properties": {
+            "view_id": {
+              "type": "string"
+            },
+            "page": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "bbox": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "plan_hint": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "给下游建模的建议，恒为 inferred",
+          "properties": {
+            "op": {
+              "enum": [
+                "cut_extrude",
+                "add_extrude",
+                "revolve",
+                "thread_cosmetic",
+                "chamfer",
+                "fillet"
+              ]
+            },
+            "rule": {
+              "type": "string"
+            }
+          }
+        },
+        "field_status": {
+          "type": "object",
+          "description": "逐字段证据等级（方案 §8「三级字段等级」的落地）。为什么要它：一条 φ 标注的**数值**来自 CAD 的 measurement（硬数据），而**类型**（孔/轴）需要几何佐证——两者可信度不同，用同一个 feature.status 表达会把「数值确定、类型未知」误降级成「整条不可用」。2026-11-26 实测：39 条 φ 数值 39/39 与 measurement 一致，但只有 18 条找得到匹配圆。",
+          "additionalProperties": false,
+          "required": [
+            "dia",
+            "kind",
+            "tol"
+          ],
+          "properties": {
+            "dia": {
+              "$ref": "#/$defs/status"
+            },
+            "kind": {
+              "$ref": "#/$defs/status"
+            },
+            "tol": {
+              "$ref": "#/$defs/status"
+            }
+          }
+        },
+        "status": {
+          "$ref": "#/$defs/status",
+          "description": "整条是否可直接交付：**所有必填字段都 confirmed 才是 confirmed**。单字段可信度看 field_status，不要用本字段代替"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "provenance": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/prov"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "hole"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "params"
+            ],
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_hole"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "thread"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "params"
+            ],
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_thread"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "tol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "status",
+        "provenance"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "symmetric",
+            "asymmetric",
+            "letter",
+            "general",
+            "none",
+            "unknown"
+          ]
+        },
+        "up": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "上偏差 mm"
+        },
+        "low": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "下偏差 mm；asymmetric 时 low ≠ -up，必须原样保留，禁止对称化（治 C①：把 +0.6/-0 改写成 ±0.6）"
+        },
+        "code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "kind=letter 时如 H7，大小写敏感"
+        },
+        "gb_clause": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "kind=general 时如 GB/T 1804-m"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "provenance": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/prov"
+          }
+        }
+      }
+    },
+    "gt_frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "symbol",
+        "value",
+        "status",
+        "provenance"
+      ],
+      "properties": {
+        "symbol": {
+          "enum": [
+            "⏤",
+            "⌭",
+            "⌯",
+            "⌰",
+            "◎",
+            "∥",
+            "⊥",
+            "∠",
+            "⌒",
+            "⌓",
+            "⌖",
+            "⌗",
+            "⌚",
+            "⌐"
+          ],
+          "description": "形位公差符号（GB/T 1182）"
+        },
+        "value": {
+          "type": "string"
+        },
+        "datum": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "provenance": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/prov"
+          }
+        }
+      }
+    },
+    "field_string": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "status",
+        "provenance"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "provenance": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/prov"
+          }
+        }
+      }
+    },
+    "tech_req": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "idx",
+        "part_id",
+        "frame",
+        "text",
+        "status",
+        "provenance"
+      ],
+      "properties": {
+        "idx": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "图上条款编号，原样保留、禁止重排（图写 1.2.3. 就存 1.2.3.）。唯一性键是 (part_id, frame, idx)：同一零件的两张图上各有『第 1 条』是图纸事实，不是重复错误"
+        },
+        "part_id": {
+          "type": "string",
+          "pattern": "^\\S{1,48}$",
+          "description": "所属零件，必须是 parts[].part_id 之一"
+        },
+        "frame": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "来源图框号（1-based，见 parts[].frames）。同一 part 的多张图各有独立编号体系，靠它区分"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "judge": {
+          "enum": [
+            "rule",
+            "llm",
+            "human"
+          ],
+          "description": "F①：裁决方式必须显式写明，不许默认"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "provenance": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/prov"
+          }
+        },
+        "bbox": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number"
+          },
+          "description": "条款在图上的位置 [x0,y0,x1,y1]（方案 §7.6 要求『每条带 bbox』；§8.2 原草案漏了此字段，此处补齐）"
+        }
+      }
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "view_id",
+        "type",
+        "page",
+        "bbox",
+        "role"
+      ],
+      "properties": {
+        "view_id": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "front",
+            "top",
+            "left",
+            "right",
+            "section",
+            "detail",
+            "aux",
+            "iso",
+            "unknown"
+          ]
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bbox": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number"
+          }
+        },
+        "role": {
+          "enum": [
+            "display_only",
+            "geometric"
+          ],
+          "default": "display_only",
+          "description": "本版本恒为 display_only；几何求解禁止按视图分组，改按 fid 全局解"
+        },
+        "transform": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "视图→WCS 的刚性变换，仅呈现用"
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "confirmed",
+        "inferred",
+        "unknown",
+        "conflict"
+      ]
+    },
+    "prov": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "channel",
+        "ref",
+        "activity"
+      ],
+      "properties": {
+        "channel": {
+          "enum": [
+            "pdf_vector",
+            "pdf_raster",
+            "dxf",
+            "ocr",
+            "vlm",
+            "gb_table",
+            "human"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "pdf:page@bbox / dxf:handle / vlm:tile@zoom2 / gb:GB/T 1800.1 tbl1"
+        },
+        "activity": {
+          "type": "string",
+          "description": "normalize|repair|crosscheck|zoom_verify 等（PROV Activity）"
+        },
+        "agent": {
+          "type": "string",
+          "description": "parser_version + decode_cfg_hash"
+        },
+        "conf": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "derived_from": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "wasDerivedFrom：多源并存不合并（治 C⑧ 取交集丢真发现）"
+        }
+      }
+    },
+    "prov_meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parser_version",
+        "cfg_hash",
+        "ts"
+      ],
+      "properties": {
+        "parser_version": {
+          "type": "string"
+        },
+        "cfg_hash": {
+          "type": "string"
+        },
+        "ts": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "operator": {
+          "type": "string"
+        }
+      }
+    },
+    "params_hole": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "孔：dia 必填（mm）；depth=null 表示未标注深度；through=null 表示未标注是否通孔",
+      "required": [
+        "dia"
+      ],
+      "properties": {
+        "dia": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "depth": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "through": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "`4-` 这类前缀解析出的件数；无前缀时为 null 而不是 1"
+        }
+      }
+    },
+    "params_thread": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "螺纹：spec 按 GB/T 196 形态，如 M20 / M20×1.5 / M20-6H / G1/2",
+      "required": [
+        "spec"
+      ],
+      "properties": {
+        "spec": {
+          "type": "string",
+          "pattern": "^(M|G|Rc|Tr|B)\\s?[0-9]+(\\.[0-9]+)?(×[0-9.]+)?(-[0-9][A-C][0-9]?)?$"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

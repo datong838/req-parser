@@ -1,0 +1,530 @@
+# -*- coding: utf-8 -*-
+"""crosscheck.py — M6 · 三票互证（P3 核心裁决器）。
+
+设计要点（针对自检清单盲区 5：弃权 ≠ 反对）：
+  - **分母不能写死 3**。某引擎崩了/超时/返回空 = 弃权，不是反对票。
+  - 票数不足时**绝不升格**：只剩 2 家时最多 ACCEPT，永远不可能 AUTO_PASS。
+  - 全部引擎无输出 → no_evidence（fail-closed），绝不返回"空成功"。
+  - 1 票 = SINGLE，必进复核（不丢、不直采）。
+  - 数值比较走 normalize.dimension_key（φ48 与 Ø48 视为同一尺寸；φ48 与 048 不同 → 冲突）。
+
+票型：
+  AUTO_PASS  3/3 全一致（且 3 家全参与）→ 直采
+  ACCEPT     2/3 一致（或有弃权但内部一致）→ 采信，留痕
+  SINGLE     仅 1 家读到 → 必复核（G2 不丢弃）
+  CONFLICT   参与引擎 ≥2 但读数不一致 → 必复核/仲裁
+  LOW_CONF   采信但 L1 置信低于阈值 → 必复核
+
+输出确定性：items 按 (page, y0, x0, token) 排序，同输入必同输出。
+"""
+import os
+import re
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(ROOT, "src"))
+
+import guards  # noqa: E402
+import normalize  # noqa: E402
+import repair as rp  # noqa: E402
+from constants import PAGE_BASE, IOU_MATCH, CONF_LOW  # noqa: E402
+
+# ---- 阈值来自 constants（单一事实源，禁止在此散落）----
+STATUS_AUTO = "AUTO_PASS"
+STATUS_ACCEPT = "ACCEPT"
+STATUS_SINGLE = "SINGLE"
+STATUS_CONFLICT = "CONFLICT"
+STATUS_LOW_CONF = "LOW_CONF"
+STATUS_SYMBOL = "SYMBOL_SUSPECT"   # 数值一致、仅直径/公差符号域不一致
+STATUS_NOISE = "OCR_NOISE"         # 单源 + 形态不可信（碎片）→ 记录但不占人工队列
+STATUS_ASYM = "ASYM_TOLERANCE"     # 单侧公差（+x）→ 疑为上下叠写的非对称公差，必人工
+
+VISUAL_ENGINES = {"paddle_l1", "hunyuan_l2", "teleocr_l3"}
+
+
+def iou(a, b):
+    """bbox 交并比。合法负坐标照常参与（图纸可排在原点下方）。"""
+    ax0, ay0, ax1, ay1 = [float(v) for v in a]
+    bx0, by0, bx1, by1 = [float(v) for v in b]
+    ix0, iy0 = max(ax0, bx0), max(ay0, by0)
+    ix1, iy1 = min(ax1, bx1), min(ay1, by1)
+    iw, ih = max(0.0, ix1 - ix0), max(0.0, iy1 - iy0)
+    inter = iw * ih
+    if inter <= 0:
+        return 0.0
+    area_a = max(0.0, ax1 - ax0) * max(0.0, ay1 - ay0)
+    area_b = max(0.0, bx1 - bx0) * max(0.0, by1 - by0)
+    union = area_a + area_b - inter
+    return inter / union if union > 0 else 0.0
+
+
+def _has_pos(tok):
+    b = tok.get("bbox")
+    if not b or len(b) != 4:
+        return False
+    return [float(v) for v in b] != [0.0, 0.0, 0.0, 0.0]
+
+
+def _union_bbox(boxes):
+    xs0 = min(b[0] for b in boxes)
+    ys0 = min(b[1] for b in boxes)
+    xs1 = max(b[2] for b in boxes)
+    ys1 = max(b[3] for b in boxes)
+    return [round(float(xs0), 2), round(float(ys0), 2),
+            round(float(xs1), 2), round(float(ys1), 2)]
+
+
+def _cluster(tokens_by_engine):
+    """按位置 IoU 聚类。返回 [{tokens:[(engine,tok)], bbox}]。
+
+    无位置锚的 token（零框）不参与聚类 → 各自成簇（必落 SINGLE，fail-closed）。
+    """
+    clusters = []
+    for eng in sorted(tokens_by_engine.keys()):
+        for tok in tokens_by_engine[eng]:
+            placed = False
+            if _has_pos(tok):
+                for c in clusters:
+                    if c.get("anchored") and iou(tok["bbox"], c["bbox"]) >= IOU_MATCH:
+                        c["tokens"].append((eng, tok))
+                        c["bbox"] = _union_bbox([c["bbox"], tok["bbox"]])
+                        placed = True
+                        break
+            if not placed:
+                clusters.append({
+                    "tokens": [(eng, tok)],
+                    "bbox": [float(v) for v in tok.get("bbox", [0, 0, 0, 0])],
+                    "anchored": _has_pos(tok),
+                })
+    return clusters
+
+
+def _prefix_noise_hint(votes_map):
+    """冲突时判断是否"仅差一个前导数字"（图纸引线箭头常被读成 1/7）。
+
+    例：'7.9±0.1' vs '17.9±0.1'、'8-5.2±0.1' vs '78-5.2±0.1'
+    命中则返回提示串（供人工批量识别），不改变裁决结果（仍需复核）。
+    """
+    vals = [(e, normalize.normalize_symbols(t)) for e, t in votes_map.items() if t]
+    if len(vals) < 2:
+        return None
+    short = min(vals, key=lambda kv: len(kv[1]))
+    for e, v in vals:
+        if e == short[0]:
+            continue
+        if len(v) == len(short[1]) + 1 and v[1:] == short[1] and v[0] in "17":
+            return "疑似前导数字噪声（%s:%r 比 %s:%r 多一个'%s'）" % (
+                e, v, short[0], short[1], v[0])
+    return None
+
+
+def _text_truncation_match(a, b, min_len=6, max_ratio=0.6):
+    """判定两个文本读数是否**同一句、只是被截断**（OCR/VLM 输出长度限制所致）。
+
+    实测场景：'3.未注尺寸公差按GB/' vs '3.未注尺寸公差按GB/T 1804-2000-m。'
+    规则（保守）：
+      - 两者都必须是纯文本键（无数字结构差异）
+      - 短串至少 6 个字符
+      - 短串必须是长串的**前缀**（截断通常发生在尾部）
+      - 长度差不超过长串的 60%
+    """
+    ta = normalize.normalize_symbols(a).lower()
+    tb = normalize.normalize_symbols(b).lower()
+    # "文本性"判据：汉字/字母总数≥4（纯数字串不走此规则，避免 1 vs 12）
+    def textish(t):
+        return sum(1 for ch in t if ch.isalpha()) >= 4
+    if not (textish(ta) and textish(tb)):
+        return None
+    if len(ta) < min_len or len(tb) < min_len:
+        return None
+    short, long_ = (ta, tb) if len(ta) <= len(tb) else (tb, ta)
+    if not long_.startswith(short):
+        return None
+    if len(short) < len(long_) * (1 - max_ratio):
+        return None
+    return long_            # 返回完整的那句
+
+
+def _decide(cluster, participating_n, expected_n):
+    """对单个簇做投票裁决。返回 (status, note, win_key, votes_map)。"""
+    votes_map = {}
+    for eng, tok in cluster["tokens"]:
+        votes_map[eng] = tok.get("text", "")
+
+    # 按归一化尺寸键分组（φ48 与 Ø48 归一后同键；φ48 与 048 不同键）
+    groups = {}
+    for eng, tok in cluster["tokens"]:
+        key = normalize.compare_key(tok.get("text", ""))
+        groups.setdefault(key, []).append(eng)
+
+    n_vote = len(votes_map)                      # 本簇实际投票的引擎数
+    if n_vote == 1:
+        return STATUS_SINGLE, "仅 1 家读到（单源，不丢弃、不直采）", None, votes_map
+
+    # 每组票数；排序确定：票数降序 + 键的字符串序（保证确定性）
+    ranked = sorted(groups.items(), key=lambda kv: (-len(kv[1]), str(kv[0])))
+    top_key, top_engs = ranked[0]
+    c = len(top_engs)
+
+    if c == n_vote:
+        # 本簇内所有投票者一致
+        if n_vote >= 3 and n_vote == expected_n and participating_n == expected_n:
+            return STATUS_AUTO, "3/3 全一致（全引擎参与）", top_key, votes_map
+        if participating_n < expected_n:
+            return STATUS_ACCEPT, ("%d/%d 一致，但 %d 家弃权（未参与，非反对）"
+                                   % (c, expected_n, expected_n - participating_n)), top_key, votes_map
+        if expected_n < 3:
+            return STATUS_ACCEPT, ("%d/%d 一致（配置引擎数 %d，无法达到 3 票）"
+                                   % (c, expected_n, expected_n)), top_key, votes_map
+        return STATUS_ACCEPT, "%d/%d 一致" % (c, n_vote), top_key, votes_map
+
+    # 文本截断容忍：同句被截成不同长度 → 视为同一读数（取完整那句）
+    if len(votes_map) >= 2:
+        texts = list(votes_map.values())
+        full = None
+        for i in range(len(texts)):
+            for j in range(i + 1, len(texts)):
+                m = _text_truncation_match(texts[i], texts[j])
+                if m:
+                    full = m
+        if full is not None:
+            return (STATUS_ACCEPT,
+                    "同句不同长度（引擎截断），取完整版本", None, votes_map)
+
+    # 平票时先分辨：是"值不同"还是"值同、符号域不同"（方案：先格式后数字）
+    loose_vals = [normalize.loose_key(t) for t in votes_map.values() if t]
+    # 必须"每家都有数字且数字一致"才算符号域歧义；
+    # 纯文本的 loose_key 是空元组，若不过滤会把"文字不一致"误判成符号歧义（实测 bug）
+    if loose_vals and all(loose_vals) and len(set(loose_vals)) == 1 and len(votes_map) >= 2:
+        # 数值完全一致，差异只在 φ/∅/V/W 或 ±/+ —— 符号域歧义，必人工确认
+        return (STATUS_SYMBOL,
+                "数值一致但符号域不一致（直径/公差符号需确认）: %s" % votes_map,
+                top_key, votes_map)
+
+    # 非全一致：看是否构成严格多数（方案：2/3 采信，平票才算冲突）
+    if c > n_vote - c:
+        dissent = {e: t for e, t in votes_map.items()
+                   if normalize.compare_key(t) != top_key}
+        return (STATUS_ACCEPT,
+                "%d/%d 多数一致（采信），少数派: %s" % (c, n_vote, dissent),
+                top_key, votes_map)
+
+    hint = _prefix_noise_hint(votes_map)
+    msg = "无多数（%d 家读数不一致）: %s" % (n_vote, votes_map)
+    if hint:
+        msg += " ｜ " + hint
+    return (STATUS_CONFLICT, msg, top_key, votes_map)
+
+
+# ---- 分域（A27 接线的一部分）----
+# 为什么必须分域：φ48 与 "48 个" 在同一个簇里比对毫无意义；
+# 旧实现 domain 0 命中，等于所有读数混在一个池子里投票。
+_DOMAIN_PATTERNS = (
+    # 顺序即优先级。2026-12-02 在真实交付物上量过一次：`other` 占 128/217，
+    # 里面全是「±0.2 单独成条」「SECTION B-B」「2026.10.20」「W2-03.3±0.1」这类——
+    # 说明规则只覆盖了"纯尺寸"，漏了工程图另外四类高频形态。
+    ("tolerance", re.compile(r"^\s*[±+\-]\s*\d+(\.\d+)?\s*$")),          # 单独下发的公差
+    ("date", re.compile(r"^\s*\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2}\s*$")),   # 2026.10.20
+    ("view_mark", re.compile(r"^\s*(SECTION\s+[A-Z]\s*-\s*[A-Z]|VIEW\s+[A-Z]|"
+                             r"[A-Z]\s*-\s*[A-Z]|[A-Z])\s*$")),              # 剖视/向视/字母标记
+    ("drawing_no", re.compile(r"^\s*[A-Z]{0,3}\d{5,}[A-Z]?\d*[-–]\d{3,}([-–][A-Z0-9]+)?\s*$",
+                              re.I)),                                            # DP13201-0152-A
+    # 数量/符号必须在尺寸之前：否则 "48 个" 会被当成尺寸 48、"M6" 被当成 6。
+    ("quantity", re.compile(r"^\s*\d+\s*(个|件|处|条|套|pcs)\s*$", re.I)),
+    ("symbol", re.compile(r"^\s*(M\d+(\s*[×x]\s*\d+(\.\d+)?)?|Ra\d+(\.\d+)?|"
+                          r"▽|⊥|∥|◎|⌖|\d+°)\s*$", re.I)),
+    # 尺寸放宽：允许 1~2 位字母前缀（W2/V4）、范围（24-35）、公差（±0.2 / +0.1/-0.2）
+    ("dimension", re.compile(r"^\s*[A-ZφΦØø∅Rr]{0,2}\s*\d+(\.\d+)?"
+                             r"(\s*[-~]\s*\d+(\.\d+)?)?"
+                             r"(\s*[±+\-]\s*\d+(\.\d+)?)?"
+                             r"(\s*/?\s*[+\-]\s*\d+(\.\d+)?)?\s*$", re.I)),
+    # 比例与标题栏英文字段名也是高频形态（SCALE 2:1 / NOTE: / Sign / Date / Page）
+    # 坐标读数（X = 2465.37）与方括号标记（[YS]）：工程图高频，别丢进 other
+    ("coord", re.compile(r"^\s*[XYZ]\s*=\s*-?\d+(\.\d+)?\s*$", re.I)),
+    ("bracket_mark", re.compile(r"^\s*\[[A-Z0-9]{1,6}\]\s*$")),
+    ("scale", re.compile(r"^\s*(SCALE\s*[:：]?\s*)?\d+\s*[:：]\s*\d+\s*$", re.I)),
+    # 标题栏的"键:值"（Item Code: xxx / Date:2026.09.10 / Scale:1:4）
+    ("kv", re.compile(r"^\s*[A-Za-z][A-Za-z ]{1,15}[:：].+$")),
+    # 引号包裹的等级标记（'c' 这类：表面/公差等级）
+    ("grade_mark", re.compile(r"^\s*['\"\u2018\u2019\u201c\u201d][A-Za-z0-9]{1,3}['\"\u2018\u2019\u201c\u201d]\s*$")),
+    # 英文长串（公司名、英文说明），长度阈值避开 "Page"/"Sign" 这类字段名
+    ("text_en", re.compile(r"^\s*[A-Za-z][A-Za-z .,&'()\-]{14,}$")),
+    ("label", re.compile(r"^\s*[A-Za-z][A-Za-z .]*:?\s*$")),
+    # 中文用 search 语义（"1.光泽度:2°~3°" 这类条目中文在中间，不能要求从头匹配）
+    ("text", re.compile(r"^.*[\u4e00-\u9fff]{2,}.*$")),
+)
+
+
+def domain_of(text):
+    """读数所属域：dimension / quantity / symbol / text / other。
+
+    只按**形态**分域，不判对错（判对错是 L4 的事）。
+    """
+    t = (text or "").strip()
+    if not t:
+        return "other"
+    for name, pat in _DOMAIN_PATTERNS:
+        if pat.match(t):
+            return name
+    return "other"
+
+
+def contract_view(result, abstain_reasons=None):
+    """把互证结果转成契约侧的可见字段（票型/置信/弃权原因，按域汇总）。
+
+    弃权必须**带原因**进契约：`no_output`（没给字）/ `degenerate`（复读退化）/
+    `truncated`（被上限砍断）/ `error`（引擎异常）。
+    "弃权 ≠ 反对票"这条纪律，只有在契约里看得见原因时才真的成立。
+    """
+    reasons = abstain_reasons or {}
+    by_domain = {}
+    for it in result.get("items") or []:
+        dom = it.get("domain") or domain_of(it.get("token", ""))
+        b = by_domain.setdefault(dom, {"n": 0, "status": {}, "review_required": 0})
+        b["n"] += 1
+        b["status"][it.get("status")] = b["status"].get(it.get("status"), 0) + 1
+        if it.get("review_required"):
+            b["review_required"] += 1
+    abstained = [{"engine": e, "reason": reasons.get(e, "no_output")}
+                 for e in (result.get("abstained") or [])]
+    return {
+        "participating": list(result.get("participating") or []),
+        "abstained": abstained,
+        "no_evidence": bool(result.get("no_evidence")),
+        "fail_closed": bool(result.get("no_evidence")),
+        "by_domain": by_domain,
+        "stats": result.get("stats") or {},
+    }
+
+
+def fuse(tokens_by_engine, expected_engines=None, enforce=True,
+         ungrounded_policy="aggregate", abstain_reasons=None):
+    """三票互证主入口。
+
+    tokens_by_engine: {"paddle_l1":[...], "hunyuan_l2":[...], "teleocr_l3":[...]}
+    expected_engines: 应参与的引擎名单（默认取 tokens_by_engine 的键）
+    enforce: True 时在结尾用 guards 断言（违规抛异常）
+    ungrounded_policy:
+        "aggregate"（默认）：无位置锚的 VLM 读数不逐条成项，**按数值键聚合**为
+             unverified 声明（记录次数），避免模型重复枚举把人工队列塞爆。
+             若该键在主结果里完全没有对应项，则仍保留为 SINGLE（真·新读数，必须复核）。
+        "items"：全部逐条成项（旧行为，噪声大）。
+
+    abstain_reasons: {engine: "degenerate"/"truncated"/"no_output"/"error"}
+        —— 弃权原因随结果走，`contract_view` 会原样带进契约（弃权≠反对票）。
+    返回 {"items", "participating", "abstained", "no_evidence", "unverified", "stats",
+          "contract"}
+    """
+    if not isinstance(tokens_by_engine, dict):
+        raise TypeError("tokens_by_engine 必须是 dict[engine] = tokens")
+
+    expected = list(expected_engines) if expected_engines else list(tokens_by_engine.keys())
+    expected_n = len(expected)
+
+    # 弃权 = 名单内但没给任何 token
+    participating = [e for e in expected if tokens_by_engine.get(e)]
+    abstained = [e for e in expected if not tokens_by_engine.get(e)]
+    participating_n = len(participating)
+
+    if participating_n == 0:
+        # 全军覆没：fail-closed，绝不返回"空成功"
+        return {"items": [], "participating": [], "abstained": list(expected),
+                "no_evidence": True, "unverified": {},
+                "stats": {"n_items": 0, "auto": 0, "accept": 0, "single": 0,
+                          "conflict": 0, "low_conf": 0},
+                "contract": contract_view({"abstained": list(expected),
+                                           "no_evidence": True},
+                                          abstain_reasons),
+                "note": "所有引擎均无输出 → no_evidence（不可视为解析成功）"}
+
+    # 分离"有位置锚"与"无位置锚"（后者是 VLM 未落地的读数）
+    anchored = {}
+    dangling = {}
+    for e in participating:
+        anchored[e] = [t for t in tokens_by_engine[e] if _has_pos(t)]
+        dangling[e] = [t for t in tokens_by_engine[e] if not _has_pos(t)]
+
+    clusters = _cluster(anchored)
+
+    items = []
+    for c in clusters:
+        status, note, win_key, votes_map = _decide(c, participating_n, expected_n)
+
+        # 代表性文本：取票数最多的那组的首个出现（确定性）
+        rep_text = None
+        best = None
+        for eng, tok in c["tokens"]:
+            k = normalize.compare_key(tok.get("text", ""))
+            if win_key is None or k == win_key:
+                if best is None:
+                    rep_text = tok.get("text", "")
+                    best = tok
+        if rep_text is None:
+            rep_text = c["tokens"][0][1].get("text", "")
+
+        # 置信：仅 L1 提供，其它引擎不臆造
+        conf = None
+        for eng, tok in c["tokens"]:
+            if eng == "paddle_l1" and tok.get("conf") is not None:
+                conf = float(tok["conf"])
+                break
+
+        # 单侧公差一律升为待确认（可能漏了下偏差，数值语义会错）
+        if rp.is_asymmetric_tolerance(rep_text):
+            status = STATUS_ASYM
+            note = "单侧公差（%s）：疑为上下叠写的非对称公差，下偏差需人工确认" % rep_text
+
+        # 单源分流：形态不可信的碎片 → OCR_NOISE（进噪声桶，仍记录）
+        plaus = None
+        if status == STATUS_SINGLE:
+            plaus = rp.plausibility(rep_text)
+            if not plaus["plausible"]:
+                status = STATUS_NOISE
+                note = "单源且形态不可信（%s）→ 记为 OCR 碎片，不占人工队列" % plaus["reason"]
+
+        if status in (STATUS_AUTO, STATUS_ACCEPT) and conf is not None and conf < CONF_LOW:
+            status = STATUS_LOW_CONF
+            note = "%s，但 L1 置信 %.3f < %.2f" % (note, conf, CONF_LOW)
+
+        page = c["tokens"][0][1].get("page", PAGE_BASE)
+        items.append({
+            "token": rep_text,
+            "status": status,
+            "bbox": _union_bbox([t[1]["bbox"] for t in c["tokens"] if _has_pos(t[1])])
+                     if any(_has_pos(t[1]) for t in c["tokens"]) else [0.0, 0.0, 0.0, 0.0],
+            "page": page,
+            "sources": sorted(votes_map.keys()),
+            "votes": votes_map,
+            "conf": conf,
+            "review_required": status in (STATUS_SINGLE, STATUS_CONFLICT,
+                                          STATUS_LOW_CONF, STATUS_SYMBOL, STATUS_ASYM),
+            "kind": (plaus["kind"] if plaus else None),
+            "domain": domain_of(rep_text),
+            "note": note,
+        })
+
+    # ---- 无位置锚的读数：按策略聚合成 unverified 声明 ----
+    unverified = {}
+    if ungrounded_policy == "aggregate" and any(dangling.values()):
+        # 主结果里已有的键（用来判断哪些键是"真新读数"）
+        present = {normalize.compare_key(it["token"]) for it in items}
+        buckets = {}
+        for eng, toks in dangling.items():
+            for t in toks:
+                k = normalize.compare_key(t.get("text", ""))
+                b = buckets.setdefault(k, {"key": k, "count": 0,
+                                           "engines": set(), "sample": t.get("text", "")})
+                b["count"] += 1
+                b["engines"].add(eng)
+        for k, b in buckets.items():
+            if k in present:
+                # 已有位置验证的同类读数：多余次数只做记录，不另开人工项
+                unverified[repr(k)] = {
+                    "sample": b["sample"], "count": b["count"],
+                    "engines": sorted(b["engines"]),
+                    "reason": "该值已有位置验证的实例，其余为重复枚举（记录不丢弃）",
+                    "alone": False,
+                }
+            else:
+                # 主结果里完全没有 → 真·新读数，必须复核（不丢弃、不直采）
+                unverified[repr(k)] = {
+                    "sample": b["sample"], "count": b["count"],
+                    "engines": sorted(b["engines"]),
+                    "reason": "仅 VLM 读到且无位置锚，无法交叉验证",
+                    "alone": True,
+                }
+    elif dangling and ungrounded_policy == "items":
+        # 旧行为：全部逐条成项（噪声大，仅调试用）
+        for eng, toks in dangling.items():
+            for t in toks:
+                items.append({
+                    "token": t.get("text", ""),
+                    "status": STATUS_SINGLE,
+                    "bbox": [0.0, 0.0, 0.0, 0.0],
+                    "page": t.get("page", PAGE_BASE),
+                    "sources": [eng],
+                    "votes": {eng: t.get("text", "")},
+                    "conf": None,
+                    "review_required": True,
+                    "note": "无位置锚（未落地）",
+                })
+
+    # 确定性排序：同一输入必得同一输出
+    items.sort(key=lambda it: (it["page"], round(it["bbox"][1], 1),
+                               round(it["bbox"][0], 1), it["token"]))
+
+    stats = {
+        "n_items": len(items),
+        "auto": sum(1 for i in items if i["status"] == STATUS_AUTO),
+        "accept": sum(1 for i in items if i["status"] == STATUS_ACCEPT),
+        "single": sum(1 for i in items if i["status"] == STATUS_SINGLE),
+        "conflict": sum(1 for i in items if i["status"] == STATUS_CONFLICT),
+        "low_conf": sum(1 for i in items if i["status"] == STATUS_LOW_CONF),
+        "symbol_suspect": sum(1 for i in items if i["status"] == STATUS_SYMBOL),
+        "ocr_noise": sum(1 for i in items if i["status"] == STATUS_NOISE),
+        "asym_tolerance": sum(1 for i in items if i["status"] == STATUS_ASYM),
+        "participating": participating_n,
+        "abstained": len(abstained),
+        "unverified_keys": len(unverified),
+        "unverified_alone": sum(1 for u in unverified.values() if u["alone"]),
+        "unverified_claims": sum(u["count"] for u in unverified.values()),
+    }
+
+    result = {"items": items, "participating": participating,
+              "abstained": abstained, "no_evidence": False,
+              "unverified": unverified, "stats": stats}
+    # 契约侧可见的汇总（票型/弃权原因/分域）：弃权≠反对票，必须有据可查
+    result["contract"] = contract_view(result, abstain_reasons)
+
+    if enforce:
+        # 纪律代码化：可疑项必须复核、单源不得丢弃
+        guards.assert_fail_closed(items)
+        guards.assert_single_not_dropped(items)
+
+    return result
+
+
+def recount(items, base_stats=None):
+    """按 items 重新统计所有状态计数（防止"某处改了状态忘了同步统计"）。
+
+    这是实测踩到的 bug：高倍仲裁把项升为 ACCEPT_ZOOM 后，asym_tolerance 仍显示旧值，
+    契约(2) 与 stats(1) 不一致。统一走这里，杜绝漂移。
+    """
+    st = dict(base_stats or {})
+    st["n_items"] = len(items)
+    st["auto"] = sum(1 for i in items if i["status"] == STATUS_AUTO)
+    st["accept"] = sum(1 for i in items if i["status"] == STATUS_ACCEPT)
+    st["single"] = sum(1 for i in items if i["status"] == STATUS_SINGLE)
+    st["conflict"] = sum(1 for i in items if i["status"] == STATUS_CONFLICT)
+    st["low_conf"] = sum(1 for i in items if i["status"] == STATUS_LOW_CONF)
+    st["symbol_suspect"] = sum(1 for i in items if i["status"] == STATUS_SYMBOL)
+    st["ocr_noise"] = sum(1 for i in items if i["status"] == STATUS_NOISE)
+    st["asym_tolerance"] = sum(1 for i in items if i["status"] == STATUS_ASYM)
+    st["accept_zoom"] = sum(1 for i in items if i["status"] == "ACCEPT_ZOOM")
+    return st
+
+
+def review_queue(result):
+    """从融合结果导出人工复核队列（只含有 review_required 的项）。"""
+    return [it for it in result["items"] if it["review_required"]]
+
+
+def report(result):
+    """双口径报告（G4：捕获率与无人值守率必须并列）。"""
+    # 以 items 为准重算，杜绝 stats 与 items 不一致（实测踩过）
+    result["stats"] = recount(result["items"], result.get("stats"))
+    n = result["stats"]["n_items"]
+    reviewed = len(review_queue(result))
+    unc = result["stats"].get("unverified_alone", 0)   # 仅VLM读到、无锚、真需复核的键数
+    review_total = reviewed + unc
+    captured = n                                   # 捕获率：所有读到的都保留（零漏读）
+    unattended = n - reviewed                      # 无人值守：不需要人工的
+    return {
+        "n_items": n,
+        "capture_rate": 1.0 if n >= 0 else 0.0,    # 捕获口径：不丢弃任何读到项
+        "unattended_rate": round(unattended / n, 4) if n else 0.0,
+        "review_count": reviewed,
+        "review_count_total": review_total,        # 含仅VLM读到的独立键
+        "unverified_claims": result["stats"].get("unverified_claims", 0),
+        "stats": result["stats"],
+    }

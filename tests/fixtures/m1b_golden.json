@@ -1,0 +1,169 @@
+{
+  "_note": "D1 验收基线：生产 l0_router 在 21 件真实图纸上的逐页结论。改动 L0 判据后必须重跑 scripts/m1b_verify.py 并解释每一行差异。",
+  "n_files": 21,
+  "n_pages": 27,
+  "rows": [
+    {
+      "file": "13201-0176-A_页_1.pdf",
+      "page": 1,
+      "cls": "TEXT_RICH",
+      "why": "TEXT_RICH"
+    },
+    {
+      "file": "13201-0176-A_页_2.pdf",
+      "page": 1,
+      "cls": "TEXT_RICH",
+      "why": "TEXT_RICH"
+    },
+    {
+      "file": "26111A00257-0102A.PDF",
+      "page": 1,
+      "cls": "TEXT_PARTIAL",
+      "why": "TEXT_PARTIAL"
+    },
+    {
+      "file": "26111A00257-0102A.PDF",
+      "page": 2,
+      "cls": "TEXT_PARTIAL",
+      "why": "TEXT_PARTIAL"
+    },
+    {
+      "file": "26111A00262-0101.pdf",
+      "page": 1,
+      "cls": "TEXT_PARTIAL",
+      "why": "TEXT_PARTIAL"
+    },
+    {
+      "file": "26111A00262-0101.pdf",
+      "page": 2,
+      "cls": "TEXT_PARTIAL",
+      "why": "TEXT_PARTIAL"
+    },
+    {
+      "file": "26111A00262-0101.pdf",
+      "page": 3,
+      "cls": "TEXT_PARTIAL",
+      "why": "TEXT_PARTIAL"
+    },
+    {
+      "file": "26111A00262-0101.pdf",
+      "page": 4,
+      "cls": "TEXT_PARTIAL",
+      "why": "TEXT_PARTIAL"
+    },
+    {
+      "file": "36111A00937-0101A.PDF",
+      "page": 1,
+      "cls": "TEXT_PARTIAL",
+      "why": "TEXT_PARTIAL"
+    },
+    {
+      "file": "36111A00937-0101A.PDF",
+      "page": 2,
+      "cls": "TEXT_PARTIAL",
+      "why": "TEXT_PARTIAL"
+    },
+    {
+      "file": "36111A00939-0101A.PDF",
+      "page": 1,
+      "cls": "TEXT_PARTIAL",
+      "why": "TEXT_PARTIAL"
+    },
+    {
+      "file": "36111A00939-0101A.PDF",
+      "page": 2,
+      "cls": "TEXT_PARTIAL",
+      "why": "TEXT_PARTIAL"
+    },
+    {
+      "file": "DP13201-0152-A 外管L H67A侧窗遮阳帘.pdf",
+      "page": 1,
+      "cls": "RENDER_ONLY",
+      "why": "RENDER_ONLY"
+    },
+    {
+      "file": "DP13201-0173-A A版 外管L H66A二排侧窗遮阳帘.pdf",
+      "page": 1,
+      "cls": "RENDER_ONLY",
+      "why": "RENDER_ONLY"
+    },
+    {
+      "file": "DP13201-0178-A A版 外管-L H66A三排侧窗遮阳帘.pdf",
+      "page": 1,
+      "cls": "RENDER_ONLY",
+      "why": "RENDER_ONLY"
+    },
+    {
+      "file": "DP36111A00935-0101A外管组-L-1.pdf",
+      "page": 1,
+      "cls": "TEXT_PARTIAL",
+      "why": "TEXT_PARTIAL"
+    },
+    {
+      "file": "DP36111A00935-0101A外管组-L-2.pdf",
+      "page": 1,
+      "cls": "RENDER_ONLY",
+      "why": "RENDER_ONLY"
+    },
+    {
+      "file": "T01_矩形花键套-正确图纸.pdf",
+      "page": 1,
+      "cls": "RENDER_ONLY",
+      "why": "RENDER_ONLY"
+    },
+    {
+      "file": "T01_矩形花键套-错误图纸.pdf",
+      "page": 1,
+      "cls": "RENDER_ONLY",
+      "why": "RENDER_ONLY"
+    },
+    {
+      "file": "T02_端盖-正确图纸.pdf",
+      "page": 1,
+      "cls": "RENDER_ONLY",
+      "why": "RENDER_ONLY"
+    },
+    {
+      "file": "T02_端盖-错误图纸.pdf",
+      "page": 1,
+      "cls": "RENDER_ONLY",
+      "why": "RENDER_ONLY"
+    },
+    {
+      "file": "T03_传动箱-正确图纸.pdf",
+      "page": 1,
+      "cls": "RENDER_ONLY",
+      "why": "RENDER_ONLY"
+    },
+    {
+      "file": "T03_传动箱-错误图纸.pdf",
+      "page": 1,
+      "cls": "RENDER_ONLY",
+      "why": "RENDER_ONLY"
+    },
+    {
+      "file": "T04_顶尖-正确图纸.pdf",
+      "page": 1,
+      "cls": "RENDER_ONLY",
+      "why": "RENDER_ONLY"
+    },
+    {
+      "file": "T04_顶尖-错误图纸.pdf",
+      "page": 1,
+      "cls": "RENDER_ONLY",
+      "why": "RENDER_ONLY"
+    },
+    {
+      "file": "T05_轴承盖-正确图纸.pdf",
+      "page": 1,
+      "cls": "RENDER_ONLY",
+      "why": "RENDER_ONLY"
+    },
+    {
+      "file": "T05_轴承盖-错误图纸.pdf",
+      "page": 1,
+      "cls": "RENDER_ONLY",
+      "why": "RENDER_ONLY"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "ErrorBudget/1",
+  "note": "错误预算（方案 §4 SRE 段 / §5.2 开工② / §5.5 熔断第4条）。每迭代允许 N 次破例（EXEMPT）。余量为 0 → 本波只许还债、分支冻结含例外通道。例外超过 N 次（方案 §5.6）→ 自动升级为『分支解冻评审』。",
+  "iteration": {
+    "name": "2026-11-26 迭代",
+    "start": "2026-11-26",
+    "end": "2026-12-10"
+  },
+  "total": 2,
+  "used": [
+    {
+      "exempt": "EXEMPT-001",
+      "date": "2026-11-26",
+      "reason": "同一批连锁缺陷（视图假坐标 / anchor 错视图 / 白名单行号绑定），分开修会让中间态更坏；同时违反 INTAKE 8h 冷静期",
+      "charged_by": "收工自检（budget --consume）"
+    },
+    {
+      "exempt": "EXEMPT-002",
+      "date": "2026-11-26",
+      "reason": "report_check 通用化并转入交付链路；同时修掉『转分类即绕过冻结』的后门",
+      "charged_by": "budget --consume"
+    }
+  ],
+  "in_cooldown": true,
+  "cooldown_note": "余量为 0 后，本波只做还债（修 D-xxx），不新开功能；下一迭代重置 total"
+}

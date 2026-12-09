@@ -9,8 +9,6 @@ runtime/
 tmp/
 # 外部参考资料 230MB
 external-refs/
-# 运行时状态
-state/
 
 # 解析通道凭证与台账（契约：token 不进仓库，2026-12-03）
 runtime/parse_channel/

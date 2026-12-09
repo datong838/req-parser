@@ -37,17 +37,20 @@ _RE_PLAIN = re.compile(r"^\s*([φR]?\d+(?:\.\d+)?)\s*$")
 
 
 def parse_dimension(text):
-    # U+2212（真负号 −）与 ASCII `-` 视觉相同，但下游正则/入库只认后者。
-    # 进来先归一，避免"看着是上下偏差、判成 mode=none"（2026-12-08 M50 p2 实测）。
-    if text:
-        text = text.replace("\u2212", "-").replace("\uff0d", "-")
-    """解析尺寸文本 → {nominal, mode, upper, lower, raw, count?, thread?, symbol?}。
+    """解析尺寸文本 → {nominal, mode, upper, lower, raw, count?, thread?, symbol?,
+                        anchor?, datum?, form_sym?}。
 
     支持图纸最常见的三种**带前缀**写法（2026-12-07 补）：
       `6-5±0.15`       → 数量 6、名义 5、对称公差 ±0.15
       `3/8-∅5.8±0.2`   → 螺纹 3/8、直径 5.8、±0.2
       `4-5.8±0.1▼`     → 尾部装饰符号先剥掉
-    之前这些全部返回 nominal=None，下游拿不到名义尺寸（全批次影响 ~62 条）。
+
+    P0 整改（2026-12-09，M50/G68 演练实测）：
+      P0-1 容器符号 ▽/⊕ **不再当装饰删掉**，切出来记 `anchor`（焊接三角+编号）/
+           `form_sym`+`datum`（形位框），编号永不进 nominal；
+      P0-2 名义值前导零归约（`02.4`→`2.4`），`0` 开头的「Ø 读成 0」在数量前缀后也还原；
+      P0-3 上下偏差 `+a/-b`（含 `/-0`）先于 range 匹配，`/-0` 原样保留；
+      P0-4 裸 `0` / `222` 类交给 repair.plausibility 判噪声，这里 mode=none 不硬造。
 
     mode:
       "sym"   对称公差（±x）        → upper=x, lower=-x
@@ -57,24 +60,84 @@ def parse_dimension(text):
       "plain" 无公差
       "none"  无法解析（交人工）
     """
-    t = normalize.normalize_symbols(text or "")
+    # U+2212（真负号 −）与 ASCII `-` 视觉相同，但下游正则/入库只认后者。
+    # 进来先归一，避免"看着是上下偏差、判成 mode=none"（2026-12-08 M50 p2 实测）。
+    if text:
+        text = text.replace("\u2212", "-").replace("\uff0d", "-")
+
+    # ---- P0-1：先切容器，容器内容记进 anchor/form_sym，绝不让三角编号流进数值 ----
+    _anchor = None
+    _form_sym = None
+    _datum = None
+    try:
+        import container_sym as _cs
+    except Exception:
+        _cs = None
+    if _cs is not None:
+        _head, _rest, _info = _cs.split_container(text)
+        if _info.get("kind") == "form" and _info.get("symbol"):
+            # 形位框：`⊕φ0.4 A B C` → 整体记 form_tol 线索，数值仍解析出来供对账，
+            # 但 domain 由 annot_grammar.domain_of 按 form_sym 判走 form_tol，不污染 dimension。
+            _form_sym = _info["symbol"]
+            _datum = _info.get("datum")
+            text_body = _rest
+        elif _info.get("symbol") or _info.get("code"):
+            _anchor = {"symbol": _info.get("symbol"), "code": _info.get("code")}
+            text_body = _rest
+        else:
+            text_body = text
+    else:
+        text_body = text
+
+    t = normalize.normalize_symbols(text_body or "")
     if not t:
-        return {"nominal": None, "mode": "none", "upper": None, "lower": None, "raw": text}
-    base = _parse_core(t, text)
-    if base["nominal"] is not None:
-        return base
+        # 整串就只剩容器（极端情况）：不造数值，留证据交人工
+        return {"nominal": None, "mode": "none", "upper": None, "lower": None,
+                "raw": text, "anchor": _anchor, "form_sym": _form_sym, "datum": _datum}
+
+    # P0-1：`[1]Ø5.2±0.1` / `[12]6-Ø7` —— 引出序号框 `[n]` 是图面编号，不是数值的一部分。
+    # 旧链路不剥它 → `105.2`、`176-07`。剥出来的 code 挂 anchor.code，永不进 nominal。
+    _mcode = re.match(r"^\s*[\[〔（(]\s*([A-Za-z]?\d{1,3})\s*[\]〕）)]\s*", t)
+    if _mcode and _parse_core(t[_mcode.end():].strip(), text)["nominal"] is not None \
+            or (_mcode and re.match(r"^\s*[\[〔]\s*\d{1,3}\s*[\]〕]", t)):
+        _code = _mcode.group(1)
+        _inner = t[_mcode.end():].strip()
+        _r = parse_dimension(_inner) if _inner is not text else _parse_core(_inner, text)
+        _r["anchor"] = _r.get("anchor") or {"symbol": "[ ]", "code": _code}
+        _r["anchor"]["code"] = _code
+        _r.setdefault("repair", "")
+        _r["repair"] = (_r["repair"] + "|R1c_序号框留存:%s" % _code).strip("|")
+        return _attach_container(_r, _r.get("anchor"), _r.get("form_sym"), _r.get("datum"), text)
 
     # --- 前缀/装饰剥离（只在直接解析失败时尝试，避免改变既有语义）---
-    # 尾部装饰符号：`4-5.8±0.1▼`、`8x*`、`☆` 等
+    # 尾部装饰符号：`4-5.8±0.1▼`、`8x*`、`☆` 等（▽ 已被 container_sym 切走，这里只剩残尾）
     core = re.sub(r"[▼▽☆★※*]+$", "", t).strip()
+
+    # P0-2：`2-02.4` / `176-07±0.1` —— 数量前缀后面那个「Ø 读成的 0」在这里收掉。
+    # 只在「短数量前缀 + 0 + 数字」这种确定形态下把 0 还原成 φ（留痕 R7_零补直径），
+    # 不动 `2-0.5`（纯小数）、不动 `10-3.5`（0 前面是 1，不是前导）。
+    m0 = re.match(r"^(\d{1,2})\s*[-×xX]\s*0+(?=\d)", core)
+    if m0:
+        _fixed = "%s-%s%s" % (m0.group(1), "φ", core[m0.end():])
+        r = _parse_core(_fixed, text)
+        if r["nominal"] is not None:
+            r["count"] = int(m0.group(1))
+            r["repair"] = "R7_零补直径"
+            return _attach_container(r, _anchor, _form_sym, _datum, text)
 
     # 数量前缀：`6-5±0.15`（6 处）、`2-φ2.4±0.08`
     m = re.match(r"^(\d{1,2})\s*[-×xX]\s*(?=[φ∅Rr]?\s*\d)", core)
+    if m and re.match(r"^0+(?:\.0+)?$", core[m.end():].strip()):
+        # P0-4：`8-0` 尾段是裸零（多为箭头/尺寸线端点被读成 0），别造出 nominal=0 的“尺寸”
+        return _attach_container({"nominal": None, "mode": "none", "upper": None, "lower": None,
+                                  "raw": text, "count": int(m.group(1)),
+                                  "reject": "C023_OCR_NOISE_FRAGMENT:数量后裸零"},
+                                 _anchor, _form_sym, _datum, text)
     if m:
         r = _parse_core(core[m.end():].strip(), text)
         if r["nominal"] is not None:
             r["count"] = int(m.group(1))
-            return r
+            return _attach_container(r, _anchor, _form_sym, _datum, text)
 
     # 螺纹前缀：`3/8-∅5.8±0.2`、`M6-...`（`3/8` 是螺纹规格，不是尺寸）
     m = re.match(r"^([Mm]\d+(?:\.\d+)?|\d+/\d+)\s*-\s*(?=[φ∅]?\s*\d)", core)
@@ -82,48 +145,85 @@ def parse_dimension(text):
         r = _parse_core(core[m.end():].strip(), text)
         if r["nominal"] is not None:
             r["thread"] = m.group(1)
-            return r
+            return _attach_container(r, _anchor, _form_sym, _datum, text)
 
-    # 前导 V/△（图纸的"孔"类标记）：`V2-5.7±0.2`、`△φ15.3±0.1`
-    # 递归调用：剥掉标记后可能还要再剥数量前缀（`V2-5.7±0.2` → `2-5.7±0.2` → 5.7）
-    m = re.match(r"^[V△▲]\s*", core)
-    if m:
-        r = parse_dimension(core[m.end():].strip())
-        if r["nominal"] is not None:
-            r["marked"] = core[:m.end()].strip()
-            r["raw"] = text
-            return r
+    # P0-3：`855+0.6/-0`、`0.5 +0.3/-0.1` 整体形态（名义值**不能**被剥掉，
+    # 必须排在 range 匹配前面，否则 `0.5-0.1` 会被当成范围）
+    mas = re.match(r"^\s*([φR]?\d+(?:\.\d+)?)\s*[+＋]\s*(\d+(?:\.\d+)?)\s*[/／]\s*[-−－]\s*(\d+(?:\.\d+)?)\s*$", core)
+    if mas:
+        return _attach_container({"nominal": _strip_lead_zero(mas.group(1)), "mode": "asym",
+                                  "upper": "+" + mas.group(2), "lower": "-" + mas.group(3),
+                                  "raw": text}, _anchor, _form_sym, _datum, text)
 
-    return {"nominal": None, "mode": "none", "upper": None, "lower": None, "raw": text}
+    # ⚠ P0-1：前导 ▽/△ 容器已由 container_sym 在入口切走并记 anchor；
+    # OCR 把 φ 读成裸 `V` 的残串（`V05.2`）不在这里瞎补 φ —— 交给 annot_grammar
+    # 的 _WELD_OCR 容器通道（有几何/双票证据才认），避免造出 `φ05.2` 这种假名义值。
+
+    # P0 补丁漏掉「直接解析」兜底：原代码有
+    #   base = _parse_core(t, text); if base["nominal"] is not None: return base
+    # 被删后 `15±0.3` / `105.2±0.1` 这类不匹配任何前缀的普通尺寸全部掉到 None。
+    base = _parse_core(t, text)
+    if base["nominal"] is not None:
+        return _attach_container(base, _anchor, _form_sym, _datum, text)
+
+    return {"nominal": None, "mode": "none", "upper": None, "lower": None,
+            "raw": text, "anchor": _anchor, "form_sym": _form_sym, "datum": _datum}
+
+
+_RE_LEAD_ZERO_DIM = re.compile(r"^([φRr]?)0+(?=\d)")
+
+
+def _strip_lead_zero(nom):
+    """名义值前导零归约：`02.4`→`2.4`、`φ08`→`φ8`；`0.5` / `φ0.5` 不动（P0-2）。"""
+    if nom is None:
+        return None
+    return _RE_LEAD_ZERO_DIM.sub(lambda m: m.group(1), str(nom))
+
+
+def _attach_container(r, anchor, form_sym, datum, raw):
+    """把容器证据挂到解析结果上（不改数值，只加证据字段）。"""
+    if anchor:
+        r["anchor"] = anchor
+    if form_sym:
+        r["form_sym"] = form_sym
+        if datum:
+            r["datum"] = datum
+    r["raw"] = raw
+    return r
 
 
 def _parse_core(t, raw):
     """在**已归一化**的串上做形态匹配。prefix 处理在 parse_dimension 里。"""
     m = _RE_SYM.match(t)
     if m:
-        v = float(m.group(2))
-        return {"nominal": m.group(1), "mode": "sym",
+        return {"nominal": _strip_lead_zero(m.group(1)), "mode": "sym",
                 "upper": "+%s" % m.group(2), "lower": "-%s" % m.group(2), "raw": raw}
 
     m = _RE_ASYM_PAIR.match(t)
     if m:
-        return {"nominal": m.group(1), "mode": "asym",
+        return {"nominal": _strip_lead_zero(m.group(1)), "mode": "asym",
                 "upper": "+" + m.group(2), "lower": "-" + m.group(3), "raw": raw}
 
     m = _RE_ONE_SIDED.match(t)
     if m:
-        # 单侧公差：下偏差在图上未读到 → lower 明确置 None，由人工补
-        return {"nominal": m.group(1), "mode": "one",
+        # 单侧公差：下偏差在图上未读到 → lower 明确置 None，由人工补（**不猜**）
+        return {"nominal": _strip_lead_zero(m.group(1)), "mode": "one",
                 "upper": "+" + m.group(2), "lower": None, "raw": raw}
 
+    # P0-3：上下偏差必须**先于** range 匹配。`8-0` 这类「数量前缀+单个 0」旧代码判成
+    # range(nom=8, upper=0, lower=8) 是假范围；没有 `+` 就不认 asym，交下游判噪声。
     m = _RE_RANGE.match(t)
     if m:
-        return {"nominal": m.group(1), "mode": "range",
-                "upper": m.group(2), "lower": m.group(1), "raw": raw}
+        # 范围右端为裸 0（`8-0`）几乎必是 `8-Ø…` 被吃掉符号的残骸 → 不造范围，交人工/噪声
+        if m.group(2) in ("0", "00"):
+            return {"nominal": None, "mode": "none", "upper": None, "lower": None, "raw": raw}
+        return {"nominal": _strip_lead_zero(m.group(1)), "mode": "range",
+                "upper": m.group(2), "lower": _strip_lead_zero(m.group(1)), "raw": raw}
 
     m = _RE_PLAIN.match(t)
     if m:
-        return {"nominal": m.group(1), "mode": "plain", "upper": None, "lower": None, "raw": raw}
+        return {"nominal": _strip_lead_zero(m.group(1)), "mode": "plain",
+                "upper": None, "lower": None, "raw": raw}
 
     return {"nominal": None, "mode": "none", "upper": None, "lower": None, "raw": raw}
 

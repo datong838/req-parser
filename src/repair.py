@@ -22,8 +22,19 @@ import re
 
 # ---- 可修复模式（每条都有对应测试）----
 
-# R1 前导箭头/装饰字符（图纸尺寸前的 ∇/▶/→ 是引线箭头，不是内容）
-_R1_LEAD_GLYPH = re.compile(r"^[∇▼▶►→▷△√金±Ω]+")
+# R1 前导**纯装饰**字符（引线箭头 ▶/→/▷ 与误读字 金/Ω）。
+# ⚠ P0-1（2026-12-09，M50 p1 #1/#4/#12 实测）：**容器符号 ▽△⊕ 已移出本字符集**。
+#    它们是容器不是装饰——`▽[1]Ø5.2±0.1` 里的 ▽ 和三角序号 1 一旦被删，
+#    剩下的 `105.2±0.1` 会把序号拼进名义值（实测就是这么错的）。
+#    现在改由 container_sym.strip_leading_container() 切开并记进 anchor，
+#    本正则只负责那些确实毫无语义的引线箭头。
+_R1_LEAD_GLYPH = re.compile(r"^[▶►→▷金Ω]+")
+
+# 容器符号交给专门模块（唯一口径，别在别处再写字面量）
+try:
+    import container_sym  # noqa: E402  (src 已入 sys.path)
+except Exception:  # pragma: no cover —— 单测直 imp 时兜底
+    container_sym = None
 
 # R2 破折号/中文"一"当作连接符（8一3.2 → 8-3.2）
 _R2_DASH = re.compile(r"(?<=\d)\s*[一—–－]\s*(?=\d)")
@@ -48,6 +59,17 @@ def repair(text):
         return text, []
     t = text.strip()
     rules = []
+
+    # ---- P0-1：先切容器（▽/⊕ + 三角编号），切出来的东西记进 rules 留痕，绝不静默删 ----
+    if container_sym is not None:
+        _t2, _info = container_sym.strip_leading_container(t)
+        if _info.get("symbol"):
+            t = _t2
+            rules.append("R1b_容器剥离:%s" % _info["symbol"])
+            if _info.get("code"):
+                rules.append("R1c_容器编号留存:%s" % _info["code"])  # 编号进 code，不进数值
+        # 形位框整串（⊕φ0.4 A B C）：剥掉首符号后剩下的 φ0.4 A B C 交给 grammar 当单元，
+        # 这里不再动数字，避免 R4/R6 在基准字母上乱猜。
 
     m = _R1_LEAD_GLYPH.match(t)
     if m and m.end() < len(t):
@@ -76,6 +98,20 @@ def repair(text):
         t = "%s±0%s" % (m6.group(1), m6.group(2))
         rules.append("R6_零补为公差")
 
+    # ---- P0-2（2026-12-09，M50 p2 #4 `2-φ2.4`→`2-02.4`、p1 #4 `176-07±0.1`、#2 `4520.1` 实测）
+    # R4 只认 `^0\d`，像 `176-07`、`2-02.4`、`4520.1` 里那个「Ø 读成 0」根本够不着，
+    # 于是 `02.4` 当作名义值进了契约。这里统一补一道**前导零归约**：
+    #   · 数字段（含被 - / 数量前缀隔开的段）出现前导 0 → 删掉（`02.4`→`2.4`）
+    #   · 纯小数 `0.5` / `0.2` 的位值零**不动**
+    #   · 只改"零"，不猜"这是不是 φ"——φ 还原交给 parse_dimension 的符号域（C021 同款纪律）
+    # 件号/图号（含字母且数字段≥4位，如 26111A00263-01）整体跳过——那是编号不是尺寸
+    if not (_RE_PARTNO.match(t) if t[:1].isalnum() else False) or not any(c.isalpha() for c in t):
+        t, _n = _RE_LEAD_ZERO.subn("", t)
+        if _n:
+            rules.append("R7_前导零归约")
+
+    # R6 曾把 `4520.1`（竖排 `4-5.2±0.1` 被压扁）凭空补成 `452±0.1`——造出了图上没有的公差。
+    # 归约后若形态仍不成立，就原样交下游判噪声，不再自作聪明补符号。
     return t.strip(), rules
 
 
@@ -93,19 +129,49 @@ _RE_SINGLE_LABEL = re.compile(r"^[A-Z\u4e00-\u9fa5]$")
 _RE_CODE = re.compile(r"^(?:[A-Za-z]{1,2}\d{1,3}|\d{1,2}[A-Za-z]{1,2})$")
 
 
-_RE_ONE_SIDED = re.compile(r"\d\s*[+＋]\s*\d+(?:\.\d+)?$")
+# P0-3（2026-12-09，M50 p1 #6 `855 +0.6/-0`、p2 #1 `0.5 +0.3/-0.1` 实测）：
+#   旧正则只认「数字 + 单正号 + 数字$」，带 `/-0` 或 `/-0.1` 的**一条都匹配不上**，
+#   于是 `855+0.6/-0` 走不进 asym 分支，名义值 855 被剥掉只剩 `+0.6`。
+#   现在把可选的 `/ -下偏差` 尾巴吃进来，且 `/-0` 必须原样保留（不许当"没有下偏差"）。
+_RE_ONE_SIDED = re.compile(
+    r"\d\s*[+＋]\s*\d+(?:\.\d+)?\s*(?:[/／]\s*[-−－]\s*\d+(?:\.\d+)?)?$"
+)
+
+# P0-2：数字段前导零。`(?<![.\d])` 保证 `0.5` 的位值零、`1.05` 中间的零都不被动到；
+# 匹配的是「零后面还有数字」的 0X / 0X.Y 形态（`02.4`→`2.4`、`07`→`7`、`4520.1` 里的 `0` 不动，
+# 因为那个 0 前面是数字 2，被 `(?<![.\d])` 挡住——那种粘连交给 grammar 形态守卫判畸形）。
+_RE_LEAD_ZERO = re.compile(r"(?<![.\d])0+(?=[1-9])")
+
+# 上下偏差整体（含名义值）形态，供 is_asymmetric_tolerance 判「这是不是一对」
+_RE_ASYM_PAIR = re.compile(
+    r"\d+(?:\.\d+)?\s*[+＋]\s*\d+(?:\.\d+)?\s*[/／]\s*[-−－]\s*\d+(?:\.\d+)?"
+)
 
 
 def is_asymmetric_tolerance(text):
-    """是否"单侧公差"（只有上偏差，如 792.2+0.6）。
+    """是否"非对称公差"（上下偏差 `+a/-b`，或只有上偏差 `+a`）。
 
-    工程含义：多为上下叠写的非对称公差（+0.6 / -0），下偏差被叠写或漏读。
-    **不可**自动当 ± 处理；必须人工确认下偏差。
+    工程含义：多为上下叠写的非对称公差（+0.6 / -0）。
+    **不可**自动当 ± 处理；`/-0` 也要原样留着（图上写了就是写了）。
     """
     t = (text or "").strip()
     if not t or "±" in t:
         return False
-    return bool(_RE_ONE_SIDED.search(t))
+    return bool(_RE_ONE_SIDED.search(t) or _RE_ASYM_PAIR.search(t))
+
+
+def split_asym(text):
+    """把 `855 +0.6/-0` 拆成 (nominal, upper, lower)；不是上下偏差则返回 None。
+
+    P0-3：拆出来的 lower 可能是字符串 `"0"`（图上就是 `/-0`），
+    **绝不能**因为它是 0 就丢掉——丢了下游就分不清"图上写 -0"和"图上没写下偏差"。
+    """
+    t = (text or "").strip().replace("\u2212", "-").replace("\uff0d", "-").replace("／", "/")
+    m = re.match(r"^([φ∅ØΦø⌀Rr]?\d+(?:\.\d+)?)\s*[+＋]\s*(\d+(?:\.\d+)?)"
+                 r"(?:\s*/\s*[-−－]\s*(\d+(?:\.\d+)?))?\s*$", t)
+    if not m:
+        return None
+    return m.group(1), "+" + m.group(2), ("-" + m.group(3) if m.group(3) is not None else None)
 
 
 def plausibility(text):
@@ -136,6 +202,19 @@ def plausibility(text):
     if _RE_CODE.match(t):
         return {"plausible": True, "kind": "代号",
                 "reason": "字母+数字短代号（螺纹/圆角/倒角/等级）"}
+    # P0-4（G68 汇总 #33/#35/#44/#72 一连串裸 `0`，#65/#66/#71 `222`/`333` 实测）：
+    # 旧代码 `t.isdigit()` 一律放行，箭头端点/尺寸线端点被读成的 `0` 全占着 dimension 域。
+    # 现在：裸 0 → 噪声桶；同数字连打 ≥3 次 → 噪声桶；其余纯数字（序号/数量）仍保守放行。
+    try:
+        import container_sym as _cs
+    except Exception:
+        _cs = None
+    if _cs is not None and _cs.is_bare_zero_junk(t):
+        return {"plausible": False, "kind": "碎片",
+                "reason": "C023 裸零（尺寸线/箭头端点误读，非尺寸）"}
+    if _cs is not None and _cs.is_dup_digit_junk(t):
+        return {"plausible": False, "kind": "碎片",
+                "reason": "C023 同数字连打（疑似焊接三角序号粘连）"}
     if t.isdigit():
         return {"plausible": True, "kind": "数字", "reason": "纯数字（数量/序号存疑但可能是真值）"}
     # 孤立点开头/结尾（.90.2、4.2.）→ 明确碎片

@@ -586,6 +586,42 @@ def table_counts(tables):
             "table_usable": sum(1 for t in tabs if t.get("usable") is True)}
 
 
+class _P2L3Adapter(object):
+    """A9/C2 的「单图 → 文本」适配器（走 ocr_l1.run，不新增模型依赖）。
+
+    链路 read_l3 是整页批处理；p2_hardspots 要「小图 → 文本」。
+    这里把小图落盘，走同一个 vlm_parse 解析路径；不可用就返回空串，
+    上层只标记不猜数，绝不影响已跑出来的 reads。
+    """
+
+    def __init__(self, l3_info=None, log=print):
+        self.info = l3_info or {}
+        self.log = log
+        self._fn = None
+        if self.info.get("abstain"):
+            return
+        try:
+            import ocr_l1
+            self._fn = ocr_l1
+        except Exception as _e:
+            self.log("[P2-ADAPTER] ocr_l1 不可用：%s" % _e)
+            self._fn = None
+
+    def recognize(self, pil_img):
+        """单图 → 文本。paddle 读字通道（曲线文字渲染后就是字形，能读）。"""
+        if self._fn is None:
+            return ""
+        tmp = os.path.join(ROOT, "out", "_p2_tile.png")
+        try:
+            os.makedirs(os.path.dirname(tmp), exist_ok=True)
+            pil_img.convert("RGB").save(tmp)
+            toks = self._fn.run(tmp)
+            return "".join((t.get("text") or "") for t in (toks or []))
+        except Exception as e:
+            self.log("[P2-ADAPTER] 局部重读失败：%s" % e)
+            return ""
+
+
 def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
     t_all = time.time()
     out_dir = out_dir or os.path.join(ROOT, "out", "chain", os.path.splitext(os.path.basename(path))[0])
@@ -609,6 +645,32 @@ def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
 
     # ---- 读数 ----
     reads, infos = {}, {}
+
+    # ---- P2-C2：矢量页文字转曲线 → 聚类标注框 + L3 局部重读（补源，不猜数）----
+    # G68 这类 CAD 打印矢量 PDF：文本层只剩 10 个字符，字全是曲线（28687 条路径）。
+    # 只在非 L0_TEXT 页尝试；探针 fail-open（打不开就退回原路由，不拦）。
+    # 读不出的框不进 reads、不填占位符（零编造）。
+    if not use_text_layer and os.environ.get("P2_C2", "1") != "0":
+        try:
+            _sys2 = __import__("sys")
+            _sys2.path.insert(0, os.path.join(ROOT, "src"))
+            import p2_hardspots as _p2c2
+            _probe = _p2c2.probe_outlined_pages(path)
+            if page in (_probe.get("outlined") or []):
+                _c2eng = (globals().get("chain_state") and getattr(chain_state, "l3_adapter", None))
+                _c2eng = _c2eng or _P2L3Adapter(infos.get("teleocr_l3"), log=_log)
+                _vtoks, _vinfo = _p2c2.recover_vector_text(path, page, _c2eng, log=_log)
+                if _vtoks:
+                    reads["p2_vector"] = _vtoks          # 只塞 list（P3 原稿塞了 tuple）
+                    infos["p2_vector"] = {"n": len(_vtoks), "src": "vector_cluster",
+                                          "boxes": _vinfo.get("boxes"),
+                                          "unresolved": _vinfo.get("unresolved")}
+                    _log("[P2-C2] 矢量文字补源 %d 条（框 %s / 未读出 %s）" % (
+                        len(_vtoks), _vinfo.get("boxes"), _vinfo.get("unresolved")))
+                else:
+                    _log("[P2-C2] 矢量页命中但未读出：%s" % _vinfo.get("why"))
+        except Exception as _e:
+            _log("[P2-C2] 跳过：%s" % _e)
     if use_text_layer:
         reads["pdf_text"] = read_text_layer(path, page)
         infos["pdf_text"] = {"n": len(reads["pdf_text"]), "src": "PDF 文本层",
@@ -694,6 +756,25 @@ def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
             json.dump(_raw, _f, ensure_ascii=False, indent=1, default=str)
     except Exception as _e:
         _log("[diag] reads_raw 落盘失败：%s" % _e)
+
+    # ---- P2-A9：竖排标注按列重读（读不出只标记 p2_vertical_unresolved，不猜数）----
+    if os.environ.get("P2_A9", "1") != "0" and not use_text_layer:
+        try:
+            _sys2 = __import__("sys")
+            _sys2.path.insert(0, os.path.join(ROOT, "src"))
+            import p2_hardspots as _p2a9
+            _a9eng = (globals().get("chain_state") and getattr(chain_state, "l3_adapter", None))
+            _a9eng = _a9eng or _P2L3Adapter(infos.get("teleocr_l3"), log=_log)
+            if _a9eng is not None:
+                _page_pil = Image.open(png)
+                for _k in list(reads.keys()):
+                    if isinstance(reads[_k], list):
+                        reads[_k] = _p2a9.enhance_vertical_tokens(
+                            reads[_k], _page_pil, _a9eng, log=_log)
+            else:
+                _log("[P2-A9] 无 L3 适配器 → 只标记不重读")
+        except Exception as _e:
+            _log("[P2-A9] 跳过：%s" % _e)
 
     # ---- 接地：VLM 读数按文本锚点落坐标 ----
     # 不接地的话 L2/L3 的 token 没有可用 bbox，互证聚不到一起 → 全判单源
@@ -786,6 +867,21 @@ def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
         _log("[互证] %d 项 | 直采 %d / 采信 %d / 单源 %d / 冲突 %d | 参与 %d 家 弃权 %d 家"
              % (st["n_items"], st["auto"], st["accept"], st["single"], st["conflict"],
                 st["participating"], st["abstained"]))
+
+    # ---- P2 统一清洗：A6 裸小数 range 还原 / C3 碎渣出队 / A7 连打兜底 ----
+    # 放在 L4 之前：让裁决看到已理干净的形态，而不是让 L4 替解析层背锅。
+    p2_dropped_items = []
+    if os.environ.get("P2_SWEEP", "1") != "0":
+        try:
+            _sys2 = __import__("sys")
+            _sys2.path.insert(0, os.path.join(ROOT, "src"))
+            import p2_hardspots as _p2sw
+            if fused is not None:
+                _kept, p2_dropped_items = _p2sw.sweep_items(fused["items"], log=_log)
+                fused["items"] = _kept
+                fused["stats"]["n_items"] = len(_kept)
+        except Exception as _e:
+            _log("[P2-SWEEP] 跳过：%s" % _e)
 
     # ---- L4 ----
     # 几何权威（STP）：需求目录里同放的数模是**同一需求的几何表达**，

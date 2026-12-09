@@ -183,6 +183,19 @@ def plausibility(text):
     t = (text or "").strip()
     if not t:
         return {"plausible": False, "kind": "空", "reason": "空串"}
+    # P2（A7/C3，2026-12-09 新基线重做）：A7 提到 _RE_DIM 之前——`222` 在新基线里
+    # 会被 _RE_DIM 当合法尺寸放行（旧 C023 只拦了 isdigit 之后的路径，实际拦不到）。
+    # C3 只吃「多字母碎渣 OA/AO」和「无意义单汉字（称/号残渣）」，单大写基准字母 A/B 不碰。
+    try:
+        import p2_hardspots as _p2
+        if _p2.is_repeat_run_noise(t):
+            return {"plausible": False, "kind": "箭头碎片",
+                    "reason": "P2_A7_同数字连打≥3(%s)" % t}
+        if _p2.is_junk_fragment(t) and not _p2._RE_SINGLE_LABEL.match(t):
+            return {"plausible": False, "kind": "OCR碎渣",
+                    "reason": "P2_C3_无意义碎片(%s)" % t}
+    except Exception:
+        pass
     if _RE_DATE.match(t):
         return {"plausible": True, "kind": "日期", "reason": "日期形态（标题栏常见）"}
     if _RE_DIM.match(t):

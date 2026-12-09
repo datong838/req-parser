@@ -226,6 +226,21 @@ def rescue_form_text(s):
 # ---------------------------------------------------------------- 有限状态机
 
 def parse(text, require_shape=False):
+    # P2 A8：`10 15±0.3` → 只解析首段，尾段经 p2_glued_tail 交调用方补成第二条
+    try:
+        import p2_hardspots as _p2
+        _sp = _p2.split_glued_dims((text or "").strip())
+        if len(_sp) > 1:
+            _r = _parse_impl(_sp[0], require_shape)
+            _r["p2_glued_tail"] = _sp[1]
+            _r["p2_glued_from"] = text
+            return _r
+    except Exception:
+        pass
+    return _parse_impl(text, require_shape)
+
+
+def _parse_impl(text, require_shape=False):
     """把一个标注字符串走一遍 FSM。
 
     状态：ANCHOR → COUNT → SHAPE → NUM → TOL → TAIL
@@ -303,6 +318,15 @@ def parse(text, require_shape=False):
             out["ok"] = True
             return out
 
+        # P2 A6（2026-12-09 新基线）：必须在 _RE_COUNT 匹配**之后**判——
+        # `10-3.5` 也能被 _RE_COUNT 吃掉（10 当处数），所以这里看"剥出来的余串"：
+        # 余串是裸数且原帖处数>50 不合理（如 3.5 处）→ 判范围；余串带 Ø/R/M/± 才是真处数。
+        _mc_a6 = _RE_COUNT.match(s)
+        if _mc_a6 is not None and "." in s[_mc_a6.end():] and s[_mc_a6.end():].strip().replace(".","",1).isdigit():
+            # P2 A6：`10-3.5` → 范围（图纸不会写"3.5 处"）。`176-07`、`2-5` 整数交回基线处数逻辑。
+            out["ok"] = True; out["kind"] = "range"; out["range"] = s
+            out["nominal"] = float(s[_mc_a6.end():]); out["p2_a6"] = "range_bare_decimal"
+            return out
         # ---- COUNT ----
         state = "COUNT"
         # `N/M-` 有两种含义，必须靠"后面跟不跟 Ø"区分：

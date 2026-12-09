@@ -125,6 +125,19 @@ def parse_dimension(text):
             r["repair"] = "R7_零补直径"
             return _attach_container(r, _anchor, _form_sym, _datum, text)
 
+    # P2-A6（2026-12-09）：`10-3.5` —— 裸整数 + 裸小数（无 Ø/公差/×）。
+    # 图纸不会写「3.5 处」，判范围；nominal 取左端（与 _RE_RANGE 同口径）。
+    # 左右颠倒（10 > 3.5）标 p2_a6_desc，供人工注意，不静默当正常范围。
+    _mbr = re.match(r"^\s*(\d{1,3})\s*[-\uFF0D\u2212]\s*([1-9]\d{0,2}\.\d+)\s*$", core)
+    if _mbr:
+        _a, _b = _mbr.group(1), _mbr.group(2)
+        _out = {"nominal": _strip_lead_zero(_a), "mode": "range",
+                "upper": _b, "lower": _strip_lead_zero(_a), "raw": text,
+                "p2_a6": "range_bare_decimal"}
+        if float(_a) > float(_b):
+            _out["p2_a6_desc"] = 1
+        return _attach_container(_out, _anchor, _form_sym, _datum, text)
+
     # 数量前缀：`6-5±0.15`（6 处）、`2-φ2.4±0.08`
     m = re.match(r"^(\d{1,2})\s*[-×xX]\s*(?=[φ∅Rr]?\s*\d)", core)
     if m and re.match(r"^0+(?:\.0+)?$", core[m.end():].strip()):
@@ -217,8 +230,16 @@ def _parse_core(t, raw):
         # 范围右端为裸 0（`8-0`）几乎必是 `8-Ø…` 被吃掉符号的残骸 → 不造范围，交人工/噪声
         if m.group(2) in ("0", "00"):
             return {"nominal": None, "mode": "none", "upper": None, "lower": None, "raw": raw}
-        return {"nominal": _strip_lead_zero(m.group(1)), "mode": "range",
-                "upper": m.group(2), "lower": _strip_lead_zero(m.group(1)), "raw": raw}
+        _rr = {"nominal": _strip_lead_zero(m.group(1)), "mode": "range",
+               "upper": m.group(2), "lower": _strip_lead_zero(m.group(1)), "raw": raw}
+        # P2-A6 同口径：左端 > 右端（`176-07`）的"递减范围"几乎必是读错/粘连，
+        # 不静默当正常范围——保留 mode 但打标记，让人一眼看到可疑。
+        try:
+            if float(m.group(1)) > float(m.group(2)):
+                _rr["p2_a6_desc"] = 1
+        except (TypeError, ValueError):
+            pass
+        return _rr
 
     m = _RE_PLAIN.match(t)
     if m:

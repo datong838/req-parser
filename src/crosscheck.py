@@ -852,6 +852,13 @@ def fuse(tokens_by_engine, expected_engines=None, enforce=True,
     # 结构证据若与已落地的投票项「同页 + 同值 + 位置重叠」，就不再单独成条，
     # 把证据并进那条的 struct_support——否则 380 条契约里 126 条 STRUCT 大半是重复行，
     # 分母被灌水，"无人值守率"失真。零丢弃纪律不破：证据挂在投票项上，仍可溯源。
+    # 2026-12-09 修：_k3 原本定义在下面 C016 段（899 行），但 _dup_of 在这里就引用它，
+    # Python 闭包在调用时才查绑定 → G68 有结构证据时必抛 NameError（M50 无 structural 未暴露）。
+    # 统一口径的键，提到所有用到它的地方之前。
+    def _k3(t):
+        kk = normalize.loose_key(t or "")
+        return kk if kk else normalize.compare_key(t or "")
+
     def _dup_of(val, t):
         k = _k3(val)
         pg = t.get("page", PAGE_BASE)
@@ -896,9 +903,6 @@ def fuse(tokens_by_engine, expected_engines=None, enforce=True,
     # 同页 L3 结构证据（技术要求/表格/标题栏）读到同值，就是另一引擎的独立佐证。
     # 实测占比很高（H67A 33/79、H66A 26/86），且都是"值相同、来源不同"，
     # 消掉这类人工不降低可信度（用户 2026-12-07：R5 仍会把明细行列给人工审批）。
-    def _k3(t):
-        kk = normalize.loose_key(t or "")
-        return kk if kk else normalize.compare_key(t or "")
     # ⚠ P0-4（2026-12-09，G68 汇总 #10 `26111`、#16 `23192`、#26 `1`、#33 `0` 实测）：
     #   旧实现只比 `loose_key`，**不比页、不比位置、不比域**——标题栏/明细栏里的
     #   零件号截断值、序号列里的 `0`/`1`/`2` 只要同值，就把图形区单源读数直接盖成 ACCEPT。
@@ -915,6 +919,14 @@ def fuse(tokens_by_engine, expected_engines=None, enforce=True,
         # 图号截断位（26111 / 23192 这类 4 位以上纯数字）不是尺寸，不能给尺寸佐证
         if re.fullmatch(r"\d{4,}", tk):
             return False
+        # P2 C016（2026-12-09 新基线重做）：`26111A00262-01` / `26111A00262` 这类
+        # 字母夹在数字中间的零件号截断，以及 5 位以上连号，都不许给尺寸佐证。只多拦不放行。
+        try:
+            import p2_hardspots as _p2
+            if _p2.is_part_number_token(tk):
+                return False
+        except Exception:
+            pass
         return bool(sit.get("bbox")) and _has_pos(sit)
 
     _struct_by_key = {}

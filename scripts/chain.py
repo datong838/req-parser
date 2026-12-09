@@ -883,6 +883,26 @@ def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
         except Exception as _e:
             _log("[P2-SWEEP] 跳过：%s" % _e)
 
+    # ---- B1：单源标注补第二票（双引擎聚焦重读，compare_key 完全一致才采信）----
+    # 只对尺寸类（单数字/纯数字/带公差）；文字与基准字母重读无意义，跳过省 GPU。
+    if os.environ.get("P2_B1", "1") != "0" and fused is not None:
+        try:
+            _sys2 = __import__("sys")
+            _sys2.path.insert(0, os.path.join(ROOT, "src"))
+            import symbol_refill as _sref
+            _b1 = _sref.refill_single_source(fused["items"], png, page, out_dir)
+            if _b1.get("cand"):
+                _acc = _b1.get("accept", 0)
+                st2 = fused.get("stats") or {}
+                if _acc and "single" in st2:
+                    st2["single"] = max(0, st2["single"] - _acc)
+                    st2["accept"] = st2.get("accept", 0) + _acc
+                _log("[B1] 单源候选 %d / 裁剪 %d → 双票确认 %d，分歧 %d，读不到 %d"
+                     % (_b1.get("cand", 0), _b1.get("crops", 0), _acc,
+                        _b1.get("dissent", 0), _b1.get("no_read", 0)))
+        except Exception as _e:
+            _log("[B1] 跳过：%s" % _e)
+
     # ---- L4 ----
     # 几何权威（STP）：需求目录里同放的数模是**同一需求的几何表达**，
     # 量出来的长度/直径不经 OCR，可作为独立第三方事实参与裁决（用户定调）。

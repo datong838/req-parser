@@ -267,3 +267,124 @@ def refill(items, page_png, page_no, out_dir,
     for it in items:
         it.pop("_refill_evidence", None)
     return stat
+
+
+
+# ---------------------------------------------------------------- B1/B2 单源补第二票
+
+_RE_SIZE_LIKE = (
+    r"^\d$"                       # 单数字 2 / 8
+    r"|^[+\-]?[\d.]+$"            # 纯数字 10 / 0.2
+    r"|[±Øφ∅Φ⌀]"                 # 带公差/直径 405±0.15
+)
+
+
+def _is_size_like(t):
+    import re
+    return bool(re.search(_RE_SIZE_LIKE, (t or "").strip()))
+
+
+def refill_single_source(items, page_png, page_no, out_dir,
+                         engines=("hunyuan_l2", "qwen_l2b"), pad=30, scale=3.0,
+                         annot_domains=("dimension", "tolerance", "form_tol", "range")):
+    """单源标注 → 紧凑裁剪 → 双引擎重读 → compare_key 完全一致 → 升 ACCEPT。
+
+    采信（同时满足）：
+      1. 两个引擎都读出非空
+      2. 两家 compare_key 相等（完全一致，不是包含）
+      3. 该 compare_key 与契约 token 相等
+      → status=ACCEPT、review_required=False、写 superseded_token 留痕
+
+    其余一律不动（保持 SINGLE），只在 note/字段里留痕，供人工/复盘：
+      - 单票读到   → refill_single_dissent（shapes 里只有一家）
+      - 两家不一致 → refill_single_dissent（真冲突，有价值）
+      - 都读不到   → refill_single_no_read（确实只有一家能读）
+
+    返回统计 dict。
+    """
+    import normalize
+
+    stat = {"cand": 0, "crops": 0, "accept": 0,
+            "dissent": 0, "no_read": 0, "detail": []}
+
+    cand = []
+    for it in items:
+        if it.get("status") != "SINGLE":
+            continue
+        _dom = it.get("domain")
+        if not _dom:
+            try:
+                from crosscheck import domain_of as _domof
+                _dom = _domof(it.get("token") or "")
+            except Exception:
+                _dom = ""
+        if _dom not in annot_domains:
+            continue
+        tok = (it.get("token") or "").strip()
+        if not _is_size_like(tok):
+            continue                       # 文字/字母重读无意义
+        b = it.get("bbox") or [0, 0, 0, 0]
+        if not (b[2] > b[0] and b[3] > b[1]):
+            continue
+        it["_refill_evidence"] = {"bbox": b, "why": "single_source"}
+        cand.append(it)
+    stat["cand"] = len(cand)
+    if not cand:
+        return stat
+
+    crops = make_crops(cand, page_png, os.path.join(out_dir, "refill_single"),
+                       pad=pad, scale=scale)
+    if not crops:
+        return stat
+    stat["crops"] = len(crops)
+
+    # cand 的索引和 make_crops 的 i 是同一套（make_crops 用 items 的 enumerate）
+    idx2item = {i: it for i, it in enumerate(cand)}
+    votes = {e: {} for e in engines}
+    import gpu_lease
+    for eng in engines:
+        try:
+            outs = gpu_lease.run_batch(eng, [{"image": p, "prompt": PROMPT,
+                                              "max_tokens": 160} for _i, p in crops])
+        except Exception as ex:
+            stat["detail"].append({"engine_error": eng, "error": str(ex)})
+            continue
+        for (i, _p), o in zip(crops, outs):
+            votes[eng][i] = (o.get("text") or "").strip().replace("\n", " ")
+
+    for i, _p in crops:
+        it = idx2item.get(i)
+        if it is None:
+            continue
+        tok = (it.get("token") or "").strip()
+        key = normalize.compare_key(tok)
+        raw = {e: votes[e].get(i, "") for e in engines}
+        got = {e: t for e, t in raw.items() if t}
+
+        if len(got) < len(engines):
+            it["refill_single_no_read"] = {"votes": raw, "why": "不足两家读出"}
+            stat["no_read"] += 1
+            continue
+
+        keys = {e: normalize.compare_key(t) for e, t in got.items()}
+        if len(set(keys.values())) == 1 and list(keys.values())[0] == key:
+            it["superseded_token"] = tok
+            it["status"] = "ACCEPT"
+            it["review_required"] = False
+            it["resolved_by"] = "B1_SINGLE_SOURCE_DUAL_VOTE"
+            it["sources"] = list(it.get("sources") or []) + [e + ":focus" for e in got]
+            it["votes"] = dict(it.get("votes") or {},
+                               **{e + ":focus": t for e, t in got.items()})
+            it["note"] = ((it.get("note") or "")
+                          + "｜单源双票补证：%s 两家聚焦重读一致（%s）"
+                          % (tok, "/".join(sorted(got)))).strip("｜")
+            stat["accept"] += 1
+            stat["detail"].append({"token": tok, "action": "accept", "votes": got})
+        else:
+            it["refill_single_dissent"] = {"votes": raw, "contract_key": key,
+                                           "engine_keys": keys}
+            it["note"] = ((it.get("note") or "")
+                          + "｜单源双票不一致：%s（%s）" % (tok, raw)).strip("｜")
+            stat["dissent"] += 1
+            stat["detail"].append({"token": tok, "action": "dissent", "votes": got})
+    return stat

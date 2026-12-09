@@ -57,6 +57,8 @@ CFG = {
     "C2_DPI": int(os.environ.get("P2_C2_DPI", "300")),
     # A7
     "A7_MIN_RUN": int(os.environ.get("P2_A7_RUN", "3")),
+    "FRAG_ZERO": _off("P2_FRAG_ZERO"),
+    "FRAG_NUM": _off("P2_FRAG_NUM"),
     # D1
     "D1_CAP": float(os.environ.get("P2_D1_CAP", "0.85")),
 }
@@ -552,6 +554,18 @@ if __name__ == "__main__":
 
 _RE_BARE_RANGE = re.compile(r"^\s*(\d{1,3})\s*[-－−]\s*(\d{1,3}\.\d+)\s*$")
 
+_RE_BARE_ZERO = re.compile(r"^0{1,2}\.?0?$")      # 0 / 00 / 0. / 0.0
+_RE_ONE_DIGIT = re.compile(r"^\d$")
+
+
+def _bbox_inside(inner, outer, tol=2.0):
+    """inner 是否被 outer 完全包含（容差 2px，OCR 框有细微差）。"""
+    try:
+        return (inner[0] >= outer[0] - tol and inner[1] >= outer[1] - tol
+                and inner[2] <= outer[2] + tol and inner[3] <= outer[3] + tol)
+    except (TypeError, IndexError):
+        return False
+
 
 def sweep_items(items, log=None):
     """融合后一次清洗，返回 (kept, dropped)。
@@ -576,6 +590,34 @@ def sweep_items(items, log=None):
         if CFG.get("A7", True) and is_repeat_run_noise(tok):
             dropped.append(it)
             continue
+        # ---- 裸零：`0` 被读成尺寸（尺寸线端点）。只判 bbox 短边 <25px 的，
+        #      大 bbox 的零可能是真标注，留着交人工。----
+        if CFG.get("FRAG_ZERO", True) and _RE_BARE_ZERO.match(tok):
+            b = it.get("bbox") or [0, 0, 0, 0]
+            if 0 <= (b[2] - b[0]) < 25 and 0 <= (b[3] - b[1]) < 25:
+                dropped.append(dict(it, p2_drop_reason="BARE_ZERO"))
+                continue
+
+        # ---- 单数字真碎片：同页 + bbox 被完全包含 + 文本包含该数字（三个都满足）。
+        #      38 条独立单数字是真尺寸，只靠 token 形态判废会误杀。----
+        if CFG.get("FRAG_NUM", True) and _RE_ONE_DIGIT.match(tok):
+            b = it.get("bbox") or [0, 0, 0, 0]
+            _host = None
+            for _o in items:
+                if _o is it or not isinstance(_o, dict):
+                    continue
+                if _o.get("page") != it.get("page"):
+                    continue
+                _ot = (_o.get("token") or "")
+                if tok not in _ot or len(_ot.strip()) <= 1:
+                    continue
+                if _bbox_inside(b, _o.get("bbox") or [0, 0, 0, 0]):
+                    _host = _ot
+                    break
+            if _host:
+                dropped.append(dict(it, p2_drop_reason="NUM_FRAGMENT_OF:%s" % _host[:24]))
+                continue
+
         if CFG.get("A8", True):
             _sp = split_glued_dims(tok)
             if len(_sp) > 1:

@@ -882,6 +882,18 @@ def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
                 fused["stats"]["n_items"] = len(_kept)
         except Exception as _e:
             _log("[P2-SWEEP] 跳过：%s" % _e)
+    # 零丢弃：出队项必须留痕（token/原因/位置），供复盘与真值对账
+    if p2_dropped_items:
+        try:
+            with open(os.path.join(out_dir, "p2_dropped.json"), "w",
+                      encoding="utf-8") as _fd:
+                json.dump([{"token": d.get("token"),
+                            "reason": d.get("p2_drop_reason") or "C3/A7",
+                            "bbox": d.get("bbox"), "page": d.get("page")}
+                           for d in p2_dropped_items], _fd,
+                          ensure_ascii=False, indent=1)
+        except Exception as _e:
+            _log("[P2-SWEEP] dropped 落盘失败：%s" % _e)
 
     # ---- B1：单源标注补第二票（双引擎聚焦重读，compare_key 完全一致才采信）----
     # 只对尺寸类（单数字/纯数字/带公差）；文字与基准字母重读无意义，跳过省 GPU。

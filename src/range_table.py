@@ -501,3 +501,21 @@ def parse_from_items(items, page=None, min_rows=3,
     return {"ok": True, "range_x": round(range_x, 1), "columns": columns,
             "entries": entries, "conflicts": conflicts,
             "reason": "%d 档 × %d 列（几何配对）" % (len(entries), len(tbands))}
+
+
+def merge_tol_tables(docs, pages):
+    """多页合并时逐页带上 `extra.tol_tables`，给每张表标 `page` 来源。
+
+    2026-12-10 轮次 8 实测：`merge_contracts` 只搬了 `extra.tables` / `layout` /
+    `fields` / `tol_conform` / `geom`，**漏了 `tol_tables`** ——
+    G68 单页契约有未注公差表，761（4 页）/ L97 / M50 这类多页件合并后 extra 里一片空白。
+
+    只做浅拷贝 + 加 page；不改源 docs（源对象是单页契约，改了就污染页面产物）。
+    """
+    out = []
+    for pg, d in zip(pages or [], docs or []):
+        for t in ((d or {}).get("extra") or {}).get("tol_tables") or []:
+            nt = dict(t)
+            nt["page"] = pg
+            out.append(nt)
+    return out

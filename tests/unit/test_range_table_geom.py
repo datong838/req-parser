@@ -23,6 +23,7 @@
   ⑥ 配出 < min_rows 行 → ok=False
 只读，不改 items。
 """
+import json
 import os
 import sys
 
@@ -241,6 +242,32 @@ check("value=5 不被单边档 10> 抢走（lo/hi 为 None）",
 check("value=200 不被单边档 120< 抢走",
       (rt.lookup(ents, 200) or {}).get("range") != "120<",
       str((rt.lookup(ents, 200) or {}).get("range")))
+
+# ---------------------------------------------------------------- 多页合并（轮次 8）
+# 实测：merge_contracts 只搬了 extra.tables / layout / fields，**漏了 tol_tables**。
+# G68 单页契约有表，761/L97/M50 这类多页件合并后 extra 里什么都没有。
+print("[18] merge_tol_tables：多页合并逐页带上，标来源页")
+t1 = {"ok": True, "range_x": 2077.0, "columns": [{"x": 2077, "name": "RANGE", "n": 6}],
+      "entries": [{"range": "11~30", "lo": 11, "hi": 30, "tolerances": []}], "conflicts": []}
+t2 = {"ok": True, "range_x": 1948.0, "columns": [{"x": 1948, "name": "RANGE", "n": 6}],
+      "entries": [{"range": "16~60", "lo": 16, "hi": 60, "tolerances": []}], "conflicts": []}
+docs = [{"extra": {"tol_tables": [t1]}}, {"extra": {"tol_tables": [t2]}}]
+m = rt.merge_tol_tables(docs, [1, 2])
+check("两页两张表都带上", len(m) == 2, str(len(m)))
+check("标了来源页", [x.get("page") for x in m] == [1, 2], str([x.get("page") for x in m]))
+check("内容没丢", m[0]["entries"][0]["range"] == "11~30", str(m[0]["entries"])[:60])
+
+print("[19] 某页无表 / 空输入")
+m2 = rt.merge_tol_tables([{"extra": {"tol_tables": [t1]}}, {"extra": {}}], [1, 2])
+check("无表页不产生条目", len(m2) == 1 and m2[0]["page"] == 1, str(m2))
+check("空 docs -> 空", rt.merge_tol_tables([], []) == [])
+check("docs 为 None -> 空", rt.merge_tol_tables(None, None) == [])
+
+print("[20] 不修改原 docs（浅合并也不许改到源对象）")
+snap = json.dumps(docs, ensure_ascii=False, sort_keys=True)
+rt.merge_tol_tables(docs, [1, 2])
+check("源 docs 未被写入 page 字段",
+      json.dumps(docs, ensure_ascii=False, sort_keys=True) == snap, "docs 被改了")
 
 # ---------------------------------------------------------------- 汇总
 bad = [x for x in results if not x[1]]

@@ -1596,6 +1596,12 @@ def merge_contracts(docs, out_path, file, pages):
     # 五块显式落盘：空表/空档位/空字段也是块。旧合并只在非空时才写，导致
     # “无表件”要么缺 extra.tables、要么在写 fields 时 KeyError（RP-02 五块完整性）。
     merged["extra"] = {"tables": tables, "range_tables": rts}
+    # 区间表（几何配对，轮次 8）：原先只搬 tables/layout/fields/tol_conform/geom，
+    # **漏了 tol_tables** —— 单页契约有未注公差表、多页件合并后一片空白。
+    _tt = range_table.merge_tol_tables(docs, pages)
+    if _tt:
+        merged["extra"]["tol_tables"] = _tt
+        merged["counts"]["tol_tables"] = len(_tt)
     if layouts:
         merged["extra"]["layout"] = layouts
         merged["counts"]["layout_regions"] = len(layouts)

@@ -11,6 +11,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
 import annot_grammar as G  # noqa: E402
+_ag = G
 
 results = []
 
@@ -147,6 +148,44 @@ if len(units) == 2:
           u1["parsed"] and u1["parsed"]["nominal"] == 855.0
           and u1["parsed"]["tol"]["mode"] == "asym",
           str(u1["parsed"] and (u1["parsed"]["kind"], u1["parsed"]["nominal"])))
+
+
+# ---------------------------------------------------------------- 6. 域判定：不该进 dimension 的形态（轮次 17）
+
+# 真实事故：全批 `dimension` 域里有 59 条含中文的技术要求、1 条页码、若干代号，
+# 全部不占 review 队列却**进了交付尺寸列表**。根因是本模块的形态守卫只挡了
+# `1、`（顿号结尾），没挡 `11、切面垂直`（序号+顿号+文字）。
+# 返回 None = 语法判不了，调用方回落 `crosscheck.domain_of`（按形态，含中文必落 other）。
+_CASES_NOT_DIM = [
+    ("11、切面垂直", "技术要求：序号+顿号+文字"),
+    ("5、禁用物质", "技术要求"),
+    ("6、零件试验", "技术要求"),
+    ("1.未标注公差请参照一般公差", "技术要求（点号）"),
+    ("4.端口及加工边缘不可有毛边", "技术要求"),
+    ("6.韦伯硬度≥12°", "技术要求含单位符"),
+    ("1 of 1", "图幅页码"),
+    ("2 of 4", "图幅页码"),
+    ("F22D0.6", "材料牌号（字母-数字-字母）"),
+    ("1B", "数字+单字母后缀（基准/标记，不是尺寸）"),
+]
+for _t, _why in _CASES_NOT_DIM:
+    _d = _ag.domain_of(_t)
+    check("不进 dimension: %r（%s）→ %r" % (_t, _why, _d), _d != "dimension", "got %r" % _d)
+
+# 回归：真尺寸/真形位公差**必须**仍进 dimension 或 form_tol，不许被上面的守卫误杀
+_TRUE_DIM = [
+    ("583±0.3", "dimension"),
+    ("2-Ø6±0.1", "dimension"),
+    ("0.4", "dimension"),
+    ("40.6", "dimension"),
+    ("1186.4±0.5", "dimension"),
+    ("24-35±0.2", "dimension"),
+    ("C1", "dimension"),          # 倒角，是尺寸
+    ("0.2M", "dimension"),        # MMC
+]
+for _t, _want in _TRUE_DIM:
+    _d = _ag.domain_of(_t)
+    check("仍是 %s: %r → %r" % (_want, _t, _d), _d == _want, "got %r" % _d)
 
 
 # ---------------------------------------------------------------- 汇总

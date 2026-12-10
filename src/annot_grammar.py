@@ -508,6 +508,26 @@ def domain_of(text):
     if re.match(r"^[ABDEFGHabdefgh]\d{1,2}$", _t):
         return "datum"
 
+    # ---- 形态守卫（2026-12-11 轮次 17）----
+    # 全批实测：`dimension` 域里有 **59 条含中文的技术要求**、1 条图幅页码、若干材料代号，
+    # 全部"放行"（AUTO_PASS/ACCEPT，不占 review）却**进了交付尺寸列表** ——
+    # 因为不占队列，这个问题一直没被指标发现。
+    # 根因：上面的守卫只挡 `1、`（顿号**结尾**），没挡 `11、切面垂直`（序号+顿号+文字）。
+    #
+    # 含汉字的一定不是尺寸标注：尺寸只由 数字 / Ø / ± / 公差 / 字母代号 组成。
+    if re.search(r"[\u4e00-\u9fa5]", _t):
+        return None
+    # 图幅页码：`1 of 1` / `2 of 4`（Sheet 2 of 4 被拆散成一格）
+    if re.match(r"^\d+\s*(?:of|OF)\s*\d+$", _t):
+        return None
+    # 材料牌号：`F22D0.6` / `ADC12` —— 开头那个数不是主值（F22 是牌号，D0.6 才是厚度）
+    if re.match(r"^[A-Z]\d+[A-Z]", _t):
+        return None
+    # 整数 + 单/双字母后缀（`1B`）：基准或视图标记。尺寸必有小数/公差/Ø/处数，
+    # 不会"只有整数加一个字母"。**刻意不挡带小数的**（`0.2M` 是 MMC 尺寸，合法）。
+    if re.match(r"^\d{1,3}[A-Z]{1,2}$", _t):
+        return None
+
     p = parse(text)
     if not p.get("ok"):
         return None

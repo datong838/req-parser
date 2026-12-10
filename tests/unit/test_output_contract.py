@@ -119,6 +119,22 @@ check("角色: 说明区", oc.classify_role([800, 300, 860, 320], zones) == "not
 check("角色: 区外返回 None", oc.classify_role([2000, 2000, 2100, 2100], zones) is None)
 check("角色: 无 zones 不报错", oc.classify_role([1, 1, 2, 2], None) is None)
 
+# ===== 三角被读成拉丁 V（2026-12-10 回归：M50 `V∅5.2±0.1`）=====
+# P0-1 把容器切分收进 container_sym 时漏了 `V`，`parse_dimension` 拿不到名义值
+# → geom_authority._num 返回 None → 数模 Ø5.2 绑不上 → C013 消失 → golden 掉一条。
+d = oc.parse_dimension("V∅5.2±0.1")
+check("V 前缀: 三角误读能剥出名义值", d["nominal"] == "φ5.2" and d["mode"] == "sym", str(d))
+d = oc.parse_dimension("V[1]∅5.2±0.1")
+check("V 前缀: 方括号编号一起剥", d["nominal"] == "φ5.2", str(d))
+d = oc.parse_dimension("Vφ5.2±0.1")
+check("V 前缀: 后接 φ 也认", d["nominal"] == "φ5.2", str(d))
+# 反向：真字母开头 / 裸数字代号不许被剥（`F20`/`W5` 是焊接代号，剥完会凭空多一条尺寸）
+check("V 前缀: Valve 不动首字母", oc.parse_dimension("Valve")["nominal"] is None)
+check("V 前缀: V型槽 不动首字母", oc.parse_dimension("V型槽")["nominal"] is None)
+check("V 前缀: F20 焊接代号不成尺寸", oc.parse_dimension("F20")["nominal"] is None,
+      str(oc.parse_dimension("F20")))
+check("V 前缀: W5 不剥成裸 5", oc.parse_dimension("W5")["nominal"] is None)
+
 doc_z = oc.build(file="x.pdf", route="L0_RENDER", items=items, metrics=metrics,
                  zones=zones, img_size=(900, 900))
 check("角色: 契约里带 role_label",

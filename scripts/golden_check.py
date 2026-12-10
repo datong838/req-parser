@@ -42,19 +42,48 @@ def _norm_text(s):
     return re.sub(r"\s+", "", s)
 
 
+def _page_name(dirname, it, is_file_level=False):
+    """把产物结构映射成 golden 用的页名 `p1/p2`。
+
+    交付实际是 `解析/<PDF名>/contract.json`（一件一份，page 是整数 1/2），
+    而 golden 的页名是 `p1/p2`；老的 `run/p1/contract.json` 结构也得继续认。
+    """
+    if not is_file_level and re.match(r"^p\d+$", dirname or ""):
+        return dirname
+    v = it.get("page")
+    try:
+        return "p%d" % int(v)
+    except (TypeError, ValueError):
+        return str(v if v is not None else (dirname or "p1"))
+
+
+def _iter_contracts(run_dir):
+    """依次给出 (目录名, 是否单文件, 契约 doc)。
+
+    两种结构都认：
+      · `run/p1/contract.json`（历史 out/ 结构）
+      · `run/<PDF名>/contract.json`（批次交付结构，一件一份，page 为整数）
+      · `run/contract.json`（直接指到某个 run 目录）
+    """
+    for pg in sorted(os.listdir(run_dir)):
+        f = os.path.join(run_dir, pg, "contract.json")
+        if os.path.isfile(f):
+            yield pg, False, json.load(open(f, encoding="utf-8"))
+    f = os.path.join(run_dir, "contract.json")
+    if os.path.isfile(f):
+        yield None, True, json.load(open(f, encoding="utf-8"))
+
+
 def _load_items(run_dir):
     """读该 run 下所有页的契约条目，合并成一张表（带 page 字段）。"""
     out = []
-    for pg in sorted(os.listdir(run_dir)):
-        f = os.path.join(run_dir, pg, "contract.json")
-        if not os.path.isfile(f):
-            continue
-        d = json.load(open(f, encoding="utf-8"))
+    for dirname, is_file, d in _iter_contracts(run_dir):
         for it in d.get("items") or []:
             b = it.get("bbox") or [0, 0, 0, 0]
             if not b or len(b) < 4 or b[2] <= b[0] or b[3] <= b[1]:
                 continue
-            out.append({"page": pg, "bbox": b, "token": it.get("token") or "",
+            out.append({"page": _page_name(dirname, it, is_file), "bbox": b,
+                        "token": it.get("token") or "",
                         "dup_of": it.get("dup_of"),
                         "domain": it.get("domain"), "status": it.get("status"),
                         "dim": it.get("dimension") or {},

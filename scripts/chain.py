@@ -777,6 +777,42 @@ def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
         except Exception as _e:
             _log("[P2-A9] 跳过：%s" % _e)
 
+    # ---- 诊断落盘：A9 到底改了哪些读数（**契约里看不到这些字段**，只能留在这里）----
+    # 2026-12-10 事故复盘发现的坑：`reads_raw_pN.json` 在 A9 **之前**落盘，
+    # A9 原地改 `text`，改完没有任何产物；契约字段表里也没有 `p2_vertical*`。
+    # 结果是"重读把 `27/32.7±0.2` 改成 `732.7±0.2`"这件事在交付物里查不到，
+    # 只能靠反推原始票才发现。拒收（`p2_vertical_keep_original`）更是查不到 ——
+    # 等于加了闸却没有可审计的痕迹，与「零丢弃、可追溯」不符。
+    if os.environ.get("P2_A9", "1") != "0" and not use_text_layer:
+        try:
+            _a9rows = []
+            for _k, _lst in reads.items():
+                if not isinstance(_lst, list):
+                    continue
+                for _t in _lst:
+                    _keep = _t.get("p2_vertical_keep_original")
+                    if not (_keep or _t.get("p2_vertical_from")):
+                        continue
+                    _a9rows.append({
+                        "engine": _k, "bbox": _t.get("bbox"),
+                        "old": _t.get("p2_vertical_from") or _keep.get("old"),
+                        "now": _t.get("text"),
+                        "kept_original": bool(_keep),
+                        "reason": (_keep or {}).get("reason"),
+                        "reread": (_keep or {}).get("reread"),
+                        "unresolved": _t.get("p2_vertical_unresolved"),
+                    })
+            with open(os.path.join(out_dir, "reads_a9_p%d.json" % page),
+                      "w", encoding="utf-8") as _f:
+                json.dump({"page": page, "n": len(_a9rows),
+                           "kept": sum(1 for r in _a9rows if r["kept_original"]),
+                           "rows": _a9rows}, _f, ensure_ascii=False, indent=1, default=str)
+            if _a9rows:
+                _log("[P2-A9] 重读 %d 条（拒收保留原读数 %d 条）"
+                     % (len(_a9rows), sum(1 for r in _a9rows if r["kept_original"])))
+        except Exception as _e:
+            _log("[P2-A9] 诊断落盘失败：%s" % _e)
+
     # ---- 接地：VLM 读数按文本锚点落坐标 ----
     # 不接地的话 L2/L3 的 token 没有可用 bbox，互证聚不到一起 → 全判单源
     # （2026-12-02 首次跑通时就是这样：217 项全 SINGLE，L3 的 98 条一个都没进票）。
@@ -1140,6 +1176,20 @@ def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
                          % (_d["old"], _d["new"], _d["why"]))
         except Exception as _e:
             _log("[补符号] 跳过：%s" % _e)
+
+    # ---- BOM 序号识别（2026-12-10 全批实测）----
+    # 图上 4→3→2→1 竖排/横排的连续单数字是**零件序号**（引线标号），
+    # 既不是尺寸、也不是碎片。判废会丢结构信息，正解是域重判 dimension→seq_mark：
+    # 仍在 items、仍 review_required（零丢弃），但分流进 aux_queue，
+    # 不占"标注待人工"。判据见 src/seq_marks.py（宁漏不误杀，最短 3 连）。
+    if os.environ.get("SEQ_MARKS", "1") == "1":
+        try:
+            import seq_marks as _seq
+            _nseq = _seq.sweep(fused["items"], page=page, log=_log)
+            if _nseq:
+                _log("[SEQ] BOM 序号 %d 条移出标注队列（→ aux）" % _nseq)
+        except Exception as _e:
+            _log("[SEQ] 跳过：%s" % _e)
 
     # ---- 契约 ----
     # 交付闸门：只有**参与投票**且**没弃权**的通道才决定能不能出契约。

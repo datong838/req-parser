@@ -42,6 +42,22 @@ _FORM_CHARS = "⊕⌖◎⊥∥∠⏥□○"
 # 上述两类合流 —— repair 层判「前导是不是容器」只准查这张表，不许再另写字面量。
 CONTAINER_CHARS = _WELD_CHARS + _FORM_CHARS
 
+# 直径类前缀（与 annot_grammar 同口径）
+_DIA_CHARS = "φ∅ØΦø⌀"
+
+# 纯字母误读（三角被读成 W/V/Y/F）。**只在紧跟下面这些字符时才当三角**，
+# 否则会把真字母吃掉（`Valve` / `V型槽` 不许动首字母）。
+# 这条口径抄自 `annot_grammar._strip_anchor` 第 2 条 —— 2026-12-10 实测：
+# P0-1 把容器切分收进本模块时漏了 `V`，M50 `V∅5.2±0.1` 于是解析不出名义值
+# （`parse_dimension` 走 `split_container` → 只剩 `V∅5.2±0.1` 原样），
+# 导致 `geom_authority._num` 拿不到 5.2 → 数模 Ø5.2 绑不上 → C013 消失 → golden 掉一条。
+_WELD_OCR = "WVYF"
+# ⚠ 刻意比 annot_grammar._strip_anchor 更窄：**只认后面紧跟 Ø 类符号或 `[` 的**。
+# 理由：本模块的 rest 会直接进 `parse_dimension`，剥成裸数字就会被当成一条尺寸读数
+# （`F20` 是焊接代号，剥完剩 `20` → 凭空多一条名义值 20）。grammar 那边不需要这个限制，
+# 因为它剥完还要求 rest 能走完 FSM，裸数字走不通。
+_RE_WELD_OCR = re.compile(r"^[" + _WELD_OCR + r"](?=\s*[\[" + _DIA_CHARS + r"R])")
+
 # 容器里的编号：`[12]` / `（3）` / `【20】`。≤2 位，超出多半是别的東西。
 _RE_BRACKET_CODE = re.compile(r"^[\[\(【〈]\s*(\d{1,2})\s*[\]\)】〉]")
 
@@ -125,6 +141,15 @@ def split_container(text):
             s = s[1:].lstrip()
             changed = True
             continue
+        # 1b) 三角被读成纯字母 W/V/Y/F（`V∅5.2±0.1`）——只在紧跟数字/Ø/[ 时认，
+        #     否则 `Valve` 首字母会被吃掉（口径同 annot_grammar._strip_anchor 第 2 条）
+        if s and _RE_WELD_OCR.match(s):
+            info["symbol"] = "▽"
+            info["kind"] = "weld"
+            head_parts.append(s[0])
+            s = s[1:].lstrip()
+            changed = True
+            continue
         # 2) 方括号编号（必须在符号之后、尺寸之前）
         mb = _RE_BRACKET_CODE.match(s)
         if mb and info["kind"] == "weld":
@@ -167,6 +192,11 @@ def strip_leading_container(text):
         ch = s[0]
         info["symbol"] = "▽" if is_weld_char(ch) else ch
         info["kind"] = "weld" if is_weld_char(ch) else "form"
+        s = s[1:].lstrip()
+    elif s and _RE_WELD_OCR.match(s):
+        # 三角被读成 W/V/Y/F，口径同 split_container 的 1b
+        info["symbol"] = "▽"
+        info["kind"] = "weld"
         s = s[1:].lstrip()
     mb = _RE_BRACKET_CODE.match(s)
     if mb and info["kind"] == "weld":

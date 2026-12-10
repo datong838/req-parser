@@ -36,6 +36,24 @@ _STRONG_MIN_COUNT = 2
 _NUM_RE = re.compile(r"-?\d+(?:\.\d+)?")
 # 直径/半径前缀（normalize_symbols 会把 ∅/⌀/Ø 统一成 φ，所以这里都以 φ 为主）
 _DIA_RE = re.compile(r"[φΦ∅⌀Øø]|^\s*(?:DIA|RAD)\b", re.I)
+# 处数前缀：`6-Ø7±0.1` → 6；`3/8-∅5.8` 是分数不是处数；`10-3.5` 后面跟数字不算处数
+_RE_COUNT = re.compile(r"^\s*(\d+)\s*-\s*(?:[φΦ∅⌀Øø]|R\s*\d)", re.I)
+
+
+def count_of(text):
+    """处数：`6-Ø7±0.1` → 6。只认「处数-直径/半径」形态，范围与分数一律 None。
+
+    为什么需要（2026-12-10 P5 鉴别）：数模里 Ø7 可能只有 1 处，图上写 `6-Ø7`
+    表示 6 处；若拿 1 处实例去"佐证"6 处的标注，就是把两件不同的事对上，
+    属于假阳性。要求 实例数 >= 处数 才算命中。
+    """
+    m = _RE_COUNT.match(text or "")
+    if not m:
+        return None
+    try:
+        return int(m.group(1))
+    except ValueError:
+        return None
 
 
 def _kind_of_text(text):
@@ -115,6 +133,9 @@ def bind(items, measures, tol_abs=0.05, tol_rel=0.0005,
         g["value"] = round(sum(g["values"]) / len(g["values"]), 3)
         g["kind"] = g["members"][0].get("kind")
         g["src"] = g["members"][0].get("src")
+        # 该名义值的实例总数（同一特征的多处圆柱之和），供处数校验用
+        g["count"] = sum(int((m.get("detail") or {}).get("count") or 0)
+                         for m in g["members"])
 
 
     geom_by_item, evidence = {}, []
@@ -144,6 +165,9 @@ def bind(items, measures, tol_abs=0.05, tol_rel=0.0005,
                     continue
                 if not _kind_agree(g["kind"], text):
                     continue            # 语义不对齐的不算（裸数字不当直径证据）
+                cn = count_of(text)
+                if cn is not None and int(g.get("count") or 0) < cn:
+                    continue            # 处数对不上：`6-Ø7` 需要数模里至少 6 处 Ø7
                 h = {"kind": g["kind"], "value": gv, "src": g["src"],
                      "matched": text, "delta": round(delta, 3),
                      "tol": round(tol, 3), "near": False}

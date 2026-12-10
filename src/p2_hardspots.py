@@ -45,6 +45,8 @@ CFG = {
     # A9
     "A9_MIN_ASPECT": float(os.environ.get("P2_A9_ASPECT", "2.2")),
     "A9_MAX_W": float(os.environ.get("P2_A9_MAXW", "90")),
+    # 重读不得改动已读出的数值语义（2026-12-10 `27/32.7`→`732.7` 事故闸）
+    "A9_GUARD": _off("P2_A9_GUARD"),
     # A8
     "A8_MIN_GAP_PX": float(os.environ.get("P2_A8_GAP", "6")),
     # C2
@@ -271,9 +273,98 @@ def re_read_vertical(page_pil, bbox, engine, pad=5, rotate=-90):
         return None, "A9_ERR:%s" % type(e).__name__
 
 
+def _numeric_sig(text):
+    """一条读数的「数值语义签名」字典；解析不出给 None。
+
+    用 `annot_grammar.parse` + `legal` 取**结构值**，因为：
+      · `27/32.7±0.2` 与 `32.7±0.2` 签名相同（只差容器序号 `27/`）→ A9 去污染应放行；
+      · `27/32.7±0.2` 与 `732.7±0.2` 签名不同（名义值 32.7 vs 732.7）→ 必须拒收。
+
+    字段：nom 名义值 / count 处数 / frac 分数规格 / tol 公差（None=没读到公差）。
+    """
+    s = (text or "").strip()
+    if not s:
+        return None
+    try:
+        import annot_grammar as _ag
+        p = _ag.parse(s)
+        ok, _why = _ag.legal(p)
+        if not ok:
+            return None
+        t = p.get("tol") or {}
+        if t.get("mode") == "sym":
+            tol = ("sym", t.get("sym"))
+        elif t.get("mode") == "asym":
+            tol = ("asym", t.get("up"), t.get("down"))
+        elif t.get("mode") == "one":
+            tol = ("one", t.get("up"), t.get("down"))
+        else:
+            tol = None
+        return {"nom": p.get("nominal"), "count": p.get("count"),
+                "frac": p.get("frac"), "tol": tol}
+    except Exception:                                          # noqa: BLE001
+        return None
+
+
+def _junk_variant(a, b):
+    """a、b 是不是「同一个数，只是头/尾黏了垃圾」（`17.3101` ↔ `17.3`）。
+
+    为什么不能只比相等（2026-12-10 实测，两条都要能过）：
+      · M50 竖排 `27/32.7±0.2` 重读成 `732.7±0.2` —— 32.7 与 732.7 **互不为前缀** → 换数，必须拒；
+      · L97 竖排 `17.3101` 重读成 `17.3±0.1` —— `17.3101` 以 `17.3` 开头 → 是去垃圾，必须放行。
+    只比相等的话，第二条会被误拒：L97 因此标注待人工 +8（原本 2/2 一致的条目被打成单源）。
+    """
+    if a is None or b is None:
+        return False
+    try:
+        sa, sb = "%g" % float(a), "%g" % float(b)
+    except (TypeError, ValueError):
+        return False
+    if sa == sb:
+        return True
+    return sa.startswith(sb) or sb.startswith(sa)
+
+
+def a9_destructive(old_text, new_text):
+    """A9 重读是否**换了数**（而不是把同一个数读干净）。返回 (是否破坏, 原因码)。
+
+    事故（2026-12-10 M50 全批复跑实测，golden 100% → 91%）：
+      · 竖排 `27/32.7±0.2` 被重读成 `732.7±0.2` —— `/` 前一位被吃掉，名义值 32.7 → 732.7；
+      · 竖排 `3/4-5.2±0.1` 被重读成 `34-5.2±0.1` —— 处数 4 → 34。
+    更糟的是重读用的是**同一个 L3 适配器**，两家引擎各自被覆盖成同一串，
+    交叉校验于是看到"2/2 一致"直采 —— 把独立性抹掉换来的假一致。
+
+    判据（宁漏不误杀，对齐模块纪律 1「不猜数」）：
+      · 原读数解析得出、重读解析不出            → 拒收 `A9_NEW_ILLEGAL`
+      · 名义值 / 处数变成**另一个数**（互不为前缀） → 拒收 `A9_NUMERIC_CHANGED`
+      · 分数规格变了                            → 拒收 `A9_NUMERIC_CHANGED`
+      · 原读数带公差、重读把公差丢了或改了      → 拒收 `A9_TOL_CHANGED`
+      · 符号（Ø/R/□）、容器序号变化、去尾部垃圾、**新增**公差 → **放行**
+        （`27/32.7±0.2`→`32.7±0.2`、`17.3101`→`17.3±0.1`、`5.2±0.1`→`Ø5.2±0.1`）
+    """
+    o = _numeric_sig(old_text)
+    if o is None:
+        return False, ""                      # 原本就读不出来 → 让重读去救
+    n = _numeric_sig(new_text)
+    if n is None:
+        return True, "A9_NEW_ILLEGAL"
+    for k in ("nom", "count"):
+        if o[k] != n[k] and not _junk_variant(o[k], n[k]):
+            return True, "A9_NUMERIC_CHANGED"
+    if o["frac"] != n["frac"]:
+        return True, "A9_NUMERIC_CHANGED"
+    if o["tol"] is not None and n["tol"] != o["tol"]:
+        return True, "A9_TOL_CHANGED"
+    return False, ""
+
+
 def enhance_vertical_tokens(tokens, page_pil, engine, log=None):
     """对 token 列表做 A9：竖排的重读并替换，读不动就打 `p2_vertical_unresolved`。
     tokens: [{"text","bbox","source",...}]，原地改并返回同一个 list（不改已 ok 的非竖排项）。
+
+    2026-12-10 起多一道闸：重读结果要先过 `a9_destructive`。会改动已读出的数值语义的
+    重读一律**拒收并留痕**（`p2_vertical_keep_original` 带原/新两串与原因码），
+    原读数照旧参与投票 —— 拒收不等于丢条目，最坏是这条落进冲突/单源进人工队列。
     """
     if not CFG["A9"]:
         return tokens
@@ -281,9 +372,17 @@ def enhance_vertical_tokens(tokens, page_pil, engine, log=None):
         if not is_vertical_box(tk.get("bbox")):
             continue
         tk["p2_vertical"] = True
+        _old = tk.get("text")
         new, why = re_read_vertical(page_pil, tk.get("bbox"), engine)
         if new:
-            tk["p2_vertical_from"] = tk.get("text")
+            _bad, _rc = (a9_destructive(_old, new) if CFG["A9_GUARD"] else (False, ""))
+            if _bad:
+                tk["p2_vertical_keep_original"] = {"old": _old, "reread": new, "reason": _rc}
+                if log:
+                    log("A9 拒收重读 bbox=%s %r -> %r（%s）"
+                        % (tk.get("bbox"), _old, new, _rc))
+                continue
+            tk["p2_vertical_from"] = _old
             tk["text"] = new
             tk["p2_vertical_why"] = why
             tk["source"] = (tk.get("source") or "") + "+p2_a9_reread"

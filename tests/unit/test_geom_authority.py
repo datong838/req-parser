@@ -177,6 +177,35 @@ finally:
     os.unlink(tf.name)
 
 
+# ---------------------------------------------------------------- 处数校验（2026-12-10）
+# P5 鉴别时发现的假阳性通道：图上 `6-Ø7` 是 6 处，数模里 Ø7 若只有 3 处，
+# 拿 3 处去"佐证"6 处的标注是把两件事对上。要求 实例数 >= 处数 才算命中。
+check("处数：6-Ø7±0.1 → 6", ga.count_of("6-Ø7±0.1") == 6, str(ga.count_of("6-Ø7±0.1")))
+check("处数：3/8-∅5.8±0.2 是分数 → None", ga.count_of("3/8-∅5.8±0.2") is None)
+check("处数：10-3.5 是范围 → None", ga.count_of("10-3.5") is None,
+      "旧写法正则含 \\d 会误认成 10")
+check("处数：Ø6±0.1 无处数 → None", ga.count_of("Ø6±0.1") is None)
+check("处数：4-R2.5 → 4", ga.count_of("4-R2.5") == 4)
+
+_M6 = [{"kind": "diameter", "value": 7.0, "src": "t#cyl7", "detail": {"count": 6}}]
+_M3 = [{"kind": "diameter", "value": 7.0, "src": "t#cyl7", "detail": {"count": 3}}]
+
+
+def _dim(tok):
+    return {"token": tok, "domain": "dimension", "status": "SINGLE",
+            "bbox": [0, 0, 90, 40], "votes": {}, "page": 1}
+
+
+g_ok, _ = ga.bind([_dim("6-Ø7±0.1")], _M6)
+check("处数够（6 处 vs 数模 6 处）→ 命中", 0 in g_ok and g_ok[0].get("value") == 7.0,
+      str(g_ok.get(0)))
+g_bad, _ = ga.bind([_dim("6-Ø7±0.1")], _M3)
+check("处数不够（6 处 vs 数模 3 处）→ 不命中", 0 not in g_bad, str(g_bad.get(0)))
+g_no, _ = ga.bind([_dim("Ø7±0.1")], _M3)
+check("无处数标注不受处数闸影响", 0 in g_no and g_no[0].get("value") == 7.0,
+      str(g_no.get(0)))
+
+
 def main():
     ok = sum(1 for _, c, _ in results if c)
     for name, cond, detail in results:

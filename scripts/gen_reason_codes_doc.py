@@ -122,7 +122,10 @@ def main():
         print("一致 ✓")
         return 0
     tmp = OUT + ".tmp"
-    io.open(tmp, "w", encoding="utf-8").write(body)
+    # newline="\n"：Windows 下 io.open 默认把 \n 转成 \r\n，会让整份文档在
+    # git diff 里变成"全文重写"（153 行假改动把真实变更埋掉）。行尾必须钉死 LF。
+    with io.open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(body)
     os.replace(tmp, OUT)
     print("写入 %s（%d 字符）" % (OUT, len(body)))
     return 0

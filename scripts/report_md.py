@@ -34,12 +34,13 @@ SRC_SHORT = {
     "pdf_text": "T", "paddle_l1": "P", "hunyuan_l2": "H",
     "teleocr_l3": "L", "qwen_l2b": "Q", "symbol_channel": "B",
 }
-DOMAIN_ORDER = ["dimension", "form_tol", "tolerance", "range",
+DOMAIN_ORDER = ["dimension", "form_tol", "tolerance", "range", "datum", "seq_mark",
                 "text", "text_en", "label", "view_mark",
                 "kv", "date", "scale", "other"]
 DOMAIN_CN = {
     "dimension": "尺寸", "form_tol": "形位公差", "tolerance": "公差",
-    "range": "公差表档位", "text": "文字/技术要求", "text_en": "英文文字",
+    "range": "公差表档位", "datum": "基准标记", "seq_mark": "BOM 序号（非尺寸）",
+    "text": "文字/技术要求", "text_en": "英文文字",
     "label": "标签/表头", "view_mark": "视图标记", "kv": "键值",
     "date": "日期", "scale": "比例", "other": "其他",
 }
@@ -160,6 +161,14 @@ def main():
     # 支持多 run（一需求多 PDF）：逐份读契约，给每条打上来源文件标签，再合并。
     # 这样"汇总_<需求>.md"是一张总表，不再被最后一个 PDF 覆盖（2026-12-08 G68 暴露）。
     runs = [a.run] if isinstance(a.run, str) else a.run
+    # 静默失败防线（2026-12-10 踩过）：run 目录不存在时 _j() 返回 default，
+    # 报表照样写出"0 条"，看起来正常、实际什么都没读。目录名里的不换行空格
+    # （U+00A0，图纸文件名常见）最容易让手敲路径落空。缺契约就报错退出。
+    _bad = [r for r in runs if not os.path.exists(os.path.join(r, "contract.json"))]
+    if _bad:
+        print("run 目录缺少 contract.json（路径不存在或尚未跑完）：%s"
+              % "；".join(repr(b) for b in _bad), file=sys.stderr)
+        return 2
     c_all, s_all, items = {}, {}, []
     sources = []
     m = {}
@@ -392,4 +401,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # sys.exit(main())：原来只调 main()，返回码被丢掉 —— 缺契约时打了报错
+    # 仍然是 rc=0，run_batch2 会把失败当成功吞掉（同上防线的一部分）。
+    sys.exit(main())

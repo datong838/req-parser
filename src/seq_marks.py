@@ -197,16 +197,20 @@ def sweep(items: Sequence[Dict[str, Any]], page: Optional[int] = None,
             seen.add(k)
             it["superseded_domain"] = it.get("domain")
             it["domain"] = "seq_mark"
-            it["role"] = "bom_index"
+            it["role"] = "sequence_index"
+            # kind 刻意写 unknown_sequence：2026-12-10 探针实测 12 条全在右下标题栏
+            # （rx≈0.79, ry≈0.76~0.82），紧邻 `10、表面处理`/`11`/`12、测试要求`。
+            # 是 BOM 零件号、修订行号还是检验项编号，本模块**不猜**，只保位置事实。
             it["seq_run"] = {"page": grp["page"], "axis": grp["axis"],
-                             "values": vals, "n": len(vals)}
+                             "values": vals, "n": len(vals),
+                             "kind": "unknown_sequence"}
             it["resolved_by"] = "P6:SEQ_MARK_AUX"
             it["note"] = ((it.get("note") or "") +
-                          "｜BOM 序号带（%s %s 连续 %d 个）移参考队列，非尺寸非碎片"
+                          "｜连续单数字带（%s %s 连续 %d 个）移参考队列，非尺寸非碎片"
                           % (grp["axis"], "/".join(str(v) for v in vals), len(vals))).strip("｜")
             l4 = dict(it.get("l4") or {})
             l4.update(decision="not_required", chosen=None, reason_code=REASON_CODE,
-                      note="BOM 序号（同%s连续 %s），不占标注队列" % (
+                      note="同%s连续单数字带 %s，归属未定（非尺寸），不占标注队列" % (
                           "列" if grp["axis"] == "col" else "行",
                           "→".join(str(v) for v in vals)),
                       provisional=True)

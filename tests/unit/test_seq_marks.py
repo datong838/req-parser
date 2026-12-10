@@ -135,6 +135,32 @@ cross = [it("1", [100, 100, 112, 118], page=1), it("2", [100, 130, 112, 148], pa
          it("3", [100, 100, 112, 118], page=2), it("4", [100, 130, 112, 148], page=2)]
 check("不跨页拼接", S.sweep(cross) == 0)
 
+# ---------------------------------------------------------------- 归因文案（轮次 5 修正）
+# 2026-12-10 探针实测 12 条 seq_mark（H67A/H66A二排/H66A三排）全部落在
+# 页面右下标题栏（rx≈0.79, ry≈0.76~0.82），紧邻 `10、表面处理` / `11` /
+# `12、测试要求` / `切面垂直度0.1mm以内` —— **技术要求条目旁，不是零件引线标号**。
+# 旧文案写死 "BOM 序号（引线标号）" 属归因错：处置对、解释错，比不写更糟。
+print("[归因] 文案不得断言未经验证的'BOM/零件标号'")
+_b = [it("4", [2767, 1882, 2780, 1898]), it("3", [2769, 1910, 2780, 1928]),
+      it("2", [2769, 1944, 2780, 1961]), it("1", [2769, 1978, 2778, 1994])]
+S.sweep(_b)
+check("note 不出现 'BOM 序号'", all("BOM 序号" not in (x.get("note") or "") for x in _b),
+      str([x.get("note") for x in _b]))
+check("note 用中性描述 '连续单数字带'",
+      all("连续单数字带" in (x.get("note") or "") for x in _b),
+      str([x.get("note") for x in _b]))
+check("l4.note 不出现 'BOM 序号'",
+      all("BOM 序号" not in str((x.get("l4") or {}).get("note") or "") for x in _b),
+      str([(x.get("l4") or {}).get("note") for x in _b]))
+check("seq_run 记下轴/值/页（可回查）",
+      all((x.get("seq_run") or {}).get("values") == [4, 3, 2, 1] for x in _b),
+      str([x.get("seq_run") for x in _b]))
+check("seq_run 带归属未知标记（不猜是 BOM 还是行号）",
+      all((x.get("seq_run") or {}).get("kind") == "unknown_sequence" for x in _b),
+      str([(x.get("seq_run") or {}).get("kind") for x in _b]))
+check("domain 仍是 seq_mark（处置不变）",
+      all(x["domain"] == "seq_mark" for x in _b))
+
 # ---------------------------------------------------------------- 汇总
 ok = sum(1 for _, c, _ in results if c)
 for name, cond, detail in results:

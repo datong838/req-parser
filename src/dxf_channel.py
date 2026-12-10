@@ -28,6 +28,79 @@ _CAD_CODES = [
     ("%%%", "%"),
 ]
 
+# ---------------------------------------------------------------- 单位
+# $INSUNITS → (单位名, 1 个图形单位等于多少 mm)
+# 只登记图纸里真实会出现的；**未登记的码一律 unit_unknown**，不猜。
+_UNITS = {
+    1: ("in", 25.4),
+    2: ("ft", 304.8),
+    4: ("mm", 1.0),
+    5: ("cm", 10.0),
+    6: ("m", 1000.0),
+    7: ("km", 1000000.0),
+    8: ("uin", 25.4e-6),      # microinch
+    9: ("mil", 0.0254),
+    10: ("yd", 914.4),
+    14: ("dm", 100.0),
+}
+
+
+def read_units(doc):
+    """读 $INSUNITS。**只读不换算** —— 下游 bbox 一律 page_px@300，改坐标语义会连锁破坏坐标契约。
+
+    $INSUNITS=0（未指定，本批 557 的真实值）必须报 unit_unknown，
+    不许默认 mm —— 否则英制图会静默错 25.4 倍。
+    """
+    try:
+        raw = int(doc.header.get("$INSUNITS", 0) or 0)
+    except Exception:                   # noqa: BLE001 —— header 坏掉按"未指定"处理并留痕
+        raw = 0
+    info = _UNITS.get(raw)
+    if info is None:
+        return {"insunits": raw, "unit": None, "unit_mm": None, "unit_unknown": True}
+    return {"insunits": raw, "unit": info[0], "unit_mm": info[1], "unit_unknown": False}
+
+
+# ---------------------------------------------------------------- 块展开
+MAX_BLOCK_DEPTH = 8          # 嵌套上限：正常标题栏 ≤3 层，8 层已是病态
+MAX_EXPANDED = 200000        # 展开后实体硬顶，防自引用块爆炸
+
+
+def _walk(entities, depth=0, stack=(), block_name=None, errors=None, budget=None):
+    """递归遍历实体，遇 INSERT 用 virtual_entities() 展开（ezdxf 会做完 insert/rotation/scale 变换）。
+
+    yield (entity, depth, block_name)。
+    · stack 记录祖先块名，防自引用/循环
+    · depth 超上限或循环 → 记 errors 并跳过该块（**不静默**）
+    """
+    if errors is None:
+        errors = []
+    if budget is None:
+        budget = [MAX_EXPANDED]
+    for e in entities:
+        budget[0] -= 1
+        if budget[0] < 0:
+            errors.append("展开实体超上限 %d，截断" % MAX_EXPANDED)
+            return
+        yield e, depth, block_name
+        if e.dxftype() != "INSERT":
+            continue
+        name = getattr(e.dxf, "name", "") or ""
+        if depth + 1 > MAX_BLOCK_DEPTH:
+            errors.append("块嵌套深度超上限 %d（%s）" % (MAX_BLOCK_DEPTH, name))
+            continue
+        if name in stack:
+            errors.append("块自引用/循环（%s）" % name)
+            continue
+        try:
+            subs = list(e.virtual_entities())
+        except Exception as ex:         # noqa: BLE001 —— 展开失败要记账，不许当没这块
+            errors.append("块展开失败 %s: %s" % (name, ex))
+            continue
+        for item in _walk(subs, depth + 1, stack + (name,), name, errors, budget):
+            yield item
+
+
 
 def decode_cad_text(s):
     """处理 CAD 特殊文本码 + MTEXT 格式码（\\P 换行、{\\f...;} 字体等）。"""
@@ -93,10 +166,11 @@ def _bbox_of(entity, on_fail=None):
 
 
 def read(path, max_entities=None):
-    """读取 DXF：返回 {tokens, stats, layers, errors}。
+    """读取 DXF：返回 {tokens, stats, layers, errors, unit...}。
 
-    tokens: 统一格式（TEXT/MTEXT/DIMENSION 的文字部分）
-    stats:  图元类型计数（⑥计数发现法）
+    tokens: 统一格式（TEXT/MTEXT/DIMENSION/ATTRIB 的文字部分，**含块内**）
+    stats:  图元类型计数（⑥计数发现法，含展开后的块内实体）
+    单位:   unit / unit_mm / unit_unknown / insunits —— **只读不换算**
     """
     import ezdxf
     doc = ezdxf.readfile(path)
@@ -110,17 +184,21 @@ def read(path, max_entities=None):
 
     def _bump(reason):
         bbox_fallback[reason] = bbox_fallback.get(reason, 0) + 1
-    n = 0
-    for e in msp:
-        n += 1
-        if max_entities and n > max_entities:
-            break
+    n = 0                 # 顶层实体数（保持原语义：run_per_demand 用它判 outlined）
+    n_expanded = 0        # 展开后实体总数（含块内）
+    for e, depth, bname in _walk(msp, errors=errors):
+        n_expanded += 1
+        if depth == 0:
+            n += 1
+            if max_entities and n > max_entities:
+                break
         etype = e.dxftype()
         stats[etype] = stats.get(etype, 0) + 1
         layer = getattr(e.dxf, "layer", "0")
         layers[layer] = layers.get(layer, 0) + 1
 
         text = None
+        attrs = []
         if etype == "TEXT":
             text = e.dxf.text
         elif etype == "MTEXT":
@@ -137,8 +215,14 @@ def read(path, max_entities=None):
                 errors.append("DIMENSION测量失败: %s" % ex)
         elif etype in ("ATTRIB", "ATTDEF"):
             text = getattr(e.dxf, "text", None)
+        elif etype == "INSERT":
+            # 块属性值不在 virtual_entities 里，要单独收（标题栏件号/材料常走 ATTRIB）
+            try:
+                attrs = list(getattr(e, "attribs", []) or [])
+            except Exception as ex:
+                errors.append("块属性读取失败: %s" % ex)
         elif etype == "ACAD_PROXY_ENTITY":
-            # 代理实体：⑥已验证需专门解码，这里只计数不解析
+            # 代理实体：⑥已验证需专门解码，这里只计数不解析（本批 3 份 DWG 实测 0 个）
             errors.append("代理实体(未解码): layer=%s" % layer)
             continue
 
@@ -146,7 +230,7 @@ def read(path, max_entities=None):
             decoded = decode_cad_text(str(text))
             if decoded:
                 _bb = _bbox_of(e, _bump)
-                tokens.append({
+                tok = {
                     "text": decoded,
                     "bbox": _bb,
                     # 显式标记"有没有位置锚"，别让下游靠零框去猜（方案 §7.5 silent degradation）
@@ -155,14 +239,37 @@ def read(path, max_entities=None):
                     "engine": "dxf",
                     "entity": etype,
                     "layer": layer,
-                })
+                }
+                if depth > 0:
+                    tok["from_block"] = True
+                    tok["block_name"] = bname
+                    tok["depth"] = depth
+                tokens.append(tok)
+        for a in attrs:
+            at = getattr(a.dxf, "text", None)
+            if not at:
+                continue
+            decoded = decode_cad_text(str(at))
+            if not decoded:
+                continue
+            _bb = _bbox_of(a, _bump)
+            tok = {"text": decoded, "bbox": _bb,
+                   "has_pos": _bb != [0.0, 0.0, 0.0, 0.0],
+                   "page": 1, "engine": "dxf", "entity": "ATTRIB", "layer": layer,
+                   "from_block": True, "block_name": bname, "depth": depth + 1,
+                   "attrib_tag": getattr(a.dxf, "tag", None)}
+            tokens.append(tok)
+
     n_no_pos = sum(1 for t in tokens if not t.get("has_pos"))
-    return {"tokens": tokens, "stats": stats, "layers": layers,
-            "errors": errors[:20], "n_entities": n,
-            # 吞掉的异常必须留数（方案 §5.6：except-pass 加计数器，manifest 写 skipped）
-            "bbox_fallback": dict(bbox_fallback,
-                                  total=bbox_fallback["dxf_attr"] + bbox_fallback["bbox_extents"]),
-            "n_tokens_without_pos": n_no_pos}
+    out = {"tokens": tokens, "stats": stats, "layers": layers,
+           "errors": errors[:20], "n_entities": n, "n_entities_expanded": n_expanded,
+           # 吞掉的异常必须留数（方案 §5.6：except-pass 加计数器，manifest 写 skipped）
+           "bbox_fallback": dict(bbox_fallback,
+                                 total=bbox_fallback["dxf_attr"] + bbox_fallback["bbox_extents"]),
+           "n_tokens_without_pos": n_no_pos,
+           "n_from_block": sum(1 for t in tokens if t.get("from_block"))}
+    out.update(read_units(doc))
+    return out
 
 
 def split_dims(tokens):

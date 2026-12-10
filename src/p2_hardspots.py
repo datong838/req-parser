@@ -526,6 +526,33 @@ def render_box(path, page_no, bbox, dpi=None, pad=2):
         return None, "C2_ERR:%s" % type(e).__name__
 
 
+def bbox_pt_to_px(bbox, dpi=None):
+    """PDF pt 框 → page_px@dpi（与 pdf_channel 同口径）。
+
+    2026-12-11 轮次 16 修：C2 的聚类框来自 `page.get_drawings()`，坐标是 **pt**；
+    而 OCR 引擎（paddle_l1 / hunyuan_l2）的 bbox 是 **page_px@300**。
+    两者相差 dpi/72 = 4.17 倍，但 `crosscheck._cluster` 把它们放在同一空间比 IoU ——
+    pt 框永远碰不到 px 框，于是 **p2_vector 的每条都独立成簇、全部判 SINGLE（C001）**。
+    它本来可以是第二/第三票。
+
+    G68 L-2 p1 离线模拟（转 ×300/72 后重新聚类）：
+        cluster 数 160 → 124（-36）；单家簇 112 → 70（-42）；多家簇 48 → 54
+        `583±0.3` / `482.4±0.3` / `385±0.3` / `289±0.3` / `15.7±0.3` 全部变成三家一致
+
+    零框（无位置锚）原样返回：下游靠 `has_pos=False` 识别，不许被乘法改成非零。
+    """
+    if not bbox or len(bbox) != 4:
+        return list(bbox or [])
+    try:
+        vals = [float(v) for v in bbox]
+    except (TypeError, ValueError):
+        return list(bbox)
+    if all(abs(v) < 1e-9 for v in vals):
+        return [0.0, 0.0, 0.0, 0.0]
+    z = (CFG["C2_DPI"] if dpi is None else dpi) / 72.0
+    return [round(v * z, 2) for v in vals]
+
+
 def recover_vector_text(path, page_no, engine, boxes=None, log=None):
     """C2 主入口：字转线的页 → 聚类 → 逐框渲染 → engine 读 → 标准 token 列表。
 
@@ -549,8 +576,15 @@ def recover_vector_text(path, page_no, engine, boxes=None, log=None):
         except Exception:                                      # noqa: BLE001
             txt = ""
         if txt:
-            toks.append({"text": txt, "bbox": b, "page": page_no,
+            toks.append({"text": txt,
+                         # bbox 统一换成 page_px@C2_DPI，与 OCR 引擎同空间（否则永远聚不到一起）
+                         "bbox": bbox_pt_to_px(b),
+                         # 原始 pt 框留一份：溯源用，也供"确实是竖排"的复核
+                         "bbox_pt": [float(v) for v in b],
+                         "page": page_no,
                          "source": "vector_cluster",
+                         # 竖排判定用**原始 pt**：宽高比与单位无关，但先转换再判容易把
+                         # 阈值（w<=90 之类）套错空间
                          "p2_vertical": is_vertical_box(b)})
         else:
             unresolved += 1

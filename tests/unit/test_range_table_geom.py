@@ -294,10 +294,6 @@ check("x=115 的假列被排除（距 range 2311px）", len(r22["columns"]) == 3
       str([(c["name"], c["x"]) for c in r22.get("columns") or []]))
 
 print("[23] 全空列被剔除（不污染 columns）")
-# M50/761 全批实测：range 左侧多出一列 x≈1870，6 档全配不上。
-# 放宽间距阈值后这种"另一张表的列"会被纳进来，必须按"整列全空"剔掉。
-# 造法：x 成列但 y 整体偏移 20px（> 0.7×25=17.5 的行容差）→ 一个字都配不上。
-# 注意别用 +120：会正好落到下一行（行距 ~40）而被配上，测试就白写了。
 empty_col = h67 + [cell("0.9", 2320, y + 20, h=25) for y in (2152, 2194, 2234, 2273)]
 r23 = rt.parse_from_items(empty_col)
 check("全空列不输出（只剩 RANGE + 2 有效列）", len(r23["columns"]) == 3,
@@ -308,6 +304,76 @@ check("有效列内容不受影响",
       str([t["raw"] if t else None for t in r23["entries"][0]["tolerances"]]))
 check("剔除记进 conflicts", any("全空列" in c for c in (r23.get("conflicts") or [])),
       str(r23.get("conflicts")))
+
+# ---------------------------------------------------------------- 表头是 datum 单字母（轮次 10）
+# 全批实测：M50 表头是 `A`@2133 / `B`@2133 / `C`@2133，761 是 `A`@2131 / `B`@2130 / `C`@2130
+# —— 都在 **datum 域**。我的约束只允许 label/text/kv/other，把 datum 排掉了 → 列名全空。
+print("[24] 表头是 datum 域单字母（M50/761 实测 A/B/C）")
+hdr = []
+for i, (y, rng) in enumerate(zip((2170, 2212, 2252, 2292),
+                                 ("5>", "6~15", "16~60", "61~250"))):
+    hdr.append(cell(rng, 1983, y, h=30))
+    hdr.append(cell("±0.05" if i == 0 else "±0.1", 2123, y, h=30))
+    hdr.append(cell("±0.1" if i == 0 else "±0.2", 2252, y, h=30))
+hdr.append(cell("A", 2123, 2133, h=30, dom="datum"))
+hdr.append(cell("B", 2252, 2133, h=30, dom="datum"))
+r24 = rt.parse_from_items(hdr)
+names24 = [c["name"] for c in r24["columns"]]
+check("datum 单字母被当表头", names24[1:3] == ["A", "B"], str(names24))
+check("RANGE 列名仍正确", names24[0] == "RANGE", str(names24))
+
+print("[25] 表头窗口外的 datum 不被当表头（防误取基准标注）")
+hdr2 = [dict(x) for x in hdr]
+hdr2.append(cell("D", 2123, 1800, h=30, dom="datum"))   # 远离表首行的基准标注
+r25 = rt.parse_from_items(hdr2)
+check("远处 datum 不抢表头", [c["name"] for c in r25["columns"]][1] == "A",
+      str([c["name"] for c in r25["columns"]]))
+
+# ---------------------------------------------------------------- range 列被远处同 x 干扰（轮次 10）
+# L97 实测：页面顶部还有个 `7-8`@cy496，与真表 range 列 x=1981 同 x，
+# 被聚成同一列 → 首行算成 cy496 → 表头窗口整体错位，列名全空。
+print("[26] 同 x 但 y 相距很远的 range token 不许拼成同一列")
+split_col = []
+for y, rng in zip((2186, 2230, 2274, 2318), ("6~15", "16~60", "61~250", "251~1000")):
+    split_col.append(cell(rng, 1981, y, h=30))
+    split_col.append(cell("±0.07" if y == 2186 else "±0.1", 2118, y, h=30))
+split_col.append(cell("7-8", 1983, 496, h=30))          # 页面顶部的干扰项
+split_col.append(cell("A", 2118, 2150, h=30, dom="datum"))
+r26 = rt.parse_from_items(split_col)
+check("配出 4 档（不被顶部 7-8 撑成 5 档）", len(r26["entries"]) == 4,
+      str([e["range"] for e in (r26.get("entries") or [])]))
+check("首档是 6~15（不是 7-8）", (r26["entries"][0]["range"] if r26.get("entries") else "") == "6~15",
+      str([e["range"] for e in (r26.get("entries") or [])]))
+check("表头仍能取到 A", [c["name"] for c in r26["columns"]][1] == "A",
+      str([c["name"] for c in r26["columns"]]))
+
+# ---------------------------------------------------------------- 裸整数不是公差（轮次 10）
+# M50/761 实测：x≈1870 那列是 `0`/`1`/`2`（另一张表的序号），被 parse_tol 的
+# 「无符号且 <5 就算公差」规则收进来，导致 columns 里多一个无名列。
+# 判据：**裸整数不当公差** —— 公差必须能表明是公差（带 ±/+/- 或带小数点）。
+print("[27] 裸整数不算公差（序号列不许冒充公差列）")
+seq_col = hdr[:8] + [cell("0", 1983, 2170, h=30), cell("1", 1983, 2212, h=30),
+                     cell("2", 1983, 2252, h=30)]
+# 上面是 range 列本身带序号——不该影响；真正要测的是公差列位置的裸整数
+seq_tol = hdr + [cell("0", 2123, 2292, h=30), cell("1", 2123, 2332, h=30)]
+r27 = rt.parse_from_items(seq_tol)
+check("裸整数不进公差格",
+      all((t is None or "." in t["raw"] or t["sign"]) for e in r27["entries"]
+          for t in e["tolerances"]),
+      str([[t["raw"] if t else None for t in e["tolerances"]] for e in r27["entries"]]))
+check("无符号小数仍算公差（`0.2` 是 ±0.2 的简写）",
+      rt._tol_any("0.2") is not None, str(rt._tol_any("0.2")))
+check("带符号的仍算公差", rt._tol_any("±0.1") is not None and rt._tol_any("+0.2") is not None)
+check("裸整数直接判 None", rt._tol_any("2") is None and rt._tol_any("0") is None,
+      str(rt._tol_any("2")))
+
+print("[28] 序号列不会让整表多出一列")
+# 在 range 左侧造一列 0/1/2（间距在阈值内、y 对齐）
+left_seq = hdr + [cell("0", 1900, 2170, h=30), cell("1", 1900, 2212, h=30),
+                  cell("2", 1900, 2252, h=30), cell("3", 1900, 2292, h=30)]
+r28 = rt.parse_from_items(left_seq)
+check("序号列被剔除（columns 只剩 RANGE + 2）", len(r28["columns"]) == 3,
+      str([(c["name"] or "(空)", c["x"]) for c in r28.get("columns") or []]))
 
 # ---------------------------------------------------------------- 汇总
 bad = [x for x in results if not x[1]]

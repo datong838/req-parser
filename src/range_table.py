@@ -263,6 +263,11 @@ def _tol_any(text):
     """
     t = parse_tol(text)
     if t:
+        # 裸整数不是公差（2026-12-10 轮次 10 全批实测）：M50/761 的 x≈1870 列是
+        # `0`/`1`/`2`（另一张表的序号），parse_tol 的「无符号且 <5 就算公差」会收进来，
+        # 让 columns 多一个无名列。公差必须能表明是公差：带 ±/+/- 或带小数点。
+        if t.get("sign") == "" and "." not in str(t.get("raw") or ""):
+            return None
         return t
     m = _RE_TOL_PAIR.match(text or "")
     if m:
@@ -383,6 +388,28 @@ def parse_from_items(items, page=None, min_rows=3,
     if len(rband) < min_rows:
         return {"ok": False, "reason": "区间列仅 %d 档" % len(rband),
                 "entries": [], "columns": [], "conflicts": []}
+    extra_conflicts = []
+
+    # ---- 同 x 但 y 相距很远的 range token 不许拼成同一列 ----
+    # L97 实测：页面顶部还有 `7-8`@cy496，与真表的 range 列同 x（≈1981），
+    # 被聚成一列后"首行"算成 cy496，表头窗口整体错位 → 列名全空。
+    # 判据：按 cy 排序后，相邻间距 > 3×基准字高即断段，取最长段。
+    rband.sort(key=lambda z: z["cy"])
+    segs, cur = [], [rband[0]]
+    for c in rband[1:]:
+        if c["cy"] - cur[-1]["cy"] <= 3.0 * base_h:
+            cur.append(c)
+        else:
+            segs.append(cur)
+            cur = [c]
+    segs.append(cur)
+    if len(segs) > 1:
+        rband = max(segs, key=len)
+        extra_conflicts.append("range 列按 y 拆成 %d 段（y 跨度 > 3×字高即断），取最长段 %d 档"
+                               % (len(segs), len(rband)))
+        if len(rband) < min_rows:
+            return {"ok": False, "reason": "拆段后可配对档位 %d < %d" % (len(rband), min_rows),
+                    "entries": [], "columns": [], "conflicts": extra_conflicts}
     range_x = _median([c["cx"] for c in rband])
 
     # ---- range 行：按 cy 去重，同行多区间视为不可靠 ----
@@ -407,8 +434,7 @@ def parse_from_items(items, page=None, min_rows=3,
     # G68 实测：同页别处还有 `0.2/0.4/0.25/0.5/0.3/0.6` 这类小数值列（x=522 / x=1425），
     # 它们数值形态与公差一样，靠"离 range 列多远"判不可靠（表本身可能很宽）。
     # 判据用**相邻列间距**：表内列间距相近（G68 实测 136/113/123），
-    # 隔断处跳变一个数量级（653）。阈值 = min(2×中位间距, 8×基准字高)，链式走。
-    extra_conflicts = []
+    # 隔断处跳变一个数量级（653）。阈值 = min(2.5×中位间距, 12×基准字高)，链式走。
     if len(tbands) + 1 > 2:
         all_bands = sorted(tbands + [rband], key=lambda b: _median([c["cx"] for c in b]))
         xs_b = [_median([c["cx"] for c in b]) for b in all_bands]
@@ -504,7 +530,7 @@ def parse_from_items(items, page=None, min_rows=3,
                 continue
             if abs(c["h"] - base_h) > h_tol_k * base_h:
                 continue
-            if (c["item"].get("domain") or "") not in ("label", "text", "kv", "other"):
+            if (c["item"].get("domain") or "") not in ("label", "text", "kv", "other", "datum"):
                 continue
             if len(c["tok"]) > 8:
                 continue

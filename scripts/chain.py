@@ -1191,6 +1191,30 @@ def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
         except Exception as _e:
             _log("[SEQ] 跳过：%s" % _e)
 
+    # ---- 形态判据：把「被当尺寸收录、但形态上不可能是尺寸」的条目移出标注队列 ----
+    # 2026-12-10 实测 217 条标注待人工：视图区 135 / 非视图区 82。
+    # 但**区域不能单独当判据** —— 非视图区那 82 条里 `Ø6±0.1` / `1022 ±0.1` / `4-6+0.1`
+    # 都是真尺寸，只是靠在页边，整块归 aux 会误杀 58 条。
+    # 正解是形态：整句说明→text、日期/零件号→aux、孤立公差残片→aux、纯符号/前导零→NOISE。
+    # 零丢弃：仍在 items、仍 review_required，只改 domain/status（判据见 src/aux_classify.py）。
+    # 判据顺序不可调换：`2026-10` 的 `-1` 曾被当负偏差（v1 误杀），± 保护必须在最前。
+    if os.environ.get("AUX_CLASSIFY", "1") != "0":
+        try:
+            import aux_classify as _auxc
+            _auxr = _auxc.classify(fused["items"], log=_log)
+            if _auxr["moved"]:
+                try:
+                    with open(os.path.join(out_dir, "aux_classify_p%d.json" % page),
+                              "w", encoding="utf-8") as _af:
+                        json.dump({"page": page, "n": len(_auxr["moved"]),
+                                   "counts": _auxr["counts"],
+                                   "rows": _auxr["moved"]},
+                                  _af, ensure_ascii=False, indent=1, default=str)
+                except Exception as _e2:
+                    _log("[AUX] 留痕落盘失败：%s" % _e2)
+        except Exception as _e:
+            _log("[AUX] 跳过：%s" % _e)
+
     # ---- 契约 ----
     # 交付闸门：只有**参与投票**且**没弃权**的通道才决定能不能出契约。
     # 弃权的通道（退化/散文/空）本来就没进三票，它的 length 不该拦交付；

@@ -375,6 +375,30 @@ r28 = rt.parse_from_items(left_seq)
 check("序号列被剔除（columns 只剩 RANGE + 2）", len(r28["columns"]) == 3,
       str([(c["name"] or "(空)", c["x"]) for c in r28.get("columns") or []]))
 
+# ---------------------------------------------------------------- 表头与列中心不对齐（轮次 11）
+# H66A二排实测：公差列中心 x=2684（公差值的中位），表头 `B` 实际在 cx=2712.5
+# —— 差 28.5px，而 x 容差只有 0.8×24.5=19.6 → 不命中，第二列无名。
+# 表头居中于列宽、公差值左对齐，两者本来就不对齐，所以表头搜索要独立容差。
+print("[29] 表头相对列中心偏 28px 仍要命中（H66A 实测）")
+offset_hdr = []
+for i, (y, rng) in enumerate(zip((2124, 2160, 2194, 2230),
+                                 ("0~6", "6~30", ">30~120", ">120~250"))):
+    offset_hdr.append(cell(rng, 2440, y, h=25))
+    offset_hdr.append(cell("±0.14" if i == 0 else "±0.2", 2576, y, h=25))
+    offset_hdr.append(cell("±0.14" if i == 0 else "±0.2", 2684, y, h=25))
+offset_hdr.append(cell("A", 2583, 2098, h=27, dom="datum"))     # 差 7（本来就能命中）
+offset_hdr.append(cell("B", 2712, 2099, h=23, dom="datum"))     # 差 28（新增能命中）
+r29 = rt.parse_from_items(offset_hdr)
+names29 = [c["name"] for c in r29["columns"]]
+check("偏 28px 的 B 也能当表头", names29[1:3] == ["A", "B"], str(names29))
+
+print("[30] 但偏太远（跨到邻列）不许抢")
+offset_hdr.append(cell("C", 2760, 2099, h=23, dom="datum"))     # 距 2684 差 76
+r30 = rt.parse_from_items(offset_hdr)
+check("偏 76px 的不抢（仍是 B）",
+      [c["name"] for c in r30["columns"]][2] == "B",
+      str([c["name"] for c in r30["columns"]]))
+
 # ---------------------------------------------------------------- 汇总
 bad = [x for x in results if not x[1]]
 for name, ok, detail in results:

@@ -524,7 +524,11 @@ def parse_from_items(items, page=None, min_rows=3,
         col_x = _median([c["cx"] for c in b])
         best = None
         for c in cells:
-            if abs(c["cx"] - col_x) > x_tol_k * base_h:
+            # 表头与列中心**本来就不对齐**（表头居中于列宽、公差值左对齐）：
+            # H66A二排实测列中心 x=2684、表头 `B` 在 2712.5，差 28.5px。
+            # 所以这里用独立容差 1.5×基准字高（≈37），而不是列的 0.8×（≈20）。
+            # 邻列间距 ~109px，1.5× 仍不会跨列抢（有测试锁）。
+            if abs(c["cx"] - col_x) > 1.5 * base_h:
                 continue
             if not (top_y - 4.0 * base_h <= c["cy"] <= top_y - 0.3 * base_h):
                 continue

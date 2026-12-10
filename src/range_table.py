@@ -210,3 +210,213 @@ def lookup(entries, value):
         if lo_ok and hi_ok:
             return e
     return None
+
+
+# ================================================================ 几何配对
+# 2026-12-10 轮次 6：G68 L-1 那张未注公差表没被 OTSL 切出来，`parse_from_tokens`
+# 按「L3 区 + 文本顺序」配对失效，4 条 range 认出来了、9 条公差值全散成 C027 孤立残片。
+# 实测该表几何极规整（RANGE/general/hole/axis 四列，6 行 y 对齐），
+# 所以补一条**按 bbox 行列**的配对路径 —— 用几何事实，不猜。
+
+_RE_TOL_PAIR = re.compile(r"^\s*([+\-]?\d*\.?\d+)\s*([+\-]\d*\.?\d+)\s*$")
+
+
+def _tol_any(text):
+    """比 parse_tol 宽一档：额外认 `+0-0.5` 这种上下偏差粘连（不对称公差常见写法）。
+
+    粘连形式**只保留 raw**、`value=None` —— 两端偏差谁上谁下不在此处裁决，
+    免得下游把它当对称公差用。
+    """
+    t = parse_tol(text)
+    if t:
+        return t
+    m = _RE_TOL_PAIR.match(text or "")
+    if m:
+        try:
+            a, b = float(m.group(1)), float(m.group(2))
+        except ValueError:
+            return None
+        if abs(a) < 20 and abs(b) < 20:
+            return {"sign": "+/-", "value": None, "raw": (text or "").strip()}
+    return None
+
+
+def _median(vs):
+    s = sorted(vs)
+    n = len(s)
+    if not n:
+        return 0.0
+    return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2.0
+
+
+def _cluster_x(cells, tol):
+    out = []
+    for c in sorted(cells, key=lambda z: z["cx"]):
+        if out and c["cx"] - out[-1][-1]["cx"] <= tol:
+            out[-1].append(c)
+        else:
+            out.append([c])
+    return out
+
+
+def parse_from_items(items, page=None, min_rows=3,
+                     x_tol_k=0.8, y_tol_k=0.7, h_tol_k=1.5):
+    """按 bbox 的列/行几何还原区间表（不依赖 OTSL，不依赖 token 顺序）。
+
+    判据（宁漏不误杀）
+      ① x 带容差 ≤ x_tol_k×基准字高（列不串）
+      ② y 行容差 ≤ y_tol_k×基准字高（行不错位）
+      ③ 基准字高 = **range 列字高中位数**；公差格字高偏离 > h_tol_k×基准 → 判噪音排除
+         （用 range 列做基准而非全表中位：全表中位会被异常大字拉偏，实测 G68 `99` 字高 61 vs 35）
+      ④ 同列同行多候选 → 该格 None 并记 conflicts（**不挑"看着像的那个"**）
+      ⑤ 单边区间（`10>` / `120<`）不参与（parse_range 不认，不许硬猜档位）
+
+    返回 {ok, range_x, columns, entries, conflicts, reason}；只读 items。
+    """
+    cells = []
+    for i in items or []:
+        b = i.get("bbox") or []
+        if len(b) != 4:
+            continue
+        try:
+            x0, y0, x1, y1 = [float(v) for v in b]
+        except (TypeError, ValueError):
+            continue
+        if x1 <= x0 or y1 <= y0:
+            continue
+        if page is not None and i.get("page") != page:
+            continue
+        t = (i.get("token") or "").strip()
+        if not t:
+            continue
+        cells.append({"tok": t, "item": i, "cx": (x0 + x1) / 2.0,
+                      "cy": (y0 + y1) / 2.0, "h": y1 - y0})
+
+    if len(cells) < min_rows:
+        return {"ok": False, "reason": "条目不足 %d" % min_rows,
+                "entries": [], "columns": [], "conflicts": []}
+
+    rng_cells = [c for c in cells if parse_range(c["tok"])]
+    if len(rng_cells) < min_rows:
+        return {"ok": False, "reason": "区间档不足 %d 档" % len(rng_cells),
+                "entries": [], "columns": [], "conflicts": []}
+
+    base_h = _median([c["h"] for c in rng_cells]) or 1.0
+    rng_cells = [c for c in rng_cells if c["h"] <= h_tol_k * base_h]
+    bands = _cluster_x(rng_cells, max(x_tol_k * base_h, 4.0))
+    if not bands:
+        return {"ok": False, "reason": "区间未成列", "entries": [], "columns": [], "conflicts": []}
+    rband = max(bands, key=len)
+    if len(rband) < min_rows:
+        return {"ok": False, "reason": "区间列仅 %d 档" % len(rband),
+                "entries": [], "columns": [], "conflicts": []}
+    range_x = _median([c["cx"] for c in rband])
+
+    # ---- range 行：按 cy 去重，同行多区间视为不可靠 ----
+    lines = []
+    for c in sorted(rband, key=lambda z: z["cy"]):
+        if lines and abs(c["cy"] - lines[-1]["cy"]) <= y_tol_k * base_h:
+            lines[-1]["dups"].append(c)
+        else:
+            lines.append({"cy": c["cy"], "cell": c, "dups": []})
+
+    # ---- 公差列：排除 range 带、字高异常 ----
+    used = {id(c) for c in rband}
+    tol_cells = [c for c in cells
+                 if id(c) not in used
+                 and _tol_any(c["tok"]) is not None
+                 and abs(c["h"] - base_h) <= h_tol_k * base_h]
+    tbands = [b for b in _cluster_x(tol_cells, max(x_tol_k * base_h, 4.0))
+              if abs(_median([c["cx"] for c in b]) - range_x) > x_tol_k * base_h
+              and len(b) >= min_rows]
+
+    # ---- 同表列：从 range 列链式扩展 ----
+    # G68 实测：同页别处还有 `0.2/0.4/0.25/0.5/0.3/0.6` 这类小数值列（x=522 / x=1425），
+    # 它们数值形态与公差一样，靠"离 range 列多远"判不可靠（表本身可能很宽）。
+    # 判据用**相邻列间距**：表内列间距相近（G68 实测 136/113/123），
+    # 隔断处跳变一个数量级（653）。阈值 = min(2×中位间距, 8×基准字高)，链式走。
+    extra_conflicts = []
+    if len(tbands) + 1 > 2:
+        all_bands = sorted(tbands + [rband], key=lambda b: _median([c["cx"] for c in b]))
+        xs_b = [_median([c["cx"] for c in b]) for b in all_bands]
+        gaps = [b - a for a, b in zip(xs_b, xs_b[1:])]
+        med_gap = _median(gaps) or 1.0
+        k_gap = min(2.0 * med_gap, 8.0 * base_h)
+        ri = all_bands.index(rband)
+        keep = {ri}
+        for j in range(ri - 1, -1, -1):
+            if xs_b[j + 1] - xs_b[j] <= k_gap:
+                keep.add(j)
+            else:
+                break
+        for j in range(ri + 1, len(all_bands)):
+            if xs_b[j] - xs_b[j - 1] <= k_gap:
+                keep.add(j)
+            else:
+                break
+        dropped = [xs_b[j] for j in range(len(all_bands)) if j not in keep]
+        if dropped:
+            extra_conflicts.append("排除 %d 个不相邻列 x=%s（相邻间距阈值 %.0f）"
+                                   % (len(dropped), [round(v) for v in dropped], k_gap))
+        tbands = [all_bands[j] for j in sorted(keep) if j != ri]
+
+    entries, conflicts = [], []
+    conflicts.extend(extra_conflicts)
+    _NOISE_ST = {"NOISE", "OCR_NOISE"}
+    for ln in lines:
+        rng = parse_range(ln["cell"]["tok"])
+        if ln["dups"]:
+            conflicts.append("y=%.0f 同行多个区间候选，跳过" % ln["cy"])
+            continue
+        tols = []
+        for b in tbands:
+            col_x = _median([c["cx"] for c in b])
+            hit = [c for c in b if abs(c["cy"] - ln["cy"]) <= y_tol_k * base_h]
+            # 上游已判 NOISE/OCR_NOISE 的不算候选 —— 这不是"挑看着像的"，
+            # 是噪音已被判过（G68 实测 `+0.20` 与 `02` 同格，02 是 OCR 噪音字高 61）
+            clean = [c for c in hit if (c["item"].get("status") or "") not in _NOISE_ST]
+            if len(clean) == 1:
+                tols.append(_tol_any(clean[0]["tok"]))
+            elif len(clean) > 1:
+                tols.append(None)
+                conflicts.append("档 %s x=%.0f 同格多候选（%s），置空"
+                                 % (rng["raw"], col_x, " / ".join(h["tok"] for h in clean)))
+            else:
+                tols.append(None)
+                if hit:
+                    conflicts.append("档 %s x=%.0f 仅噪音候选，置空" % (rng["raw"], col_x))
+        entries.append({"range": rng["raw"], "lo": rng["lo"], "hi": rng["hi"],
+                        "lo_open": rng["lo_open"], "hi_open": rng["hi_open"],
+                        "tolerances": tols})
+
+    if len(entries) < min_rows:
+        return {"ok": False, "reason": "可配对档位 %d < %d" % (len(entries), min_rows),
+                "entries": entries, "columns": [], "conflicts": conflicts}
+
+    # ---- 列名：同 x 带、位于首行上方 4 字高内、字高正常、短标签 ----
+    # 实测坑：页面顶部的 `ISIR专用章`(cy=320) 和 `NOTE:...`(cy=1066) 与 hole 列同 x，
+    # 只按「cy 小于首行」筛会把它们当表头。必须加距离窗口 + 字高 + 长度三重约束。
+    top_y = min(ln["cy"] for ln in lines)
+    columns = [{"x": round(range_x, 1), "name": "RANGE", "n": len(rband)}]
+    for b in tbands:
+        col_x = _median([c["cx"] for c in b])
+        best = None
+        for c in cells:
+            if abs(c["cx"] - col_x) > x_tol_k * base_h:
+                continue
+            if not (top_y - 4.0 * base_h <= c["cy"] <= top_y - 0.3 * base_h):
+                continue
+            if abs(c["h"] - base_h) > h_tol_k * base_h:
+                continue
+            if (c["item"].get("domain") or "") not in ("label", "text", "kv", "other"):
+                continue
+            if len(c["tok"]) > 8:
+                continue
+            if best is None or c["cy"] > best["cy"]:      # 取最贴近首行的
+                best = c
+        columns.append({"x": round(col_x, 1), "name": (best["tok"] if best else ""),
+                        "n": len(b)})
+
+    return {"ok": True, "range_x": round(range_x, 1), "columns": columns,
+            "entries": entries, "conflicts": conflicts,
+            "reason": "%d 档 × %d 列（几何配对）" % (len(entries), len(tbands))}

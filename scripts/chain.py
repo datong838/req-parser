@@ -1215,6 +1215,25 @@ def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
         except Exception as _e:
             _log("[AUX] 跳过：%s" % _e)
 
+    # ---- 区间表几何配对（2026-12-10 轮次 6）----
+    # 未注公差表常没被 OTSL 切出来（G68 L-1 实测：4 条 range 认出来了，
+    # 9 条公差值全散成 C027 孤立残片）。按 bbox 行列配对可完整还原：
+    # G68 实测配出 `RANGE | general | hole | axis` 4 档 × 3 列，与图纸逐格一致。
+    # 只读 items、只写 extra，不改任何条目的 domain/status（零丢弃不变）。
+    _tol_tables = []
+    if os.environ.get("TOL_TABLE_GEOM", "1") != "0":
+        try:
+            import range_table as _rtg
+            _g = _rtg.parse_from_items(fused["items"], page=page)
+            if _g.get("ok"):
+                _tol_tables.append(_g)
+                _log("[RANGE] 几何配对还原区间表 %d 档 × %d 列"
+                     % (len(_g["entries"]), max(0, len(_g["columns"]) - 1)))
+            elif _g.get("entries"):
+                _log("[RANGE] 几何配对不完整：%s" % _g.get("reason"))
+        except Exception as _e:
+            _log("[RANGE] 几何配对跳过：%s" % _e)
+
     # ---- 契约 ----
     # 交付闸门：只有**参与投票**且**没弃权**的通道才决定能不能出契约。
     # 弃权的通道（退化/散文/空）本来就没进三票，它的 length 不该拦交付；
@@ -1229,6 +1248,9 @@ def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
     extra = {"tables": tables}
     if layouts:
         extra["layout"] = layouts
+    # 几何配对的区间表（轮次 6）：OTSL 切不出表时的兜底还原，供下游查档位
+    if _tol_tables:
+        extra["tol_tables"] = _tol_tables
     # 几何权威：把"数模量了什么、绑到哪些项"显式落盘。
     # 没有数模也落 None 以外的空结构？不——没有就是没有，额外造空块会让
     # "本需求无数模"与"有数模但没绑上"在契约里同形，故只在发现数模时写。

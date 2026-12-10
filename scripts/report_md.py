@@ -229,13 +229,28 @@ def main():
     L.append("| 契约条目 | %d | 含结构证据与表格条目 |" % len(items))
     L.append("| 收录率（capture_rate） | %.1f%% | 本链路自报，不等于人工真值口径"
              % (100 * (m.get("capture_rate") or 0)))
-    # 2026-12-09 双队列：标注待人工（验收相关）与文字待核对（参考）分开报
+    # 2026-12-09 双队列：标注待人工（验收相关）与非标注待核（参考）分开报
+    # 2026-12-11 轮次 13 改措辞：原来叫「文字待核」，但实测 522 条 aux 里有
+    # 53 条基准（datum）+ 12 条序号（seq_mark）—— 它们不是文字，标签与内容不符
+    # 就是另一种归因错误（同轮次 5 把标题栏行号写成 BOM 序号）。改成「非标注待核」并列出构成。
     _ann = sum(len(_c.get("review_queue") or []) for _l, _c, _s in sources)
     _aux = sum(len(_c.get("aux_queue") or []) for _l, _c, _s in sources)
+    _aux_dom = collections.Counter()
+    for _l, _c, _s in sources:
+        for _x in (_c.get("aux_queue") or []):
+            _aux_dom[(_x.get("domain") or "(空)")] += 1
+    _n_text = sum(_aux_dom.get(_d, 0) for _d in ("text", "text_en", "label", "kv"))
+    _aux_parts = ["文本 %d / 表头噪声 %d" % (_n_text, _aux - _n_text - _aux_dom.get("datum", 0)
+                                              - _aux_dom.get("seq_mark", 0))]
+    if _aux_dom.get("datum"):
+        _aux_parts.append("基准 %d" % _aux_dom["datum"])
+    if _aux_dom.get("seq_mark"):
+        _aux_parts.append("序号 %d" % _aux_dom["seq_mark"])
     _tot_items = max(1, len(items))
     L.append("| **标注待人工** | %d 条（%.1f%%） | 尺寸/形位/公差/基准——验收相关，必须人看 |"
              % (_ann, 100.0 * _ann / _tot_items))
-    L.append("| 文字待核对（aux） | %d 条 | 技术要求/表头/噪声——低优先，不占标注队列 |" % _aux)
+    L.append("| 非标注待核（aux） | %d 条 | %s——低优先，不占标注队列 |"
+             % (_aux, "，".join(_aux_parts)))
     L.append("| 标注无人值守率 | %.1f%% | 含文字项在内的整体口径见 metrics |"
              % (100.0 * (_tot_items - _ann) / _tot_items))
     L.append("| 表格可用 / 检出 | %d / %d | %s |"
@@ -336,12 +351,13 @@ def main():
             x2 = dict(x); x2["_file"] = _label; rq.append(x2)
         for x in (_c.get("aux_queue") or []):
             x2 = dict(x); x2["_file"] = _label; aux.append(x2)
-    L.append("> 2026-12-09 拆双队列：**标注待人工**（验收相关）与 **文字待核对**（参考信息）分开统计。")
+    L.append("> 2026-12-09 拆双队列：**标注待人工**（验收相关）与 **非标注待核**（参考信息）分开统计。")
+    L.append("> 2026-12-11 改名：原「文字待核对」→「非标注待核」—— aux 队列里含基准/序号，不全都是文字。")
     L.append("")
     L.append("| 队列 | 条数 | 含义 |")
     L.append("|---|---:|---|")
-    L.append("| 标注待人工 | %d | 尺寸/形位/公差/基准，机器拿不准 |" % len(rq))
-    L.append("| 文字待核对 | %d | 技术要求/表头/噪声碎片 |" % len(aux))
+    L.append("| 标注待人工 | %d | 尺寸/形位/公差/范围（D-24 口径），机器拿不准 |" % len(rq))
+    L.append("| 非标注待核 | %d | 技术要求/表头/噪声 + 基准 + 序号，不占标注队列 |" % len(aux))
     L.append("")
     if rq:
         rc = collections.Counter(((x.get("l4") or {}).get("reason_code") or "—") for x in rq)
@@ -359,7 +375,7 @@ def main():
         L.append("")
     if aux:
         ac = collections.Counter(((x.get("l4") or {}).get("reason_code") or "—") for x in aux)
-        L.append("**文字待核对 · 原因码**")
+        L.append("**非标注待核 · 原因码**")
         L.append("")
         L.append("| 原因码 | 条数 |")
         L.append("|---|---:|")

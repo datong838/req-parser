@@ -70,7 +70,8 @@
     "container_sym",
     "p2_hardspots",
     "aux_classify",
-    "outcome"
+    "outcome",
+    "queue_metrics"
   ],
   "audit": [
     "dxf_diff",

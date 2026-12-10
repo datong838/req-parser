@@ -71,16 +71,17 @@ G68 = [
 print("[1] G68 未注公差表：按 x 分列 + 按 y 配对")
 r = rt.parse_from_items(G68)
 check("ok=True", r.get("ok") is True, str(r.get("reason")))
-check("配出 4 档（单边 10> / 120< 不参与）", len(r.get("entries") or []) == 4,
+check("配出 6 档（含首末单边档 10> / 120<）", len(r.get("entries") or []) == 6,
       str([e.get("range") for e in (r.get("entries") or [])]))
-check("档位值正确", [e["range"] for e in r["entries"]] == ["11~30", "31~50", "51~80", "81~120"],
+check("档位顺序正确", [e["range"] for e in r["entries"]] ==
+      ["10>", "11~30", "31~50", "51~80", "81~120", "120<"],
       str([e["range"] for e in (r.get("entries") or [])]))
 check("每档 3 列允差（general/hole/axis）",
       all(len([t for t in e["tolerances"] if t]) == 3 for e in r["entries"]),
       str([[t["raw"] if t else None for t in e["tolerances"]] for e in r["entries"]]))
 check("11~30 档 values = ±0.15 / +0.20 / +00.25",
-      [t["raw"] for t in r["entries"][0]["tolerances"]] == ["±0.15", "+0.20", "+00.25"],
-      str([t["raw"] for t in r["entries"][0]["tolerances"]]))
+      [t["raw"] for t in r["entries"][1]["tolerances"]] == ["±0.15", "+0.20", "+00.25"],
+      str([t["raw"] for t in r["entries"][1]["tolerances"]]))
 
 print("[2] 分列不串（range 列与三个公差列分开）")
 check("列数 = 4（含 range 列）", len(r.get("columns") or []) == 4, str(r.get("columns")))
@@ -177,6 +178,69 @@ r9 = rt.parse_from_items(dup)   # [4] 里的 +0.99 与 +0.30
 hit9 = [e for e in r9["entries"] if e["range"] == "31~50"]
 check("两个正常候选 -> None", hit9 and hit9[0]["tolerances"][1] is None,
       str([t["raw"] if t else None for t in (hit9[0]["tolerances"] if hit9 else [])]))
+
+# ---------------------------------------------------------------- 单边区间（轮次 7）
+# G68 实测：表首末档是 `10>`(y2112) 和 `120<`(y2313)，parse_range 都不认。
+# 语义**不靠惯例猜**，靠档位连续性推：
+#   `10>`  后接 `11~30` → 上界 10（含 10，否则与 11 之间漏一档）
+#   `120<` 前接 `81~120` → 下界 120（不含 120，否则与 81~120 在 120 重叠）
+# 推不出来就标 open=None，绝不给默认值。
+
+print("[13] parse_half：单边区间解析")
+h1 = rt.parse_half("10>")
+check("10> -> half=upper bound=10", h1 and h1["half"] == "upper" and h1["bound"] == 10.0, str(h1))
+check("10> 的 open 不预设（None）", h1 and h1["open"] is None, str(h1))
+h2 = rt.parse_half("120<")
+check("120< -> half=lower bound=120", h2 and h2["half"] == "lower" and h2["bound"] == 120.0, str(h2))
+check("120< 的 open 不预设（None）", h2 and h2["open"] is None, str(h2))
+check("双区间不被 parse_half 抢走", rt.parse_half("11~30") is None)
+check("纯数字不是单边区间", rt.parse_half("120") is None)
+check("普通文本不是单边区间", rt.parse_half("RANGE") is None)
+
+print("[14] 单边档入表：6 档（G68 原始数据已含 10> / 120<）")
+rf = rt.parse_from_items(G68)
+check("配出 6 档", len(rf["entries"]) == 6,
+      str([e["range"] for e in (rf.get("entries") or [])]))
+check("档位顺序正确（首档 10>，末档 120<）",
+      rf["entries"][0]["range"] == "10>" and rf["entries"][-1]["range"] == "120<",
+      str([e["range"] for e in (rf.get("entries") or [])]))
+check("单边档 lo/hi 为 None（不编另一侧）",
+      rf["entries"][0]["lo"] is None and rf["entries"][0]["hi"] is None,
+      str({k: rf["entries"][0].get(k) for k in ("lo", "hi", "half", "bound")}))
+check("单边档带 half/bound", rf["entries"][0].get("half") == "upper"
+      and rf["entries"][0].get("bound") == 10.0,
+      str(rf["entries"][0]))
+check("单边档公差照常配对（3 列）",
+      len([t for t in rf["entries"][0]["tolerances"] if t]) == 3,
+      str([t["raw"] if t else None for t in rf["entries"][0]["tolerances"]]))
+
+print("[15] 开闭靠连续性推导，并标 derived")
+check("10> 推出闭区间（接 11~30）", rf["entries"][0].get("open") is False,
+      str(rf["entries"][0].get("open")))
+check("120< 推出开区间（接 81~120 的 120）", rf["entries"][-1].get("open") is True,
+      str(rf["entries"][-1].get("open")))
+check("推导来源被记录", rf["entries"][0].get("open_derived") == "adjacent",
+      str(rf["entries"][0].get("open_derived")))
+
+print("[16] 推不出连续性时不许默认")
+lone = [cell("10>", 2078, 2112), cell("±0.5", 2214, 2112)]   # 只有一档，无从推
+rl = rt.parse_from_items(lone, min_rows=1)
+if rl.get("ok") and rl["entries"]:
+    check("孤立单边档 open 保持 None", rl["entries"][0].get("open") is None,
+          str(rl["entries"][0].get("open")))
+    check("且不标 derived", rl["entries"][0].get("open_derived") is None,
+          str(rl["entries"][0].get("open_derived")))
+else:
+    check("孤立单边档不成表（也可接受）", True, str(rl.get("reason")))
+
+print("[17] lookup 不误匹配单边档")
+ents = rf["entries"]
+check("value=5 不被单边档 10> 抢走（lo/hi 为 None）",
+      (rt.lookup(ents, 5) or {}).get("range") != "10>",
+      str((rt.lookup(ents, 5) or {}).get("range")))
+check("value=200 不被单边档 120< 抢走",
+      (rt.lookup(ents, 200) or {}).get("range") != "120<",
+      str((rt.lookup(ents, 200) or {}).get("range")))
 
 # ---------------------------------------------------------------- 汇总
 bad = [x for x in results if not x[1]]

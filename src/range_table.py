@@ -42,6 +42,33 @@ def parse_range(text):
             "hi_open": m.group(3) in ("<", "＜")}
 
 
+_RE_HALF = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*([><])\s*$")
+
+
+def parse_half(text):
+    """单边区间：`10>` → 上界 10；`120<` → 下界 120。**open 一律留 None**。
+
+    2026-12-10 轮次 7 实测：G68 未注公差表的首末档就是 `10>`(y2112) / `120<`(y2313)，
+    `parse_range` 都认不出，导致表只有 4 档、首末两档的公差行配不上。
+
+    为什么 open 不预设：符号本身只说明"边界是 N"，含不含 N 要靠**档位连续性**推——
+      后接 `11~30`（lo=11=N+1）→ 含 N（open=False）
+      后接 `10~30`（lo=10=N）  → 不含 N（open=True）
+    预设默认值 = 猜，会与实际档位重叠或留缝。推不出来就保持 None。
+    """
+    m = _RE_HALF.match(text or "")
+    if not m:
+        return None
+    try:
+        v = float(m.group(1))
+    except ValueError:
+        return None
+    op = m.group(2)
+    return {"raw": (text or "").strip(),
+            "half": "upper" if op == ">" else "lower",
+            "bound": v, "open": None}
+
+
 def parse_tol(text):
     """`±0.08` → {sign:"±", value:0.08, raw}；不像允差返回 None。
 
@@ -203,10 +230,17 @@ def parse(grid, min_rows=2):
 
 
 def lookup(entries, value):
-    """按数值查落在哪一档（只用于自检/展示，不做合规裁决）。区间优先闭、开区间不含端点。"""
+    """按数值查落在哪一档（只用于自检/展示，不做合规裁决）。区间优先闭、开区间不含端点。
+
+    **单边档（lo/hi 为 None）不参与自动匹配** —— 单边档的开闭是靠相邻档连续性推的，
+    推不出来时 open=None，拿它匹配等于替图纸做决定。单边档只在 `entries` 里展示。
+    """
     for e in entries or []:
-        lo_ok = (value > e["lo"]) if e["lo_open"] else (value >= e["lo"])
-        hi_ok = (value < e["hi"]) if e["hi_open"] else (value <= e["hi"])
+        lo, hi = e.get("lo"), e.get("hi")
+        if lo is None or hi is None:
+            continue
+        lo_ok = (value > lo) if e.get("lo_open") else (value >= lo)
+        hi_ok = (value < hi) if e.get("hi_open") else (value <= hi)
         if lo_ok and hi_ok:
             return e
     return None
@@ -247,6 +281,39 @@ def _median(vs):
     if not n:
         return 0.0
     return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2.0
+
+
+def _derive_half_open(entries):
+    """按**档位连续性**给单边档填开闭（原地）。推不出就保持 None，并**不写 derived 标记**。
+
+    依据（G68 实测，2026-12-10 轮次 7）：
+      `10>`(upper 10) 后接 `11~30`(lo=11=N+1) → 含 10，open=False
+      `120<`(lower 120) 前接 `81~120`(hi=120=N) → 不含 120，open=True
+    这是相邻档不重叠/不留缝推出来的，不是惯例猜测；两档都连不上就留 None。
+    """
+    eps = 1e-9
+    for idx, e in enumerate(entries):
+        if "half" not in e or e.get("open") is not None:
+            continue
+        b = e["bound"]
+        if e["half"] == "upper":
+            nxt = entries[idx + 1] if idx + 1 < len(entries) else None
+            lo = (nxt or {}).get("lo")
+            if lo is None:
+                continue
+            if abs(lo - (b + 1.0)) < eps:
+                e["open"], e["open_derived"] = False, "adjacent"
+            elif abs(lo - b) < eps:
+                e["open"], e["open_derived"] = True, "adjacent"
+        else:
+            prv = entries[idx - 1] if idx > 0 else None
+            hi = (prv or {}).get("hi")
+            if hi is None:
+                continue
+            if abs(hi - b) < eps:
+                e["open"], e["open_derived"] = True, "adjacent"
+            elif abs(hi - (b - 1.0)) < eps:
+                e["open"], e["open_derived"] = False, "adjacent"
 
 
 def _cluster_x(cells, tol):
@@ -296,7 +363,13 @@ def parse_from_items(items, page=None, min_rows=3,
         return {"ok": False, "reason": "条目不足 %d" % min_rows,
                 "entries": [], "columns": [], "conflicts": []}
 
-    rng_cells = [c for c in cells if parse_range(c["tok"])]
+    for c in cells:
+        r = parse_range(c["tok"])
+        if r is None:
+            r = parse_half(c["tok"])
+        if r is not None:
+            c["rng"] = r
+    rng_cells = [c for c in cells if c.get("rng")]
     if len(rng_cells) < min_rows:
         return {"ok": False, "reason": "区间档不足 %d 档" % len(rng_cells),
                 "entries": [], "columns": [], "conflicts": []}
@@ -364,7 +437,7 @@ def parse_from_items(items, page=None, min_rows=3,
     conflicts.extend(extra_conflicts)
     _NOISE_ST = {"NOISE", "OCR_NOISE"}
     for ln in lines:
-        rng = parse_range(ln["cell"]["tok"])
+        rng = ln["cell"]["rng"]
         if ln["dups"]:
             conflicts.append("y=%.0f 同行多个区间候选，跳过" % ln["cy"])
             continue
@@ -385,9 +458,17 @@ def parse_from_items(items, page=None, min_rows=3,
                 tols.append(None)
                 if hit:
                     conflicts.append("档 %s x=%.0f 仅噪音候选，置空" % (rng["raw"], col_x))
-        entries.append({"range": rng["raw"], "lo": rng["lo"], "hi": rng["hi"],
-                        "lo_open": rng["lo_open"], "hi_open": rng["hi_open"],
-                        "tolerances": tols})
+        if "half" in rng:
+            # 单边档：只记已知的一侧边界，另一侧留 None，**不编**
+            entries.append({"range": rng["raw"], "lo": None, "hi": None,
+                            "half": rng["half"], "bound": rng["bound"],
+                            "open": None, "tolerances": tols})
+        else:
+            entries.append({"range": rng["raw"], "lo": rng["lo"], "hi": rng["hi"],
+                            "lo_open": rng["lo_open"], "hi_open": rng["hi_open"],
+                            "tolerances": tols})
+
+    _derive_half_open(entries)
 
     if len(entries) < min_rows:
         return {"ok": False, "reason": "可配对档位 %d < %d" % (len(entries), min_rows),

@@ -179,7 +179,7 @@
       "source": "measured",
       "measured_on": "T04 图框6 @2026-11-26",
       "derived_from": "箭头与配套图元最远 9.3mm，取整到 10",
-      "expires": "2026-12-10",
+      "expires": "2026-12-17", "renew_note": "2026-12-11 顺延一周：本轮次 9 未重测（当轮在做 seq_run 投影与全批刷新），复查计划登记在 docs/02-执行/治理基线与优化记录.md 未解决项",
       "holdout_check": "none：留出集无剖切箭头真值",
       "fallback": "fail-closed"
     },
@@ -187,7 +187,7 @@
       "source": "measured",
       "measured_on": "T01 图框1/5 @2026-11-26",
       "derived_from": "公差框整体挪 18.1mm 仍需配上，取 20",
-      "expires": "2026-12-10",
+      "expires": "2026-12-17", "renew_note": "2026-12-11 顺延一周：本轮次 9 未重测（当轮在做 seq_run 投影与全批刷新），复查计划登记在 docs/02-执行/治理基线与优化记录.md 未解决项",
       "holdout_check": "none：留出集无代理实体真值",
       "fallback": "fail-closed"
     },
@@ -195,7 +195,7 @@
       "source": "measured",
       "measured_on": "T02 图框2 @2026-11-26",
       "derived_from": "Ra6.3 被挪 11.7mm 仍需配上；20mm 为该图符号间距量级",
-      "expires": "2026-12-10",
+      "expires": "2026-12-17", "renew_note": "2026-12-11 顺延一周：本轮次 9 未重测（当轮在做 seq_run 投影与全批刷新），复查计划登记在 docs/02-执行/治理基线与优化记录.md 未解决项",
       "holdout_check": "none：留出集无符号真值",
       "fallback": "fail-closed"
     },
@@ -203,7 +203,7 @@
       "source": "measured",
       "measured_on": "T01–T05 共 53 个符号 @2026-11-26",
       "derived_from": "同形状 Hausdorff≈0；1.0mm 容忍重画误差",
-      "expires": "2026-12-10",
+      "expires": "2026-12-17", "renew_note": "2026-12-11 顺延一周：本轮次 9 未重测（当轮在做 seq_run 投影与全批刷新），复查计划登记在 docs/02-执行/治理基线与优化记录.md 未解决项",
       "holdout_check": "none",
       "fallback": "fail-closed"
     },
@@ -211,7 +211,7 @@
       "source": "measured",
       "measured_on": "T02 图框2 @2026-11-26",
       "derived_from": "延伸线尾段两端 v 差 ≤0.5mm（Ra3.2 尾端 u=9.2、Ra12.5 为 10.4）",
-      "expires": "2026-12-10",
+      "expires": "2026-12-17", "renew_note": "2026-12-11 顺延一周：本轮次 9 未重测（当轮在做 seq_run 投影与全批刷新），复查计划登记在 docs/02-执行/治理基线与优化记录.md 未解决项",
       "holdout_check": "none",
       "fallback": "fail-closed"
     },
@@ -219,7 +219,7 @@
       "source": "measured",
       "measured_on": "T03 @2026-11-26",
       "derived_from": "T03 为 H7×3+h7×1（差 2 报）；T01 错误版 1:1（差 0 不报）",
-      "expires": "2026-12-10",
+      "expires": "2026-12-17", "renew_note": "2026-12-11 顺延一周：本轮次 9 未重测（当轮在做 seq_run 投影与全批刷新），复查计划登记在 docs/02-执行/治理基线与优化记录.md 未解决项",
       "holdout_check": "none：属判据偏好而非加工错误",
       "fallback": "human_review"
     },
@@ -227,7 +227,7 @@
       "source": "measured",
       "measured_on": "T01–T05 九图框 @2026-11-26",
       "derived_from": "8mm 时稳定分成 3~5 视图；5mm 会碎、20mm 会并",
-      "expires": "2026-12-10",
+      "expires": "2026-12-17", "renew_note": "2026-12-11 顺延一周：本轮次 9 未重测（当轮在做 seq_run 投影与全批刷新），复查计划登记在 docs/02-执行/治理基线与优化记录.md 未解决项",
       "holdout_check": "g03/g05 结构可用性",
       "fallback": "needs_zoom",
       "upgrade_path": "方案表9：视图间距无国标 → 改相对量 ≥3×中位数(同图标注框宽)；当前不可升级"
@@ -246,27 +246,27 @@
     "CONF_LOW": {
       "source": "assumed",
       "derived_from": "Paddle 对垃圾也给 1.00，置信度只作弱信号",
-      "expires": "2026-12-10",
+      "expires": "2026-12-17", "renew_note": "2026-12-11 顺延一周：本轮次 9 未重测（当轮在做 seq_run 投影与全批刷新），复查计划登记在 docs/02-执行/治理基线与优化记录.md 未解决项",
       "fallback": "human_review",
       "upgrade_path": "需换成能区分真伪的置信度源（如换引擎后实测分布），否则删该信号"
     },
     "IOU_MATCH": {
       "source": "assumed",
       "derived_from": "L1/L2 bbox 实测 IoU 0.55~0.79，阈值取 0.30 保守",
-      "expires": "2026-12-10",
+      "expires": "2026-12-17", "renew_note": "2026-12-11 顺延一周：本轮次 9 未重测（当轮在做 seq_run 投影与全批刷新），复查计划登记在 docs/02-执行/治理基线与优化记录.md 未解决项",
       "fallback": "needs_zoom",
       "upgrade_path": "需在留出集上测出 IoU 分布再定；当前无该类真值"
     },
     "SYMBOL_MIN_SAMPLES": {
       "source": "assumed",
       "derived_from": "少于 3 个同类符号无法确立图内惯例",
-      "expires": "2026-12-10",
+      "expires": "2026-12-17", "renew_note": "2026-12-11 顺延一周：本轮次 9 未重测（当轮在做 seq_run 投影与全批刷新），复查计划登记在 docs/02-执行/治理基线与优化记录.md 未解决项",
       "fallback": "human_review"
     },
     "VIEW_MIN_ENTITIES": {
       "source": "assumed",
       "derived_from": "少于 3 个图元算碎片",
-      "expires": "2026-12-10",
+      "expires": "2026-12-17", "renew_note": "2026-12-11 顺延一周：本轮次 9 未重测（当轮在做 seq_run 投影与全批刷新），复查计划登记在 docs/02-执行/治理基线与优化记录.md 未解决项",
       "fallback": "human_review"
     },
     "RENDER_DPI": {

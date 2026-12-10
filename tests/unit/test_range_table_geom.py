@@ -269,6 +269,46 @@ rt.merge_tol_tables(docs, [1, 2])
 check("源 docs 未被写入 page 字段",
       json.dumps(docs, ensure_ascii=False, sort_keys=True) == snap, "docs 被改了")
 
+# ---------------------------------------------------------------- 列间距较宽（轮次 9 全批实测）
+# H67A 实测：range 列 x2426，公差列 x2669/x2774 → 间距 243/105，字高 ~25。
+# 旧阈值 min(2×中位间距, 8×字高) = min(348, 204) = 204 < 243 → **公差列被误排除，整表 0 列**。
+print("[21] 列间距较宽的表不许被误排除（H67A 实测 243px）")
+h67 = []
+for i, (y, rng) in enumerate(zip((2152, 2194, 2234, 2273),
+                                 (">0~6", ">6~30", "> 30~120", ">120~250"))):
+    h67.append(cell(rng, 2426, y, h=25))
+    h67.append(cell("±0.05" if i == 0 else "±0.1", 2669, y, h=25))
+    h67.append(cell("±0.1" if i == 0 else "±0.2", 2774, y, h=25))
+r21 = rt.parse_from_items(h67)
+check("公差列没被当'不相邻'排除（3 列都在）", len(r21["columns"]) == 3,
+      str([(c["name"], c["x"]) for c in r21.get("columns") or []]))
+check("4 档都配上 2 个公差",
+      all(len([t for t in e["tolerances"] if t]) == 2 for e in r21["entries"]),
+      str([[t["raw"] if t else None for t in e["tolerances"]] for e in r21["entries"]]))
+
+print("[22] 放宽阈值后，真·远处的假列仍要排除")
+far2 = h67 + [cell("0.2", 115, 2152, h=25), cell("0.3", 115, 2194, h=25),
+              cell("0.4", 115, 2234, h=25), cell("0.5", 115, 2273, h=25)]
+r22 = rt.parse_from_items(far2)
+check("x=115 的假列被排除（距 range 2311px）", len(r22["columns"]) == 3,
+      str([(c["name"], c["x"]) for c in r22.get("columns") or []]))
+
+print("[23] 全空列被剔除（不污染 columns）")
+# M50/761 全批实测：range 左侧多出一列 x≈1870，6 档全配不上。
+# 放宽间距阈值后这种"另一张表的列"会被纳进来，必须按"整列全空"剔掉。
+# 造法：x 成列但 y 整体偏移 20px（> 0.7×25=17.5 的行容差）→ 一个字都配不上。
+# 注意别用 +120：会正好落到下一行（行距 ~40）而被配上，测试就白写了。
+empty_col = h67 + [cell("0.9", 2320, y + 20, h=25) for y in (2152, 2194, 2234, 2273)]
+r23 = rt.parse_from_items(empty_col)
+check("全空列不输出（只剩 RANGE + 2 有效列）", len(r23["columns"]) == 3,
+      str([(c["name"], c["x"]) for c in r23.get("columns") or []]))
+check("有效列内容不受影响",
+      [t["raw"] if t else None for t in r23["entries"][0]["tolerances"]] ==
+      ["±0.05", "±0.1"],
+      str([t["raw"] if t else None for t in r23["entries"][0]["tolerances"]]))
+check("剔除记进 conflicts", any("全空列" in c for c in (r23.get("conflicts") or [])),
+      str(r23.get("conflicts")))
+
 # ---------------------------------------------------------------- 汇总
 bad = [x for x in results if not x[1]]
 for name, ok, detail in results:

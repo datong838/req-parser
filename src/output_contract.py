@@ -364,6 +364,10 @@ def _item_out(it, index, zones=None, img_size=None):
         # 与 review_required 是两个维度 —— 前者说"裁决性质"，后者说"要不要人看"。
         # 映射权威是 reason_codes 注册表的 disposition（见 src/outcome.py）。
         "outcome": _outcome.classify(it),
+        # 连续单数字带的序列证据（轮次 9 补）：归因中性化之后（轮次 5），
+        # note 里只有"连续单数字带"一句，查不到"哪个轴、哪些值、多长"。
+        # 这份结构证据是 seq_mark 唯一可回查的依据，不投影就等于没有。
+        "seq_run": it.get("seq_run"),
     }
 
 

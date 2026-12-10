@@ -253,6 +253,35 @@ check("孤立公差不得凭空造名义值", _d["nominal"] is None, str(_d))
 _d = oc.parse_dimension("24(h)")
 check("时长(24(h)) 不当尺寸", _d["nominal"] is None, str(_d))
 
+# ===== 连续单数字带（seq_mark）的序列证据要进契约（2026-12-10 轮次 9）=====
+# 探针实测：契约里 12 条 seq_mark 全部没有 seq_run 字段（`_item_out` 未投影）。
+# 结果 note 里只有一句"连续单数字带"，查不到"哪个轴、哪些值、多长"，
+# 归因被中性化之后（轮次 5）反而更需要这份结构证据。
+_seq_items = [{
+    "token": "4", "domain": "seq_mark", "status": "SINGLE", "review_required": True,
+    "bbox": [2767, 1882, 2780, 1898], "page": 1, "sources": ["hunyuan_l2"], "votes": {},
+    "seq_run": {"page": 1, "axis": "col", "values": [4, 3, 2, 1], "n": 4,
+                "kind": "unknown_sequence"},
+}]
+_doc_seq = oc.build(file="x.pdf", route="L0_RENDER", items=_seq_items, metrics={},
+                    img_size=(3507, 2480), finish_reason="stop")
+_it = _doc_seq["items"][0]
+check("seq_run 进契约（不再丢失）", _it.get("seq_run") is not None, str(_it.keys()))
+check("seq_run 带轴/值/长度",
+      (_it.get("seq_run") or {}).get("axis") == "col"
+      and (_it.get("seq_run") or {}).get("values") == [4, 3, 2, 1]
+      and (_it.get("seq_run") or {}).get("n") == 4, str(_it.get("seq_run")))
+check("seq_run 带 kind=unknown_sequence（归属未定）",
+      (_it.get("seq_run") or {}).get("kind") == "unknown_sequence",
+      str((_it.get("seq_run") or {}).get("kind")))
+check("非 seq 条目 seq_run 为 None（不造空块）",
+      oc.build(file="x.pdf", route="L0_RENDER",
+               items=[{"token": "10", "domain": "dimension", "status": "ACCEPT",
+                       "review_required": False, "bbox": [0, 0, 10, 10], "page": 1,
+                       "sources": [], "votes": {}}],
+               metrics={}, img_size=(900, 900), finish_reason="stop"
+               )["items"][0].get("seq_run") is None)
+
 def main():
     ok = sum(1 for _, c, _ in results if c)
     for name, cond, detail in results:

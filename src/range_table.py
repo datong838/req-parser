@@ -414,7 +414,10 @@ def parse_from_items(items, page=None, min_rows=3,
         xs_b = [_median([c["cx"] for c in b]) for b in all_bands]
         gaps = [b - a for a, b in zip(xs_b, xs_b[1:])]
         med_gap = _median(gaps) or 1.0
-        k_gap = min(2.0 * med_gap, 8.0 * base_h)
+        # 2026-12-10 轮次 9 全批实测：旧阈值 min(2×中位间距, 8×字高) 把 H67A 的公差列
+        # 误判成"不相邻"（range x2426 → 公差 x2669 间距 243 > 8×25.5=204），整表 0 列。
+        # 表宽可以到 12 字高；真·远处的假列动辄隔 1500~2300px，放宽后仍被排除。
+        k_gap = min(2.5 * med_gap, 12.0 * base_h)
         ri = all_bands.index(rband)
         keep = {ri}
         for j in range(ri - 1, -1, -1):
@@ -467,6 +470,18 @@ def parse_from_items(items, page=None, min_rows=3,
             entries.append({"range": rng["raw"], "lo": rng["lo"], "hi": rng["hi"],
                             "lo_open": rng["lo_open"], "hi_open": rng["hi_open"],
                             "tolerances": tols})
+
+    # 剔除全空列（2026-12-10 轮次 9 全批实测）：放宽间距阈值后，range 左侧另一张表的列
+    # （M50/761 的 x≈1870，6 档全配不上）会被纳进来。整列全空 = 不是本表的公差列。
+    if tbands and entries:
+        keep = [j for j in range(len(tbands))
+                if any((e["tolerances"][j] if j < len(e["tolerances"]) else None)
+                       for e in entries)]
+        if len(keep) < len(tbands):
+            conflicts.append("剔除 %d 个全空列（所有档都配不上）" % (len(tbands) - len(keep)))
+            for e in entries:
+                e["tolerances"] = [e["tolerances"][j] for j in keep]
+            tbands = [tbands[j] for j in keep]
 
     _derive_half_open(entries)
 

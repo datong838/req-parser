@@ -25,7 +25,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
 import normalize  # noqa: E402
-
+import outcome as _outcome  # noqa: E402
 
 # ---------------- 尺寸/公差解析（只认图上明确形式） ----------------
 
@@ -360,6 +360,10 @@ def _item_out(it, index, zones=None, img_size=None):
         "noise_cluster": it.get("noise_cluster"),
         "pos_group": position_group(it.get("bbox"),
                                     (img_size or (0, 0))[0], (img_size or (0, 0))[1]),
+        # 四态出口（D-20/D-21）：extracted / need_confirm / conflict / aux。
+        # 与 review_required 是两个维度 —— 前者说"裁决性质"，后者说"要不要人看"。
+        # 映射权威是 reason_codes 注册表的 disposition（见 src/outcome.py）。
+        "outcome": _outcome.classify(it),
     }
 
 

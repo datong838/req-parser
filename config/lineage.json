@@ -69,7 +69,8 @@
     "symbol_refill",
     "container_sym",
     "p2_hardspots",
-    "aux_classify"
+    "aux_classify",
+    "outcome"
   ],
   "audit": [
     "dxf_diff",

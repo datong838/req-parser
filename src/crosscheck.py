@@ -166,10 +166,49 @@ def _text_compatible(a, b):
     mb = re.search(r"\d+(?:\.\d+)?", sb)
     if ma and mb:
         try:
-            return abs(float(ma.group(0)) - float(mb.group(0))) < 1e-9
+            if abs(float(ma.group(0)) - float(mb.group(0))) < 1e-9:
+                return True
         except ValueError:
-            return False
+            pass
+    # 5) 名义值（nominal）相等：同一处标注的不同质量读数（2026-12-11 轮次 14）。
+    #
+    #    背景：两家引擎在同一位置读到不同内容，被本函数判成"无关文本"→ 各自成 SINGLE。
+    #    人工要核两遍，而且看不出这两条其实是同一个标注。全批实测三组：
+    #      `4-6+0.1`   vs `7 4-6±0.1`    —— 首数 4 vs 7   （4 是处数）
+    #      `2-6+.2`    vs `12/2-6±0.2`   —— 首数 2 vs 12  （12 是处数）
+    #      `32.70.2`   vs `27/32.7±0.2`  —— 首数 32 vs 27 （27 是 BOM 序号）
+    #    三者的真实尺寸都是同一个 → 同一处标注。**必须用 nominal 而不是首数**：
+    #    首数常是处数/序号，恰好把真值挤到后面，所以第 4 条判据对它们全失效。
+    #
+    #    风险控制：探针扫全批 3332 个 cluster，本判据只新增上述 3 组，零额外引入。
+    #    两边任一解析不出 nominal 就**不由此条放行**（B1/方孔A 这类仍 False）。
+    #
+    #    ⚠ 必须用**原始入参**而不是上面去空白后的 sa/sb：
+    #      `7 4-6±0.1` 去空白成 `74-6±0.1` 会被解析成 74 处，nominal 就不是 6 了
+    #      （探针实测：原文 nominal=6.0，去空白后算不出来）。空白在标注语法里是分隔符。
+    _n1 = _nominal_of(a)
+    _n2 = _nominal_of(b)
+    if _n1 is not None and _n2 is not None and abs(_n1 - _n2) < 1e-9:
+        return True
     return False
+
+
+def _nominal_of(s):
+    """取名义值（float）；解析不出/不合法返回 None。
+
+    刻意不复用 `output_contract.parse_dimension`（它返回 `"φ5.2"` 这种带符号串），
+    这里只要可比数值。异常一律吞成 None —— 拿不到名义值就退回旧行为，
+    不许因为解析器抛错而改变并簇判定。
+    """
+    try:
+        import annot_grammar as _ag
+        p = _ag.parse(s)
+        if not _ag.legal(p)[0]:
+            return None
+        n = p.get("nominal")
+        return None if n is None else float(n)
+    except Exception:                      # noqa: BLE001
+        return None
 
 
 def _center_in(inner, outer, slack=0.25):

@@ -57,6 +57,13 @@ RE_DATE_CN = re.compile(r"^20\d{2}[.\-/]\d{1,2}([.\-/]\d{1,2})?\s*[\u4e00-\u9fa5
 # 零件号 / 图号：CA02-02-2024、CB07-01-2022
 RE_PARTNO = re.compile(r"^[A-Z]{2,}\d{2,}[-]\d")
 RE_LEADZERO = re.compile(r"^0\d+$")
+# 轮次 12（181 条形态体检）：零成本可判的只剩三类残渣
+# 图号被截断：`26111A00260-`（5 位+字母+4 位+横杠，序号没读出来）
+RE_DRAWNO_TRUNC = re.compile(r"^\d{4,6}[A-Z]\d{3,5}-?$")
+# 图幅页码碎片：`of 2` / `2 of`（Sheet 2 of 4 被拆散）
+RE_PAGE_FRAG = re.compile(r"^(of|OF)\s*\d{1,3}$|^\d{1,3}\s*(of|OF)$")
+# 整表被读成一串：`120<81~12051~8031~5011~3010>`（≥2 个区间形态，真尺寸不会这样）
+RE_RANGE_LIKE = re.compile(r"\d+\s*[~～\-]\s*\d+")
 RE_BARE_ZERO = re.compile(r"^0+$|^0\.0+$")
 RE_SYM_ONLY = re.compile(r"^[^\w\u4e00-\u9fa5]+$")
 RE_CN = re.compile(r"[\u4e00-\u9fa5]")
@@ -97,6 +104,22 @@ def classify_token(text: str) -> Optional[Dict[str, str]]:
     if RE_PARTNO.match(t):
         return {"kind": "零件号", "reason": REASON_META,
                 "why": "零件号/图号形态", "domain": "aux", "status": None}
+
+    # 图号被截断（`26111A00260-`）：5 位数字 + 字母 + 4 位数字 + 横杠，序号缺失
+    if RE_DRAWNO_TRUNC.match(t):
+        return {"kind": "图号截断", "reason": REASON_META,
+                "why": "图号被截断（序号未读到）", "domain": "aux", "status": None}
+
+    # 图幅页码碎片（`of 2` / `2 of`）
+    if RE_PAGE_FRAG.match(t):
+        return {"kind": "页码碎片", "reason": REASON_META,
+                "why": "图幅页码（Sheet N of M 被拆散）", "domain": "aux", "status": None}
+
+    # 整表被读成一串：含 ≥2 个 `~`（区间分隔符）。真尺寸公差用 `-`，不会连出两个 `~`
+    if t.count("~") >= 2 or t.count("～") >= 2:
+        return {"kind": "整表粘连", "reason": REASON_NOISE,
+                "why": "多个区间形态串在一起（整表被当成一条）",
+                "domain": "aux", "status": "NOISE"}
 
     # 5) 日期 + 中文尾（发行章）
     if RE_DATE_CN.match(t):

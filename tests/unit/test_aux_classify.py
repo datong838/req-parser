@@ -115,6 +115,33 @@ check("回退后一条不动", len(r2["moved"]) == 0 and "aux_classify" not in i
 os.environ["AUX_CLASSIFY"] = "1"
 importlib.reload(A)
 
+# ================================================================ 轮次 12：剩余残渣
+# 探针（181 条形态体检）确认零成本可判的只剩三类，且都有明确依据：
+#   `26111A00260-`  图号被截断（\d{5}[A-Z]\d{4}- 结尾无序号）
+#   `of 2`          图幅页码碎片
+#   `120<81~12051~8031~5011~3010>`  整张公差表被读成一串（含 ≥2 个区间形态）
+# 同时必须守住四条**不许动**的真标注：`C1`(倒角) / `0.6ABM`(MMC) / `1+`(疑似被截断的真值) / `24(h)`(时长)
+print("[13] 图号截断形态 -> C026")
+for t in ("26111A00260-", "23192A01657-", "23192A01658-"):
+    v = A.classify_token(t)
+    check("%s -> C026/aux" % t,
+          v and v["reason"] == A.REASON_META and v["domain"] == "aux", str(v))
+
+print("[14] 图幅页码碎片 -> C026")
+for t in ("of 2", "of 4", "2 of"):
+    v = A.classify_token(t)
+    check("%s -> C026" % t, v and v["reason"] == A.REASON_META, str(v))
+
+print("[15] 整表被读成一串 -> C023")
+for t in ("120<81~12051~8031~5011~3010>", "51~8011~30"):
+    v = A.classify_token(t)
+    check("%r -> C023" % t,
+          v and v["reason"] == A.REASON_NOISE, str(v))
+
+print("[16] 四条真标注绝不许动")
+for t in ("C1", "0.6ABM", "0.6M", "1+", "24(h)", "8-.80.2", "R5", "M6"):
+    check("%r 不动" % t, A.classify_token(t) is None, str(A.classify_token(t)))
+
 # ================================================================ 汇总
 bad = [x for x in results if not x[1]]
 for name, ok, detail in results:

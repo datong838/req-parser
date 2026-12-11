@@ -1445,6 +1445,48 @@ def run_batch(paths, page=1, workers=6, out_root=None, pages=None, all_pages=Fal
     return results
 
 
+_RE_TEXT_SHAPE = None
+
+
+def _text_shape(s):
+    """只保留 字母/数字/汉字，去掉空白、标点、全角 —— 用于判断「是否同一段话」。"""
+    global _RE_TEXT_SHAPE
+    if _RE_TEXT_SHAPE is None:
+        import re as _re
+        _RE_TEXT_SHAPE = _re.compile(r"[^0-9a-z\u4e00-\u9fa5]+")
+    return _RE_TEXT_SHAPE.sub("", (s or "").lower())
+
+
+def _same_text_shape(a, b, min_ratio=0.75):
+    """两段文本是否「同一段话的不同读法」。
+
+    判据（只在 `compare_key` 已相同的前提下用）：
+      ① 形状完全相同；或
+      ② 一方是另一方的**前缀/后缀**，且长度比 ≥ `min_ratio`（容忍截断、容忍 `Item ` 这类前缀）。
+
+    ## 为什么必须加（2026-12-12 轮次 28）
+
+    `normalize.compare_key` 对**含数字**的文本只返回数值元组、**丢掉所有文字**：
+
+        '腰孔D1-D7'   -> ('1','7')
+        '腰孔B1-B7'   -> ('1','7')     ← 同 key，但这是两个不同的孔！
+        '缩放：1:2'    -> ('1','2')
+        '定位孔B、C1-C2' -> ('1','2')    ← 同 key，完全无关
+
+    实测 90 条 `repeat_of` 里 **35 条**的 head 与 follow 原文完全不同，
+    被 `review_required=False` 静默带走，永远不会被单独核。
+    """
+    x, y = _text_shape(a), _text_shape(b)
+    if not x or not y:
+        return x == y
+    if x == y:
+        return True
+    lo, hi = (x, y) if len(x) <= len(y) else (y, x)
+    if len(lo) / float(len(hi)) < min_ratio:
+        return False
+    return hi.startswith(lo) or hi.endswith(lo)
+
+
 def mark_cross_page_repeats(items):
     """跨页同值去重：**只降人工负担，不删项**。
 
@@ -1467,10 +1509,12 @@ def mark_cross_page_repeats(items):
         if len(tok) < 4 or it.get("domain") not in CROSS_PAGE_FIELDS:
             continue
         k = (it.get("domain"), normalize.compare_key(tok))
-        if k not in first:
-            first[k] = it
+        bucket = first.setdefault(k, [])
+        # **同 key 不等于同内容**：还要文本形状一致（见 _same_text_shape）
+        head = next((h for h in bucket if _same_text_shape(tok, h.get("token"))), None)
+        if head is None:
+            bucket.append(it)
             continue
-        head = first[k]
         it["repeat_of"] = head["id"]
         it["repeat_scope"] = "cross_page"
         stats["items"] += 1

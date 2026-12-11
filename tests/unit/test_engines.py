@@ -115,6 +115,35 @@ check("两引擎端口不同",
       engines.get("hunyuan_l2")["port"] != engines.get("teleocr_l3")["port"])
 
 
+# ---------------------------------------------------------------- 正负号丢失（轮次 28）
+# 事故：`dimension_key` 的正则只认 `φ|R|M|±|°` 前缀，**不认 `+` `-`**：
+#   '-0.1' -> ('0.1',)   '+0.1' -> ('0.1',)   '0.1' -> ('0.1',)
+#   same_dimension('+0.1','-0.1') == True   ← +0.1 与 -0.1 是相反的偏差方向！
+# 实测 7 条 dimension 域条目靠这个误判被判「两家一致」→ ACCEPT 静默放行
+# （`0.1` ⇔ `-0.1` ×4、`0` ⇔ `-0`、`0.25` ⇔ `-0.25` ×2）。
+check("[N1] '+0.1' 保留正号", normalize.dimension_key("+0.1") == ("+0.1",),
+      str(normalize.dimension_key("+0.1")))
+check("[N2] '-0.1' 保留负号", normalize.dimension_key("-0.1") == ("-0.1",),
+      str(normalize.dimension_key("-0.1")))
+check("[N3] '0.1' 不带号", normalize.dimension_key("0.1") == ("0.1",),
+      str(normalize.dimension_key("0.1")))
+check("[N4] '+0.1' 与 '-0.1' 不再等同", not normalize.same_dimension("+0.1", "-0.1"))
+check("[N5] '+0.1' 与 '0.1' 不再等同", not normalize.same_dimension("+0.1", "0.1"))
+check("[N6] '-0.25' 保留负号", normalize.dimension_key("-0.25") == ("-0.25",),
+      str(normalize.dimension_key("-0.25")))
+
+# 回归：中间的分隔符 `-` **不能**当负号（处数/标准号/编号）
+check("[N7] '6-5±0.15' 的 - 是处数分隔符", normalize.dimension_key("6-5±0.15") == ("6", "5", "±0.15"),
+      str(normalize.dimension_key("6-5±0.15")))
+check("[N8] 'GB/T 23263-2009' 不变", normalize.dimension_key("GB/T 23263-2009") == ("23263", "2009"),
+      str(normalize.dimension_key("GB/T 23263-2009")))
+check("[N9] '48±0.05' 不变（原有断言）", normalize.dimension_key("48±0.05") == ("48", "±0.05"))
+check("[N10] 'φ6.2±0.1' 不变", normalize.dimension_key("φ6.2±0.1") == ("φ6.2", "±0.1"),
+      str(normalize.dimension_key("φ6.2±0.1")))
+check("[N11] 'A2' 不改（基准标记，另案）", normalize.dimension_key("A2") == ("2",),
+      str(normalize.dimension_key("A2")))
+
+
 def main():
     ok = sum(1 for _, c, _ in results if c)
     for name, cond, detail in results:

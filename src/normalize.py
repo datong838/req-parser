@@ -81,6 +81,19 @@ def dimension_key(text):
     """
     t = normalize_symbols(text)
     frags = re.findall(r"(?:φ|R|M|±|°)?\d+(?:\.\d+)?", t)
+    # 正负号（2026-12-12 轮次 28）：
+    #   之前正则只认 `φ|R|M|±|°` 前缀，`+` `-` 被丢掉 →
+    #   `+0.1` / `-0.1` / `0.1` 全归成 ('0.1',)，`same_dimension` 判 True。
+    #   而 `+0.1` 与 `-0.1` 是**相反的偏差方向**，实测 7 条 dimension 域条目
+    #   靠这个误判被判「两家一致」→ ACCEPT 静默放行（`0.1`⇔`-0.1` ×4 等）。
+    #
+    #   **只对「以 +/- 开头」的 token 生效**：中间的 `-` 多数是分隔符，
+    #   `6-5±0.15`（6 处 × 5±0.15）的 `-` 是处数、`GB/T 23263-2009` 是标准号分隔，
+    #   一律当负号会把处数/编号读歪。
+    if frags:
+        head = t.lstrip()
+        if head[:1] in ("+", "-") and frags[0][:1] not in ("+", "-", "±"):
+            frags[0] = head[0] + frags[0]
     return tuple(frags)
 
 

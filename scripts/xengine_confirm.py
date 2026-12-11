@@ -61,7 +61,7 @@ def main():
         print("没有匹配的需求")
         return 1
 
-    tot_ok = tot_try = tot_cand = 0
+    tot_ok = tot_try = tot_cand = tot_off = 0
     rows = []
     for dem in dems:
         d = os.path.join(BASE, dem)
@@ -86,21 +86,24 @@ def main():
 
             n_ok, n_try = XR.run_confirm(doc["items"], pdf, page_no=1, log=log,
                                          max_items=a.max)
+            # C009 单侧/对称公差之争：第三票多数决（轮次 22）
+            n_off, n_off_try = XR.run_offset_majority(doc["items"], pdf, page_no=1, log=log)
             tot_ok += n_ok
             tot_try += n_try
-            if n_ok:
+            tot_off += n_off
+            if n_ok or n_off or n_try or n_off_try:
                 nr, na = BS.rebuild_queues(doc)
                 with open(cp, "w", encoding="utf-8") as f:
                     json.dump(doc, f, ensure_ascii=False, indent=1)
-                print("   → 确认 %d / 尝试 %d；重建队列：标注 %d / aux %d" % (n_ok, n_try, nr, na))
-            else:
-                print("   → 确认 0 / 尝试 %d（未写回）" % n_try)
+                print("   → 确认 %d / 公差多数决 %d（尝试 %d+%d）；队列：标注 %d / aux %d"
+                      % (n_ok, n_off, n_try, n_off_try, nr, na))
 
     print()
     if a.dry:
         print("候选合计 %d 条（dry，未调 GPU）" % tot_cand)
     else:
-        print("确认 %d 条 / 尝试 %d 条 / 候选 %d 条" % (tot_ok, tot_try, tot_cand))
+        print("确认 %d 条 / 公差多数决 %d 条 / 尝试 %d 条 / 候选 %d 条"
+              % (tot_ok, tot_off, tot_try, tot_cand))
     return 0
 
 

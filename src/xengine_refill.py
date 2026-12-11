@@ -99,6 +99,8 @@ def apply_confirmation(item, reread_text, engine=ENGINE):
         return False, "orig_illegal"
     if a != b:
         return False, "sig_diff"
+    if _weaker_than_reread(item.get("token") or "", reread_text):
+        return False, "winner_weaker"
     votes = dict(item.get("votes") or {})
     votes["%s#reread" % engine] = (reread_text or "").strip()
     item["votes"] = votes
@@ -198,4 +200,139 @@ def run_confirm(items, pdf_path, page_no=1, engine=ENGINE, log=None, max_items=N
 
 
 __all__ = ["is_candidate", "numeric_sig", "apply_confirmation",
-           "render_crop", "run_confirm", "REASON_CODE", "ENGINE"]
+           "render_crop", "run_confirm", "REASON_CODE", "ENGINE",
+           "is_offset_candidate", "apply_offset_majority", "run_offset_majority",
+           "OFFSET_REASON_CODE"]
+
+
+# ================================================================ C009 第三票多数决
+# 2026-12-11 轮次 22：C009 单侧公差 11 条里有 7 条是**两家票的 `±` 与 `+` 之争**
+# （`12 ±0.1` vs `12 +0.1`）。轮次 12 判"需人看"，但探针实测 qwen 做第三票能裁决其中 4 条。
+# 刻意**独立于上面的单源确认**：不动 is_candidate，避免改变已上线行为。
+
+OFFSET_REASON_CODE = "C030_OFFSET_MAJORITY"
+
+# 公差/直径符号：用来判"胜出值是不是比第三票更弱"
+_RE_TOL_SYM = re.compile(r"[±∅ØøφΦ]")
+
+
+def _weaker_than_reread(win_txt, reread_text):
+    """胜出值是否比第三票"信息更少"。
+
+    2026-12-12 实测事故（轮次 22 全批）：`5+0.15` 的两家票是 `5`（hunyuan，漏公差）
+    与 `5+0.15`（paddle），qwen 第三票读出 `5 5±0.15`。`numeric_sig` 只吃开头，
+    `5` 与 `5 5±0.15` 的签名都是「nominal=5, 无公差」→ 判 hunyuan 胜出 → **token 变成 `5`，丢了公差**。
+
+    判据：第三票里**出现了**公差/直径符号，而胜出值里**没有** → 说明第三票读到的信息
+    比胜出值多，此时取胜出值就是丢信息，不许裁决。
+    """
+    return bool(_RE_TOL_SYM.search(reread_text or "")) and not bool(
+        _RE_TOL_SYM.search(win_txt or ""))
+
+
+def is_offset_candidate(item):
+    """C009 + 恰好两家票 + 两端签名不同（即真的在争）。返回 (bool, 原因)。"""
+    if not item.get("review_required"):
+        return False, "not_review"
+    if ((item.get("l4") or {}).get("reason_code")) != "C009_OFFSET_AMBIGUOUS":
+        return False, "not_c009"
+    votes = item.get("votes") or {}
+    if len(votes) != 2:
+        return False, "not_two"
+    sigs = [numeric_sig(t) for t in votes.values()]
+    if any(s is None for s in sigs):
+        return False, "vote_illegal"
+    if sigs[0] == sigs[1]:
+        return False, "same_sig"          # 两家只是写法不同，不该是冲突
+    b = item.get("bbox") or []
+    if len(b) != 4:
+        return False, "no_bbox"
+    return True, "ok"
+
+
+def apply_offset_majority(item, reread_text, engine=ENGINE):
+    """第三票与**恰好一家**签名全等 → 2:1 取该家写法并放行。
+
+    严格条件（任何一条不满足就不动）：
+      · 第三票必须解析合法
+      · 第三票只能与**一家**一致（与两家都一致 = 两家本就等价，交原逻辑；与零家一致 = 无多数）
+      · 胜出那家的写法必须自己能解析出值（不是半截串）
+    **不改原票**，新增 `votes[engine+"#tiebreak"]`，`chosen` 记胜出值。
+    """
+    if not reread_text:
+        return False, "empty_reread"
+    sig_r = numeric_sig(reread_text)
+    if sig_r is None:
+        return False, "reread_illegal"
+    votes = dict(item.get("votes") or {})
+    matches = [eng for eng, txt in votes.items() if numeric_sig(txt) == sig_r]
+    if len(matches) != 1:
+        return False, "no_clear_majority"
+    winner = matches[0]
+    win_txt = (votes[winner] or "").strip()
+    if numeric_sig(win_txt) is None:
+        return False, "winner_illegal"
+    if _weaker_than_reread(win_txt, reread_text):
+        return False, "winner_weaker"
+    votes["%s#tiebreak" % engine] = (reread_text or "").strip()
+    item["votes"] = votes
+    item["token"] = win_txt                     # 取胜出写法（原票仍在 votes 里可查）
+    item["status"] = "ACCEPT"
+    item["review_required"] = False
+    item["resolved_by"] = "P10:OFFSET_MAJORITY"
+    item["tiebreak"] = {"engine": engine, "text": (reread_text or "").strip(),
+                        "winner": winner, "reason": "2:1 majority on tolerance mode"}
+    l4 = dict(item.get("l4") or {})
+    l4.update(decision="accept", chosen=win_txt, reason_code=OFFSET_REASON_CODE,
+              note="单侧/对称公差争议：%s 第三票读回 %r，与 %s 签名一致 → 2:1 取 %r"
+                   % (engine, (reread_text or "").strip(), winner, win_txt),
+              provisional=True)
+    item["l4"] = l4
+    return True, "majority"
+
+
+def run_offset_majority(items, pdf_path, page_no=1, engine=ENGINE, log=None):
+    """对 C009 两家票条目跑第三票。返回 (裁决数, 尝试数)。"""
+    cands = [it for it in (items or []) if is_offset_candidate(it)[0]]
+    if not cands:
+        return 0, 0
+    try:
+        import gpu_lease
+        import engines as E
+    except Exception:                                    # noqa: BLE001
+        return 0, 0
+    prompt = E.ENGINES["hunyuan_l2"]["prompt"]
+    n_ok = n_try = 0
+    for it in cands:
+        try:
+            img, dark = render_crop(pdf_path, it.get("bbox"), page_no)
+        except Exception:                                # noqa: BLE001
+            continue
+        if img is None or dark < MIN_DARK:
+            continue
+        n_try += 1
+        import tempfile
+        fd, tmp = tempfile.mkstemp(suffix=".png")
+        os.close(fd)
+        try:
+            img.save(tmp)
+            out = gpu_lease.run_lease(engine, tmp, prompt=prompt)
+            txt = (out.get("text") or "").strip().replace("\n", " ")
+        except Exception as e:                           # noqa: BLE001
+            txt = ""
+            if log:
+                log("[OFFSET] %r 第三票失败：%s" % (it.get("token"), e))
+        finally:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+        ok, why = apply_offset_majority(it, txt, engine=engine)
+        if ok:
+            n_ok += 1
+            if log:
+                log("[OFFSET] ✓ %r ← %r 多数决 %s" % (it.get("token"), txt[:26],
+                                                    it["tiebreak"]["winner"]))
+        else:
+            it["offset_tried"] = {"engine": engine, "text": txt[:60], "why": why}
+    return n_ok, n_try

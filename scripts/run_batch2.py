@@ -118,13 +118,18 @@ def run_pdf(demand, pdf_path, out_dir, doc_path):
                 with open(_cj2, encoding="utf-8") as _f2:
                     _doc2 = json.load(_f2)
                 _xo, _xt = _xr.run_confirm(_doc2["items"], pdf_path, page_no=1, log=log)
-                if _xo:
+                # C009 单侧/对称公差之争：第三票多数决（轮次 22）
+                _no, _not = _xr.run_offset_majority(_doc2["items"], pdf_path, page_no=1, log=log)
+                # **尝试过就写回**：只在有裁决时写会让"试了但没成"的 reread_tried/offset_tried
+                # 全部丢失（审计盲区，轮次 22 修）
+                if _xt or _not:
                     import blank_scan as _bs2
                     _bs2.rebuild_queues(_doc2)
                     with open(_cj2, "w", encoding="utf-8") as _f2:
                         json.dump(_doc2, _f2, ensure_ascii=False, indent=1)
-                    log("    ✓ 跨引擎确认 %d / 尝试 %d（标注 %d）"
-                        % (_xo, _xt, len(_doc2["review_queue"])))
+                    if _xo or _no:
+                        log("    ✓ 跨引擎确认 %d / 公差多数决 %d / 尝试 %d+%d（标注 %d）"
+                            % (_xo, _no, _xt, _not, len(_doc2["review_queue"])))
         except Exception as e:
             log("    (跨引擎确认跳过：%s)" % e)
         try:

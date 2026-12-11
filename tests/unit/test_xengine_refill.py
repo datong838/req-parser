@@ -101,6 +101,66 @@ print("[5] 批量入口：无 GPU 时安全返回")
 n_ok, n_try = X.run_confirm([item("5±0.15")], "no/such.pdf")
 check("[5] 无 PDF 时不崩", isinstance(n_ok, int) and isinstance(n_try, int), True)
 
+
+print("[6] C009 第三票多数决（轮次 22）")
+def c009(tok, votes, rv=True, rc="C009_OFFSET_AMBIGUOUS"):
+    return {"token": tok, "votes": dict(votes), "review_required": rv,
+            "l4": {"reason_code": rc},
+            "bbox": [100, 100, 300, 130], "status": "CONFLICT", "domain": "dimension"}
+
+# 候选筛选：必须两家票 + 两端签名不同
+check("[6] 两家 ±/+ 之争 → 是",
+      X.is_offset_candidate(c009("12 +0.1", {"h": "12 ±0.1", "p": "12 +0.1"}))[0], True)
+check("[6] 三家票 → 否",
+      X.is_offset_candidate(c009("12", {"a": "1", "b": "2", "c": "3"}))[1], "not_two")
+check("[6] 两家签名相同（只是写法差）→ 否",
+      X.is_offset_candidate(c009("12±0.1", {"h": "12±0.1", "p": "12 ±0.1"}))[1], "same_sig")
+check("[6] 非 C009 → 否",
+      X.is_offset_candidate(c009("12", {"h": "1", "p": "2"}, rc="C001_SINGLE_SOURCE"))[0], False)
+check("[6] 非 C009 原因",
+      X.is_offset_candidate(c009("12", {"h": "1", "p": "2"}, rc="C001_SINGLE_SOURCE"))[1], "not_c009")
+
+# 裁决：第三票与恰好一家一致
+it = c009("12 +0.1", {"hunyuan_l2": "12 ±0.1", "paddle_l1": "12 +0.1"})
+ok, why = X.apply_offset_majority(it, "12 ±0.1")
+check("[6] 与 hunyuan 一致 → 裁决", ok, True)
+check("[6] 原因=majority", why, "majority")
+check("[6] token 取胜出写法", it["token"], "12 ±0.1")
+check("[6] ACCEPT", it["status"], "ACCEPT")
+check("[6] 不占队列", it["review_required"], False)
+check("[6] 原因码", it["l4"]["reason_code"], "C030_OFFSET_MAJORITY")
+check("[6] 原票保留", sorted(k for k in it["votes"] if "#" not in k), ["hunyuan_l2", "paddle_l1"])
+check("[6] 加了第三票", "qwen_l2b#tiebreak" in it["votes"], True)
+check("[6] 记录胜出者", it["tiebreak"]["winner"], "hunyuan_l2")
+
+# 反例：无多数 / 与两家都一致 / 非法
+it2 = c009("Φ31 +0.125", {"hunyuan_l2": "Φ31±0.1", "paddle_l1": "Φ31 +0.1"})
+ok2, why2 = X.apply_offset_majority(it2, "Φ31 +0.1 -0.25")   # 探针实测：读出不对称
+check("[6] 第三票读成不对称 → 不裁决", ok2, False)
+check("[6] 原因=no_clear_majority", why2, "no_clear_majority")
+check("[6] 状态未变", it2["status"], "CONFLICT")
+
+it3 = c009("12 +0.1", {"hunyuan_l2": "12 ±0.1", "paddle_l1": "12 +0.1"})
+check("[6] 空第三票 → 不裁决", X.apply_offset_majority(it3, "")[0], False)
+check("[6] 非法第三票 → 不裁决", X.apply_offset_majority(it3, "图片中的文本内容是：")[0], False)
+
+
+print("[7] 闸门：胜出值不许比第三票更弱（轮次 22 全批实测事故）")
+# 事故：5+0.15 的两家票是 '5'(漏公差) 与 '5+0.15'，qwen 读出 '5 5±0.15'（含公差）。
+# numeric_sig('5 5±0.15') 只吃开头 '5'，与 '5' 签名相同 → 判 hunyuan 胜出 → token 变 '5'，丢了 +0.15。
+_it = c009("5+0.15", {"hunyuan_l2": "5", "paddle_l1": "5+0.15"})
+ok, why = X.apply_offset_majority(_it, "5 5±0.15")
+check("[7] 5+0.15 遇 '5 5±0.15' → 不裁决", ok, False)
+check("[7] 原因=winner_weaker", why, "winner_weaker")
+check("[7] token 未被削弱", _it["token"], "5+0.15")
+check("[7] 仍占队列", _it["review_required"], True)
+# 回归：第三票也含公差时仍能正常裁决
+_it2 = c009("12 +0.1", {"hunyuan_l2": "12 ±0.1", "paddle_l1": "12 +0.1"})
+check("[7] 12±0.1 正常裁决", X.apply_offset_majority(_it2, "12 ±0.1")[0], True)
+# 单源确认同样受这条闸门保护
+check("[7] 单源确认也拦（5 → '5 5±0.15'）",
+      X.apply_confirmation(item("5"), "5 5±0.15")[1], "winner_weaker")
+
 # ================================================================ 汇总
 bad = [x for x in results if not x[1]]
 for name, ok, detail in results:

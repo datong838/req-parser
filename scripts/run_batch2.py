@@ -104,6 +104,29 @@ def run_pdf(demand, pdf_path, out_dir, doc_path):
                             if x.get("review_required"))
         except Exception as e:
             log("    (空白区判废跳过：%s)" % e)
+        # ---- 契约后处理 2：单源跨引擎重读确认（2026-12-11 轮次 21）----
+        # 重读引擎固定 qwen_l2b（探针实测：hunyuan 在本任务上 17/17 失败 ——
+        # 模板泄漏「图片中的文本内容是：」、`\phi`/`\triangle` LaTeX 转义、直接幻觉）。
+        # 签名（含 kind/count）全等才加票升格，判据见 src/xengine_refill.py。
+        # 成本实测：37 条候选 2 分钟（qwen 起服务快），相对 86 分钟的批次可忽略。
+        try:
+            import sys as _sys2
+            _sys2.path.insert(0, os.path.join(ROOT, "src"))
+            import xengine_refill as _xr
+            _cj2 = os.path.join(out_dir, "contract.json")
+            if os.path.exists(_cj2):
+                with open(_cj2, encoding="utf-8") as _f2:
+                    _doc2 = json.load(_f2)
+                _xo, _xt = _xr.run_confirm(_doc2["items"], pdf_path, page_no=1, log=log)
+                if _xo:
+                    import blank_scan as _bs2
+                    _bs2.rebuild_queues(_doc2)
+                    with open(_cj2, "w", encoding="utf-8") as _f2:
+                        json.dump(_doc2, _f2, ensure_ascii=False, indent=1)
+                    log("    ✓ 跨引擎确认 %d / 尝试 %d（标注 %d）"
+                        % (_xo, _xt, len(_doc2["review_queue"])))
+        except Exception as e:
+            log("    (跨引擎确认跳过：%s)" % e)
         try:
             import vlm_score
             cj = os.path.join(out_dir, "contract.json")

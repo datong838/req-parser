@@ -72,7 +72,8 @@
     "aux_classify",
     "outcome",
     "queue_metrics",
-    "blank_scan"
+    "blank_scan",
+    "xengine_refill"
   ],
   "audit": [
     "dxf_diff",

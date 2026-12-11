@@ -70,6 +70,75 @@ def difficulty(item):
     return _DIFF_DEFAULT
 
 
+# ---------------------------------------------------------------- 裁剪图
+IMG_DIR = "待人工图"
+IMG_PAD = 30        # bbox 外扩（px@300），约一个字宽，带上一点上下文
+IMG_ZOOM = 3        # 放大倍数（人看图，越大越清楚）
+
+
+def safe_name(tok, idx):
+    """生成**纯 ASCII** 的文件名：`001_78.5_0.1`。
+
+    `token` 里有 `±` `Ø` `⊕` 和中文，直接当文件名在 Windows 上会出问题
+    （r15 踩过：文件名含 `±` 导致排查困难）。这里非 ASCII 一律换 `_`。
+    """
+    base = "".join(c if (c.isalnum() and ord(c) < 128) else "_" for c in str(tok or ""))
+    base = re.sub(r"_+", "_", base).strip("_")[:24] or "item"
+    return "%03d_%s" % (idx, base)
+
+
+def render_item_png(pdf_path, item, out_png, pad=IMG_PAD, zoom=IMG_ZOOM):
+    """把一条 item 的 bbox 渲染成小图。返回 `(png路径|None, 宽, 高, 黑占比)`。
+
+    ## 三个要点（都是踩过的坑）
+
+    1. **按 `item["page"]` 打开页**（r27）：多页 PDF 用错页会裁到别的内容。
+    2. **竖排先转正**（r15）：`h >= 2.2*w` 时 `rotate(-90)`，否则人看到的是竖条。
+    3. **page 越界返回 `(None,0,0,-1)`**，不抛异常（清单要能生成完）。
+    """
+    import pymupdf
+    from PIL import Image
+    import numpy as np
+
+    b = item.get("bbox") or []
+    if len(b) != 4:
+        return None, 0, 0, -1
+    try:
+        doc = pymupdf.open(pdf_path)
+    except Exception:                                   # noqa: BLE001
+        return None, 0, 0, -1
+    try:
+        pg = int(item.get("page") or 1)
+        if not (1 <= pg <= len(doc)):
+            return None, 0, 0, -1
+        page = doc[pg - 1]
+        z = 300.0 / 72.0
+        x0, y0, x1, y1 = [float(v) for v in b]
+        clip = pymupdf.Rect(max(0.0, (x0 - pad) / z), max(0.0, (y0 - pad) / z),
+                            min(page.rect.x1, (x1 + pad) / z),
+                            min(page.rect.y1, (y1 + pad) / z))
+        if clip.width <= 1 or clip.height <= 1:
+            return None, 0, 0, -1
+        pm = page.get_pixmap(clip=clip, dpi=300 * zoom)
+        os.makedirs(os.path.dirname(os.path.abspath(out_png)), exist_ok=True)
+        pm.save(out_png)
+    except Exception:                                   # noqa: BLE001
+        return None, 0, 0, -1
+    finally:
+        doc.close()
+
+    try:
+        img = Image.open(out_png).convert("L")
+        if img.height >= img.width * 2.2:               # 竖排 → 转正
+            img = img.rotate(-90, expand=True)
+            img.save(out_png)
+        arr = np.array(img)
+        dark = float((arr < 128).mean())
+        return out_png, img.width, img.height, round(dark, 4)
+    except Exception:                                   # noqa: BLE001
+        return out_png, 0, 0, -1
+
+
 def _votes_text(item, limit=3):
     """把 votes 拍成 `engine: 值` 的短串（去掉 # 变体票）。"""
     v = {k: z for k, z in (item.get("votes") or {}).items() if "#" not in k}
@@ -140,8 +209,19 @@ def sort_items(items):
     return sorted(items, key=key)
 
 
+def _find_pdf(run_dir):
+    """run 目录 = `<需求>/解析/<stem>`，PDF 在 `<需求>/<stem>.pdf|.PDF`。"""
+    stem = os.path.basename(os.path.abspath(run_dir))
+    dem = os.path.dirname(os.path.dirname(os.path.abspath(run_dir)))
+    for ext in (".pdf", ".PDF"):
+        p = os.path.join(dem, stem + ext)
+        if os.path.exists(p):
+            return p
+    return None
+
+
 def _load_runs(runs):
-    """读一份或多份 contract.json，给每条打上来源文件标签。"""
+    """读一份或多份 contract.json，给每条打上来源文件标签（和 PDF 路径）。"""
     items = []
     for r in runs:
         cj = os.path.join(r, "contract.json")
@@ -151,9 +231,11 @@ def _load_runs(runs):
         with open(cj, encoding="utf-8") as f:
             c = json.load(f)
         label = os.path.basename(os.path.abspath(r))
+        pdf = _find_pdf(r)
         for it in c.get("review_queue") or []:
             it2 = dict(it)
             it2["_file"] = label
+            it2["_pdf"] = pdf
             items.append(it2)
     return items
 
@@ -171,7 +253,7 @@ def _req_runs(req_dir):
     return out
 
 
-def build_md(items, title=None):
+def build_md(items, title=None, with_images=False):
     """生成 Markdown 清单。"""
     items = sort_items(items)
     by_diff = collections.Counter(difficulty(x) for x in items)
@@ -197,12 +279,23 @@ def build_md(items, title=None):
     L.append("")
     L.append("---")
     L.append("")
-    L.append("| # | 难度 | 页 | 位置mm(x,y) | 交付读数 | 各引擎读数 | 建议动作 |")
-    L.append("|---:|---:|---|---|---|---|---|")
+    if with_images:
+        L.append("| # | 难度 | 图 | 页 | 位置mm(x,y) | 交付读数 | 各引擎读数 | 建议动作 |")
+        L.append("|---:|---:|---|---|---|---|---|---|")
+    else:
+        L.append("| # | 难度 | 页 | 位置mm(x,y) | 交付读数 | 各引擎读数 | 建议动作 |")
+        L.append("|---:|---:|---|---|---|---|---|")
     for i, it in enumerate(items, 1):
-        L.append("| %d | %d | %s | %s | `%s` | %s | %s |" % (
-            i, difficulty(it), _page(it), pos_mm(it.get("bbox")),
-            _esc(it.get("token")), _esc(_votes_text(it)), _esc(advice(it))))
+        if with_images:
+            _img = it.get("_img")
+            L.append("| %d | %d | %s | %s | %s | `%s` | %s | %s |" % (
+                i, difficulty(it), ("![](%s)" % _img) if _img else "—",
+                _page(it), pos_mm(it.get("bbox")),
+                _esc(it.get("token")), _esc(_votes_text(it)), _esc(advice(it))))
+        else:
+            L.append("| %d | %d | %s | %s | `%s` | %s | %s |" % (
+                i, difficulty(it), _page(it), pos_mm(it.get("bbox")),
+                _esc(it.get("token")), _esc(_votes_text(it)), _esc(advice(it))))
     L.append("")
     return "\n".join(L), {"total": len(items), "by_diff": dict(by_diff), "by_rc": dict(by_rc)}
 
@@ -218,12 +311,39 @@ def _esc(s):
     return str(s if s is not None else "").replace("|", "\\|").replace("\n", " ")
 
 
+def generate(items, out_path, title=None, with_images=True):
+    """一站式：排序 → （可选）渲染裁剪图 → 写清单。返回统计 dict。
+
+    批次收尾直接调这个（不用走命令行）。
+    """
+    items = sort_items(items)
+    n_img = 0
+    out_dir = os.path.dirname(os.path.abspath(out_path)) or "."
+    if with_images:
+        for i, it in enumerate(items, 1):
+            pdf = it.get("_pdf")
+            if not pdf:
+                continue
+            rel = "%s/%s.png" % (IMG_DIR, safe_name(it.get("token"), i))
+            png, w, h, dark = render_item_png(pdf, it, os.path.join(out_dir, rel))
+            if png:
+                it["_img"] = rel
+                n_img += 1
+    md, st = build_md(items, title=title, with_images=bool(with_images and n_img))
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(md)
+    st["images"] = n_img
+    st["out"] = out_path
+    return st
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", nargs="+", default=None, help="一个或多个 run 目录")
     ap.add_argument("--req-dir", default=None, help="需求目录（自动扫 解析/*/contract.json）")
     ap.add_argument("--out", default=None)
     ap.add_argument("--title", default=None)
+    ap.add_argument("--images", action="store_true",
+                    help="为每条渲染裁剪图（人扫一眼就能核），输出到 <清单目录>/%s/" % IMG_DIR)
     a = ap.parse_args()
 
     runs = a.run or []
@@ -236,7 +356,22 @@ def main():
     if not items:
         print("没有待人工条目", file=sys.stderr)
         return 1
-    md, st = build_md(items, title=a.title)
+    # **先排序再渲染**：文件名里的序号要与清单序号一致
+    items = sort_items(items)
+    n_img = 0
+    if a.images:
+        out_dir = os.path.dirname(os.path.abspath(a.out or "x.md"))
+        for i, it in enumerate(items, 1):
+            pdf = it.get("_pdf")
+            if not pdf:
+                continue
+            rel = "%s/%s.png" % (IMG_DIR, safe_name(it.get("token"), i))
+            png, w, h, dark = render_item_png(pdf, it, os.path.join(out_dir, rel))
+            if png:
+                it["_img"] = rel
+                n_img += 1
+        print("裁剪图 %d 张 → %s/" % (n_img, IMG_DIR))
+    md, st = build_md(items, title=a.title, with_images=bool(a.images))
     out = a.out or os.path.join(os.getcwd(), "待人工核查清单.md")
     with open(out, "w", encoding="utf-8") as f:
         f.write(md)

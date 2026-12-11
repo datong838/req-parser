@@ -623,13 +623,14 @@ def main():
         if _runs:
             _items = _rl._load_runs(_runs)
             if _items:
-                _md, _st = _rl.build_md(
-                    _items, title="批次2 · %s 自动生成" % time.strftime("%Y-%m-%d %H:%M"))
                 _rlp = os.path.join(os.path.dirname(BATCH_DOC), "待人工核查清单.md")
-                with open(_rlp, "w", encoding="utf-8") as _f:
-                    _f.write(_md)
-                log("待人工核查清单 %d 条 → %s"
-                    % (_st["total"], os.path.relpath(_rlp, ROOT).replace("\\", "/")))
+                _st = _rl.generate(
+                    _items, _rlp,
+                    title="批次2 · %s 自动生成" % time.strftime("%Y-%m-%d %H:%M"),
+                    with_images=True)
+                log("待人工核查清单 %d 条（含 %d 张裁剪图）→ %s"
+                    % (_st["total"], _st["images"],
+                       os.path.relpath(_rlp, ROOT).replace("\\", "/")))
     except Exception as _e:                      # noqa: BLE001
         log("（待人工清单生成跳过：%s）" % _e)
 

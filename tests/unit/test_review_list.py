@@ -87,6 +87,65 @@ check("[4] 300px = 25.4mm", _pos, "25.4,25.4")
 check("[4] 非法 bbox → —", R.pos_mm([0, 0, 0, 0]), "—")
 
 
+
+print("[5] 裁剪图（轮次 32）：把每条渲染成小图，人扫一眼就能核")
+# 背景：清单原本只有 mm 坐标，人要拿坐标去原图找。91 条逐条找很痛苦。
+# 裁剪图用 r27 修好的多页逻辑（按 entry 自己的 page），竖排要转正。
+_PDF = None
+for _c in ("D:/work/projects/工程实例/测试例子批次2/需求客户图纸/2 M50/36111A00939-0101A.PDF",
+           "D:/work/projects/工程实例/测试例子批次2/需求客户图纸/2 M50/36111A00939-0101A.pdf"):
+    if os.path.exists(_c):
+        _PDF = _c
+        break
+
+if not _PDF:
+    print("  SKIP [5]（找不到 M50 PDF）")
+else:
+    import tempfile as _tf
+    _td = _tf.mkdtemp()
+    # 5.1 正常裁剪：返回 (png路径, 宽, 高, 黑占比)
+    _r = R.render_item_png(_PDF, {"bbox": [1083, 1410, 1145, 1440], "page": 1},
+                           os.path.join(_td, "a.png"))
+    check("[5] 返回 4 元组", len(_r), 4)
+    check("[5] 写出了 PNG", os.path.exists(_r[0]), True)
+    check("[5] 宽高 > 0", _r[1] > 0 and _r[2] > 0, (1, 2))
+    check("[5] 黑占比在 0~1", 0.0 <= _r[3] <= 1.0, _r[3])
+
+    # 5.2 竖排要转正（h >= 2.2*w 时 rotate -90）
+    _r2 = R.render_item_png(_PDF, {"bbox": [300, 300, 340, 700], "page": 1},
+                            os.path.join(_td, "b.png"))
+    check("[5] 竖排转正后宽>高", _r2[1] > _r2[2], (_r2[1], _r2[2]))
+
+    # 5.3 空白处返回黑占比 0（不当异常）
+    _r3 = R.render_item_png(_PDF, {"bbox": [1500, 220, 1540, 260], "page": 1},
+                            os.path.join(_td, "c.png"))
+    check("[5] 空白区黑占比≈0", _r3[3] < 0.005, _r3[3])
+
+    # 5.4 page 越界 → (None, 0, 0, -1) 不抛
+    _r4 = R.render_item_png(_PDF, {"bbox": [100, 100, 200, 200], "page": 99},
+                            os.path.join(_td, "d.png"))
+    check("[5] page 越界返回 None", _r4[0] is None)
+    check("[5] page 越界黑占比 -1", _r4[3], -1)
+
+    # 5.5 文件名必须 ASCII 安全（token 含 ± / Ø / 中文时不能炸）
+    _safe = R.safe_name("78.5±0.1", 1)
+    check("[5] 文件名无 ±/Ø/中文", all(ord(c) < 128 for c in _safe), _safe)
+    check("[5] 文件名带序号", _safe.startswith("001"), _safe)
+
+    # 5.6 清单引用图（相对路径，Markdown 语法）
+    _md2, _ = R.build_md([{"token": "x", "domain": "dimension", "page": 1,
+                           "bbox": [100, 100, 200, 130], "votes": {"h": "x"},
+                           "l4": {"reason_code": "C001_SINGLE_SOURCE"},
+                           "review_required": True, "_img": "imgs/001_x.png"}],
+                         title="t", with_images=True)
+    check("[5] 清单含图片引用", "![](imgs/001_x.png)" in _md2, _md2[-200:])
+    _md3, _ = R.build_md([{"token": "x", "domain": "dimension", "page": 1,
+                           "bbox": [100, 100, 200, 130], "votes": {"h": "x"},
+                           "l4": {"reason_code": "C001_SINGLE_SOURCE"},
+                           "review_required": True}], title="t")
+    check("[5] 不开图时不加图片列", "![](" not in _md3)
+
+
 def main():
     ok_n = sum(1 for _, c, _ in results if c)
     for name, cond, detail in results:

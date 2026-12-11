@@ -930,7 +930,15 @@ def link_same_place(items, iou_min=0.30):
             if v > best_iou:
                 best, best_iou = j, v
         if best is not None:
-            it["dup_of"] = items[best].get("id") or ("#%d" % best)
+            # **不许写 `"#%d" % best`（列表索引）**：`link_same_place` 在 crosscheck 之前跑，
+            # 而 crosscheck 末尾有 `items.sort()`，索引会全变 —— 实测 6 条 dup_of 因此指到了自己
+            # （`I0087` 的 dup_of 是 `#87`），全部 review_required=False 被静默放行。
+            # 正解：存**对象 id**（sort 不改变对象身份），由 output_contract 在 id 分配完后解析。
+            # 注意：索引也不行 —— `link_same_place` 在 crosscheck.sort() **之前**跑，
+            # 而 build 收到的是排序后的列表，索引同样错位（第一版改 `_dup_idx` 就栽在这）。
+            it["_dup_objid"] = id(items[best])
+            it.pop("dup_of", None)
+            it.pop("_dup_idx", None)
             it["review_required"] = False
             it["supersede_reason"] = "同处主从：%s（IoU=%.2f）有完整结构，本条约读数视为污染" \
                                      % (items[best].get("token"), best_iou)

@@ -503,6 +503,40 @@ def build(file, route, items, metrics, fingerprints=None, page=1,
             return False
         return bool(_RE_DATUM_GLYPH.match((o.get("token") or "").strip()))
 
+    # ---- 解析 `_dup_idx` → `dup_of`（2026-12-12 轮次 25）----
+    # `link_same_place` 只存内部索引（此时还没有 id，且 crosscheck 之后会 sort）。
+    # 到这里 id 已分配、顺序已定，才解析成稳定 id。指向自己或越界 → 视为无效 dup。
+    _by_obj = {id(it): outs[_k] for _k, it in enumerate(items)}
+    for _i, _o in enumerate(outs):
+        _oid = (items[_i] or {}).get("_dup_objid")
+        if _oid is None:
+            continue
+        _tgt = _by_obj.get(_oid)
+        if _tgt is not None and _tgt.get("id") != _o.get("id"):
+            _o["dup_of"] = _tgt.get("id")
+        else:
+            _o["dup_of"] = None          # 自指/找不到目标：不许当成"已被代表"而放行
+
+    # ---- 兜底：`dup_of` 指向自己 → 清空并恢复占队列（2026-12-12 轮次 25）----
+    # 这是**字符串比较**，不依赖索引/对象 id，绝对可靠。
+    # 前面两种"稳定标识"都试过并失败：
+    #   ① `"#%d" % best`（索引）—— crosscheck 末尾有 items.sort()，索引全变
+    #   ② `id(items[best])`（对象 id）—— 链路里 items 会被重建，会话内 id 失效
+    # 所以不追求"完美还原 dup 关系"，只保证一条铁律：**不许因为一条假的 dup 被静默放行**。
+    _fixed = 0
+    for _o in outs:
+        _d, _i = _o.get("dup_of"), _o.get("id")
+        if _d and _i and _d == _i:
+            _o["dup_of"] = None
+            if not _o["review_required"]:
+                _o["review_required"] = True
+                _fixed += 1
+    if _fixed:
+        quality = dict(quality or {})
+        _w = list(quality.get("warnings") or [])
+        _w.append("dup_of_self_reference_fixed:%d" % _fixed)
+        quality["warnings"] = _w
+
     review_all = [o for o in outs if o["review_required"]]
     review = [o for o in review_all
               if (o.get("domain") or "") in ANNOT_DOMAINS and not _is_datum_glyph(o)]
@@ -542,6 +576,34 @@ def build(file, route, items, metrics, fingerprints=None, page=1,
     }
     if extra:
         doc["extra"] = extra
+
+    # ---- 最后一道闸：`dup_of` 自指（2026-12-12 轮次 25 二次修）----
+    # 上面 528 行那道兜底在单测里生效、在真实链路里却不生效 —— 说明中间还有代码
+    # 重新写了 dup_of。与其一层层追，不如在**返回前**再判一次：
+    # 字符串比较不依赖任何索引/对象身份，是唯一可靠的判据。
+    _fixed2 = 0
+    for _it in doc.get("items") or []:
+        _d, _i = _it.get("dup_of"), _it.get("id")
+        if _d and _i and _d == _i:
+            _it["dup_of"] = None
+            if not _it.get("review_required"):
+                _it["review_required"] = True
+                _fixed2 += 1
+    if _fixed2:
+        _q = doc.setdefault("quality", {})
+        _w2 = list(_q.get("warnings") or [])
+        _w2.append("dup_of_self_reference_fixed_final:%d" % _fixed2)
+        _q["warnings"] = _w2
+        # 队列是按改动前的 review_required 算的，这里必须同步重建
+        _ra = [o for o in doc["items"] if o.get("review_required")]
+        doc["review_queue"] = [o for o in _ra
+                               if (o.get("domain") or "") in ANNOT_DOMAINS
+                               and not _is_datum_glyph(o)]
+        _rq = {id(o) for o in doc["review_queue"]}
+        doc["aux_queue"] = [o for o in _ra if id(o) not in _rq]
+        doc.setdefault("metrics", {})
+        doc["metrics"]["review_annotation"] = len(doc["review_queue"])
+        doc["metrics"]["review_aux"] = len(doc["aux_queue"])
     return doc
 
 

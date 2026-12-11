@@ -191,6 +191,40 @@ if _cps:
     else:
         print("  SKIP [9]（M50 契约里暂无判废记录）")
 
+
+print("[10] dup_of 自指修复：找主 / 找不到主 / 队列必须同步（轮次 25）")
+# 事故：`dup_of` 曾存列表索引 `"#%d" % best`，crosscheck 末尾 items.sort() 后索引全变，
+# 6 条 dup_of 指到自己并被静默放行。
+# 关键口径：golden 会跳过 dup_of 非空的条目（从条目不参与主条目竞争），
+# 所以**不能简单清空**（那会让读坏的变体去抢主）—— 要按 bbox 找回真正的主。
+_doc = {"items": [
+    # 主：结构完整
+    {"id": "I0002", "token": "10-3.5±0.1", "bbox": [2092, 861, 2129, 997],
+     "domain": "dimension", "review_required": True},
+    # 从：读坏的变体，dup_of 自指
+    {"id": "I0001", "token": "1030.1", "bbox": [2083, 854, 2136, 1110],
+     "domain": "dimension", "review_required": True, "dup_of": "I0001"},
+], "review_queue": [], "aux_queue": []}
+_n = B.fix_self_dup(_doc)
+_it = [x for x in _doc["items"] if x["id"] == "I0001"][0]
+check("[10] 自指被找回主", _it["dup_of"], "I0002")
+check("[10] 从条目不占队列", _it["review_required"], False)
+check("[10] 队列已同步（自洽）",
+      (len(_doc["review_queue"]) + len(_doc["aux_queue"]))
+      == sum(1 for x in _doc["items"] if x["review_required"]), True)
+
+# 找不到主 → 清空并恢复占队列，**且队列要同步**
+_doc2 = {"items": [
+    {"id": "I0001", "token": "270.2", "bbox": [100, 100, 160, 140],
+     "domain": "dimension", "review_required": False, "dup_of": "I0001"},
+], "review_queue": [], "aux_queue": []}
+B.fix_self_dup(_doc2)
+_i2 = _doc2["items"][0]
+check("[10] 找不到主 → dup_of 清空", _i2["dup_of"], None)
+check("[10] 找不到主 → 恢复占队列", _i2["review_required"], True)
+check("[10] 队列同步（那条在 review_queue 里）",
+      _doc2["review_queue"] and _doc2["review_queue"][0]["id"] == "I0001", True)
+
 # ================================================================ 汇总
 bad = [x for x in results if not x[1]]
 for name, ok, detail in results:

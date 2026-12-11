@@ -188,6 +188,34 @@ for _t, _want in _TRUE_DIM:
     check("仍是 %s: %r → %r" % (_want, _t, _d), _d == _want, "got %r" % _d)
 
 
+print("[10] 页码碎片 `of N` 不许进 dimension（轮次 25）")
+# 实测事故：`Sheet 2 of 4` 被切成 `of 2`，crosscheck 的 dimension 正则允许「0~2 个字母前缀」，
+# `of` 恰好 2 个 → 判 dimension → 放行。契约里 2 条（of 2 / of 4）都是静默错值。
+for _t in ("of 2", "of 4", "of 10"):
+    check("[10] %r 不进 dimension" % _t, _ag.domain_of(_t) != "dimension",
+          "got %r" % _ag.domain_of(_t))
+# 回归：真尺寸里的单位词/字母前缀不能被误伤
+for _t in ("2-Ø6±0.1", "M6", "C1", "0.2M", "40.6"):
+    check("[10] %r 仍正常" % _t, _ag.domain_of(_t) in ("dimension", "form_tol"),
+          "got %r" % _ag.domain_of(_t))
+
+
+print("[11] dup_of 不许存不稳定索引（轮次 25）")
+# 实测事故：`dup_of` 存的是 `"#%d" % best`（列表索引），但 crosscheck 之后有 items.sort()，
+# 排序后索引全变 → 契约里 6 条 dup_of 指到了自己（`I0087` 的 dup_of 是 `#87`），
+# 全部 review_required=False 被静默放行。
+_DUP_ITEMS = [
+    {"token": "176-07±0.1", "bbox": [858, 1492, 1094, 1540]},   # 形态非法 → 会让位
+    {"token": "6-Ø7±0.1", "bbox": [860, 1490, 1090, 1545]},      # 合法且位置重叠
+]
+_n = _ag.link_same_place(_DUP_ITEMS)
+check("[11] 触发一条让位", _n >= 1, True)
+check("[11] 存的是对象 id（sort 不变）",
+      _DUP_ITEMS[0].get("_dup_objid") == id(_DUP_ITEMS[1]), True)
+check("[11] 不存索引（索引也会错位）", "_dup_idx" not in _DUP_ITEMS[0])
+check("[11] 不再写不稳定的 dup_of 字符串", "dup_of" not in _DUP_ITEMS[0], True)
+
+
 # ---------------------------------------------------------------- 汇总
 
 def main():

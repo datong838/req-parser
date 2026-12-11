@@ -176,5 +176,104 @@ def sweep_contract(contract_path, pdf_path, page_no=1, log=None):
     return n, nr, na
 
 
-__all__ = ["sweep", "sweep_contract", "rebuild_queues", "is_blank_region",
-           "REASON_CODE", "STATUS", "PADS", "BLANK_MAX_DARK"]
+def _iou(a, b):
+    x0, y0 = max(a[0], b[0]), max(a[1], b[1])
+    x1, y1 = min(a[2], b[2]), min(a[3], b[3])
+    if x1 <= x0 or y1 <= y0:
+        return 0.0
+    inter = (x1 - x0) * (y1 - y0)
+    ua = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / max(1e-6, ua)
+
+
+def fix_self_dup(doc):
+    """`dup_of` 指向自己时，**按 bbox 找回真正的主**；找不到才清空并恢复占队列。
+
+    ## 事故与两次修错
+
+    `link_same_place` 写的是 `"#%d" % best`（列表索引），而 `crosscheck` 末尾有
+    `items.sort()`，排序后索引全变 → 6 条 `dup_of` 指到自己
+    （`I0087` 的 dup_of 是 `#87`），全部 `review_required=False` 被静默放行。
+
+    ## 第一版修错了：清空 dup_of 导致 golden 掉分
+
+    `golden_check` 的口径是「**`dup_of` 非空的条目不参与主条目竞争**」——
+    这是有意设计（从条目只是同一处的污染读数）。
+    第一版直接清空 `dup_of`，于是 `1030.1`（`10-3.5±0.1` 读坏的变体）从"从"
+    变成了"主"，bbox 还更大，抢走了主条目 → M50 golden 从 32/32 掉到 30/32。
+
+    ## 正解
+
+    `dup_of` 自指的真实含义不是"没有主从关系"，而是"指向了错误的主"。
+    所以按 **同页 + bbox 重叠 + 对方结构完整** 找回真正的主；
+    确实找不到，才清空并恢复 `review_required=True`（宁可多一条待人工）。
+    """
+    import annot_grammar as ag
+
+    items = doc.get("items") or []
+    n_fixed = n_orphan = n_touched = 0
+    for it in items:
+        d, i = it.get("dup_of"), it.get("id")
+        if not (d and i and d == i):
+            continue
+        n_touched += 1
+        b = it.get("bbox") or []
+        best, best_iou = None, 0.0
+        if len(b) == 4:
+            for cand in items:
+                if cand is it:
+                    continue
+                if (cand.get("domain") or "") not in ("dimension", "form_tol"):
+                    continue
+                cb = cand.get("bbox") or []
+                if len(cb) != 4:
+                    continue
+                iou = _iou(b, cb)
+                if iou < 0.30 or iou <= best_iou:
+                    continue
+                p = ag.parse(cand.get("token") or "")
+                if not ag.legal(p)[0] or not ag.has_structure(p):
+                    continue
+                best, best_iou = cand, iou
+        if best is not None and best.get("id") != i:
+            it["dup_of"] = best.get("id")
+            # 从条目由主条目代表 → 不占队列（与原设计一致；golden 也会跳过 dup 条目）
+            it["review_required"] = False
+            n_fixed += 1
+        else:
+            it["dup_of"] = None
+            if not it.get("review_required"):
+                it["review_required"] = True
+                n_orphan += 1
+
+    # **只要动过任何一条就要重建队列**：单纯清空 dup_of 也会改 review_required，
+    # 不重建就会让"rv=True 但不在队列里"的条目出现（queue_metrics 立刻报不自洽）。
+    if n_touched:
+        rebuild_queues(doc)
+        q = doc.setdefault("quality", {})
+        w = list(q.get("warnings") or [])
+        w.append("dup_of_self_ref: relinked=%d orphaned=%d" % (n_fixed, n_orphan))
+        q["warnings"] = w
+        m = doc.setdefault("metrics", {})
+        m["review_annotation"] = len(doc["review_queue"])
+        m["review_aux"] = len(doc["aux_queue"])
+    return n_fixed + n_orphan
+
+
+def sweep_contract_full(contract_path, pdf_path, page_no=1, log=None):
+    """契约后处理总入口：自指清理 → 空白判废 → 重建队列 → 写回。返回 (自指数, 判废数)。"""
+    import json
+    with open(contract_path, encoding="utf-8") as f:
+        doc = json.load(f)
+    n_self = fix_self_dup(doc)
+    n_blank = sweep(doc.get("items") or [], pdf_path, page_no=page_no, log=log)
+    if n_self or n_blank:
+        rebuild_queues(doc)
+        with open(contract_path, "w", encoding="utf-8") as f:
+            json.dump(doc, f, ensure_ascii=False, indent=1)
+    return n_self, n_blank
+
+
+__all__ = ["sweep", "sweep_contract", "sweep_contract_full", "fix_self_dup",
+           "rebuild_queues", "is_blank_region", "REASON_CODE", "STATUS", "PADS",
+           "BLANK_MAX_DARK"]

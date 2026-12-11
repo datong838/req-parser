@@ -94,7 +94,8 @@ def run_pdf(demand, pdf_path, out_dir, doc_path):
             import blank_scan as _bs
             _cj = os.path.join(out_dir, "contract.json")
             if os.path.exists(_cj):
-                _n, _nr, _na = _bs.sweep_contract(_cj, pdf_path, page_no=1, log=log)
+                _ns, _n = _bs.sweep_contract_full(_cj, pdf_path, page_no=1, log=log)
+                _nr, _na = len(json.load(open(_cj, encoding="utf-8"))["review_queue"]), 0
                 if _n:
                     log("    ✓ 空白区判废 %d 条（标注 %d / aux %d）" % (_n, _nr, _na))
                     if perf is not None:

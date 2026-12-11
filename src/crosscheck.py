@@ -527,6 +527,10 @@ _DOMAIN_PATTERNS = (
                              r"[A-Z]\s*-\s*[A-Z]|[A-Z])\s*$")),              # 剖视/向视/字母标记
     ("drawing_no", re.compile(r"^\s*[A-Z]{0,3}\d{5,}[A-Z]?\d*[-–]\d{3,}([-–][A-Z0-9]+)?\s*$",
                               re.I)),                                            # DP13201-0152-A
+    # 页码碎片（轮次 25 实测）：`Sheet 2 of 4` 被切成 `of 2` / `of 4`，
+    # dimension 正则允许「0~2 个字母前缀」且 re.I 让 `of` 匹配 [A-Z] → 判成尺寸并放行。
+    # 必须放在 dimension **之前**。归 label（不占标注队列）。
+    ("label", re.compile(r"^\s*of\s*\d+\s*$", re.I)),
     # 数量/符号必须在尺寸之前：否则 "48 个" 会被当成尺寸 48、"M6" 被当成 6。
     ("quantity", re.compile(r"^\s*\d+\s*(个|件|处|条|套|pcs)\s*$", re.I)),
     ("symbol", re.compile(r"^\s*(M\d+(\s*[×x]\s*\d+(\.\d+)?)?|Ra\d+(\.\d+)?|"

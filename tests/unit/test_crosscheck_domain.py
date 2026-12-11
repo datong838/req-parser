@@ -29,9 +29,46 @@ for text, dom in (("φ48", "dimension"), ("48 个", "quantity"), ("M6", "symbol"
                   ("SECTION B-B", "view_mark"), ("DP13201-0152-A", "drawing_no"),
                   ("24-35±0.2", "dimension"), ("SCALE 2:1", "scale"),
                   ("NOTE:", "label"), ("X = 2465.37", "coord"),
-                  ("1.光泽度:2°~3°", "text")):
+                  ("1.光泽度:2°~3°", "text"),
+                  # 2026-12-12 轮次 25：`Sheet 2 of 4` 的碎片，曾被判 dimension 放行
+                  ("of 2", "label"), ("of 4", "label"), ("OF 10", "label")):
     check("分域 %r → %s" % (text, dom), crosscheck.domain_of(text) == dom,
           crosscheck.domain_of(text))
+
+
+
+# 3) dup_of 自指兜底（轮次 25）
+# 事故：`dup_of` 曾存列表索引 `"#%d" % best`，而 crosscheck 之后有 items.sort()，
+# 排序后索引全变 → 契约里 6 条的 dup_of 指到了自己（`I0087` 的 dup_of 是 `#87`），
+# 全部 review_required=False 被静默放行。对象 id 也不可靠（链路里 items 会重建）。
+# 兜底：**字符串比较** dup_of == 自己的 id → 清空并恢复占队列。
+def _mk(token, bbox, status="SINGLE", rv=True, **kw):
+    d = {"token": token, "bbox": bbox, "page": 1, "status": status,
+         "review_required": rv, "domain": "dimension", "sources": ["paddle_l1"]}
+    d.update(kw)
+    return d
+
+
+_d = output_contract.build(
+    items=[_mk("1030.1", [100, 100, 200, 130], rv=False, dup_of="I0000")],
+    file="t.pdf", page=1, route="L0_RENDER", img_size=(3508, 2481),
+    quality={}, metrics={})
+_i = _d["items"][0]
+check("[3] 单条 id 是 I0000", _i["id"] == "I0000")
+check("[3] 自指被清空", _i["dup_of"] is None)
+check("[3] 恢复占队列", _i["review_required"] is True)
+check("[3] 有 warning 留痕",
+      any("dup_of_self_reference_fixed" in w for w in _d["quality"]["warnings"]), True)
+
+# 回归：正常的 dup_of（指向别人）不许被清
+_d2 = output_contract.build(
+    items=[_mk("6-Ø7±0.1", [100, 100, 200, 130], status="STRUCT_EVIDENCE", rv=False),
+           _mk("176-07±0.1", [102, 102, 198, 128], rv=False, dup_of="I0000")],
+    file="t.pdf", page=1, route="L0_RENDER", img_size=(3508, 2481),
+    quality={}, metrics={})
+_it2 = [x for x in _d2["items"] if x["token"] == "176-07±0.1"][0]
+check("[3] 正常 dup 保留", _it2["dup_of"] is not None)
+
 
 # 2) 互证结果里每项都带 domain
 toks = {

@@ -84,6 +84,26 @@ def run_pdf(demand, pdf_path, out_dir, doc_path):
         except Exception:
             pass
     if ok:
+        # ---- 契约后处理：空白区判废（2026-12-11 轮次 19）----
+        # 为什么放这里而不是 chain 里：实测 chain 里调用**不生效** ——
+        # 目标条目（如 M50 的 `23`）在 reads_raw 里不存在，是装配/修复阶段才产生的，
+        # 那个时点的 items 与最终契约不同。这里拿到的是最终契约，且能同步重建队列。
+        try:
+            import sys as _sys
+            _sys.path.insert(0, os.path.join(ROOT, "src"))
+            import blank_scan as _bs
+            _cj = os.path.join(out_dir, "contract.json")
+            if os.path.exists(_cj):
+                _n, _nr, _na = _bs.sweep_contract(_cj, pdf_path, page_no=1, log=log)
+                if _n:
+                    log("    ✓ 空白区判废 %d 条（标注 %d / aux %d）" % (_n, _nr, _na))
+                    if perf is not None:
+                        perf["items"] = len(json.load(open(_cj, encoding="utf-8"))["items"])
+                        perf["review"] = sum(
+                            1 for x in json.load(open(_cj, encoding="utf-8"))["items"]
+                            if x.get("review_required"))
+        except Exception as e:
+            log("    (空白区判废跳过：%s)" % e)
         try:
             import vlm_score
             cj = os.path.join(out_dir, "contract.json")

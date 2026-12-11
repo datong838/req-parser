@@ -71,7 +71,8 @@
     "p2_hardspots",
     "aux_classify",
     "outcome",
-    "queue_metrics"
+    "queue_metrics",
+    "blank_scan"
   ],
   "audit": [
     "dxf_diff",

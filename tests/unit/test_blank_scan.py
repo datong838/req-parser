@@ -1,0 +1,201 @@
+# -*- coding: utf-8 -*-
+"""blank_scan 单测（轮次 19）。
+
+样本全部来自**批次的真实 PDF + 契约里的真实 bbox**，不是构造值：
+4 条实测「框内 0.00%、外扩 40px 仍 0.00%」的条目必须判废；
+同时锁住三类**不许误伤**：
+  · 框里真有字的（黑占比 >0.2%）
+  · 带公差的完整标注（本模块只看单/双位纯数字，压根不进候选）
+  · 已放行的（review=False，不参与）
+
+断言求值路径不许崩（轮次 9/13 两次教训）。
+"""
+
+import glob
+import json
+import os
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "src"))
+
+import pymupdf          # noqa: E402
+import blank_scan as B  # noqa: E402
+
+BASE = r"D:/work/projects/工程实例/测试例子批次2/需求客户图纸"
+results = []
+
+
+def check(name, got, want):
+    ok = got == want
+    results.append((name, ok, "" if ok else "got=%r want=%r" % (got, want)))
+
+
+def _pdf_and_page(dem, contract_path):
+    """按解析目录名找到对应的 PDF。"""
+    stem = os.path.basename(os.path.dirname(contract_path))
+    for p in sorted(glob.glob(os.path.join(BASE, dem, "*.pdf"))):
+        if os.path.splitext(os.path.basename(p))[0] == stem:
+            return p
+    return None
+
+
+print("[1] 常量与形态")
+check("[1] 三档外扩 0/40/80", B.PADS, (0, 40, 80))
+check("[1] 空白阈值 0.2%", round(B.BLANK_MAX_DARK * 100, 1), 0.2)
+check("[1] 原因码", B.REASON_CODE, "C028_BLANK_REGION")
+
+print("[2] 真实样本：4 条空白必须判废（幂等——已判过的看状态）")
+CASES = [("10 L97", "22"), ("2 M50", "23"), ("3 G68", "24"), ("9 761外管", "20")]
+for dem, tok in CASES:
+    cps = glob.glob(os.path.join(BASE, dem, "解析", "*", "contract.json"))
+    if not cps:
+        print("  SKIP %s（无契约）" % dem)
+        continue
+    found = False
+    for cp in cps:
+        with open(cp, encoding="utf-8") as f:
+            items = json.load(f)["items"]
+        cand = [x for x in items if (x.get("token") or "").strip() == tok]
+        if not cand:
+            continue
+        pdf = _pdf_and_page(dem, cp)
+        if not pdf:
+            continue
+        doc = pymupdf.open(pdf)
+        try:
+            page = doc[0]
+            z = 3508.0 / page.rect.width
+            for x in cand:
+                if x.get("resolved_by") == "P8:BLANK_REGION":
+                    # 已经被契约后处理判过了 → 直接复核最终状态
+                    check("[2] %s %r 已判废(domain=other)" % (dem, tok),
+                          x.get("domain"), "other")
+                    check("[2] %s %r 已判废(status)" % (dem, tok),
+                          x.get("status"), "OCR_NOISE")
+                    check("[2] %s %r 原因码" % (dem, tok),
+                          (x.get("l4") or {}).get("reason_code"), "C028_BLANK_REGION")
+                    found = True
+                    break
+                b = [float(v) for v in x["bbox"]]
+                if not B.is_blank_region(page, b, z):
+                    continue
+                n = B.sweep(items, pdf, 1)
+                check("[2] %s %r 判废（sweep 返回≥1）" % (dem, tok), n >= 1, True)
+                check("[2] %s %r domain→other" % (dem, tok), x["domain"], "other")
+                check("[2] %s %r status=OCR_NOISE" % (dem, tok), x["status"], "OCR_NOISE")
+                check("[2] %s %r 原因码" % (dem, tok),
+                      (x.get("l4") or {}).get("reason_code"), "C028_BLANK_REGION")
+                check("[2] %s %r 留痕 superseded_domain" % (dem, tok),
+                      x.get("superseded_domain"), "dimension")
+                check("[2] %s %r 仍在 items（零丢弃）" % (dem, tok), x in items, True)
+                found = True
+                break
+        finally:
+            doc.close()
+        if found:
+            break
+    if not found:
+        print("  SKIP %s %r（契约里已无该条或实测不空白）" % (dem, tok))
+
+print("[3] 不许误伤：框里有字的条目不判废")
+# 同页取一条黑占比明显高的单数字（如 L97 的 '23'，框内 10.53%）
+cps = glob.glob(os.path.join(BASE, "10 L97", "解析", "*", "contract.json"))
+if cps:
+    cp = cps[0]
+    with open(cp, encoding="utf-8") as f:
+        items = json.load(f)["items"]
+    pdf = _pdf_and_page("10 L97", cp)
+    solid = [x for x in items
+             if (x.get("token") or "").strip() == "23" and x.get("review_required")]
+    if pdf and solid:
+        doc = pymupdf.open(pdf)
+        try:
+            page = doc[0]
+            z = 3508.0 / page.rect.width
+            b = [float(v) for v in solid[0]["bbox"]]
+            check("[3] '23' 框内有字 → 不判空白", B.is_blank_region(page, b, z), False)
+            snap = dict(solid[0])
+            B.sweep(items, pdf, 1)
+            check("[3] '23' 状态未被改", solid[0].get("status"), snap.get("status"))
+            check("[3] '23' domain 未被改", solid[0].get("domain"), snap.get("domain"))
+        finally:
+            doc.close()
+
+print("[4] 只认单/双位纯数字（带公差/Ø 的不进候选）")
+with open(cps[0], encoding="utf-8") as f:
+    items = json.load(f)["items"]
+dims = [x for x in items if "±" in (x.get("token") or "") and x.get("review_required")]
+if dims:
+    snap2 = [(x.get("token"), x.get("domain"), x.get("status")) for x in dims]
+    B.sweep(items, _pdf_and_page("10 L97", cps[0]), 1)
+    after2 = [(x.get("token"), x.get("domain"), x.get("status")) for x in dims]
+    check("[4] 带公差的条目一条不动", after2, snap2)
+
+print("[5] 已放行（review=False）不参与")
+relaxed = [{"token": "7", "bbox": [1, 1, 30, 30], "review_required": False,
+            "domain": "dimension", "status": "ACCEPT", "l4": {}}]
+n5 = B.sweep(relaxed, _pdf_and_page("10 L97", cps[0]), 1)
+check("[5] 不参与且返回 0", n5, 0)
+check("[5] domain 未改", relaxed[0]["domain"], "dimension")
+
+print("[6] 无候选时快速返回 0（不打开 PDF）")
+check("[6] 空列表", B.sweep([], "no/such/file.pdf", 1), 0)
+
+print("[7] 改契约必须同步重建队列（否则 queue_ok=False）")
+# 判废只改 items 的 domain；review_queue/aux_queue 是链路生成的快照，
+# 不同步重建就会与 items 不一致 —— queue_metrics 会报 queue_ok=False。
+_doc = {
+    "items": [
+        {"token": "27", "domain": "dimension", "review_required": True},
+        {"token": "5.5±0.2", "domain": "dimension", "review_required": True},
+        {"token": "技术要求", "domain": "text", "review_required": True},
+        {"token": "900", "domain": "dimension", "review_required": False},
+    ],
+    "review_queue": [], "aux_queue": [],
+}
+B.rebuild_queues(_doc)
+check("[7] 标注队列 2 条", len(_doc["review_queue"]), 2)
+check("[7] aux 队列 1 条", len(_doc["aux_queue"]), 1)
+check("[7] 两队列并集 == 所有 review 项",
+      len(_doc["review_queue"]) + len(_doc["aux_queue"]),
+      sum(1 for x in _doc["items"] if x["review_required"]))
+# 判废后（domain→other）应自动落到 aux
+_doc["items"][0]["domain"] = "other"
+B.rebuild_queues(_doc)
+check("[7] 判废后落 aux", len(_doc["review_queue"]), 1)
+check("[7] 判废后 aux 变 2", len(_doc["aux_queue"]), 2)
+
+print("[8] datum 基准字母不进标注队列（复刻 output_contract 口径）")
+_doc2 = {"items": [
+    {"token": "A", "domain": "datum", "review_required": True},
+    {"token": "A5", "domain": "datum", "review_required": True},
+], "review_queue": [], "aux_queue": []}
+B.rebuild_queues(_doc2)
+check("[8] A / A5 都进 aux", len(_doc2["aux_queue"]), 2)
+
+print("[9] 幂等：已判废的条目再扫不会重复处理")
+# M50 的 `23` 已由契约后处理判过（resolved_by=P8:BLANK_REGION），
+# 再扫必须返回 0 且状态不变 —— 否则每跑一次批就会重复改写。
+_cps = glob.glob(os.path.join(BASE, "2 M50", "解析", "*", "contract.json"))
+if _cps:
+    with open(_cps[0], encoding="utf-8") as f:
+        _items9 = json.load(f)["items"]
+    _done = [x for x in _items9 if x.get("resolved_by") == "P8:BLANK_REGION"]
+    if _done:
+        _snap9 = [(x.get("token"), x.get("domain"), x.get("status")) for x in _done]
+        _n2 = B.sweep(_items9, _pdf_and_page("2 M50", _cps[0]), 1)
+        check("[9] 已判过再扫返回 0", _n2, 0)
+        check("[9] 状态未变",
+              [(x.get("token"), x.get("domain"), x.get("status")) for x in _done], _snap9)
+    else:
+        print("  SKIP [9]（M50 契约里暂无判废记录）")
+
+# ================================================================ 汇总
+bad = [x for x in results if not x[1]]
+for name, ok, detail in results:
+    if not ok:
+        print("  FAIL %s  %s" % (name, detail))
+print("\nBLANK_SCAN TEST %d/%d %s" % (len(results) - len(bad), len(results),
+                                      "全过" if not bad else "%d 条红" % len(bad)))
+sys.exit(1 if bad else 0)

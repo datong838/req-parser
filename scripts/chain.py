@@ -1191,6 +1191,13 @@ def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
         except Exception as _e:
             _log("[SEQ] 跳过：%s" % _e)
 
+    # ---- 空白区判废**不在这里做**（2026-12-11 轮次 19）----
+    # 曾试过在此调用 blank_scan.sweep(fused["items"])，实测**不生效**：
+    # 目标条目（如 M50 的 `23`）在 reads_raw 里根本不存在，是装配/修复阶段才产生的；
+    # 此处的 items 形态与最终契约不同，扫不到。
+    # 正解是**契约后处理**（scripts/run_batch2.py 写完 contract.json 后调
+    # blank_scan.sweep_contract），那里拿到的是最终 items，且能同步重建队列。
+
     # ---- 形态判据：把「被当尺寸收录、但形态上不可能是尺寸」的条目移出标注队列 ----
     # 2026-12-10 实测 217 条标注待人工：视图区 135 / 非视图区 82。
     # 但**区域不能单独当判据** —— 非视图区那 82 条里 `Ø6±0.1` / `1022 ±0.1` / `4-6+0.1`

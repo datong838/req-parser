@@ -25,18 +25,31 @@ H66A三排 `4/3/2`、H66A二排 `4/3/2/1`、761 `4/2` 全是**同列或同行的
 """
 from __future__ import annotations
 
+import math
 import re
 from typing import Any, Dict, List, Optional, Sequence
 
 REASON_CODE = "C024_SEQ_INDEX_AUX"
 
 _RE_SINGLE = re.compile(r"^[1-9]$")
+# 对角分支的候选口径：**额外接受两位数**（12~17 这类）。
+# 刻意与 col/row 分开 —— col/row 维持单数字（现有 12 条口径不变），
+# 对角的判据更严（角度一致 + 间距均匀 + 无歧义），才敢吃两位数。
+_RE_DIAG = re.compile(r"^[1-9]\d?$")
 
 MIN_RUN = 3            # 连续序列最短长度：2 个连续数字太容易巧合
 TOL_FACTOR = 1.5       # 列/行容差 = 1.5 × 字高
 MIN_TOL = 12.0         # px@300 下限
 MAX_SHORT_RATIO = 0.40  # 同簇字高相对差上限
 GAP_FACTOR = 4.0       # 相邻间距 / 中位间距 上限（防跨视图误聚）
+
+# ---- 对角/任意方向（2026-12-11 轮次 18）----
+# 实测 G68 L-2 的 `12,13,14,15,16,17`：x、y 同时递增（约 22° 斜线），
+# 值步长 1、间距 140~191px、cv=0.12。尺寸链不会正好连续递增 → 是编号。
+DIAG_MAX_ANG = 15.0    # 相邻两步的角度差上限（度）
+DIAG_MAX_CV = 0.5      # 间距变异系数上限（std/mean）
+DIAG_STEP_K = 10.0     # 单步距离 ≤ 10 × 中位字高（12→13=191px≈8.5h，17→18=330px 被排除）
+DIAG_AMBIG_K = 1.5     # 下一号有多个候选时，最近/次近 至少差这么多倍才算无歧义
 
 
 def _box(it: Dict[str, Any]) -> Optional[List[float]]:
@@ -135,6 +148,93 @@ def _geometry_ok(run: List[Dict[str, Any]], axis: str) -> bool:
     return max(gaps) <= GAP_FACTOR * med_gap
 
 
+def _diag_runs(group, med_short: float, used: set) -> List[Dict[str, Any]]:
+    """对角 / 任意方向的连续编号（2026-12-11 轮次 18）。
+
+    与 col/row 的区别：不要求 x 或 y 相同，只要求
+      ① 值步长 1（贪心取最近的下一号）
+      ② 相邻两步**角度一致**（差 ≤ DIAG_MAX_ANG）
+      ③ 相邻间距**均匀**（cv ≤ DIAG_MAX_CV）
+      ④ 下一号若有多个候选，最近的必须明显更近（否则算歧义，放弃）
+
+    宁可漏抓：误抓一条真尺寸 = 把标注从交付里删掉。
+    实际处置仍是「移 aux + 留痕」，不判废、不改 token、不丢条目（D-24）。
+    """
+    cand = [c for c in group if id(c["it"]) not in used and c["val"] > 0]
+    if len(cand) < MIN_RUN:
+        return []
+    max_step = DIAG_STEP_K * (med_short or 20.0)
+    by_val: Dict[int, List[Dict[str, Any]]] = {}
+    for c in cand:
+        by_val.setdefault(c["val"], []).append(c)
+
+    def dist(a, b):
+        return ((_cx(a["box"]) - _cx(b["box"])) ** 2
+                + (_cy(a["box"]) - _cy(b["box"])) ** 2) ** 0.5
+
+    out: List[Dict[str, Any]] = []
+    taken: set = set()
+    for start in sorted(cand, key=lambda z: z["val"]):
+        if id(start) in taken:
+            continue
+        chain = [start]
+        cur = start
+        while True:
+            nxt = [c for c in by_val.get(cur["val"] + 1, []) if id(c) not in taken]
+            if not nxt:
+                break
+            best = min(nxt, key=lambda c: dist(cur, c))
+            if dist(cur, best) > max_step:
+                break
+            chain.append(best)
+            cur = best
+        if len(chain) < MIN_RUN:
+            continue
+
+        # 必须**两个方向都有明显位移** —— 纯行/纯列留给 col/row 分支。
+        # 不排除的话，同列（角度 90°）的 `10,11,12` 会被对角分支抓走，
+        # 破坏既有「多位数不判」的口径（那三个可能是真尺寸 10mm/11mm/12mm）。
+        _min_disp = 0.5 * (med_short or 20.0)
+        if any(min(abs(_cx(b["box"]) - _cx(a["box"])),
+                   abs(_cy(b["box"]) - _cy(a["box"]))) < _min_disp
+               for a, b in zip(chain, chain[1:])):
+            continue
+
+        angs, dists = [], []
+        for a, b in zip(chain, chain[1:]):
+            dx = _cx(b["box"]) - _cx(a["box"])
+            dy = _cy(b["box"]) - _cy(a["box"])
+            angs.append(math.degrees(math.atan2(dy, dx)))
+            dists.append(dist(a, b))
+        if any(abs(x - y) > DIAG_MAX_ANG for x, y in zip(angs, angs[1:])):
+            continue
+        mean = sum(dists) / len(dists)
+        cv = ((sum((d - mean) ** 2 for d in dists) / len(dists)) ** 0.5
+              / (mean or 1.0))
+        if cv > DIAG_MAX_CV:
+            continue
+        ambiguous = False
+        for a, b in zip(chain, chain[1:]):
+            peers = by_val.get(b["val"], [])
+            if len(peers) > 1:
+                ds = sorted(dist(a, p) for p in peers)
+                if ds[1] < ds[0] * DIAG_AMBIG_K:
+                    ambiguous = True
+                    break
+        if ambiguous:
+            continue
+
+        out.append({"page": chain[0]["page"], "axis": "diag",
+                    "values": [c["val"] for c in chain],
+                    "items": [c["it"] for c in chain],
+                    "box_short": round(med_short, 1),
+                    "angles": [round(x, 1) for x in angs],
+                    "cv": round(cv, 2)})
+        for c in chain:
+            taken.add(id(c))
+    return out
+
+
 def find_runs(items: Sequence[Dict[str, Any]],
               page: Optional[int] = None) -> List[Dict[str, Any]]:
     """找 BOM 序号带。返回 [{page, axis, values, items:[...]}]。"""
@@ -154,7 +254,27 @@ def find_runs(items: Sequence[Dict[str, Any]],
             continue
         cands.append({"it": it, "box": b, "val": int(tok), "page": it.get("page")})
 
-    if len(cands) < MIN_RUN:
+    # 对角分支的候选（口径更宽：额外允许两位数）。col/row 仍只用 _RE_SINGLE，
+    # 这样现有 12 条的口径不变，只有判据更严的对角分支才吃 12~17 这类。
+    diag_by_page: Dict[Any, List[Dict[str, Any]]] = {}
+    for it in items or []:
+        if (it.get("domain") or "") != "dimension":
+            continue
+        if not it.get("review_required"):
+            continue
+        tok = (it.get("token") or "").strip()
+        if not _RE_DIAG.match(tok):
+            continue
+        if page is not None and it.get("page") not in (None, page):
+            continue
+        b = _box(it)
+        if not b:
+            continue
+        diag_by_page.setdefault(it.get("page"), []).append(
+            {"it": it, "box": b, "val": int(tok), "page": it.get("page")})
+
+    if len(cands) < MIN_RUN and not any(
+            len(v) >= MIN_RUN for v in diag_by_page.values()):
         return []
 
     by_page: Dict[Any, List[Dict[str, Any]]] = {}
@@ -180,6 +300,16 @@ def find_runs(items: Sequence[Dict[str, Any]],
                     "items": [c["it"] for c in run],
                     "box_short": round(med_short, 1),
                 })
+
+    # ---- 对角 / 任意方向（轮次 18）----
+    # 与 col/row 分开放：col/row 的 med_short 只由单数字算，对角可能含两位数，
+    # 所以按对角自己的候选重新取中位字高。
+    for pg, dgroup in diag_by_page.items():
+        if len(dgroup) < MIN_RUN:
+            continue
+        dmed = sorted(_height(c["box"]) for c in dgroup)[len(dgroup) // 2]
+        used = {id(it) for g in out if g["page"] == pg for it in g["items"]}
+        out.extend(_diag_runs(dgroup, dmed, used))
     return out
 
 

@@ -199,10 +199,107 @@ def run_confirm(items, pdf_path, page_no=1, engine=ENGINE, log=None, max_items=N
     return n_ok, n_try
 
 
+# ================================================================ 两家「真等价」合并
+# 轮次 23 dry 探针发现：C004 里 6 条两家签名相同，但只有 4 条是真等价（写法差异）：
+#   `3±0.1` vs `V3±0.1`        V 是焊接三角的误读（不符合「后接 Ø/[」规范）
+#   `19±0.2` vs `V19±0.2`      同上
+#   `6.3±0.1` vs `V6.3±0.1`    同上
+#   `10.1±0.2` vs `26/10.1±0.2`  容器序号 26/ 只在 paddle 那侧
+# 另 2 条（`8.2±0.1` vs `8.2 ±0.1x6.2±0.1`、`13±0.1x6.2=` vs `13 ±0.1x6.2±0.1`）
+# **不是等价** —— 长的那侧多了 `x6.2±0.1`（连读），必须排除。
+
+EQ_REASON_CODE = "C031_EQUIV_MERGE"
+_EQ_MAX_LEN_DIFF = 3          # 文本长度差上限：超过就是「多读了内容」而不是写法差异
+_RE_LEAD_WELD = re.compile(r"^[VWYvw y]\s*(?=[\d])")   # V/W/Y 前缀（后接数字才算误读）
+
+
+def _normalize_eq(text):
+    """剥掉「焊接符号误读前缀」与首尾空白，用于等价比较。"""
+    t = (text or "").strip()
+    t = _RE_LEAD_WELD.sub("", t)
+    return re.sub(r"\s+", "", t)
+
+
+def is_equiv_candidate(item):
+    """两家票、签名相同、文本不同、且长度接近。返回 (bool, 原因)。"""
+    if not item.get("review_required"):
+        return False, "not_review"
+    if ((item.get("l4") or {}).get("reason_code")) != "C004_CONTRADICT":
+        return False, "not_c004"
+    votes = item.get("votes") or {}
+    if len(votes) != 2:
+        return False, "not_two"
+    texts = list(votes.values())
+    sigs = [numeric_sig(t) for t in texts]
+    if any(s is None for s in sigs):
+        return False, "vote_illegal"
+    if sigs[0] != sigs[1]:
+        return False, "sig_diff"
+    a, b = str(texts[0]).strip(), str(texts[1]).strip()
+    if a == b:
+        return False, "same_text"
+    if abs(len(a) - len(b)) > _EQ_MAX_LEN_DIFF:
+        return False, "len_far"          # 多读了内容（连读），不是写法差异
+    na, nb = _normalize_eq(a), _normalize_eq(b)
+    if na != nb and not (na.endswith(nb) or nb.endswith(na)):
+        # 允许 `26/` 这种前缀：剥掉「数字+/」后再比
+        na2 = re.sub(r"^\d+/", "", na)
+        nb2 = re.sub(r"^\d+/", "", nb)
+        if na2 != nb2:
+            return False, "content_diff"
+    return True, "ok"
+
+
+def apply_equivalent_merge(item):
+    """两家写法等价 → 取「信息更全」的那侧（有容器序号优先，无 V 前缀优先），放行。"""
+    votes = dict(item.get("votes") or {})
+    texts = {k: str(v).strip() for k, v in votes.items()}
+    # 打分：含容器序号 +1，无焊接误读前缀 +1
+    def score(t):
+        sc = 0
+        if re.match(r"^\d+/", t):
+            sc += 1
+        if not _RE_LEAD_WELD.match(t):
+            sc += 1
+        return sc
+    best = max(texts.items(), key=lambda kv: (score(kv[1]), len(kv[1])))
+    win_txt = best[1]
+    if numeric_sig(win_txt) is None:
+        return False, "winner_illegal"
+    item["token"] = win_txt
+    item["status"] = "ACCEPT"
+    item["review_required"] = False
+    item["resolved_by"] = "P11:EQUIV_MERGE"
+    item["equiv_merge"] = {"chosen": win_txt, "from": texts}
+    l4 = dict(item.get("l4") or {})
+    l4.update(decision="accept", chosen=win_txt, reason_code=EQ_REASON_CODE,
+              note="两家写法等价（数值签名全等、长度差≤%d），取信息更全的一侧 %r"
+                   % (_EQ_MAX_LEN_DIFF, win_txt),
+              provisional=True)
+    item["l4"] = l4
+    return True, "merged"
+
+
+def run_equiv_merge(items, log=None):
+    """对「两家真等价」条目直接合并（零 GPU）。返回合并条数。"""
+    n = 0
+    for it in items or []:
+        ok, why = is_equiv_candidate(it)
+        if not ok:
+            continue
+        ok2, why2 = apply_equivalent_merge(it)
+        if ok2:
+            n += 1
+            if log:
+                log("[EQUIV] ✓ %r 合并（%s）" % (it.get("token"), why2))
+    return n
+
+
 __all__ = ["is_candidate", "numeric_sig", "apply_confirmation",
            "render_crop", "run_confirm", "REASON_CODE", "ENGINE",
            "is_offset_candidate", "apply_offset_majority", "run_offset_majority",
-           "OFFSET_REASON_CODE"]
+           "OFFSET_REASON_CODE", "is_equiv_candidate", "apply_equivalent_merge",
+           "run_equiv_merge", "EQ_REASON_CODE"]
 
 
 # ================================================================ C009 第三票多数决
@@ -230,12 +327,22 @@ def _weaker_than_reread(win_txt, reread_text):
         _RE_TOL_SYM.search(win_txt or ""))
 
 
-def is_offset_candidate(item):
-    """C009 + 恰好两家票 + 两端签名不同（即真的在争）。返回 (bool, 原因)。"""
+OFFSET_REASONS = ("C009_OFFSET_AMBIGUOUS",)
+
+
+def is_offset_candidate(item, reasons=None):
+    """两家票争议（C009 单侧公差 / C004 一般冲突）+ 两端签名不同。返回 (bool, 原因)。
+
+    2026-12-12 轮次 23：探针实测 C004 的 21 条里第三票可裁决 7 条（`38.7±0.2`、
+    `44.6±0.1`、`24-35±0.2`、`6.8±0.1`…），与 C009 同一套判据完全适用 ——
+    所以把 reason 从写死 C009 改成可传参，默认行为不变。
+    """
+    _rs = OFFSET_REASONS if reasons is None else tuple(reasons)
     if not item.get("review_required"):
         return False, "not_review"
-    if ((item.get("l4") or {}).get("reason_code")) != "C009_OFFSET_AMBIGUOUS":
-        return False, "not_c009"
+    _rc = ((item.get("l4") or {}).get("reason_code"))
+    if _rc not in _rs:
+        return False, "not_c009" if "C009_OFFSET_AMBIGUOUS" in _rs else "not_reason"
     votes = item.get("votes") or {}
     if len(votes) != 2:
         return False, "not_two"
@@ -291,9 +398,10 @@ def apply_offset_majority(item, reread_text, engine=ENGINE):
     return True, "majority"
 
 
-def run_offset_majority(items, pdf_path, page_no=1, engine=ENGINE, log=None):
-    """对 C009 两家票条目跑第三票。返回 (裁决数, 尝试数)。"""
-    cands = [it for it in (items or []) if is_offset_candidate(it)[0]]
+def run_offset_majority(items, pdf_path, page_no=1, engine=ENGINE, log=None,
+                        reasons=None):
+    """对两家票争议（C009 / C004）跑第三票。返回 (裁决数, 尝试数)。"""
+    cands = [it for it in (items or []) if is_offset_candidate(it, reasons=reasons)[0]]
     if not cands:
         return 0, 0
     try:

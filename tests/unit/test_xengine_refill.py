@@ -161,6 +161,76 @@ check("[7] 12±0.1 正常裁决", X.apply_offset_majority(_it2, "12 ±0.1")[0], 
 check("[7] 单源确认也拦（5 → '5 5±0.15'）",
       X.apply_confirmation(item("5"), "5 5±0.15")[1], "winner_weaker")
 
+
+print("[8] C004 两家冲突也能用第三票（轮次 23，探针实测 7/21 可裁决）")
+def c004(tok, votes, rv=True):
+    return {"token": tok, "votes": dict(votes), "review_required": rv,
+            "l4": {"reason_code": "C004_CONTRADICT"},
+            "bbox": [100, 100, 300, 130], "status": "CONFLICT", "domain": "dimension"}
+
+REASONS = ("C009_OFFSET_AMBIGUOUS", "C004_CONTRADICT")
+check("[8] C004 两家 → 是候选",
+      X.is_offset_candidate(c004("38.7 ±0.2", {"hunyuan_l2": "7 ±0.2", "paddle_l1": "38.7 ±0.2"}),
+                            reasons=REASONS)[0], True)
+check("[8] 默认 reasons 不含 C004 → 否",
+      X.is_offset_candidate(c004("38.7 ±0.2", {"h": "7 ±0.2", "p": "38.7 ±0.2"}))[1], "not_c009")
+
+# 实测样本：qwen 与 paddle 一致（hunyuan 漏读 38.）
+_it = c004("38.7 ±0.2", {"hunyuan_l2": "7 ±0.2", "paddle_l1": "38.7 ±0.2"})
+ok, why = X.apply_offset_majority(_it, "38.7 ±0.2")
+check("[8] 38.7 裁决 paddle", ok, True)
+check("[8] token 取 38.7", _it["token"], "38.7 ±0.2")
+check("[8] 胜出者", _it["tiebreak"]["winner"], "paddle_l1")
+
+# 实测样本：44.6（paddle 多一位）
+_it2 = c004("44.6±0.1", {"hunyuan_l2": "44.6±0.1", "paddle_l1": "444.6±0.1"})
+check("[8] 44.6 裁决 hunyuan", X.apply_offset_majority(_it2, "44.6±0.1")[0], True)
+check("[8] 44.6 胜出者", _it2["tiebreak"]["winner"], "hunyuan_l2")
+
+# 反例：qwen 给出第三个答案（实测 '1.3±0.1' → '9 1.3±0.1'，sig 的 nominal 是 9）
+_it3 = c004("1.3±0.1", {"hunyuan_l2": "1.3±0.1", "paddle_l1": "91.3±0.1"})
+_ok3, _why3 = X.apply_offset_majority(_it3, "9 1.3±0.1")
+check("[8] 第三票是第三个答案 → 不裁决", _ok3, False)
+check("[8] 原因=no_clear_majority", _why3, "no_clear_majority")
+check("[8] 状态未变", _it3["status"], "CONFLICT")
+
+
+print("[9] 两家「真等价」合并（轮次 23，零 GPU）")
+def c004e(tok, votes):
+    return {"token": tok, "votes": dict(votes), "review_required": True,
+            "l4": {"reason_code": "C004_CONTRADICT"},
+            "bbox": [100, 100, 300, 130], "status": "CONFLICT", "domain": "dimension"}
+
+# 真等价 4 条（探针 dry 实测）
+EQ_CASES = [
+    ("3±0.1", {"hunyuan_l2": "3±0.1", "paddle_l1": "V3±0.1"}, "3±0.1"),
+    ("19±0.2", {"hunyuan_l2": "19±0.2", "paddle_l1": "V19±0.2"}, "19±0.2"),
+    ("6.3±0.1", {"hunyuan_l2": "6.3±0.1", "paddle_l1": "V6.3±0.1"}, "6.3±0.1"),
+    ("10.1±0.2", {"hunyuan_l2": "10.1±0.2", "paddle_l1": "26/10.1±0.2"}, "26/10.1±0.2"),
+]
+for tok, v, want in EQ_CASES:
+    it = c004e(tok, v)
+    ok, why = X.apply_equivalent_merge(it) if X.is_equiv_candidate(it)[0] else (False, "not_cand")
+    check("[9] %r 合并" % tok, ok, True)
+    check("[9] %r 取 %r" % (tok, want), it["token"], want)
+    check("[9] %r ACCEPT" % tok, it["status"], "ACCEPT")
+    check("[9] %r 原因码" % tok, it["l4"]["reason_code"], "C031_EQUIV_MERGE")
+    check("[9] %r 原票保留" % tok, len([k for k in it["votes"] if "#" not in k]), 2)
+
+# 反例：带连读的两条（长的那侧多了 `x6.2±0.1`）绝不许合并
+for tok, v in [("8.2±0.1", {"hunyuan_l2": "8.2±0.1", "paddle_l1": "8.2 ±0.1x6.2±0.1"}),
+               ("13±0.1x6.2=", {"hunyuan_l2": "13±0.1x6.2=", "paddle_l1": "13 ±0.1x6.2±0.1"})]:
+    it = c004e(tok, v)
+    check("[9] %r 连读不合并" % tok, X.is_equiv_candidate(it)[0], False)
+    check("[9] %r 原因=len_far" % tok, X.is_equiv_candidate(it)[1], "len_far")
+    check("[9] %r 仍冲突" % tok, it["status"], "CONFLICT")
+
+# 反例：签名不同 / 非 C004 / 两家文本相同
+check("[9] 签名不同 → 否",
+      X.is_equiv_candidate(c004e("12", {"a": "12 ±0.1", "b": "12 +0.1"}))[0], False)
+check("[9] 文本相同 → 否",
+      X.is_equiv_candidate(c004e("12±0.1", {"a": "12±0.1", "b": "12±0.1"}))[1], "same_text")
+
 # ================================================================ 汇总
 bad = [x for x in results if not x[1]]
 for name, ok, detail in results:

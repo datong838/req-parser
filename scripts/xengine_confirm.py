@@ -36,6 +36,9 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 import blank_scan as BS          # noqa: E402  （复用 rebuild_queues）
 import xengine_refill as XR      # noqa: E402
 
+# 两家票争议：C009 单侧公差 + C004 一般冲突（轮次 23 探针实测 C004 可裁决 7/21）
+OFFSET_REASONS = ("C009_OFFSET_AMBIGUOUS", "C004_CONTRADICT")
+
 BASE = r"D:/work/projects/工程实例/测试例子批次2/需求客户图纸"
 
 
@@ -61,7 +64,7 @@ def main():
         print("没有匹配的需求")
         return 1
 
-    tot_ok = tot_try = tot_cand = tot_off = 0
+    tot_ok = tot_try = tot_cand = tot_off = tot_eq = 0
     rows = []
     for dem in dems:
         d = os.path.join(BASE, dem)
@@ -87,23 +90,26 @@ def main():
             n_ok, n_try = XR.run_confirm(doc["items"], pdf, page_no=1, log=log,
                                          max_items=a.max)
             # C009 单侧/对称公差之争：第三票多数决（轮次 22）
-            n_off, n_off_try = XR.run_offset_majority(doc["items"], pdf, page_no=1, log=log)
+            n_off, n_off_try = XR.run_offset_majority(doc["items"], pdf, page_no=1, log=log,
+                                          reasons=OFFSET_REASONS)
+            n_eq = XR.run_equiv_merge(doc["items"], log=log)
             tot_ok += n_ok
             tot_try += n_try
             tot_off += n_off
-            if n_ok or n_off or n_try or n_off_try:
+            tot_eq += n_eq
+            if n_ok or n_off or n_eq or n_try or n_off_try:
                 nr, na = BS.rebuild_queues(doc)
                 with open(cp, "w", encoding="utf-8") as f:
                     json.dump(doc, f, ensure_ascii=False, indent=1)
-                print("   → 确认 %d / 公差多数决 %d（尝试 %d+%d）；队列：标注 %d / aux %d"
-                      % (n_ok, n_off, n_try, n_off_try, nr, na))
+                print("   → 确认 %d / 多数决 %d / 等价合并 %d（尝试 %d+%d）；队列：标注 %d / aux %d"
+                      % (n_ok, n_off, n_eq, n_try, n_off_try, nr, na))
 
     print()
     if a.dry:
         print("候选合计 %d 条（dry，未调 GPU）" % tot_cand)
     else:
-        print("确认 %d 条 / 公差多数决 %d 条 / 尝试 %d 条 / 候选 %d 条"
-              % (tot_ok, tot_off, tot_try, tot_cand))
+        print("确认 %d 条 / 多数决 %d 条 / 等价合并 %d 条 / 尝试 %d 条 / 候选 %d 条"
+              % (tot_ok, tot_off, tot_eq, tot_try, tot_cand))
     return 0
 
 

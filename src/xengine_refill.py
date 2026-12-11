@@ -126,7 +126,9 @@ def render_crop(pdf_path, bbox, page_no=1):
     doc = pymupdf.open(pdf_path)
     try:
         page = doc[page_no - 1]
-        z = 3508.0 / page.rect.width if page.rect.width else 1.0
+        # 见 blank_scan.PX_PER_PT 的说明：契约 bbox 是 page_px@300，
+        # 换算系数恒为 300/72，**与页宽无关**（写 `3508/width` 在非 A3 图纸上会错）
+        z = 300.0 / 72.0
         x0, y0, x1, y1 = [float(v) for v in bbox]
         clip = pymupdf.Rect((x0 - PAD_PX) / z, (y0 - PAD_PX) / z,
                             (x1 + PAD_PX) / z, (y1 + PAD_PX) / z)
@@ -167,7 +169,8 @@ def run_confirm(items, pdf_path, page_no=1, engine=ENGINE, log=None, max_items=N
     for it in cands:
         b = it.get("bbox")
         try:
-            img, dark = render_crop(pdf_path, b, page_no)
+            # 用条目自己的 page（多页 PDF 必须，否则裁到别的页上去）
+            img, dark = render_crop(pdf_path, b, it.get("page") or page_no)
         except Exception:                                # noqa: BLE001
             continue
         if img is None or dark < MIN_DARK:
@@ -413,7 +416,7 @@ def run_offset_majority(items, pdf_path, page_no=1, engine=ENGINE, log=None,
     n_ok = n_try = 0
     for it in cands:
         try:
-            img, dark = render_crop(pdf_path, it.get("bbox"), page_no)
+            img, dark = render_crop(pdf_path, it.get("bbox"), it.get("page") or page_no)
         except Exception:                                # noqa: BLE001
             continue
         if img is None or dark < MIN_DARK:

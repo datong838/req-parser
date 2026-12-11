@@ -83,7 +83,21 @@ def is_blank_region(page, bbox_px, z, pads=PADS, max_dark=BLANK_MAX_DARK):
 
 
 def sweep(items, pdf_path, page_no=1, log=None, only_review=True):
-    """标废「读到空白区」的单/双位纯数字。返回条数。"""
+    """标废「读到空白区」的单/双位纯数字。返回条数。
+
+    ## 多页（2026-12-12 轮次 27 修）
+
+    旧实现 `page = doc[page_no - 1]` **固定用第 1 页**去裁所有条目的 bbox。
+    L97/M50 是 2 页、761 是 4 页 —— 全批 2 条 C028 判废都落在 page=2：
+
+    | 条目 | 用 page 1 判 | 用 page 2（正确）判 |
+    |---|---|---|
+    | M50 `23` | 黑 0.0% → 判废 | 黑 **40.3%** |
+    | 761 `20` | 黑 0.0% → 判废 | 黑 **26.9%** |
+
+    即**误判废 = 丢交付**。现在按 `it["page"]` 分组，每组取自己的页；
+    `page_no` 只作为条目缺 `page` 字段时的兜底默认值。
+    """
     import pymupdf
 
     cands = []
@@ -105,27 +119,41 @@ def sweep(items, pdf_path, page_no=1, log=None, only_review=True):
 
     doc = pymupdf.open(pdf_path)
     try:
-        page = doc[page_no - 1]
-        z = 3508.0 / page.rect.width if page.rect.width else 1.0
-        n = 0
+        # 按条目自己的 page 分组（多页 PDF 必须这样，否则裁到别的页上去）
+        by_page = {}
         for it in cands:
-            b = [float(v) for v in it["bbox"]]
-            if not is_blank_region(page, b, z):
+            pg = it.get("page") or page_no
+            by_page.setdefault(int(pg), []).append(it)
+
+        n = 0
+        pages = {}
+        for pg, group in by_page.items():
+            if pg < 1 or pg > len(doc):
+                if log:
+                    log("[BLANK] 跳过 page=%s（PDF 只有 %d 页）" % (pg, len(doc)))
                 continue
-            it["superseded_domain"] = it.get("domain")
-            it["domain"] = "other"
-            it["status"] = STATUS
-            it["review_required"] = True      # 仍留痕，只是进 aux 不进标注队列
-            l4 = dict(it.get("l4") or {})
-            l4.update(decision="not_required", chosen=None, reason_code=REASON_CODE,
-                      note="框内及外扩 80px 全无笔画（黑占比≤0.2%），该位置图上无内容；"
-                           "判 OCR 幻觉/坐标错位，移参考队列",
-                      provisional=True)
-            it["l4"] = l4
-            it["resolved_by"] = "P8:BLANK_REGION"
-            n += 1
-            if log:
-                log("[BLANK] %r @%s 三档空白 → aux" % (it.get("token"), [round(v) for v in b]))
+            if pg not in pages:
+                pages[pg] = doc[pg - 1]
+            page = pages[pg]
+            z = PX_PER_PT
+            for it in group:
+                b = [float(v) for v in it["bbox"]]
+                if not is_blank_region(page, b, z):
+                    continue
+                it["superseded_domain"] = it.get("domain")
+                it["domain"] = "other"
+                it["status"] = STATUS
+                it["review_required"] = True      # 仍留痕，只是进 aux 不进标注队列
+                l4 = dict(it.get("l4") or {})
+                l4.update(decision="not_required", chosen=None, reason_code=REASON_CODE,
+                          note="框内及外扩 80px 全无笔画（黑占比≤0.2%），该位置图上无内容；"
+                               "判 OCR 幻觉/坐标错位，移参考队列",
+                          provisional=True)
+                it["l4"] = l4
+                it["resolved_by"] = "P8:BLANK_REGION"
+                n += 1
+                if log:
+                    log("[BLANK] %r @%s 三档空白 → aux" % (it.get("token"), [round(v) for v in b]))
         return n
     finally:
         doc.close()
@@ -223,6 +251,8 @@ def fix_self_dup(doc):
             for cand in items:
                 if cand is it:
                     continue
+                if (cand.get("page") or 1) != (it.get("page") or 1):
+                    continue          # 跨页 bbox 不可比
                 if (cand.get("domain") or "") not in ("dimension", "form_tol"):
                     continue
                 cb = cand.get("bbox") or []
@@ -286,6 +316,7 @@ def sweep_contract_full(contract_path, pdf_path, page_no=1, log=None):
 BAD_DUP_MIN_IOU = 0.30
 
 
+
 def _box_valid(b):
     """有效框：4 个坐标、宽高都 > 1px。零框 `[0,0,0,0]` 不能当主。"""
     try:
@@ -296,9 +327,15 @@ def _box_valid(b):
 
 
 def _dup_target_ok(it, tgt):
-    """目标存在、框有效、且与当前条目位置重叠。"""
+    """目标存在、同页、框有效、且与当前条目位置重叠。
+
+    **必须同页**：不同页的 bbox 是各自页面的像素坐标，数值可比但语义不可比
+    （2026-12-12 轮次 27 发现）。
+    """
     if tgt is None or tgt is it:
         return False              # 自指也算坏 dup（交给统一修复路径）
+    if (tgt.get("page") or 1) != (it.get("page") or 1):
+        return False
     if not _box_valid(tgt.get("bbox") or []):
         return False
     return _iou(it.get("bbox") or [], tgt.get("bbox") or []) >= BAD_DUP_MIN_IOU
@@ -344,6 +381,8 @@ def fix_bad_dup(doc):
             for cand in items:
                 if cand is it:
                     continue
+                if (cand.get("page") or 1) != (it.get("page") or 1):
+                    continue          # 跨页 bbox 不可比
                 if (cand.get("domain") or "") not in ("dimension", "form_tol"):
                     continue
                 cb = cand.get("bbox") or []
@@ -378,6 +417,11 @@ def fix_bad_dup(doc):
         m["review_aux"] = len(doc["aux_queue"])
     return n_fixed + n_orphan
 
+
+# 契约 bbox 是 `page_px@300`（链路用 `page.get_pixmap(dpi=300)` 渲染，pymupdf 内部按 dpi/72 缩放）。
+# **不能写 `3508.0 / page.rect.width`** —— 那只在页面宽恰好 841.92pt（A3 横向）时等于 300/72；
+# 换成 A4 纵向（595pt）会算出 5.89，所有 bbox 换算全错（2026-12-12 轮次 27 发现）。
+PX_PER_PT = 300.0 / 72.0
 
 __all__ = ["sweep", "sweep_contract", "sweep_contract_full", "fix_self_dup",
            "fix_bad_dup",

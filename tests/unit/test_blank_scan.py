@@ -45,8 +45,28 @@ check("[1] 三档外扩 0/40/80", B.PADS, (0, 40, 80))
 check("[1] 空白阈值 0.2%", round(B.BLANK_MAX_DARK * 100, 1), 0.2)
 check("[1] 原因码", B.REASON_CODE, "C028_BLANK_REGION")
 
-print("[2] 真实样本：4 条空白必须判废（幂等——已判过的看状态）")
-CASES = [("10 L97", "22"), ("2 M50", "23"), ("3 G68", "24"), ("9 761外管", "20")]
+print("[2] 真实样本：空白判废（幂等——已判过的看状态）")
+# **轮次 27 修正**：原 4 条里有 2 条是**多页 PDF 用错页**造成的误判废 ——
+#   M50 `23` (page2)：page1 黑 0.0% 判废，page2 黑 40.3%
+#   761 `20` (page2)：page1 黑 0.0% 判废，page2 黑 26.9%
+# 这 2 条现在必须**不判废**（见 [13]）；仍判废的只剩真正空白的。
+CASES = [("10 L97", "22"), ("3 G68", "24")]
+MISPAGE_CASES = [("2 M50", "23"), ("9 761外管", "20")]
+for _dem, _tok in MISPAGE_CASES:
+    _cps = glob.glob(os.path.join(BASE, _dem, "解析", "*", "contract.json"))
+    _found = False
+    for _cp in _cps:
+        with open(_cp, encoding="utf-8") as _f:
+            _items = json.load(_f)["items"]
+        for _x in _items:
+            if (_x.get("token") or "").strip() != _tok:
+                continue
+            check("[2] %s %r 不再被判废（多页修正）" % (_dem, _tok),
+                  _x.get("resolved_by"), None)
+            check("[2] %s %r 仍在标注域" % (_dem, _tok), _x.get("domain"), "dimension")
+            _found = True
+    if not _found:
+        print("  SKIP %s %r（无该条）" % (_dem, _tok))
 for dem, tok in CASES:
     cps = glob.glob(os.path.join(BASE, dem, "解析", "*", "contract.json"))
     if not cps:
@@ -320,6 +340,47 @@ with open(_cjson, encoding="utf-8") as _f:
 _i12 = [x for x in _d12["items"] if x["id"] == "I0229"][0]
 check("[12] 坏 dup 已清空（写回文件）", _i12["dup_of"], None)
 check("[12] 已恢复占队列（写回文件）", _i12["review_required"], True)
+
+
+print("[13] 多页 PDF：必须按条目自己的 page 判（轮次 27）")
+# 事故：`sweep()` 里 `page = doc[page_no - 1]` 固定用第 1 页，
+# 而 L97/M50 是 2 页、761 是 4 页。全批 2 条 C028 空白判废都落在 page=2：
+#   M50 `23` [935,1282,962,1306] —— page1 黑 0.0% 判废，page2 黑 40.3%！
+#   761 `20` [2472,1534,2523,1575] —— page1 黑 0.0% 判废，page2 黑 26.9%！
+# 这是**误判废 = 丢交付**（r19 的成果对这 2 条是错的）。
+_pdf_m50 = os.path.join(BASE, "2 M50", "36111A00939-0101A.PDF")
+if not os.path.exists(_pdf_m50):
+    _c = glob.glob(os.path.join(BASE, "2 M50", "*.PDF")) + glob.glob(os.path.join(BASE, "2 M50", "*.pdf"))
+    _pdf_m50 = _c[0] if _c else None
+if not _pdf_m50:
+    print("  SKIP [13]（找不到 M50 PDF）")
+else:
+    # page=2 的 `23` 有内容 → 不许判废
+    _it13 = {"token": "23", "bbox": [935, 1282, 962, 1306], "page": 2,
+             "domain": "dimension", "review_required": True, "l4": {}}
+    _n13 = B.sweep([_it13], _pdf_m50, page_no=1)   # page_no 故意传 1
+    check("[13] page=2 有内容的条目不判废", _n13, 0)
+    check("[13] domain 未被改", _it13["domain"], "dimension")
+    check("[13] 未标 P8", _it13.get("resolved_by"), None)
+
+    # page=1 上真空白的位置仍要能判废（不能因为修 page 就失效）
+    _it13b = {"token": "77", "bbox": [1500, 220, 1540, 260], "page": 1,   # page1 实测空白处
+              "domain": "dimension", "review_required": True, "l4": {}}
+    _n13b = B.sweep([_it13b], _pdf_m50, page_no=1)
+    check("[13] page=1 真空白仍判废", _n13b, 1)
+    check("[13] 判废留痕", _it13b.get("resolved_by"), "P8:BLANK_REGION")
+
+    # fix_bad_dup 也不许跨页找回主（不同页 bbox 不可比）
+    _d13 = {"items": [
+        {"id": "I0001", "token": "6-Ø7±0.1", "bbox": [935, 1282, 962, 1306], "page": 1,
+         "domain": "dimension", "review_required": True},
+        {"id": "I0002", "token": "23", "bbox": [935, 1282, 962, 1306], "page": 2,
+         "domain": "dimension", "review_required": False, "dup_of": "I9999"},
+    ], "review_queue": [], "aux_queue": []}
+    B.fix_bad_dup(_d13)
+    _i13 = [x for x in _d13["items"] if x["id"] == "I0002"][0]
+    check("[13] 跨页不找回主（page 不同）", _i13["dup_of"], None)
+    check("[13] 跨页 → 恢复占队列", _i13["review_required"], True)
 
 # ================================================================ 汇总
 bad = [x for x in results if not x[1]]

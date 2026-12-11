@@ -37,6 +37,30 @@ _RE_PLAIN = re.compile(r"^\s*([φR]?\d+(?:\.\d+)?)\s*$")
 
 
 def parse_dimension(text):
+    """尺寸解析入口 —— 先剥前导星标，再走原实现（轮次 34）。
+
+    为什么加在**入口**而不是改内部 10 个 return：内部分支多（容器/序号框/前缀），
+    逐条改 `raw=` 容易漏。这里只做一件事：剥掉开头连续的 `*`，解析完把 `raw`
+    还原成原串 —— 星标（图面强调标记）不参与数值，但**证据必须留在 raw 里**。
+
+    实测（Blanc 3 条，`pdf_text` L0 确定性直读、conf≈1.0）：
+    `*9.2±0.15` / `*10.4±0.1` / `*10.2±0.1` —— 旧逻辑对整串给 mode=none，
+    同页又没有同值 dimension 条目，等于**完全没收录**。
+    只剥开头，中间的不动：`6.8±0.1*4.8±0.1` 归 `dim_split`（轮次 33）拆。
+    """
+    _orig = text
+    _body = text
+    if isinstance(text, str) and text:
+        _s = text.lstrip()
+        if _s.startswith("*"):
+            _body = _s.lstrip("*").strip()
+    r = _parse_dimension_raw(_body)
+    if isinstance(r, dict) and _body is not text:
+        r["raw"] = _orig
+    return r
+
+
+def _parse_dimension_raw(text):
     """解析尺寸文本 → {nominal, mode, upper, lower, raw, count?, thread?, symbol?,
                         anchor?, datum?, form_sym?}。
 
@@ -94,6 +118,26 @@ def parse_dimension(text):
         # 整串就只剩容器（极端情况）：不造数值，留证据交人工
         return {"nominal": None, "mode": "none", "upper": None, "lower": None,
                 "raw": text, "anchor": _anchor, "form_sym": _form_sym, "datum": _datum}
+
+    # ---- 轮次 35：倒角 `C1`（原本还有「括号代号」一条，探针阶段被既有单测否掉，见 ②）----
+    # 要求**整串被吃掉**（不留尾巴），否则退回原逻辑 → 不造半截值。
+    #
+    # ① 倒角 `C1` / `C0.5` / `C10`：`annot_grammar.parse` 早已认成 kind=chamfer、
+    #    nominal=1.0，但交付侧没这条分支 → 全批 12 条倒角在契约里 nominal=None，
+    #    客户拿到「一条没有数值的尺寸」。倒角不带公差 → mode="plain"，另标 chamfer=True。
+    _mch = re.match(r"^C(\d+(?:\.\d+)?)$", t)
+    if _mch:
+        return {"nominal": _strip_lead_zero(_mch.group(1)), "mode": "plain",
+                "upper": None, "lower": None, "raw": text,
+                "anchor": _anchor, "form_sym": _form_sym, "datum": _datum,
+                "chamfer": True}
+    # ② ~~括号公差代号 `96(h)`~~ —— **轮次 35 探针阶段就否掉了，不留代码**。
+    #    原想法：括号内是公差代号，剥掉后名义值成立（5 条）。
+    #    被既有单测 `test_output_contract`「时长(24(h)) 不当尺寸」当场拦下：
+    #    `(h)` = **hours**（M50 技术要求里的盐雾/恒温恒湿试验时长 96h / 144h / 240h），
+    #    把它当尺寸 = 把「试验 96 小时」交付成「尺寸 96mm」，是编造。
+    #    这 4 条留在 §五：它们的问题不是「解析不出值」，而是**域判错**
+    #    （技术要求时长落在 dimension 域），要按域重判处理，不能靠解析硬造值。
 
     # P0-1：`[1]Ø5.2±0.1` / `[12]6-Ø7` —— 引出序号框 `[n]` 是图面编号，不是数值的一部分。
     # 旧链路不剥它 → `105.2`、`176-07`。剥出来的 code 挂 anchor.code，永不进 nominal。

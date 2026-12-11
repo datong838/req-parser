@@ -84,6 +84,32 @@ def run_pdf(demand, pdf_path, out_dir, doc_path):
         except Exception:
             pass
     if ok:
+        # ---- 契约后处理 0：连读串拆分 A±t x B±t → 两条尺寸（2026-12-12 轮次 33）----
+        # 实测 7 条 dimension 条目 token 是「两处尺寸被读成一串」，全部 rev=False 已放行，
+        # 而 parse_dimension 对整串只给 nominal=None/mode=none → 交付的是不可用值，
+        # 真尺寸一条都没进 items（recall 缺口）。判据见 src/dim_split.py（两侧各自都要带公差）。
+        # 必须放在这里：拿到的是最终契约（装配/修复之后），且能同步重建队列 + 重算 counts。
+        try:
+            import sys as _sys0
+            _sys0.path.insert(0, os.path.join(ROOT, "src"))
+            import dim_split as _ds
+            _cj0 = os.path.join(out_dir, "contract.json")
+            if os.path.exists(_cj0):
+                with open(_cj0, encoding="utf-8") as _f0:
+                    _doc0 = json.load(_f0)
+                _nsplit = _ds.apply(_doc0, log=log)
+                if _nsplit:
+                    with open(_cj0, "w", encoding="utf-8") as _f0:
+                        json.dump(_doc0, _f0, ensure_ascii=False, indent=1)
+                    log("    ✓ 连读串拆分 %d 条 → items %d（标注 %d / aux %d）"
+                        % (_nsplit, len(_doc0["items"]), len(_doc0["review_queue"]),
+                           len(_doc0["aux_queue"])))
+                    if perf is not None:
+                        perf["items"] = len(_doc0["items"])
+                        perf["review"] = sum(1 for x in _doc0["items"]
+                                             if x.get("review_required"))
+        except Exception as e:
+            log("    (连读串拆分跳过：%s)" % e)
         # ---- 契约后处理：空白区判废（2026-12-11 轮次 19）----
         # 为什么放这里而不是 chain 里：实测 chain 里调用**不生效** ——
         # 目标条目（如 M50 的 `23`）在 reads_raw 里不存在，是装配/修复阶段才产生的，
@@ -137,6 +163,21 @@ def run_pdf(demand, pdf_path, out_dir, doc_path):
                             % (_xo, _no, _ne, _xt, _not, len(_doc2["review_queue"])))
         except Exception as e:
             log("    (跨引擎确认跳过：%s)" % e)
+        # ---- 契约后处理收尾：counts 与 items/队列对齐（2026-12-12 轮次 33）----
+        # 上面的判废/重读/拆分都会改 items 或 review，但 blank_scan 与 xengine_refill
+        # 只重建队列、不重算 counts → 契约 `counts.items`/`review` 会与实物不符
+        # （`output_contract.validate` 就是断言这个的）。这里统一重算一次。
+        try:
+            import dim_split as _ds2
+            _cj3 = os.path.join(out_dir, "contract.json")
+            if os.path.exists(_cj3):
+                with open(_cj3, encoding="utf-8") as _f3:
+                    _doc3 = json.load(_f3)
+                _ds2.refresh_counts(_doc3)
+                with open(_cj3, "w", encoding="utf-8") as _f3:
+                    json.dump(_doc3, _f3, ensure_ascii=False, indent=1)
+        except Exception as e:
+            log("    (counts 重算跳过：%s)" % e)
         try:
             import vlm_score
             cj = os.path.join(out_dir, "contract.json")

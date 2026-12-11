@@ -467,7 +467,7 @@ def regen_docs(demands):
                 perf["_score"] = vlm_score.score_items(cd.get("items") or [])
             summary = summarize_perf(perf) if perf else {
                 "items": c0.get("items"), "review": c0.get("review")}
-            results.append({"kind": "pdf", "file": f, "ok": True,
+            results.append({"kind": "pdf", "file": f, "ok": True, "out_dir": out,
                             "sec": (perf or {}).get("wall_s") or 0, "summary": summary})
         for f in inv["dwg"]:
             stem = os.path.splitext(f)[0]
@@ -483,6 +483,7 @@ def regen_docs(demands):
         # 汇总表：全部字段从 contract.json 提取，给人眼核"整体数据"用（用户 2026-12-08 要求）
         _write_summary_md(d, parse_dir, inv)
         pdf_rows = [r for r in results if r["kind"] == "pdf"]
+        _all_pdf_out.extend(r["out_dir"] for r in pdf_rows if r.get("out_dir"))
         index.append({
             "demand": d,
             "pdf": len(inv["pdf"]), "dwg": len(inv["dwg"]), "stp": len(inv["stp"]),
@@ -550,6 +551,7 @@ def main():
 
     index = []
     t_start = time.time()
+    _all_pdf_out = []        # 累积所有需求的 run 目录（收尾生成待人工清单用）
     for d, p, inv in plan:
         parse_dir = os.path.join(p, PARSE_DIR)
         os.makedirs(parse_dir, exist_ok=True)
@@ -563,12 +565,14 @@ def main():
                 log("  - %s 已有结果，跳过" % f)
                 perf = json.load(open(os.path.join(out, "perf.json"), encoding="utf-8"))
                 results.append({"kind": "pdf", "file": f, "ok": True, "sec": 0,
+                                "out_dir": out,
                                 "summary": summarize_perf(perf), "skipped": True})
                 continue
             log("  - PDF %s ..." % f)
             ok, perf, sec = run_pdf(d, os.path.join(p, f), out,
                                     os.path.join(parse_dir, "逐层观测_%s.md" % stem))
             results.append({"kind": "pdf", "file": f, "ok": ok, "sec": sec,
+                            "out_dir": out,
                             "summary": summarize_perf(perf)})
             log("    %s %.1fs items=%s review=%s"
                 % ("✓" if ok else "✗", sec, (perf or {}).get("items"), (perf or {}).get("review")))
@@ -591,6 +595,7 @@ def main():
         _write_summary_md(d, parse_dir, inv)
         # 每件 PDF 的 perf.json 也并进需求目录，便于一次性查看
         pdf_rows = [r for r in results if r["kind"] == "pdf"]
+        _all_pdf_out.extend(r["out_dir"] for r in pdf_rows if r.get("out_dir"))
         index.append({
             "demand": d,
             "pdf": len(inv["pdf"]), "dwg": len(inv["dwg"]), "stp": len(inv["stp"]),
@@ -607,6 +612,27 @@ def main():
 
     total = round(time.time() - t_start, 1)
     _write_index(index, total)
+
+    # 生成「待人工核查清单」（2026-12-12 轮次 31）
+    # D-21 记过：链路无人工环节 → review_queue 悬空。全量报告 2598 条混着已放行，
+    # 人不知道从哪下手。这里只列待人工的，按难度排序 + 每条给建议动作。
+    # 纯 JSON → MD，零 GPU 零风险。
+    try:
+        import review_list as _rl
+        _runs = _all_pdf_out        # **必须用累积列表**：pdf_rows 是循环变量，只有最后一个需求
+        if _runs:
+            _items = _rl._load_runs(_runs)
+            if _items:
+                _md, _st = _rl.build_md(
+                    _items, title="批次2 · %s 自动生成" % time.strftime("%Y-%m-%d %H:%M"))
+                _rlp = os.path.join(os.path.dirname(BATCH_DOC), "待人工核查清单.md")
+                with open(_rlp, "w", encoding="utf-8") as _f:
+                    _f.write(_md)
+                log("待人工核查清单 %d 条 → %s"
+                    % (_st["total"], os.path.relpath(_rlp, ROOT).replace("\\", "/")))
+    except Exception as _e:                      # noqa: BLE001
+        log("（待人工清单生成跳过：%s）" % _e)
+
     log("\n批次完成，总耗时 %.1f 分钟" % (total / 60))
     log("索引：%s" % BATCH_DOC)
     return 0

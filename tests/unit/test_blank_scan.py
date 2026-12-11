@@ -225,6 +225,102 @@ check("[10] 找不到主 → 恢复占队列", _i2["review_required"], True)
 check("[10] 队列同步（那条在 review_queue 里）",
       _doc2["review_queue"] and _doc2["review_queue"][0]["id"] == "I0001", True)
 
+
+print("[11] dup_of 指向错误目标（轮次 26）")
+if not hasattr(B, "fix_bad_dup"):
+    print("  FAIL [11] fix_bad_dup 未实现（预期红）")
+    B = type("_X", (), {"fix_bad_dup": staticmethod(lambda d: 0),
+                        "rebuild_queues": staticmethod(lambda d: (0, 0))})()
+# 事故：`link_same_place` 的 dup 关系曾用列表索引，sort 后错位。
+# r25 只修了「自指」，没修「指向了 bbox 完全不重叠的别处条目」。
+# 实测 14 条 dup_of 里 8 条 IoU=0.0：其中 4 条是标注域（dimension）且 rv=False
+# —— 全靠假 dup 静默放行（含 D-04 记过的 `5+0.3`，同处引擎读对 9.5）。
+
+def _bad_dup_doc():
+    return {"items": [
+        # 坏 dup：指向「数量」字段（bbox 在标题栏），实际这里是尺寸
+        {"id": "I0006", "token": "数量", "bbox": [1277, 64, 1382, 125],
+         "domain": "text", "review_required": False},
+        {"id": "I0229", "token": "5+0.3", "bbox": [1090, 622, 1185, 671],
+         "domain": "dimension", "review_required": False, "dup_of": "I0006"},
+    ], "review_queue": [], "aux_queue": []}
+
+_n = B.fix_bad_dup(_bad_dup_doc())
+_it = [x for x in _bad_dup_doc()["items"]]
+_d = _bad_dup_doc()
+_n = B.fix_bad_dup(_d)
+_i = [x for x in _d["items"] if x["id"] == "I0229"][0]
+check("[11] 坏 dup 被清空", _i["dup_of"], None)
+check("[11] 标注域恢复占队列", _i["review_required"], True)
+check("[11] 返回修复数 ≥1", _n >= 1, True)
+check("[11] 队列同步（自洽）",
+      (len(_d["review_queue"]) + len(_d["aux_queue"]))
+      == sum(1 for x in _d["items"] if x["review_required"]), True)
+
+# 坏 dup 但附近有真正的主（IoU≥0.30 且结构完整）→ 改指向主，仍是从条目
+_d2 = {"items": [
+    {"id": "I0001", "token": "6-Ø7±0.1", "bbox": [860, 1490, 1090, 1545],
+     "domain": "dimension", "review_required": True},
+    {"id": "I0006", "token": "数量", "bbox": [1277, 64, 1382, 125],
+     "domain": "text", "review_required": False},
+    {"id": "I0087", "token": "176-07±0.1", "bbox": [858, 1492, 1094, 1540],
+     "domain": "dimension", "review_required": False, "dup_of": "I0006"},
+], "review_queue": [], "aux_queue": []}
+B.fix_bad_dup(_d2)
+_i2 = [x for x in _d2["items"] if x["id"] == "I0087"][0]
+check("[11] 找回到真正的主", _i2["dup_of"], "I0001")
+check("[11] 仍是从条目（不占队列）", _i2["review_required"], False)
+
+# 好的 dup（真的位置重叠）不许动
+_d3 = {"items": [
+    {"id": "I0001", "token": "6-Ø7±0.1", "bbox": [860, 1490, 1090, 1545],
+     "domain": "dimension", "review_required": True},
+    {"id": "I0087", "token": "176-07±0.1", "bbox": [858, 1492, 1094, 1540],
+     "domain": "dimension", "review_required": False, "dup_of": "I0001"},
+], "review_queue": [], "aux_queue": []}
+B.fix_bad_dup(_d3)
+_i3 = [x for x in _d3["items"] if x["id"] == "I0087"][0]
+check("[11] 好 dup 不动", _i3["dup_of"], "I0001")
+check("[11] 好 dup 仍不占队列", _i3["review_required"], False)
+
+# 目标 bbox 全零（零框条目）不能当主
+_d4 = {"items": [
+    {"id": "I0002", "token": "料号", "bbox": [0, 0, 0, 0],
+     "domain": "text", "review_required": False},
+    {"id": "I0004", "token": "材质", "bbox": [516, 58, 747, 132],
+     "domain": "text", "review_required": False, "dup_of": "I0002"},
+], "review_queue": [], "aux_queue": []}
+B.fix_bad_dup(_d4)
+_i4 = [x for x in _d4["items"] if x["id"] == "I0004"][0]
+check("[11] 零框目标不算有效 dup", _i4["dup_of"], None)
+
+# 幂等
+_n5 = B.fix_bad_dup(_d)
+check("[11] 幂等（第二次 0）", _n5, 0)
+
+
+print("[12] 后处理总入口必须调 fix_bad_dup（防回归）")
+# 教训：r25 的 fix_self_dup 只修自指，漏了「指向别处」；r26 换成 fix_bad_dup 后，
+# 如果有人把 sweep_contract_full 改回只调 fix_self_dup，坏 dup 会重新被静默放行。
+import tempfile as _tf
+_tmpdir = _tf.mkdtemp()
+_cjson = os.path.join(_tmpdir, "contract.json")
+with open(_cjson, "w", encoding="utf-8") as _f:
+    json.dump({"items": [
+        {"id": "I0006", "token": "数量", "bbox": [1277, 64, 1382, 125],
+         "domain": "text", "review_required": False},
+        {"id": "I0229", "token": "5+0.3", "bbox": [1090, 622, 1185, 671],
+         "domain": "dimension", "review_required": False, "dup_of": "I0006"},
+    ], "review_queue": [], "aux_queue": []}, _f, ensure_ascii=False)
+_end = os.path.join(_tmpdir, "01.pdf")          # 不存在的 PDF：sweep 应安全跳过
+_n_dup, _n_blank = B.sweep_contract_full(_cjson, _end, 1)
+check("[12] 后处理报告修了 dup", _n_dup >= 1, True)
+with open(_cjson, encoding="utf-8") as _f:
+    _d12 = json.load(_f)
+_i12 = [x for x in _d12["items"] if x["id"] == "I0229"][0]
+check("[12] 坏 dup 已清空（写回文件）", _i12["dup_of"], None)
+check("[12] 已恢复占队列（写回文件）", _i12["review_required"], True)
+
 # ================================================================ 汇总
 bad = [x for x in results if not x[1]]
 for name, ok, detail in results:

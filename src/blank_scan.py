@@ -261,19 +261,125 @@ def fix_self_dup(doc):
 
 
 def sweep_contract_full(contract_path, pdf_path, page_no=1, log=None):
-    """契约后处理总入口：自指清理 → 空白判废 → 重建队列 → 写回。返回 (自指数, 判废数)。"""
+    """契约后处理总入口：坏 dup 修复（含自指）→ 空白判废 → 重建队列 → 写回。
+
+    返回 `(dup 修复数, 判废数)`。
+    `fix_bad_dup` 是 `fix_self_dup` 的超集（自指也走它的统一路径），所以只调它，
+    避免两道 rebuild_queues 重复跑。
+    """
     import json
     with open(contract_path, encoding="utf-8") as f:
         doc = json.load(f)
-    n_self = fix_self_dup(doc)
+    n_dup = fix_bad_dup(doc)
     n_blank = sweep(doc.get("items") or [], pdf_path, page_no=page_no, log=log)
-    if n_self or n_blank:
+    if n_dup or n_blank:
         rebuild_queues(doc)
         with open(contract_path, "w", encoding="utf-8") as f:
             json.dump(doc, f, ensure_ascii=False, indent=1)
-    return n_self, n_blank
+    return n_dup, n_blank
+
+
+# ================================================================ dup_of 坏指向
+# 轮次 26：r25 只修了「自指」，没修「指向 bbox 完全不重叠的别处条目」。
+# 实测全批 14 条 dup_of 里 8 条 IoU=0.0 —— 其中 4 条是标注域（dimension）且 rv=False，
+# 全靠一条假 dup 静默放行（含 D-04 记过的 `5+0.3`：同处另有引擎读对 `9.5`）。
+BAD_DUP_MIN_IOU = 0.30
+
+
+def _box_valid(b):
+    """有效框：4 个坐标、宽高都 > 1px。零框 `[0,0,0,0]` 不能当主。"""
+    try:
+        return len(b) == 4 and (float(b[2]) - float(b[0])) > 1.0 \
+            and (float(b[3]) - float(b[1])) > 1.0
+    except Exception:            # noqa: BLE001
+        return False
+
+
+def _dup_target_ok(it, tgt):
+    """目标存在、框有效、且与当前条目位置重叠。"""
+    if tgt is None or tgt is it:
+        return False              # 自指也算坏 dup（交给统一修复路径）
+    if not _box_valid(tgt.get("bbox") or []):
+        return False
+    return _iou(it.get("bbox") or [], tgt.get("bbox") or []) >= BAD_DUP_MIN_IOU
+
+
+def fix_bad_dup(doc):
+    """`dup_of` 指向无效目标时：按 bbox 找回真正的主；找不到就清空并恢复占队列。
+
+    ## 为什么需要它（r25 只修了自指）
+
+    `link_same_place` 的 dup 关系曾用列表索引，`crosscheck` 末尾 `items.sort()`
+    之后索引错位 —— 既有「指向自己」（r25 已修），也有「指向了图纸另一头的条目」。
+    后者更隐蔽：`dup_of` 非空 → `review_required=False` → **静默放行**。
+    `golden_check` 也会跳过它（dup 条目不参与主条目竞争），所以指标和 golden 都看不见。
+
+    ## 判据
+
+    | 情况 | 处理 |
+    |---|---|
+    | 目标不存在 / 自指 / 零框 / IoU<0.30 | 视为坏 dup |
+    | 附近有合法主（同页 + IoU≥0.30 + legal 且 has_structure）| 改指向它，仍不占队列 |
+    | 找不到主 | 清空 dup_of；标注域恢复 `review_required=True`（宁可多一条待人工） |
+
+    返回修复条数（改指向 + 孤儿恢复）。
+    """
+    import annot_grammar as ag
+
+    items = doc.get("items") or []
+    byid = {x.get("id"): x for x in items}
+    n_fixed = n_orphan = n_touched = 0
+
+    for it in items:
+        tgt_id = it.get("dup_of")
+        if not tgt_id:
+            continue
+        if _dup_target_ok(it, byid.get(tgt_id)):
+            continue
+        n_touched += 1
+
+        best, best_iou = None, 0.0
+        b = it.get("bbox") or []
+        if _box_valid(b):
+            for cand in items:
+                if cand is it:
+                    continue
+                if (cand.get("domain") or "") not in ("dimension", "form_tol"):
+                    continue
+                cb = cand.get("bbox") or []
+                if not _box_valid(cb):
+                    continue
+                iou = _iou(b, cb)
+                if iou < BAD_DUP_MIN_IOU or iou <= best_iou:
+                    continue
+                p = ag.parse(cand.get("token") or "")
+                if not ag.legal(p)[0] or not ag.has_structure(p):
+                    continue
+                best, best_iou = cand, iou
+
+        if best is not None and best.get("id") != it.get("id"):
+            it["dup_of"] = best.get("id")
+            it["review_required"] = False
+            n_fixed += 1
+        else:
+            it["dup_of"] = None
+            if not it.get("review_required"):
+                it["review_required"] = True
+                n_orphan += 1
+
+    if n_touched:
+        rebuild_queues(doc)
+        q = doc.setdefault("quality", {})
+        w = list(q.get("warnings") or [])
+        w.append("dup_of_bad_target: relinked=%d orphaned=%d" % (n_fixed, n_orphan))
+        q["warnings"] = w
+        m = doc.setdefault("metrics", {})
+        m["review_annotation"] = len(doc["review_queue"])
+        m["review_aux"] = len(doc["aux_queue"])
+    return n_fixed + n_orphan
 
 
 __all__ = ["sweep", "sweep_contract", "sweep_contract_full", "fix_self_dup",
+           "fix_bad_dup",
            "rebuild_queues", "is_blank_region", "REASON_CODE", "STATUS", "PADS",
            "BLANK_MAX_DARK"]

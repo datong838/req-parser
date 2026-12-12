@@ -1,0 +1,117 @@
+# -*- coding: utf-8 -*-
+"""国标知识库（docs/04-国标知识库）的数据纪律测试。
+
+守的是**知识库能不能被程序信任**，不是"文件在不在"：
+- 每条符号必须有截图 + 几何描述 —— 无字符符号只能靠这两样识别
+- `never` 只能是「字形误认」（图纸上不存在的写法），不能把有效近似塞进去
+  （踩过：`depth.never=["↓"]`，把深度的合理近似当成误认，等于永远认不出深度）
+- 同形符号必须显式记 `ambiguity`，否则链路上会把 ⊕ 判成位置度还是同轴度全凭运气
+- README 的表格必须与 JSON 条数一致 —— 手写 README 会与数据脱节
+- 零丢弃：40 符号 + 37 规约 == 77 条来源档案
+"""
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+LIB = os.path.join(ROOT, "docs", "04-国标知识库")
+
+n_ok = n_all = 0
+
+
+def check(name, cond, info=""):
+    global n_ok, n_all
+    n_all += 1
+    if cond:
+        n_ok += 1
+    else:
+        print("  FAIL %s %s" % (name, info))
+
+
+def load():
+    sym = json.load(open(os.path.join(LIB, "symbols.json"), encoding="utf-8"))
+    con = json.load(open(os.path.join(LIB, "conventions.json"), encoding="utf-8"))
+    readme = open(os.path.join(LIB, "README.md"), encoding="utf-8").read()
+    return sym, con, readme
+
+
+def main():
+    sym, con, readme = load()
+    S = sym["symbols"]
+    E = con["entries"]
+
+    # ---------- 总账 ----------
+    check("sym_total", len(S) == 40, len(S))
+    check("dom_dim", sym["domain_index"]["dimension"] == 16, sym["domain_index"])
+    check("dom_gt", sym["domain_index"]["geometric_tolerance"] == 19, sym["domain_index"])
+    check("dom_st", sym["domain_index"]["surface_texture"] == 5, sym["domain_index"])
+    # 零丢弃：来源档案 77 条，符号 40 + 规约 37
+    check("no_drop", len(S) + len(E) == 77, (len(S), len(E)))
+
+    # ---------- 每条符号：图存在 + 描述非空 + 可溯源 ----------
+    missing_fig = [k for k, v in S.items()
+                   if not os.path.exists(os.path.join(LIB, v["figure"]))
+                   or os.path.getsize(os.path.join(LIB, v["figure"])) < 1024]
+    check("fig_all_exist", not missing_fig, missing_fig)
+    no_geo = [k for k, v in S.items() if not v.get("geometry")]
+    check("geo_all_present", not no_geo, no_geo)
+    no_std = [k for k, v in S.items() if not v.get("source", {}).get("std")]
+    check("source_std_all", not no_std, no_std)
+    no_ev = [k for k, v in S.items() if not v.get("evidence")]
+    check("evidence_all", not no_ev, no_ev)
+    # 图片孤儿：figures/ 下的图都应被引用
+    used = {os.path.basename(v["figure"]) for v in S.values()}
+    on_disk = set(os.listdir(os.path.join(LIB, "figures")))
+    check("fig_no_orphan", not (on_disk - used), sorted(on_disk - used))
+
+    # ---------- never 语义：误认 vs 近似 ----------
+    # Ø 被 OCR 读成「中」是字形误认，图纸上不存在这种写法 → 必须在 never
+    check("dia_never_zhong", "中" in S["dia"]["never"], S["dia"]["never"])
+    # 深度：↓ 是合理近似（只是缺上端横线），不能进 never —— 曾错标成误认
+    check("depth_not_never_arrow", "↓" not in S["depth"]["never"], S["depth"]["never"])
+    check("depth_alias_arrow", "↓" in S["depth"]["aliases"], S["depth"]["aliases"])
+    check("depth_shape_check", bool(S["depth"].get("shape_check")), S["depth"].get("shape_check"))
+
+    # ---------- 同形符号必须记歧义 ----------
+    for k in ("gt_position", "gt_coaxiality"):
+        check("amb_" + k, bool(S[k].get("ambiguity")), S[k].get("ambiguity"))
+    # 2018 版位置度与同轴度同形 → canonical 必须一致，否则程序会当成两个不同字形
+    check("pos_coax_same_glyph",
+          S["gt_position"]["canonical"] == S["gt_coaxiality"]["canonical"],
+          (S["gt_position"]["canonical"], S["gt_coaxiality"]["canonical"]))
+    check("slope_amb", bool(S["slope"].get("ambiguity")), None)
+
+    # ---------- 1182 轮廓度：同形关联 + 条款待核 ----------
+    trio = ["gt_profile_line_form", "gt_profile_line_orientation", "gt_profile_line_location"]
+    check("profile_line_3x", all(k in S for k in trio), [k for k in trio if k not in S])
+    for k in ("gt_profile_line_orientation", "gt_profile_line_location",
+              "gt_profile_surface_orientation", "gt_profile_surface_location"):
+        check("same_shape_" + k, bool(S[k].get("same_shape_as")), S[k].get("same_shape_as"))
+    # 条款号交错的 4 条必须带 clause_note（不许默默留个可能错的号）
+    noted = [k for k, v in S.items() if v.get("clause_note")]
+    check("clause_note_4", len(noted) == 4, noted)
+
+    # ---------- 规约库 ----------
+    check("con_total", len(E) == 37, len(E))
+    check("con_std_20", len(con["standards"]) == 20, len(con["standards"]))
+    # 1800.1 页码已实测修正（档案原写条款页 p14-16）
+    check("1800_page_fixed", E["1800_1_g01"]["pages"] == [20, 21], E["1800_1_g01"]["pages"])
+    check("1800_page_kept", E["1800_1_g01"].get("pages_in_dossier") == [14, 15, 16],
+          E["1800_1_g01"].get("pages_in_dossier"))
+    no_sum = [k for k, v in E.items() if not v.get("summary")]
+    check("con_summary_all", not no_sum, no_sum)
+
+    # ---------- README 与 JSON 不许脱节 ----------
+    check("readme_symbols_40", readme.count("| `figures/") == 40, readme.count("| `figures/"))
+    # 每条规约编号都要在 README 里出现
+    miss = [v["code"] for v in E.values() if ("`%s`" % v["code"]) not in readme]
+    check("readme_has_all_codes", not miss, miss)
+    check("readme_confirmed_note", "confirmed: false" in readme, None)
+
+    print("GB_LIB TEST %d/%d" % (n_ok, n_all))
+    return 0 if n_ok == n_all else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

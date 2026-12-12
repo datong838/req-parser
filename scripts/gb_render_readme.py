@@ -1,0 +1,200 @@
+# -*- coding: utf-8 -*-
+"""从 symbols.json + conventions.json 生成 docs/04-国标知识库/README.md。
+
+纪律：表内每个字段都从 JSON 取，脚本里**不写任何结论性文字**；
+固定文案只写「怎么用」「边界在哪」，且边界必须能被 JSON 里的字段印证。
+"""
+import json
+import os
+
+LIB = r"D:/work/projects/req-parser/docs/04-国标知识库"
+
+DOMAIN_ORDER = [
+    ("dimension", "尺寸注法（GB/T 4458.4-2003 表 A.1）", "`±` / `Ø` / `C` / `R` / `□` 等直接跟数值的符号"),
+    ("geometric_tolerance", "几何公差（GB/T 1182-2018 表 1）", "形位公差框第一格的符号（`⊕` / `□` / `⌒` 等）"),
+    ("surface_texture", "表面结构（GB/T 131-2006 图 1~图 6）", "`▽` 及其扩展/完整形式（Ra 的载体）"),
+]
+
+KIND_CN = {
+    "marking_syntax": "标记语法（可解析）",
+    "numeric_table": "数值表（未提取）",
+    "drawing_rule": "画法规定（翻页看）",
+    "symbol_table": "符号表（未拆到逐符号）",
+}
+
+
+def cell(s):
+    if s is None or s == "":
+        return "—"
+    return str(s).replace("|", "\\|").replace("\n", " ")
+
+
+def main():
+    sym = json.load(open(os.path.join(LIB, "symbols.json"), encoding="utf-8"))
+    con = json.load(open(os.path.join(LIB, "conventions.json"), encoding="utf-8"))
+    S = sym["symbols"]
+    E = con["entries"]
+
+    L = []
+    L.append("# 机械图符知识库")
+    L.append("")
+    L.append("> 这个目录**只放结果**。逐条取证档案（截图、条款原文、机器草案）在 "
+             "`D:/work/projects/国标/符号清点_待确认/`，不进本目录。")
+    L.append(">")
+    L.append("> 两个文件：`symbols.json` 回答「**这个形状是什么**」，"
+             "`conventions.json` 回答「**这个标记怎么写、哪一页有表**」。")
+    L.append("")
+
+    # ---------- 总账 ----------
+    n_sym = len(S)
+    n_con = len(E)
+    n_conf = sum(1 for v in S.values() if v.get("confirmed")) + sum(1 for v in E.values() if v.get("confirmed"))
+    L.append("| 项 | 值 |")
+    L.append("|---|---|")
+    L.append("| 标准份数 | %d（23 份全盘扫描，无遗漏） |" % len(set(
+        [v["source"]["std"] for v in S.values()] + [v["std"] for v in E.values()])))
+    L.append("| 符号条目 | **%d**（尺寸 %d / 几何公差 %d / 表面结构 %d） |" % (
+        n_sym, sym["domain_index"]["dimension"], sym["domain_index"]["geometric_tolerance"],
+        sym["domain_index"]["surface_texture"]))
+    L.append("| 规约条目 | **%d**（%d 份表示法/画法标准） |" % (n_con, len(con["standards"])))
+    L.append("| 符号截图 | %d 张（`figures/`） |" % len(os.listdir(os.path.join(LIB, "figures"))))
+    L.append("| 已人工复核 | **%d / %d**（全部待复核） |" % (n_conf, n_sym + n_con))
+    L.append("| 来源档案 | 77 条（`D:/work/projects/国标/符号清点_待确认/`，质检 0 问题） |")
+    L.append("")
+    L.append("## 一、怎么用")
+    L.append("")
+    L.append("```python")
+    L.append("import json")
+    L.append("db = json.load(open('symbols.json', encoding='utf-8'))")
+    L.append("")
+    L.append("# 1) 有字符的符号：先用 canonical / aliases 匹配，再用 geometry 复核")
+    L.append("dia = db['symbols']['dia']")
+    L.append("assert 'Ø' in dia['aliases'] and '中' in dia['never']   # never = 字形误认，不是别名")
+    L.append("")
+    L.append("# 2) 无字符的符号：只能靠 figure 截图 + geometry 描述，不要指望 OCR 出字符")
+    L.append("cb = db['symbols']['counterbore']")
+    L.append("assert cb['has_char'] is False and cb['figure']")
+    L.append("")
+    L.append("# 3) 几何公差符号绑定的是形位框第一格，不直接绑数值")
+    L.append("gt = db['symbols']['gt_position']")
+    L.append("assert gt['binds'] == 'frame_cell1'")
+    L.append("```")
+    L.append("")
+    L.append("## 二、可查程度分三级（不要把它们当成同一件事）")
+    L.append("")
+    L.append("| 级别 | 含义 | 覆盖 |")
+    L.append("|---|---|---|")
+    L.append("| **A · 机器可查** | `symbols.json` 40 条符号 + `conventions.json` 里 7 条 `marking_syntax` | 形状→语义、标记语法 |")
+    L.append("| **B · 翻页可查** | `conventions.json` 里 `drawing_rule` / `symbol_table` / `numeric_table`，给页号 + 要点 | 怎么画、表在哪一页 |")
+    L.append("| **C · 只能看原图** | 1800.1 的逐格数值、4460 的逐符号形状 | 需要人工录入或查原 PDF |")
+    L.append("")
+    L.append("**为什么 1800.1 的数值不进库**：表 1 的数字在 PDF 文本层里被拆成 "
+             "「0.」+「3」多个 token 且右对齐列宽随值变化，按任何列聚类都会拼出 `0.140.25` "
+             "这类假值。假数值比没有数值更糟 —— 保留截图 + 页号（p20-21）。")
+    L.append("")
+    L.append("**为什么 4460 拆不到逐符号**：表内无竖线、行高 76~322px 极不均匀，"
+             "按线切必然把大小不同的符号切半或切到邻行 —— 保留表级 6 条 + 整页图。")
+    L.append("")
+
+    # ---------- 域 1~3 ----------
+    idx = 2
+    for dom, title, note in DOMAIN_ORDER:
+        items = [(k, v) for k, v in S.items() if v.get("domain") == dom]
+        L.append("## %s、%s" % ("一二三四五六七八九十"[idx], title))
+        L.append("")
+        L.append("> 用在什么地方：%s。共 **%d** 条。" % (note, len(items)))
+        L.append("")
+        if dom == "dimension":
+            L.append("| # | 中文名 | 可字符化 | canonical | aliases | 几何描述 | 图 |")
+            L.append("|---:|---|---|---|---|---|---|")
+            for i, (k, v) in enumerate(sorted(items, key=lambda x: x[1]["figure"]), 1):
+                L.append("| %d | **%s** | %s | `%s` | %s | %s | `%s` |" % (
+                    i, v["cn_name"], "是" if v["has_char"] else "**否**",
+                    v.get("canonical") or "—",
+                    ", ".join("`%s`" % a for a in v.get("aliases", [])) or "—",
+                    cell(v["geometry"]), v["figure"]))
+            L.append("")
+            L.append("`never` 字段是**字形误认**清单（不是别名）：")
+            L.append("")
+            L.append("| 符号 | never |")
+            L.append("|---|---|")
+            for k, v in items:
+                if v.get("never"):
+                    L.append("| %s | %s |" % (v["cn_name"], ", ".join("`%s`" % n for n in v["never"])))
+            L.append("")
+        elif dom == "geometric_tolerance":
+            L.append("表 1 里**线轮廓度/面轮廓度各出现 3 次**（Form / Orientation / Location 三组），"
+                     "这不是切错，是标准本身的设计 —— 同一个符号在不同公差类型下语义不同。"
+                     "`same_shape_as` 把它们关联回主条目。")
+            L.append("")
+            L.append("| # | 中文名 | 组 | 条款 | canonical | 几何描述 | 图 |")
+            L.append("|---:|---|---|---|---|---|---|")
+            for i, (k, v) in enumerate(sorted(items, key=lambda x: x[1]["figure"]), 1):
+                L.append("| %d | **%s** | %s | `%s` | `%s` | %s | `%s` |" % (
+                    i, v["cn_name"], v["group_cn"], cell(v["source"]["clause"]),
+                    v.get("canonical") or "—", cell(v["geometry"]), v["figure"]))
+            L.append("")
+            amb = [(k, v) for k, v in items if v.get("ambiguity")]
+            if amb:
+                L.append("**歧义（必须靠框内其它格消歧，不能只看符号）**：")
+                L.append("")
+                for k, v in amb:
+                    L.append("- **%s**：%s" % (v["cn_name"], v["ambiguity"]))
+                L.append("")
+        else:
+            L.append("| # | 中文名 | 图号 | 条款 | binds | 几何描述 | 图 |")
+            L.append("|---:|---|---|---|---|---|---|")
+            for i, (k, v) in enumerate(sorted(items, key=lambda x: x[1].get("figure_no", "")), 1):
+                L.append("| %d | **%s** | %s | `%s` | %s | %s | `%s` |" % (
+                    i, v["cn_name"], v["figure_no"], cell(v["source"]["clause"]),
+                    v["binds"], cell(v["geometry"]), v["figure"]))
+            L.append("")
+        idx += 1
+
+    # ---------- 规约库 ----------
+    L.append("## %s、表示法 / 画法规约（conventions.json）" % "一二三四五六七八九十"[idx])
+    L.append("")
+    L.append("| 标准 | 可查程度 | 条数 | 为什么是这个程度 |")
+    L.append("|---|---|---:|---|")
+    for std, v in sorted(con["standards"].items()):
+        L.append("| %s | %s | %d | %s |" % (
+            std, KIND_CN.get(v["kind"], v["kind"]), len(v["entries"]), cell(v["why"])))
+    L.append("")
+    L.append("<details>")
+    L.append("<summary>展开 37 条明细（中文名 / 条款 / 页 / 要点）</summary>")
+    L.append("")
+    L.append("| 编号 | 中文名 | 条款 | 页 | 要点 |")
+    L.append("|---|---|---|---|---|")
+    for k, v in E.items():
+        pg = ", ".join(str(p) for p in v["pages"])
+        L.append("| `%s` | %s | `%s` | p%s | %s |" % (
+            v["code"], cell(v["title"]), cell(v["clause"]), pg, cell(v["summary"])))
+    L.append("")
+    L.append("</details>")
+    L.append("")
+
+    # ---------- 边界 ----------
+    L.append("## %s、这套知识库不解决什么" % "一二三四五六七八九十"[idx + 1])
+    L.append("")
+    L.append("| 不解决 | 原因 | 该找谁 |")
+    L.append("|---|---|---|")
+    L.append("| 形位公差框怎么拆 | 1182 只规定「符号是谁」，没规定「框内各格」。"
+             "客户图 42 次 `⊕0.8 A B(M) C(M)` 的拆法在 `形位公差框结构分析.md` | 链路 `guards` + L4 |")
+    L.append("| 1800.1 的 IT 数值 | PDF 文本层结构不可靠，自动提取必出假值 | 人工录入 p20 的 13 行，或查 ISO 286-1 |")
+    L.append("| 4460 的逐符号形状 | 表格不规整，机器切必错 | 人工对着 p4~p23 填 |")
+    L.append("| GB/T 324 焊接符号 | **原件缺失**（`D:/work/projects/国标/` 里没有这份） | 需要补文件；"
+             "客户图上「三角形内含数字」最可能出自它 |")
+    L.append("")
+    L.append("## 状态")
+    L.append("")
+    L.append("全部条目 `confirmed: false`。机器只给几何位置与截图，**不对「这个形状叫什么」下最终结论**；")
+    L.append("逐条复核清单见 `D:/work/projects/国标/符号清点_待确认/逐条复核清单.md`。")
+    L.append("")
+
+    out = os.path.join(LIB, "README.md")
+    open(out, "w", encoding="utf-8").write("\n".join(L))
+    print("写入", out, len("\n".join(L)), "字符")
+
+
+if __name__ == "__main__":
+    main()

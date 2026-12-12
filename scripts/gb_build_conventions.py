@@ -28,10 +28,11 @@ RE_STD = re.compile(r"GB[_\-\s]*[/]?[_\-\s]*T?[_\-\s]*([\d.]+)[_\-\s]*(\d{4})")
 
 # 每份标准的「可查程度」判定依据（都要给出为什么，不许只给标签）
 KIND = {
-    "1800.1": dict(kind="numeric_table", machine_readable=False,
-                   why="3 张大表（20 列 × 13~21 行）。表1 数值在 PDF 文本层，但数字被拆成 "
-                       "「0.」+「3」多个 token、右对齐列宽随值变化，按任何列聚类都会拼出 "
-                       "0.140.25 这类假值。假数值比没有数值更糟 → 交付截图 + 页号，不交付 JSON。"),
+    "1800.1": dict(kind="numeric_table", machine_readable=True,
+                   why="表1（0~500mm，13 行 × 20 级）已提取成 tables/it_tolerance.json，"
+                       "三道校验通过（单调 / R5 等比 / Φ20 锚点 IT7=21μm）。"
+                       "表1 的 500~3150mm 段与表2~表5 未提取：大尺寸段 IT01/IT0 是「—」，"
+                       "token 数 18/19 不固定，三种切法在 IT16~IT18 处都错位。"),
     "4459.1": dict(kind="marking_syntax", machine_readable=True,
                    why="螺纹标记是固定语法（M/Tr/B/G/Rc/Rp/NPT + 公称直径×螺距 + 公差带 + 旋合长度），"
                        "档案里已列出各代号的标记写法。"),

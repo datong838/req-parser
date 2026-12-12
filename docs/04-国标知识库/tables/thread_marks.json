@@ -1,0 +1,217 @@
+{
+  "schema": "ThreadMarks/1",
+  "std": "GB/T 4459.1-1995",
+  "table": "表A1 标准螺纹的标记",
+  "page": 15,
+  "method": "600dpi 分格 OCR（类别+标准号+代号+示例）+ 文本层（类别名，因合并单元格 OCR 会切字）",
+  "count": 10,
+  "codes": [
+    "M",
+    "S",
+    "Tr",
+    "B",
+    "ZM",
+    "NPT",
+    "G",
+    "R",
+    "Rc",
+    "Rp"
+  ],
+  "usages": "图纸上看到 `M10` / `Tr40×7` / `G1/2` / `Rc1½` 时，按 code 反查类别；副标记示例形如 `M20×2LH—6H/6g` 表示内/外螺纹配合。",
+  "marks": {
+    "M": {
+      "code": "M",
+      "cn_name": "普通螺纹",
+      "std": "GB 197—81",
+      "code_ocr": "M",
+      "example": "M10—5g6g—S M20 × 2LH—6H",
+      "example_pair": "M20×2LH—6H/ 6g",
+      "note": "普通螺纹粗牙 中等旋合长度",
+      "source": {
+        "category": "text_layer",
+        "std_ocr": "ocr",
+        "example": "ocr"
+      },
+      "text_layer_evidence": null,
+      "raw_ocr_rows": [
+        1
+      ],
+      "confirmed": false
+    },
+    "S": {
+      "code": "S",
+      "cn_name": "小螺纹",
+      "std": "GB/T 15054.4—94",
+      "code_ocr": null,
+      "example": "S0.8 4H5 S1.2 LH5h3",
+      "example_pair": "S0.94H5/5h3",
+      "note": "内螺纹中径公 差等级为5级 外螺纹中径公 差等级为3级",
+      "source": {
+        "category": "text_layer",
+        "std_ocr": "ocr",
+        "example": "ocr"
+      },
+      "text_layer_evidence": null,
+      "raw_ocr_rows": [
+        2
+      ],
+      "confirmed": false
+    },
+    "Tr": {
+      "code": "Tr",
+      "cn_name": "梯形螺纹",
+      "std": "GB 5796.4—86",
+      "code_ocr": null,
+      "example": "Tr40×7—7H Tr40 × 14 (P7) LH-7e",
+      "example_pair": "Tr36×6—7H/7e",
+      "note": "多线螺纹螺距 格式标注",
+      "source": {
+        "category": "text_layer",
+        "std_ocr": "ocr",
+        "example": "ocr"
+      },
+      "text_layer_evidence": null,
+      "raw_ocr_rows": [
+        3
+      ],
+      "confirmed": false
+    },
+    "B": {
+      "code": "B",
+      "cn_name": "锯齿形螺纹",
+      "std": "GB/T 13576—92",
+      "code_ocr": null,
+      "example": "B40×7—7A B40 × 14 (P7) LH-8c—L",
+      "example_pair": "B40×7—7A/7c",
+      "note": null,
+      "source": {
+        "category": "text_layer",
+        "std_ocr": "ocr",
+        "example": "ocr"
+      },
+      "text_layer_evidence": null,
+      "raw_ocr_rows": [
+        4
+      ],
+      "confirmed": false
+    },
+    "ZM": {
+      "code": "ZM",
+      "cn_name": "米制锥螺纹",
+      "std": "GB/T 1415—92",
+      "code_ocr": "ZM",
+      "example": "ZM10 M10 × 1 • GB 1415 ZM10—S",
+      "example_pair": "ZM10/ZM10 M10 × 1 · GB 1415/ZM10—S",
+      "note": "圆锥内螺纹与 圆柱内螺纹与 S 为短基距代 号(以下同)",
+      "source": {
+        "category": "text_layer",
+        "std_ocr": "ocr",
+        "example": "ocr"
+      },
+      "text_layer_evidence": null,
+      "raw_ocr_rows": [
+        5
+      ],
+      "confirmed": false
+    },
+    "NPT": {
+      "code": "NPT",
+      "cn_name": "60°圆锥管螺纹",
+      "std": "GB/T 12716—91",
+      "code_ocr": "NPT",
+      "example": "NPT3/8—LH",
+      "example_pair": null,
+      "note": "内、外螺纹均 不注公差带代",
+      "source": {
+        "category": "text_layer",
+        "std_ocr": "ocr",
+        "example": "ocr"
+      },
+      "text_layer_evidence": null,
+      "raw_ocr_rows": [
+        6
+      ],
+      "confirmed": false
+    },
+    "G": {
+      "code": "G",
+      "cn_name": "非螺纹密封的管螺纹",
+      "std": "GB 7307—87",
+      "code_ocr": null,
+      "example": "G 1½A G1/2—LH",
+      "example_pair": "G1/G1/A",
+      "note": "外螺纹公差等 种 内螺纹公差等",
+      "source": {
+        "category": "text_layer",
+        "std_ocr": "ocr",
+        "example": "ocr"
+      },
+      "text_layer_evidence": null,
+      "raw_ocr_rows": [
+        7
+      ],
+      "confirmed": false
+    },
+    "R": {
+      "code": "R",
+      "cn_name": "圆锥外螺纹（用螺纹密封）",
+      "std": "GB 7306—87",
+      "code_ocr": "R",
+      "example": "R1/2—LH",
+      "example_pair": "Rc1//R1/½",
+      "note": null,
+      "source": {
+        "category": "text_layer",
+        "std_ocr": null,
+        "example": "ocr"
+      },
+      "text_layer_evidence": null,
+      "raw_ocr_rows": [
+        8
+      ],
+      "confirmed": false
+    },
+    "Rc": {
+      "code": "Rc",
+      "cn_name": "圆锥内螺纹（用螺纹密封）",
+      "std": "GB 7306—87",
+      "code_ocr": null,
+      "example": null,
+      "example_pair": null,
+      "note": "内外螺线马只",
+      "source": {
+        "category": "text_layer",
+        "std_ocr": "ocr",
+        "example": "ocr"
+      },
+      "text_layer_evidence": null,
+      "raw_ocr_rows": [
+        9,
+        10
+      ],
+      "confirmed": false,
+      "ocr_failed": true,
+      "ocr_failed_note": "该行与上下行共用合并单元格，分格 OCR 被切成两半，示例列读成 `o1I.`；文本层同样不可靠（`Rc` 读成 `Re`、`½` 读成 `14`）。两源都不采信，示例**留空待人工核对 p15**，不编造。"
+    },
+    "Rp": {
+      "code": "Rp",
+      "cn_name": "圆柱内螺纹（用螺纹密封）",
+      "std": "GB 7306—87",
+      "code_ocr": "Rp",
+      "example": "Rp½",
+      "example_pair": "Rp1/2/R1/½",
+      "note": null,
+      "source": {
+        "category": "text_layer",
+        "std_ocr": null,
+        "example": "ocr"
+      },
+      "text_layer_evidence": null,
+      "raw_ocr_rows": [
+        11
+      ],
+      "confirmed": false
+    }
+  },
+  "confirmed": false
+}

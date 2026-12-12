@@ -58,6 +58,11 @@ def main():
         sym["domain_index"]["surface_texture"]))
     L.append("| 规约条目 | **%d**（%d 份表示法/画法标准） |" % (n_con, len(con["standards"])))
     L.append("| 符号截图 | %d 张（`figures/`） |" % len(os.listdir(os.path.join(LIB, "figures"))))
+    it = json.load(open(os.path.join(LIB, "tables", "it_tolerance.json"), encoding="utf-8"))
+    L.append("| 数值表 | **%d** 行 × %d 级（1800.1 表1，`tables/it_tolerance.json`） |" % (
+        len(it["rows"]), len(it["levels"])))
+    tm = json.load(open(os.path.join(LIB, "tables", "thread_marks.json"), encoding="utf-8"))
+    L.append("| 螺纹标记 | **%d** 类代号（4459.1 表A1，`tables/thread_marks.json`） |" % len(tm["marks"]))
     L.append("| 已人工复核 | **%d / %d**（全部待复核） |" % (n_conf, n_sym + n_con))
     L.append("| 来源档案 | 77 条（`D:/work/projects/国标/符号清点_待确认/`，质检 0 问题） |")
     L.append("")
@@ -84,13 +89,20 @@ def main():
     L.append("")
     L.append("| 级别 | 含义 | 覆盖 |")
     L.append("|---|---|---|")
-    L.append("| **A · 机器可查** | `symbols.json` 40 条符号 + `conventions.json` 里 7 条 `marking_syntax` | 形状→语义、标记语法 |")
+    L.append("| **A · 机器可查** | `symbols.json` 40 条符号 + `tables/it_tolerance.json` 13 行 IT 数值 + `conventions.json` 里 7 条 `marking_syntax` | 形状→语义、公差数值、标记语法 |")
     L.append("| **B · 翻页可查** | `conventions.json` 里 `drawing_rule` / `symbol_table` / `numeric_table`，给页号 + 要点 | 怎么画、表在哪一页 |")
-    L.append("| **C · 只能看原图** | 1800.1 的逐格数值、4460 的逐符号形状 | 需要人工录入或查原 PDF |")
+    L.append("| **C · 只能看原图** | 1800.1 表2~表5（孔/轴基本偏差）、1800.1 表1 的 500~3150mm 段、4460 的逐符号形状 | 需要人工录入或查原 PDF |")
     L.append("")
-    L.append("**为什么 1800.1 的数值不进库**：表 1 的数字在 PDF 文本层里被拆成 "
-             "「0.」+「3」多个 token 且右对齐列宽随值变化，按任何列聚类都会拼出 `0.140.25` "
-             "这类假值。假数值比没有数值更糟 —— 保留截图 + 页号（p20-21）。")
+    L.append("**1800.1 表 1 已提取（13 行，0~500mm）**：PDF 文本层把数字拆成「0.」+「3」多个 token，"
+             "但格线是矢量的 —— 横线切行（间距 18px）、20 列等宽 20.3px 起点 118、"
+             "格内 token 用字符串语义合并（以点结尾且是单数字则并入下一 token）。"
+             "三道校验全过：统一 μm 后单调递增、IT6~IT18 相邻比落在 1.30~1.95（R5 公比 1.6）、"
+             "锚点 18~30mm 的 IT7=21μm（对应图纸 `Φ20` 的 +0.021）。")
+    L.append("")
+    L.append("**500~3150mm 段未交付**：大尺寸段 IT01/IT0 是「—」，行内 token 数 18/19 不固定。"
+             "DP 分组、等分 floor、列网格三种切法在 IT16~IT18 处都会错位"
+             "（单调能过、等比过不了 = 存在错位）。原始 token 存 `tables/_p21_raw_tokens.json`，"
+             "不编假值。")
     L.append("")
     L.append("**为什么 4460 拆不到逐符号**：表内无竖线、行高 76~322px 极不均匀，"
              "按线切必然把大小不同的符号切半或切到邻行 —— 保留表级 6 条 + 整页图。")
@@ -150,6 +162,27 @@ def main():
                     v["binds"], cell(v["geometry"]), v["figure"]))
             L.append("")
         idx += 1
+
+    # ---------- 螺纹标记 ----------
+    tm = json.load(open(os.path.join(LIB, "tables", "thread_marks.json"), encoding="utf-8"))
+    L.append("## %s、螺纹标记（GB/T 4459.1-1995 表A1）" % "一二三四五六七八九十"[idx])
+    L.append("")
+    L.append("> 用在什么地方：图纸上见到 `M10` / `Tr40×7` / `G1/2` / `Rc1½` 时反查类别。共 **%d** 类。" % len(tm["marks"]))
+    L.append(">")
+    L.append("> %s" % tm["usages"])
+    L.append("")
+    L.append("| 代号 | 类别 | 标准编号 | 标记示例 | 螺纹副标记示例 | 备注 |")
+    L.append("|---|---|---|---|---|---|")
+    for code, v in tm["marks"].items():
+        ex = v.get("example") or "**待人工核对**"
+        ex2 = v.get("example_pair") or "—"
+        note = ""
+        if v.get("ocr_failed"):
+            note = "两源均不可靠，已留空"
+        L.append("| **%s** | %s | %s | %s | %s | %s |" % (
+            code, v["cn_name"], v["std"], ex, ex2, note))
+    L.append("")
+    idx += 1
 
     # ---------- 规约库 ----------
     L.append("## %s、表示法 / 画法规约（conventions.json）" % "一二三四五六七八九十"[idx])

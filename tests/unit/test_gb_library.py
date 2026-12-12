@@ -121,6 +121,21 @@ def main():
           os.path.exists(os.path.join(LIB, "tables", "_p21_raw_tokens.json")), None)
     check("it_p21_declared", "page21_status" in it, None)
 
+    # ---------- 螺纹标记：4459.1 表A1 ----------
+    tmr = json.load(open(os.path.join(LIB, "tables", "thread_marks.json"), encoding="utf-8"))
+    check("tm_10", len(tmr["marks"]) == 10, len(tmr["marks"]))
+    check("tm_codes", tmr["codes"] == ["M", "S", "Tr", "B", "ZM", "NPT", "G", "R", "Rc", "Rp"],
+          tmr["codes"])
+    # 代号与类别不许错配（客户图 3/8 这类写法要靠它反查）
+    check("tm_M", tmr["marks"]["M"]["cn_name"] == "普通螺纹", tmr["marks"]["M"]["cn_name"])
+    check("tm_Tr", tmr["marks"]["Tr"]["cn_name"] == "梯形螺纹", tmr["marks"]["Tr"]["cn_name"])
+    # 两源都不可靠的条目必须留空，不许拿噪声充数
+    rc = tmr["marks"]["Rc"]
+    check("tm_Rc_blank", rc.get("example") is None and rc.get("ocr_failed") is True, rc.get("example"))
+    # 每条都要能回溯到 OCR 行号
+    no_raw = [k for k, v in tmr["marks"].items() if not v.get("raw_ocr_rows")]
+    check("tm_traceable", not no_raw, no_raw)
+
     # ---------- README 与 JSON 不许脱节 ----------
     check("readme_symbols_40", readme.count("| `figures/") == 40, readme.count("| `figures/"))
     # 每条规约编号都要在 README 里出现

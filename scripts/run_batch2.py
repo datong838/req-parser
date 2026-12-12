@@ -646,8 +646,9 @@ def regen_docs(demands):
 
 def _write_index(index, total):
     md = ["# 批次2 逐需求观测索引（2026-12-07）", "",
+          # 只到"日"（同待人工清单）：带分钟会让每次 --regen/--fix-only 都产生一行 diff
           "> 生成：%s ｜ 串行执行（不用 batch 并行）"
-          % datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "",
+          % datetime.datetime.now().strftime("%Y-%m-%d"), "",
           "| 需求 | PDF | DWG | STP | PDF成功 | 条目 | 待人工 | PDF耗时(s) | L2-a(s) | L3(s) | 观测文档 |",
           "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in index:

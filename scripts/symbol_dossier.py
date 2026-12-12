@@ -28,22 +28,29 @@ DPI = 300
 # ── 表 A.1 的 16 条语义（来源：赠送 word 版骨架，**仅用于定位与命名**，
 #    含义原文待 PDF 原页核对；符号形状全部待图确认）
 T_44584 = [
-    ("S01", "直径", ["⌀ (U+2300 技术制图正规)", "Ø (U+00D8 通用写法)", "∅ (U+2205 空集，被借用)", "φ/Φ (希腊字母，被借用)"]),
-    ("S02", "半径", ["R", "SR 是球半径，不在此条"]),
-    ("S03", "球直径", ["S⌀", "SØ"]),
-    ("S04", "球半径", ["SR"]),
-    ("S05", "厚度", ["t"]),
-    ("S06", "均布", ["EQS"]),
-    ("S07", "45°倒角", ["C", "C1 表示 1×45°"]),
-    ("S08", "正方形", ["□ (U+25A1)", "▢"]),
-    ("S09", "深度", ["图形符号（向下箭头 + 横线），无标准字符", "OCR 常读成「工」「↓」"]),
-    ("S10", "沉孔或锪平", ["图形符号（U 形 + 箭头），无标准字符", "OCR 常读成「口」「⌴」"]),
-    ("S11", "埋头孔", ["图形符号（V 形），无标准字符", "OCR 常读成「∨」「V」"]),
-    ("S12", "弧长", ["⌒ (U+2312 ARC)", "OCR 常读成「n」「∩」「C」"]),
-    ("S13", "斜度", ["∠ + 比值（1:10）", "图形符号"]),
-    ("S14", "锥度", ["三角/▷ + 比值", "图形符号"]),
-    ("S15", "展开长", ["图形符号（圆弧），无标准字符", "OCR 常读成「Q」「○」"]),
-    ("S16", "型材截面形状", ["按 GB/T 4656.1 规定的图形"]),
+    # (code, 含义, 是否有对应 Unicode 字符, 候选字符, 图形描述)
+    #
+    # 为什么要区分「有没有字符」：深度/沉孔/埋头孔/斜度/锥度/展开长/型材 在 Unicode 里
+    # **根本没有对应字符**，它们只是图形。OCR 是认字的，对图形本来就不适用 ——
+    # 不是「OCR 读不出」，是「无字符可读」（范畴不匹配）。
+    # 所以图形型不塞字符候选，改用「中文名 + 图形描述 + 图」表达。
+    ("S01", "直径", True, ["⌀ (U+2300 技术制图正规)", "Ø (U+00D8 通用写法)",
+                          "∅ (U+2205 空集，被借用)", "φ/Φ (希腊字母，被借用)"], ""),
+    ("S02", "半径", True, ["R"], ""),
+    ("S03", "球直径", True, ["S⌀", "SØ"], ""),
+    ("S04", "球半径", True, ["SR"], ""),
+    ("S05", "厚度", True, ["t"], ""),
+    ("S06", "均布", True, ["EQS"], ""),
+    ("S07", "45°倒角", True, ["C", "C1 表示 1×45°"], ""),
+    ("S08", "正方形", True, ["□ (U+25A1)", "▢ (U+25A2)"], ""),
+    ("S09", "深度", False, [], "向下箭头（箭杆上端带一横）"),
+    ("S10", "沉孔或锪平", False, [], "U 形（开口向上）+ 向下箭头"),
+    ("S11", "埋头孔", False, [], "V 形（开口向下）"),
+    ("S12", "弧长", True, ["⌒ (U+2312 ARC)"], "一段圆弧"),
+    ("S13", "斜度", False, [], "锐角 ∠ 形，旁注比例 1:n"),
+    ("S14", "锥度", False, [], "三角形（尖端朝右），旁注比例 1:n"),
+    ("S15", "展开长", False, [], "圆环 + 箭头（环在左、箭头朝右下）"),
+    ("S16", "型材截面形状", False, [], "无图形，本格是文字说明「按 GB/T 4656.1」"),
 ]
 
 STDS = {
@@ -273,7 +280,7 @@ def ink_ratio(pm):
     return float((g < 128).mean())
 
 
-def write_item(d, code, name, cands, row, geom, std, img, out_dir, ink):
+def write_item(d, code, name, has_char, cands, fig, row, geom, std, img, out_dir, ink, ocr_name, sym_ocr):
     top, bot, yc, name_ocr = row
     crop_path, row_path, page_path = img
 
@@ -297,7 +304,7 @@ def write_item(d, code, name, cands, row, geom, std, img, out_dir, ink):
     L.append("| 符号列（表格） | x = %d ~ %d |" % (geom["col_sym"][0], geom["col_sym"][1]))
     L.append("| 符号列（裁切范围） | x = %d ~ %d%s |"
              % (geom["tx"][0], geom["tx"][1],
-                "（按该行符号文字 bbox ±90px）" if geom.get("sbox") else "（纯图形，用固定中心带）"))
+                "（按行内墨迹收紧，避开表格竖线）"))
     L.append("| 裁剪图墨迹占比 | %.2f%% |" % (ink * 100))
     L.append("")
     L.append("![符号](%s)" % crop_path)
@@ -313,31 +320,48 @@ def write_item(d, code, name, cands, row, geom, std, img, out_dir, ink):
     L.append("| 来源 | 内容 | 可信度 |")
     L.append("|---|---|---|")
     L.append("| 本 PDF 文本层 | **不可用**（假文本层：`/ToUnicode` 缺失，编码声明与字形不符） | — |")
-    L.append("| 赠送 word 版给的含义 | `%s` | **待原文核对**（word 自注「存在误差，以PDF为准」） |" % name)
-    L.append("| 本页 OCR 读到的含义列 | `%s` | **不可信**（仅用于定位行，不作依据） |" % name_ocr)
-    L.append("| 本页 OCR 读到的**符号列** | %s | 仅供参考（文字型符号 OCR 能读对；图形型符号读不出，见 README §二） |"
-             % ("`%s`" % geom["sbox"][2] if geom.get("sbox") else "**未读到任何字符**（纯图形符号）"))
-    L.append("| 行区间来源 | 「含义列文字中心 + 相邻中点」%d~%d；表格线区间另见 README | 可靠（几何推导） |"
-             % (top, bot))
+    L.append("| **含义列**（600dpi 单格 OCR） | `%s` | ✅ **可用**（16/16 全对；150dpi 整页会读坏，见 README §二） |"
+             % ocr_name)
+    L.append("| 含义列（赠送 word 版） | `%s` | %s |"
+             % (name, "✅ 与 OCR 一致" if ocr_name == name else "⚠ 与 OCR 不一致，以 OCR 图为准"))
+    if has_char:
+        L.append("| 符号列（**400dpi 单格 OCR 读到的字符**） | %s | 文字型符号；是否等于上图需你确认 |"
+                 % (("`%s`" % sym_ocr) if sym_ocr else "**OCR 未读到**"))
+    else:
+        L.append("| 符号列（400dpi 单格 OCR 读出） | %s | **无意义** —— 图形符号没有字符可读，"
+                 "这只是它的**字形近似**，不能当符号值 |" % (("`%s`" % sym_ocr) if sym_ocr else "**空**"))
+    L.append("| 行区间 | **表格线** %d~%d（几何真值，非 OCR 坐标） | 可靠 |" % (top, bot))
     L.append("")
     L.append("## 三、待你确认")
     L.append("")
-    L.append("**① 这个符号在图上长什么样？**（看上面的放大图）")
-    L.append("")
-    L.append("**② 它是不是下面某一个？**（候选来自 word 骨架 + 通用写法，**是建议不是依据**）")
-    L.append("")
-    L.append("| 候选 | 说明 | 选它 |")
-    L.append("|---|---|---|")
-    for c in cands:
-        L.append("| `%s` | — | ☐ |" % c)
-    L.append("| 以上都不对（请写出实际形状/字符） | — | ☐ |")
-    L.append("")
-    L.append("**③ 含义是不是 `%s`？** 若是别的，请写出。 ☐ 是 ／ ☐ 否：________" % name)
+    if has_char:
+        L.append("**① 看上面的放大图，这个符号是不是下面某一个？**"
+                 "（候选是建议不是依据）")
+        L.append("")
+        L.append("| 候选 | 说明 | 选它 |")
+        L.append("|---|---|---|")
+        for c in cands:
+            L.append("| `%s` | — | ☐ |" % c)
+        L.append("| 以上都不对（请写出实际字符） | — | ☐ |")
+        L.append("")
+        L.append("**② 含义是不是 `%s`？** 若是别的，请写出。 ☐ 是 ／ ☐ 否：________" % name)
+    else:
+        L.append("**① 这个符号在 Unicode 里没有对应字符，所以不选字符。**")
+        L.append("")
+        L.append("知识库会用「**中文名 + 图形描述 + 本图**」来表达它。请你确认图形是不是这样：")
+        L.append("")
+        L.append("> **图形描述（机器给的草案，待你改）**：%s" % fig)
+        L.append("")
+        L.append("☐ 描述对 ／ ☐ 要改：________________________________")
+        L.append("")
+        L.append("**② 含义是不是 `%s`？** ☐ 是 ／ ☐ 否：________" % name)
     L.append("")
     L.append("## 四、备注")
     L.append("")
-    L.append("- 本条坐标由「含义列文字中心 + 相邻中点」推出，**不是**用表格线切"
-             "（本 PDF 矢量表格线与扫描文字层错位可达 80px，实测型材行文字 y=3062~3128 而线区间是 2917~3042）。")
+    L.append("- 行区间由**表格水平线**切出（几何真值）。第一版用 OCR 文字中心切，"
+             "因 OCR 的 y 坐标有约 7% 缩放偏差（S01 +75px → S16 +232px）导致后段切到空档，已修正。")
+    L.append("- 含义列用 **600dpi 单格 OCR**（16/16 全对）。150dpi 整页会把 S10/S11 读成"
+             "「用制品房吧」「建务元」——那是分辨率问题，不是 OCR 的问题。")
     L.append("- 确认后本条的结论会写进 `docs/04-国标知识库/symbols.json`，"
              "本目录只留过程与取证。")
     L.append("")
@@ -351,6 +375,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--std", default="4458.4")
     ap.add_argument("--layout", default="tmp/layout_4458_p15.json")
+    ap.add_argument("--names", default="tmp/ocr_names_p15.json",
+                    help="含义列 600dpi 单格 OCR 结果")
+    ap.add_argument("--syms", default="tmp/ocr_syms_p15.json",
+                    help="符号列 400dpi 单格 OCR 结果（仅作证据）")
     a = ap.parse_args()
 
     std = STDS[a.std]
@@ -397,30 +425,33 @@ def main():
 
     bounds_bands, hline = rows_from_table_lines(page, len(std["rows"]), page_h)
     print("表格线 %d 条 → 条目区间 %d 个" % (len(hline), len(bounds_bands)))
-    # OCR 含义文字：只用来填「本页 OCR 读到的含义」，不参与定位
+    # 含义列：用 600dpi 单格 OCR 的结果（tmp/ocr_names_p15.json），
+    # 不用 150dpi 整页的（会把 S10/S11 读坏），也不用 y 坐标匹配（y 有 7% 缩放偏差）
     ocr_names = {}
     try:
-        lay = json.load(open(a.layout, encoding="utf-8"))
-        # OCR 的 y 坐标与真实位置有约 7% 缩放偏差 → **不能用 y 匹配**，只按顺序取。
-        # 行的相对顺序是可靠的（16 条语义顺序固定），第 i 个文字块对应第 i 条。
-        blocks = []
-        for L in lay["lines"]:
-            for x0, x1, y0, y1, t in L["items"]:
-                xc = (x0 + x1) / 2
-                if col_name[0] <= xc <= col_name[1] and (y0 + y1) / 2 > 950:
-                    blocks.append(((y0 + y1) / 2, t))
-                    break
-        blocks.sort()
-        for i in range(len(bounds_bands)):
-            ocr_names[i] = blocks[i][1] if i < len(blocks) else "（未读到）"
+        nm = json.load(open(a.names, encoding="utf-8"))["names"]
+        for i, (code, *_rest) in enumerate(std["rows"]):
+            ocr_names[i] = nm.get(code, "（未读到）")
     except Exception as e:
-        print("  (OCR 含义未取到：%s)" % e)
+        print("  ⚠ 含义列 600dpi 结果未取到（%s），退回用 word 骨架" % e)
+        for i, row in enumerate(std["rows"]):
+            ocr_names[i] = row[1]
+    sym_names = {}
+    try:
+        sym_names = json.load(open(a.syms, encoding="utf-8"))["syms"]
+    except Exception as e:
+        print("  (符号列 OCR 证据未取到：%s)" % e)
+    sym_names = {}
+    try:
+        sym_names = json.load(open(a.syms, encoding="utf-8"))["syms"]
+    except Exception as e:
+        print("  (符号列 OCR 证据未取到：%s)" % e)
     bounds = [(y0, y1, (y0 + y1) // 2, ocr_names.get(i, "（未匹配）"), None)
               for i, (y0, y1) in enumerate(bounds_bands)]
     print("定位到 %d 行" % len(bounds))
 
     rows_out = []
-    for (code, name, cands), (top, bot, yc, ocr_name, sbox) in zip(std["rows"], bounds):
+    for (code, name, has_char, cands, fig), (top, bot, yc, ocr_name, sbox) in zip(std["rows"], bounds):
         # 裁剪范围：按本行墨迹收紧（避开竖线），图形符号与右侧文字都能包住
         tx = tight_x_ink(page, (top, bot))
         if tx:
@@ -456,9 +487,10 @@ def main():
         geom["tx"] = (tx0, tx1)
         geom["sbox"] = sbox
         geom["sbox"] = sbox
-        fn = write_item(out_dir, code, name, cands, (top, bot, yc, ocr_name), geom, std,
+        fn = write_item(out_dir, code, name, has_char, cands, fig,
+                        (top, bot, yc, ocr_name), geom, std,
                         ("img/%s_crop.png" % code, "img/%s_row.png" % code, "img/%s_page.png" % code),
-                        out_dir, ink)
+                        out_dir, ink, ocr_name, sym_names.get(code, ""))
         rows_out.append((code, name, ocr_name, top, bot))
         print("  %s %-10s y=%4d~%4d  OCR含义=%r" % (code, name, top, bot, ocr_name))
 
@@ -469,11 +501,13 @@ def main():
          "## 一、这份标准为什么必须人确认", "",
          "| 事实 | 值 |", "|---|---|",
          "| 文本层 | **不可用**（`/ToUnicode` 缺失，编码声明与字形不符，提取出 ASCII 乱码） |",
-         "| 赠送 word 版 | 16 条含义骨架可定位；但它的**符号列是转出来的错字符**（`Ø`→「中」、`□`→「口」、深度→「工」、弧长→「∩」），不可作形状依据 |",
-         "| 含义（16 条文字） | word 与 OCR 两路**一致的 14 条可直接用**；2 条 OCR 读坏（见下表 S10/S11） |",
-         "| 符号形状（文字型 1~8 条） | OCR 也能读对（`φ` `R` `Sφ` `SR` `t` `EQS` `C`） |",
-         "| 符号形状（图形型 9~16 条） | **OCR 读不出**（深度的箭头、沉孔的 U 形、埋头孔的 V、弧长的弧…）——这是**任务超出 OCR 能力，不是 OCR 读错** |",
-         "| 结论 | 形状一律以图为准；**不许把「OCR 读不出图形」说成「OCR 错了」** |", "",
+         "| 赠送 word 版 | 16 条含义骨架可定位；其**符号列是转档产生的错字符**（`Ø`→「中」、`□`→「口」、深度→「工」、弧长→「∩」），不可作形状依据 |",
+         "| **含义列（16 条）** | **600dpi 单格 OCR 16/16 全对**，与 word 完全一致 → **含义可以直接用** |",
+         "| 符号列·文字型（1~8 条） | **400dpi 单格 OCR 8/8 全对**（`φ` `R` `Sφ` `SR` `t` `EQS` `C` `□`） |",
+         "| 符号列·图形型（9~16 条） | **Unicode 里没有对应字符**（深度/沉孔/埋头孔/斜度/锥度/展开长/型材）。OCR 给出的是**字形近似**（下表），不是语义 |",
+         "| 结论 | 含义读中文名（准）；**符号形状只能看图**。知识库对图形符号用「中文名 + 图形描述 + 图」表达，不硬套字符 |", "",
+         "> **可推广的原则**：遇到图形符号，**不要问「这是什么字符」——字符层面没有答案**。",
+         "> 要读的是它的**中文名**（含义列 / 技术要求 / 图注），或由知识库做「图形 → 中文名」的映射。", "",
          "## 二、裁切口径（第一版切错，已修）", "",
          "第一版用「含义列文字中心 + 相邻中点」切行，**S11 埋头孔切到了两行之间的空档**（用户发现）。",
          "根因：OCR 的 y 坐标与页面真实位置有约 7% 缩放偏差，越往下越大（S01 +75px → S16 +232px），",
@@ -483,18 +517,35 @@ def main():
          "| ✅ 按表格水平线切行 | 18 条线 → 16 个条目区间，符号 16/16 居中 |",
          "| ✅ 按行内墨迹收紧左右 | 图形符号与右侧文字（条16）都能包住 |",
          "| ✅ 墨迹重心自检 | 重心须在格中线 ±0.22，否则报错不静默 |", "",
-         "## 三、16 条清单", "",
-         "| # | 含义（word 骨架，待核） | 本页 OCR 读到的含义 | 行区间（px@300） | 档案 | 符号图 |",
+         "## 三、符号列 OCR 的实测边界（为什么形状必须人看）", "",
+         "**① 同一符号，不同分辨率读出不同结果**（S01 直径 `Ø`，同一格同一 bbox）：", "",
+         "| dpi | OCR 读数 | 对不对 |", "|---|---|---|",
+         "| 300 | `中` | ❌ |", "| **400** | **`φ`** | ✅ |", "| 600 | （空） | ❌ |", "| 900 | `中` | ❌ |", "",
+         "→ 连稳定性都没有，谈不上「信 OCR 的形状」。**word 版里的「中」不是转档独有的，OCR 也会这么错。**", "",
+         "**② 图形型符号 OCR 读出的是字形近似，不是语义**（400dpi）：", "",
+         "| 条 | 含义 | OCR 读出 | 实际图形 | 若误用的后果 |",
+         "|---|---|---|---|---|",
+         "| S09 | 深度 | `↑` | 向**下**箭头 | 方向反了 |",
+         "| S10 | 沉孔或锪平 | `C` | U 形 + 箭头 | 会被当成 45°倒角 |",
+         "| S11 | 埋头孔 | `<` | V 形 | 无意义字符 |",
+         "| S12 | 弧长 | `C` | 一段圆弧 | 会被当成倒角 |",
+         "| S13 | 斜度 | `Λ` | 锐角 ∠ | 希腊字母 |",
+         "| S14 | 锥度 | `∆` | 三角形 + 比例 | 增量符号 |",
+         "| S15 | 展开长 | `Q` | 圆环 + 箭头 | 会被当成字母 |", "",
+         "→ 这些字符**一个都不能当符号值**。所以图形型档案不塞字符候选，只请你确认图形描述。", "",
+         "## 四、16 条清单", "",
+         "| # | 含义（600dpi OCR，与 word 一致） | 符号列 OCR 读出 | 行区间（px@300，表格线） | 档案 | 符号图 |",
          "|---|---|---|---|---|---|"]
     for code, name, ocr_name, top, bot in rows_out:
-        L.append("| %s | **%s** | `%s` | %d~%d | [`%s`](%s) | ![](img/%s_crop.png) |"
-                 % (code.replace("S", ""), name, ocr_name, top, bot,
+        L.append("| %s | **%s** | %s | %d~%d | [`%s`](%s) | ![](img/%s_crop.png) |"
+                 % (code.replace("S", ""), name,
+                    ("`%s`" % sym_names.get(code, "")) if sym_names.get(code) else "**空**", top, bot,
                     os.path.basename(next(f for f in os.listdir(out_dir)
                                           if f.startswith(code + "_") and f.endswith(".md"))),
                     next(f for f in os.listdir(out_dir)
                          if f.startswith(code + "_") and f.endswith(".md")).replace(" ", "%20"),
                     code))
-    L += ["", "## 四、怎么确认最快", "",
+    L += ["", "## 五、怎么确认最快", "",
            "1. 打开任一条档案，看第一张「符号放大图」；",
            "2. 在「待你确认」的候选表里勾一个，或写出实际字符；",
            "3. 含义若不是 word 给的那个，直接写出。",

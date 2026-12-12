@@ -102,6 +102,25 @@ def main():
     no_sum = [k for k, v in E.items() if not v.get("summary")]
     check("con_summary_all", not no_sum, no_sum)
 
+    # ---------- 数值表：1800.1 表1 ----------
+    itp = os.path.join(LIB, "tables", "it_tolerance.json")
+    it = json.load(open(itp, encoding="utf-8"))
+    check("it_rows_13", len(it["rows"]) == 13, len(it["rows"]))
+    check("it_levels_20", len(it["levels"]) == 20, len(it["levels"]))
+    # 锚点：Φ20 属 18~30 段，IT7=21μm 必须对得上（图纸 +0.021 全靠这个）
+    check("it_anchor_20", it["rows"]["18~30"]["IT7"] == 21, it["rows"]["18~30"]["IT7"])
+    # 统一 μm 后每行严格递增（IT01~IT11 是 μm，IT12~IT18 是 mm）
+    bad_it = []
+    for k, v in it["rows"].items():
+        seq = [v[l] * 1000 if i >= 13 else v[l] for i, l in enumerate(it["levels"])]
+        if any(not (a < b) for a, b in zip(seq, seq[1:])):
+            bad_it.append(k)
+    check("it_monotonic", not bad_it, bad_it)
+    # p21 未交付但原始 token 必须留痕（不许悄悄丢数据）
+    check("it_p21_tokens_kept",
+          os.path.exists(os.path.join(LIB, "tables", "_p21_raw_tokens.json")), None)
+    check("it_p21_declared", "page21_status" in it, None)
+
     # ---------- README 与 JSON 不许脱节 ----------
     check("readme_symbols_40", readme.count("| `figures/") == 40, readme.count("| `figures/"))
     # 每条规约编号都要在 README 里出现

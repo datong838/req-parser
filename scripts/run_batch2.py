@@ -198,6 +198,19 @@ def run_pdf(demand, pdf_path, out_dir, doc_path):
                                                  if x.get("review_required"))
                 except Exception as _ef:
                     log("    (域修正跳过：%s)" % _ef)
+                # ---- 契约后处理收尾 3：数量前缀拼回（轮次 37）----
+                # Blanc 文本层把 `8-30` 拆成 `8-` + `30` 两个对象 → 契约里成两条尺寸，
+                # 一条无意义、一条丢了"8 处"。按「同基线 + 右侧最近」拼回，见 src/dim_join.py。
+                try:
+                    import dim_join as _dj
+                    _njn = _dj.apply(_doc3, log=log)
+                    if _njn:
+                        log("    ✓ 数量前缀拼回 %d 条 → items %d"
+                            % (_njn, len(_doc3["items"])))
+                        if perf is not None:
+                            perf["items"] = len(_doc3["items"])
+                except Exception as _ej:
+                    log("    (数量前缀拼回跳过：%s)" % _ej)
                 with open(_cj3, "w", encoding="utf-8") as _f3:
                     json.dump(_doc3, _f3, ensure_ascii=False, indent=1)
         except Exception as e:
@@ -545,8 +558,9 @@ def fix_only(demands):
     _s.path.insert(0, os.path.join(ROOT, "src"))
     import dim_split as ds
     import domain_fix as df
+    import dim_join as dj
 
-    tot_split = tot_move = 0
+    tot = {"split": 0, "move": 0, "join": 0}
     for d in demands:
         p = os.path.join(DEMAND_ROOT, d, PARSE_DIR)
         if not os.path.isdir(p):
@@ -556,15 +570,19 @@ def fix_only(demands):
                 doc = json.load(f)
             n1 = ds.finalize(doc)
             n2 = df.apply(doc)
-            if n1 or n2:
+            n3 = dj.apply(doc)
+            tot["split"] += n1
+            tot["move"] += n2
+            tot["join"] += n3
+            if n1 or n2 or n3:
                 with open(cj, "w", encoding="utf-8") as f:
                     json.dump(doc, f, ensure_ascii=False, indent=1)
-                log("[后处理] %-14s 补拆 %d / 域修正 %d  items=%d 标注=%d aux=%d"
-                    % (os.path.basename(os.path.dirname(cj)), n1, n2, len(doc["items"]),
-                       len(doc["review_queue"]), len(doc["aux_queue"])))
-            tot_split += n1
-            tot_move += n2
-    log("\n后处理重放完成：补拆 %d / 域修正 %d → 重建文档" % (tot_split, tot_move))
+                log("[后处理] %-14s 补拆 %d / 域修正 %d / 拼回 %d  items=%d 标注=%d aux=%d"
+                    % (os.path.basename(os.path.dirname(cj)), n1, n2, n3,
+                       len(doc["items"]), len(doc["review_queue"]),
+                       len(doc["aux_queue"])))
+    log("\n后处理重放完成：补拆 %d / 域修正 %d / 拼回 %d → 重建文档"
+        % (tot["split"], tot["move"], tot["join"]))
     return regen_docs(demands)
 
 

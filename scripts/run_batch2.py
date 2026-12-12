@@ -163,21 +163,29 @@ def run_pdf(demand, pdf_path, out_dir, doc_path):
                             % (_xo, _no, _ne, _xt, _not, len(_doc2["review_queue"])))
         except Exception as e:
             log("    (跨引擎确认跳过：%s)" % e)
-        # ---- 契约后处理收尾：counts 与 items/队列对齐（2026-12-12 轮次 33）----
-        # 上面的判废/重读/拆分都会改 items 或 review，但 blank_scan 与 xengine_refill
-        # 只重建队列、不重算 counts → 契约 `counts.items`/`review` 会与实物不符
-        # （`output_contract.validate` 就是断言这个的）。这里统一重算一次。
+        # ---- 契约后处理收尾：补拆 + counts 与 items/队列对齐（2026-12-12 轮次 33）----
+        # 两件事：
+        #   ① 再拆一遍连读串 —— 实跑发现有的条目是后处理**后期**才成形的
+        #      （H66A二排 bbox[2471,842] 的 `6.8±0.1*4.8±0.1` 走首位那遍时还不存在），
+        #      首尾各跑一遍，幂等、成本可忽略。详见 src/dim_split.finalize 的注释。
+        #   ② 重算 counts —— 上面的判废/重读/拆分都会改 items 或 review，而
+        #      blank_scan 与 xengine_refill 只重建队列、不重算 counts
+        #      （`output_contract.validate` 就是断言这个的）。
         try:
             import dim_split as _ds2
             _cj3 = os.path.join(out_dir, "contract.json")
             if os.path.exists(_cj3):
                 with open(_cj3, encoding="utf-8") as _f3:
                     _doc3 = json.load(_f3)
-                _ds2.refresh_counts(_doc3)
+                _nfix = _ds2.finalize(_doc3, log=log)
+                if _nfix:
+                    log("    ✓ 连读串补拆 %d 条（后处理后期才成形的条目）" % _nfix)
+                    if perf is not None:
+                        perf["items"] = len(_doc3["items"])
                 with open(_cj3, "w", encoding="utf-8") as _f3:
                     json.dump(_doc3, _f3, ensure_ascii=False, indent=1)
         except Exception as e:
-            log("    (counts 重算跳过：%s)" % e)
+            log("    (收尾补拆/counts 重算跳过：%s)" % e)
         try:
             import vlm_score
             cj = os.path.join(out_dir, "contract.json")
@@ -472,6 +480,37 @@ def _write_summary_md(demand, parse_dir, inv):
         log("    (汇总表跳过：%s)" % (p.stderr or "")[-200:])
 
 
+def _write_review_list(runs):
+    """生成「待人工核查清单」（2026-12-12 轮次 31 引入，轮次 33 抽成函数）。
+
+    **必须是函数、必须收"全部 run 目录"** —— 踩过两次：
+      · 轮次 31：传了 `pdf_rows`（循环变量）→ 只剩最后一个需求
+      · 轮次 33：`--only` 单需求重跑时，清单被覆盖成 4 条（91 → 4）
+    所以：调用方负责攒全量 runs；`--regen` 也走这里重建，避免"重跑一件就毁掉全量清单"。
+    纯 JSON → MD，零 GPU 零风险。
+    """
+    try:
+        import review_list as _rl
+        runs = [r for r in (runs or []) if r]
+        if not runs:
+            return None
+        items = _rl._load_runs(runs)
+        if not items:
+            return None
+        rlp = os.path.join(os.path.dirname(BATCH_DOC), "待人工核查清单.md")
+        st = _rl.generate(
+            items, rlp,
+            title="批次2 · %s 自动生成" % time.strftime("%Y-%m-%d %H:%M"),
+            with_images=True)
+        log("待人工核查清单 %d 条（含 %d 张裁剪图）→ %s"
+            % (st["total"], st["images"],
+               os.path.relpath(rlp, ROOT).replace("\\", "/")))
+        return st
+    except Exception as e:                      # noqa: BLE001
+        log("（待人工清单生成跳过：%s）" % e)
+        return None
+
+
 def regen_docs(demands):
     """从**已落盘产物**重建每个需求的观测文档（不重跑链路）。
 
@@ -479,7 +518,7 @@ def regen_docs(demands):
     避免为了改一段表头重跑几十分钟 GPU。
     """
     import vlm_score
-    index, t0 = [], time.time()
+    index, t0, runs = [], time.time(), []
     for d in demands:
         p = os.path.join(DEMAND_ROOT, d)
         parse_dir = os.path.join(p, PARSE_DIR)
@@ -501,9 +540,12 @@ def regen_docs(demands):
                 continue
             c0 = cd.get("counts") or {}
             if perf is not None:
-                if perf.get("items") is None:
+                # 条目数/待人工以**契约**为准，不用 perf.json（轮次 33 实跑发现：
+                # perf.json 是链路跑完就写的快照，后处理（连读串拆分等）改了 items
+                # 之后它不会跟着变 → 索引显示 291、汇总表显示 293，两个数打架）。
+                if c0.get("items") is not None:
                     perf["items"] = c0.get("items")
-                if perf.get("review") is None:
+                if c0.get("review") is not None:
                     perf["review"] = c0.get("review")
                 perf["_score"] = vlm_score.score_items(cd.get("items") or [])
             summary = summarize_perf(perf) if perf else {
@@ -524,7 +566,7 @@ def regen_docs(demands):
         # 汇总表：全部字段从 contract.json 提取，给人眼核"整体数据"用（用户 2026-12-08 要求）
         _write_summary_md(d, parse_dir, inv)
         pdf_rows = [r for r in results if r["kind"] == "pdf"]
-        _all_pdf_out.extend(r["out_dir"] for r in pdf_rows if r.get("out_dir"))
+        runs.extend(r["out_dir"] for r in pdf_rows if r.get("out_dir"))
         index.append({
             "demand": d,
             "pdf": len(inv["pdf"]), "dwg": len(inv["dwg"]), "stp": len(inv["stp"]),
@@ -540,6 +582,8 @@ def regen_docs(demands):
         })
         log("[重建] %-12s items=%s review=%s" % (d, index[-1]["items"], index[-1]["review"]))
     _write_index(index, round(time.time() - t0, 1))
+    # regen 也要重建待人工清单（否则 `--only` 重跑一件就把 91 条清单毁成 4 条）
+    _write_review_list(runs)
     return 0
 
 
@@ -657,23 +701,8 @@ def main():
     # 生成「待人工核查清单」（2026-12-12 轮次 31）
     # D-21 记过：链路无人工环节 → review_queue 悬空。全量报告 2598 条混着已放行，
     # 人不知道从哪下手。这里只列待人工的，按难度排序 + 每条给建议动作。
-    # 纯 JSON → MD，零 GPU 零风险。
-    try:
-        import review_list as _rl
-        _runs = _all_pdf_out        # **必须用累积列表**：pdf_rows 是循环变量，只有最后一个需求
-        if _runs:
-            _items = _rl._load_runs(_runs)
-            if _items:
-                _rlp = os.path.join(os.path.dirname(BATCH_DOC), "待人工核查清单.md")
-                _st = _rl.generate(
-                    _items, _rlp,
-                    title="批次2 · %s 自动生成" % time.strftime("%Y-%m-%d %H:%M"),
-                    with_images=True)
-                log("待人工核查清单 %d 条（含 %d 张裁剪图）→ %s"
-                    % (_st["total"], _st["images"],
-                       os.path.relpath(_rlp, ROOT).replace("\\", "/")))
-    except Exception as _e:                      # noqa: BLE001
-        log("（待人工清单生成跳过：%s）" % _e)
+    # **必须传累积列表** `_all_pdf_out`（`pdf_rows` 是循环变量，只有最后一个需求）。
+    _write_review_list(_all_pdf_out)
 
     log("\n批次完成，总耗时 %.1f 分钟" % (total / 60))
     log("索引：%s" % BATCH_DOC)

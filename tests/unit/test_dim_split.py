@@ -167,6 +167,26 @@ check("[3] 首轮 +2 父", _n1, 2)
 check("[3] 次轮 0（幂等）", _n2, 0)
 check("[3] 条数 3→5 后不再变", len(_mix), 5)
 
+# ================================================================ [3b] 收尾补拆（顺序缺陷）
+print("[3b] finalize：后期成形的条目要在收尾时补拆")
+
+# 实跑发现：后处理链首位那遍扫不到的条目（H66A二排 bbox[2471,842]），
+# 在 dup 修复/等价合并之后才成形 → 必须靠收尾再跑一遍。
+_late = {"items": [_item("6.8±0.1*4.8±0.1", iid="I0400"),
+                   _item("4-5.2±0.1", iid="I0401")],
+         "review_queue": [], "aux_queue": [],
+         "counts": {"items": 2, "review": 0, "review_annotation": 0, "review_aux": 0,
+                    "review_groups": 0, "by_status": {}}}
+check("[3b] 首遍拆 1 条", D.apply(_late), 1)
+check("[3b] 首遍后 3 条", len(_late["items"]), 3)
+# 模拟「后期才成形」：首遍之后再塞一条连读串进来
+_late["items"].append(_item("25±0.1x6±0.1", iid="I0402"))
+check("[3b] 收尾补拆 1 条", D.finalize(_late), 1)
+check("[3b] 收尾后 5 条", len(_late["items"]), 5)
+check("[3b] 收尾后 counts.items 同步", _late["counts"]["items"], 5)
+check("[3b] 收尾是幂等的（再跑 0）", D.finalize(_late), 0)
+check("[3b] 幂等后仍是 5 条", len(_late["items"]), 5)
+
 # ================================================================ [4] 队列 / counts
 print("[4] apply 后队列与计数自洽")
 
@@ -202,48 +222,49 @@ doc2 = {"items": [_item("5+0.3x6±0.1", rev=True, iid="I0300")],
 D.apply(doc2)
 check("[4] rev=True 父 → 两子都在标注队列", len(doc2["review_queue"]), 2)
 
-# ================================================================ [5] 真实样本
-print("[5] 真实契约样本")
+# ================================================================ [5] 真实契约
+print("[5] 真实契约：不变量")
 
-_expect = {
-    "6.8±0.1*4.8±0.1", "3-15±0.1x6.5±0.1", "2±0.1x6.2±0.1",
-    "8.2±0.1x6.2±0.1", "25±0.1x6±0.1", "6.2±0.1x6.2±0.1",
-}
-_found = []
-_nom_none = 0
-_scanned = 0
+# 不变量（不是快照）：全批 dimension 域里**不许残留** `A±t x B±t`。
+# 改写原因（轮次 33 实跑后）：原来的写法是抄「改动前有 7 条候选」的快照，
+# 契约一旦被拆开这条断言就永远红。要守的是**结果**：这类串在尺寸域里不该存在。
+_pend, _scanned = [], 0
 if os.path.isdir(BASE):
     for cp in sorted(glob.glob(os.path.join(BASE, "*", "解析", "*", "contract.json"))):
         try:
             d = json.load(open(cp, encoding="utf-8"))
         except Exception:
             continue
+        dem = cp.replace(BASE + os.sep, "").split(os.sep)[0]
         for it in d.get("items") or []:
             _scanned += 1
             if (it.get("domain") or "") != "dimension":
                 continue
-            parts = D.split_runon(it.get("token"))
-            if parts:
-                _found.append(it.get("token"))
-                # 拆出来的每一段都必须能落到真实尺寸（不是 mode=none）
-                for p in parts:
-                    if D._mode_of(p) not in ("sym", "asym", "one"):
-                        _nom_none += 1
-                        break
+            if D.split_runon(it.get("token")):
+                _pend.append((dem, it.get("token")))
 
-_tokens = set(_found)
 ok_("[5] 扫到真实条目", _scanned > 2000, "scanned=%d" % _scanned)
-check("[5] 候选集合 == 预期 6 种写法", _tokens, _expect)
-check("[5] 候选 7 条（2 条同串不同位）", len(_found), 7)
-check("[5] 每条子项都能解析出 nominal（不产生新 mode=none）", _nom_none, 0)
+check("[5] dimension 域无残留连读串", _pend, [])
+
+# 正向：拆出来的子 token 必须真的进了交付（不是拆完就丢）
+_expect_sub = {"6.8±0.1", "4.8±0.1", "3-15±0.1", "6.5±0.1", "2±0.1",
+               "8.2±0.1", "25±0.1", "6±0.1", "6.2±0.1"}
+_seen = set()
+for cp in sorted(glob.glob(os.path.join(BASE, "*", "解析", "*", "contract.json"))):
+    try:
+        d = json.load(open(cp, encoding="utf-8"))
+    except Exception:
+        continue
+    for it in d.get("items") or []:
+        if (it.get("domain") or "") == "dimension" and it.get("extra", {}).get("split"):
+            _seen.add(it.get("token"))
+check("[5] 拆出的 9 种子 token 全部落进交付", sorted(_expect_sub - _seen), [])
 
 # 每段都必须带公差（mode ∈ sym/asym/one），否则拆分就是编造
 _bad_mode = []
-for tok in _tokens:
-    for p in D.split_runon(tok):
-        m = D._mode_of(p)
-        if m not in ("sym", "asym", "one"):
-            _bad_mode.append((tok, p, m))
+for sub in _expect_sub:
+    if D._mode_of(sub) not in ("sym", "asym", "one"):
+        _bad_mode.append((sub, D._mode_of(sub)))
 check("[5] 所有子段 mode 都是带公差形态", _bad_mode, [])
 
 # ================================================================ 汇总

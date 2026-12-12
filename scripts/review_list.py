@@ -311,8 +311,28 @@ def _esc(s):
     return str(s if s is not None else "").replace("|", "\\|").replace("\n", " ")
 
 
+_IMG_RE = re.compile(r"^\d{3}_[A-Za-z0-9_.\-]*\.png$")
+
+
+def stale_images(out_dir, keep):
+    """本模块**以前生成、但这次清单不再引用**的裁剪图（只算，不删）。
+
+    为什么需要（轮次 33 实测）：文件名带清单序号（`001_...`），
+    条目集一变序号就整体位移 —— `--only` 重跑一件时先生成 4 张，
+    随后全量重建 91 张，那 4 张就成了没人引用的孤儿（实测 95 张里 4 张孤儿）。
+    只认自己的命名格式（`^\\d{3}_...png$`，纯 ASCII 由 `safe_name` 保证），
+    绝不碰用户放进来的其它文件。
+    """
+    d = os.path.join(out_dir, IMG_DIR)
+    if not os.path.isdir(d):
+        return []
+    keep = set(keep or ())
+    return sorted(f for f in os.listdir(d)
+                  if _IMG_RE.match(f) and f not in keep)
+
+
 def generate(items, out_path, title=None, with_images=True):
-    """一站式：排序 → （可选）渲染裁剪图 → 写清单。返回统计 dict。
+    """一站式：排序 → （可选）渲染裁剪图 → 写清单 → 清理孤儿图。返回统计 dict。
 
     批次收尾直接调这个（不用走命令行）。
     """
@@ -332,6 +352,17 @@ def generate(items, out_path, title=None, with_images=True):
     md, st = build_md(items, title=title, with_images=bool(with_images and n_img))
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(md)
+    # 写完清单再清理：只删"本次没引用"的旧图（否则目录会越跑越脏）
+    if with_images:
+        keep = [os.path.basename(it["_img"]) for it in items if it.get("_img")]
+        n_pruned = 0
+        for f in stale_images(out_dir, keep):
+            try:
+                os.remove(os.path.join(out_dir, IMG_DIR, f))
+                n_pruned += 1
+            except OSError:
+                pass
+        st["pruned"] = n_pruned
     st["images"] = n_img
     st["out"] = out_path
     return st

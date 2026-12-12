@@ -118,22 +118,24 @@ check("[3] 三条都能解析出名义值且进尺寸域", _bad, [])
 ok_("[3] 三条都是 pdf_text 直读（最强证据档）",
     all(h[3] == ["pdf_text"] for h in _hit), detail=str(_hit))
 
-# 同页无 dimension 邻居（确认不是重复收录）
+# 同页无「别的」dimension 条目含同值（确认不是重复收录）。
+# 注意：这 3 条修好后**自己就在** dimension 域，比数时必须排除自己（否则自证重复）。
 _dupe = []
 for cp in sorted(glob.glob(os.path.join(BASE, "4 Blanc", "解析", "*", "contract.json"))):
     doc = json.load(open(cp, encoding="utf-8"))
-    nums = [oc.parse_dimension(it.get("token") or "").get("nominal")
-            for it in doc.get("items") or []
-            if (it.get("domain") or "") == "dimension"]
-    nums = [n for n in nums if n]
     for it in doc.get("items") or []:
         tok = it.get("token") or ""
         if not tok.lstrip().startswith("*"):
             continue
         n = oc.parse_dimension(tok).get("nominal")
-        if n and n in nums:
+        if not n:
+            continue
+        others = [oc.parse_dimension(o.get("token") or "").get("nominal")
+                  for o in doc.get("items") or []
+                  if o is not it and (o.get("domain") or "") == "dimension"]
+        if n in others:
             _dupe.append(tok)
-check("[3] 不与既有 dimension 条目重值（非重复收录）", _dupe, [])
+check("[3] 不与别的 dimension 条目重值（非重复收录）", _dupe, [])
 
 # ================================================================ 汇总
 bad = [x for x in results if not x[1]]

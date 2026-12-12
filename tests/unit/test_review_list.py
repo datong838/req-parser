@@ -32,6 +32,27 @@ def it(tok, rc=None, votes=None, dom="dimension", status="SINGLE", page=1, bbox=
             "l4": {"reason_code": rc}, "review_required": True}
 
 
+print("[0] 孤儿裁剪图清理（轮次 33）")
+import tempfile
+_td = tempfile.mkdtemp()
+_idir = os.path.join(_td, R.IMG_DIR)
+os.makedirs(_idir)
+for _f in ("001_0_0.png", "002_29_6_0_1.png", "003_0.png",
+           "004_2_6_0_2.png", "notes.txt", "readme.md"):
+    open(os.path.join(_idir, _f), "w").close()
+# 本次只引用 004 → 前三张应判为孤儿；非 png / 非自己命名格式的一律不动
+_st = R.stale_images(_td, ["004_2_6_0_2.png"])
+check("[0] 孤儿 = 未引用的自有 png",
+      _st == ["001_0_0.png", "002_29_6_0_1.png", "003_0.png"], str(_st))
+check("[0] 不碰非 png 文件", not [x for x in _st if not x.endswith(".png")], str(_st))
+check("[0] 不碰命名格式不符的文件",
+      not [x for x in _st if x in ("notes.txt", "readme.md")], str(_st))
+check("[0] 无引用 → 全算孤儿", len(R.stale_images(_td, [])) == 4)
+check("[0] 全引用 → 无孤儿",
+      R.stale_images(_td, ["001_0_0.png", "002_29_6_0_1.png",
+                           "003_0.png", "004_2_6_0_2.png"]) == [])
+check("[0] 目录不存在 → 空", R.stale_images(_td + "_nope", ["x.png"]) == [])
+
 print("[1] 难度分级（1=最容易判，5=最难）")
 check("[1] C004 两家冲突 = 1", R.difficulty(it("12", "C004_CONTRADICT")), 1)
 check("[1] C009 单侧公差 = 2", R.difficulty(it("12 +0.1", "C009_OFFSET_AMBIGUOUS")), 2)

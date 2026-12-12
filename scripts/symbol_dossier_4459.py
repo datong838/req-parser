@@ -1,0 +1,250 @@
+# -*- coding: utf-8 -*-
+"""GB/T 4459.x / 4457.x「表示法」类标准的取证包（按核心章节建档）。
+
+与 4458.4（符号表）/1182（符号表）/131（图形+规则）不同：
+4459.x 讲的是**画法 + 标记写法**，核心不是"符号→语义"字典，而是：
+  - 画法规则（牙顶圆粗实线、牙底圆细实线…）
+  - 标记的注写位置与格式（M20×2LH-6H 各段含义）
+所以按「章节」建档：整页图 + 该页原文。
+
+配置驱动：每份标准列几个 (code, 名称, 起始页, 结束页, 要点, 依据)。
+文本层可用的直接 get_text；不可用的走 OCR（--ocr）。
+"""
+import argparse
+import json
+import os
+import re
+
+import numpy as np
+import pymupdf
+
+STD_DIR = r"D:/work/projects/国标"
+OUT_ROOT = os.path.join(STD_DIR, "符号清点_待确认")
+
+# 每份标准：文件、目录名、条目、是否可直解
+STDS = {
+    "4459.1": dict(
+        pdf="GBT_4459.1-1995_机械制图_螺纹及螺纹紧固件表示法.pdf",
+        dir="GB_T_4459.1-1995_螺纹",
+        text=True,
+        items=[
+            ("T01", "螺纹的表示法", 2, 3,
+             "牙顶圆用粗实线、牙底圆用细实线；垂直于轴线的视图中细实线只画约 3/4 圈；倒角投影不画",
+             "§3"),
+            ("T02", "螺纹标记的注写位置", 6, 8,
+             "标记注在尺寸线或引出线上；管螺纹由大径处引出；米制锥螺纹可注在基面尺寸线上",
+             "§4.3 §4.4 §4.5"),
+            ("T03", "螺纹标记示例（表）", 15, 15,
+             "M / Tr / B / G / R / Rc / Rp / NPT / ZM 各代号的标记写法与公差带、旋向",
+             "§5 螺纹标记"),
+        ]),
+    "4459.3": dict(
+        pdf="GB-T_4459.3-2000_机械制图_花键表示法.pdf",
+        dir="GB_T_4459.3-2000_花键",
+        text=True,
+        items=[
+            ("H01", "花键的表示法", 3, 4,
+             "花键的画法：外花键（轴）与内花键（孔）的粗细实线规则", "§3"),
+            ("H02", "花键的标记", 5, 6,
+             "花键标记的构成（齿数×小径×大径×键宽 + 公差带）", "§4"),
+        ]),
+    "4459.5": dict(
+        pdf="GB-T_4459.5-1999_机械制图_中心孔表示法_full.pdf",
+        dir="GB_T_4459.5-1999_中心孔",
+        text=True,
+        items=[
+            ("C01", "中心孔的符号与标记", 3, 4,
+             "中心孔用符号 + 标准号 + 规格表示（如 A2/4.25）", "§3 §4"),
+        ]),
+    "4459.7": dict(
+        pdf="GB_T 4459.7-2017 机械制图 滚动轴承表示法.pdf",
+        dir="GB_T_4459.7-2017_滚动轴承",
+        text=True,
+        items=[
+            ("B01", "滚动轴承的表示法", 3, 4,
+             "轴承的规定画法与简化画法（剖视中滚子的画法）", "§3"),
+            ("B02", "滚动轴承的标记", 5, 6,
+             "轴承代号的标注方式", "§4"),
+        ]),
+    "4459.8": dict(
+        pdf="GB-T_4459.8-2009_机械制图_动密封圈_第1部分.pdf",
+        dir="GB_T_4459.8-2009_动密封圈1",
+        text=True,
+        items=[
+            ("S01", "动密封圈的表示法", 3, 4,
+             "O 形圈等动密封圈的规定画法", "§3"),
+        ]),
+    "4459.9": dict(
+        pdf="GB-T_4459.9-2009_机械制图_动密封圈_第2部分.pdf",
+        dir="GB_T_4459.9-2009_动密封圈2",
+        text=True,
+        items=[
+            ("S11", "动密封圈的表示法（第2部分）", 3, 4,
+             "第 2 部分涉及的另一类动密封圈画法", "§3"),
+        ]),
+    "4457.5": dict(
+        pdf="GBT_4457.5-2013_机械制图_剖面区域的表示法.pdf",
+        dir="GB_T_4457.5-2013_剖面区域",
+        text=False,
+        items=[
+            ("P01", "剖面区域的表示法", 3, 4,
+             "剖面符号（金属材料等）与剖面线的画法", "§3 §4"),
+        ]),
+    "4459.2": dict(
+        pdf="GBT_4459.2-2003_机械制图_齿轮表示法.pdf",
+        dir="GB_T_4459.2-2003_齿轮",
+        text=False,
+        items=[
+            ("E01", "齿轮的表示法", 3, 5,
+             "齿轮的规定画法：齿顶圆粗实线、分度圆细点划线、齿根圆细实线", "§3"),
+            ("E02", "齿轮的标记与参数表", 6, 8,
+             "齿轮参数表（模数 m、齿数 z、压力角 α）的注写", "§4"),
+        ]),
+    "4459.4": dict(
+        pdf="GBT_4459.4-2003_机械制图_弹簧表示法.pdf",
+        dir="GB_T_4459.4-2003_弹簧",
+        text=False,
+        items=[
+            ("R01", "弹簧的表示法", 3, 5,
+             "螺旋压缩/拉伸/扭转弹簧的规定画法", "§3"),
+        ]),
+}
+
+
+def safe(s, n=26):
+    s = re.sub(r'[\\/:*?"<>|(),\s]+', "_", s).strip("_")
+    return s[:n].rstrip("_") or "x"
+
+
+def page_text(doc, pno, use_ocr, ocr_cache):
+    if not use_ocr:
+        return doc[pno - 1].get_text().strip()
+    key = str(pno)
+    if key in ocr_cache:
+        return ocr_cache[key]
+    from paddleocr import PaddleOCR
+    global _OCR
+    if "_OCR" not in globals():
+        _OCR = PaddleOCR(lang="ch", enable_mkldnn=False)
+    pg = doc[pno - 1]
+    pm = pg.get_pixmap(dpi=300)
+    img = np.frombuffer(pm.samples, dtype=np.uint8).reshape(pm.height, pm.width, pm.n)
+    if pm.n == 4:
+        img = img[:, :, :3]
+    r = _OCR.predict(img)
+    tx = (r[0].get("rec_texts") or []) if r else []
+    ocr_cache[key] = "\n".join(tx)
+    return ocr_cache[key]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--std", required=True, help="4459.1 / 4459.2 / ...")
+    a = ap.parse_args()
+    cfg = STDS[a.std]
+    pdf = os.path.join(STD_DIR, cfg["pdf"])
+    out_dir = os.path.join(OUT_ROOT, cfg["dir"])
+    img_dir = os.path.join(out_dir, "img")
+    os.makedirs(img_dir, exist_ok=True)
+    import shutil
+    shutil.copy2(pdf, os.path.join(out_dir, cfg["pdf"]))
+
+    doc = pymupdf.open(pdf)
+    ocr_cache = {}
+    rows = []
+    for code, name, p0, p1, point, clause in cfg["items"]:
+        pages = list(range(p0, p1 + 1))
+        imgs = []
+        for pno in pages:
+            pg = doc[pno - 1]
+            pm = pg.get_pixmap(dpi=180)
+            arr = np.frombuffer(pm.samples, dtype=np.uint8).reshape(pm.height, pm.width, pm.n)
+            g = arr[:, :, :3].mean(axis=2) if pm.n >= 3 else arr[:, :, 0]
+            if (g < 128).mean() < 0.003:      # 空白页（实测 4459.7 的 p4 墨迹 0.000%）
+                print("    (跳过空白页 p%d)" % pno)
+                continue
+            fn = "%s_p%d.png" % (code, pno)
+            pm.save(os.path.join(img_dir, fn))
+            imgs.append(fn)
+        kept = [int(f.rsplit("_p", 1)[1].split(".")[0]) for f in imgs]
+        txts = [(pno, page_text(doc, pno, not cfg["text"], ocr_cache)) for pno in kept]
+
+        L = []
+        L.append("# %s · %s" % (code, name))
+        L.append("")
+        L.append("> ⚠ **待你确认。** 4459.x 讲的是**画法 + 标记写法**，不是「符号→语义」字典。")
+        L.append("> 机器只给整页图与该页原文，**要点是我从条款文字归纳的，不是读图写的**。")
+        L.append("")
+        L.append("## 一、定位")
+        L.append("")
+        L.append("| 项 | 值 |")
+        L.append("|---|---|")
+        L.append("| 标准 | %s |" % cfg["pdf"].replace(".pdf", ""))
+        L.append("| 条款 | `%s` |" % clause)
+        L.append("| PDF | [`%s`](%s) |" % (cfg["pdf"], cfg["pdf"].replace(" ", "%20")))
+        L.append("| 页 | **p%s** |" % (("-".join(str(p) for p in pages)) if len(pages) > 1 else str(pages[0])))
+        L.append("| 提取方式 | %s |" % ("**文本层直解**（`get_text`）" if cfg["text"] else "**OCR**（无可用文本层）"))
+        L.append("")
+        for fn, pno in zip(imgs, kept):
+            L.append("![p%d](img/%s)" % (pno, fn))
+            L.append("")
+        L.append("## 二、要点（**从条款文字归纳**，非读图）")
+        L.append("")
+        L.append("> %s" % point)
+        L.append("")
+        L.append("**依据**：`%s` ／ 原文见下。" % clause)
+        L.append("")
+        for pno, t in txts:
+            L.append("### p%d 原文（%s）" % (pno, "get_text" if cfg["text"] else "OCR"))
+            L.append("")
+            L.append("```text")
+            for line in (t or "").split("\n")[:60]:
+                if line.strip():
+                    L.append(line.rstrip())
+            L.append("```")
+            L.append("")
+        L.append("## 三、待你确认")
+        L.append("")
+        L.append("**① 要点描述对不对？** ☐ 对 ／ ☐ 要改：____________________")
+        L.append("")
+        L.append("**② 这份标准里的哪些内容，是客户图纸上真会出现的？**（决定要不要进交付侧识别）")
+        L.append("______________________________________________________________")
+        L.append("")
+        L.append("## 四、备注")
+        L.append("")
+        L.append("- 4459.x 是「表示法」标准：它规定**怎么画、标记怎么写**，")
+        L.append("  **不提供代号语义**（如 M=米制普通螺纹、G=55°非密封管螺纹，在 GB/T 196/7307 等标准里）。")
+        L.append("- 所以这类标准的产物是「画法规则 + 标记格式」，不能当符号字典用。")
+        L.append("")
+        fn = os.path.join(out_dir, "%s_%s.md" % (code, safe(name)))
+        with open(fn, "w", encoding="utf-8", newline="\n") as f:
+            f.write("\n".join(L) + "\n")
+        rows.append(dict(code=code, name=name, pages=pages, clause=clause,
+                         point=point, imgs=imgs))
+        print("  %s p%s %s" % (code, "-".join(str(p) for p in pages), name))
+
+    R = ["# 待确认 · %s" % cfg["pdf"].replace(".pdf", ""), "",
+         "> 4459.x 是**表示法**标准：规定「怎么画、标记怎么写」，",
+         "> **不提供代号语义**（M/G/Rc 的含义在 GB/T 196/7307 等标准里）。", "",
+         "| 提取方式 | %s |" % ("**文本层直解**" if cfg["text"] else "**OCR**"),
+         "", "## %d 条" % len(rows), "",
+         "| # | 名称 | 页 | 条款 | 档案 |", "|---|---|---|---|---|"]
+    for r in rows:
+        R.append("| %s | %s | p%s | `%s` | [`%s`](%s_%s.md) |" % (
+            r["code"], r["name"], "-".join(str(p) for p in r["pages"]), r["clause"],
+            r["code"], r["code"], safe(r["name"])))
+    R += ["", "## 需要你判断的", "",
+          "**这些内容在客户图纸上真会出现吗？** 4459.x 讲的是「怎么画」，",
+          "而客户图纸我们要读的是「怎么标」——两者的重叠部分才值得进知识库。", ""]
+    with open(os.path.join(out_dir, "README.md"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(R) + "\n")
+    json.dump({"std": cfg["pdf"], "text": cfg["text"], "items": rows},
+              open(os.path.join(out_dir, "layout.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, indent=1)
+    doc.close()
+    print("输出：%s（%d 条）" % (out_dir, len(rows)))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

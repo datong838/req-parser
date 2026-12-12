@@ -127,10 +127,13 @@ check("[4] 倒角全部取到值", [x[0] for x in _chamfer if not x[1]], [])
 ok_("[4] 倒角取值 == 原文数字",
     all(x[1] and x[0].strip()[1:] == x[1] for x in _chamfer), detail=str(_chamfer))
 
-# 括号时长条目：在契约里确实存在（4 条 dimension 域），但一个都不许给值
-_dur = [x for x in _paren if x[0].strip().startswith(("96", "144"))]
-check("[4] 括号时长条目 4 条（域判错，未修）", len(_dur), 4)
-ok_("[4] 括号时长一个都没被当真尺寸", all(x[1] is None for x in _dur), detail=str(_dur))
+# 括号时长：轮次 36 起已由 `domain_fix` 移出 dimension 域（`(h)`=小时，不是尺寸）。
+# 这里锁两件事：① 不在尺寸域了 ② **解析层仍然不许给它名义值**（防止"移出去"变成"换个地方交付"）。
+_dur = [x for x in _paren if x[0].strip().startswith(("96", "144", "24"))]
+check("[4] 括号时长已不在 dimension 域（r36 移出）", len(_dur), 0)
+check("[4] 解析层仍拒绝给时长名义值（防换个地方交付）",
+      [t for t in ("96（h）", "144（h）", "24(h)")
+       if oc.parse_dimension(t).get("nominal") is not None], [])
 
 # 交付面：改动前这 12 条倒角全是 nominal=None —— 这是**探针记录的历史事实**，
 # 不能用现实现自证（`_parse_dimension_raw` 已经含新分支，拿它回测等于自指）。

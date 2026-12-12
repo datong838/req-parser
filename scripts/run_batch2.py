@@ -23,6 +23,7 @@
 """
 import argparse
 import datetime
+import glob
 import json
 import os
 import subprocess
@@ -182,6 +183,21 @@ def run_pdf(demand, pdf_path, out_dir, doc_path):
                     log("    ✓ 连读串补拆 %d 条（后处理后期才成形的条目）" % _nfix)
                     if perf is not None:
                         perf["items"] = len(_doc3["items"])
+                # ---- 契约后处理收尾 2：域修正（轮次 36）----
+                # 形态上不可能是尺寸却进了 dimension 域的条目（料号/公差表分段列/
+                # 试验时长/序号列表），按「邻近或字面」证据移出去。判据见 src/domain_fix.py。
+                # **只改 domain**，不碰 review_required/status/交付值。
+                try:
+                    import domain_fix as _df
+                    _nmv = _df.apply(_doc3, log=log)
+                    if _nmv:
+                        log("    ✓ 域修正 %d 条（标注 %d / aux %d）"
+                            % (_nmv, len(_doc3["review_queue"]), len(_doc3["aux_queue"])))
+                        if perf is not None:
+                            perf["review"] = sum(1 for x in _doc3["items"]
+                                                 if x.get("review_required"))
+                except Exception as _ef:
+                    log("    (域修正跳过：%s)" % _ef)
                 with open(_cj3, "w", encoding="utf-8") as _f3:
                     json.dump(_doc3, _f3, ensure_ascii=False, indent=1)
         except Exception as e:
@@ -511,6 +527,45 @@ def _write_review_list(runs):
         return None
 
 
+def fix_only(demands):
+    """只重跑**不需要 PDF** 的契约后处理，然后重建全部文档。
+
+    为什么要有（轮次 36）：域修正/连读串拆分都是**契约的纯函数**，
+    改规则后要验证不必再花 85 分钟跑链路。而 `--regen` 只重建文档、
+    不重放后处理，两者不能互相替代。
+
+    边界（必须说清）：
+      · 跑的是 `dim_split.finalize` + `domain_fix.apply`，两者都幂等
+      · **不跑** `blank_scan`（要渲染 PDF 判空白）与 `xengine_refill`（要 VLM）
+      · 只适用于"这次改的就是这两个纯函数"的场景；链路输出的 items 没变时等价于全批
+    """
+    import sys as _s
+    _s.path.insert(0, os.path.join(ROOT, "src"))
+    import dim_split as ds
+    import domain_fix as df
+
+    tot_split = tot_move = 0
+    for d in demands:
+        p = os.path.join(DEMAND_ROOT, d, PARSE_DIR)
+        if not os.path.isdir(p):
+            continue
+        for cj in sorted(glob.glob(os.path.join(p, "*", "contract.json"))):
+            with open(cj, encoding="utf-8") as f:
+                doc = json.load(f)
+            n1 = ds.finalize(doc)
+            n2 = df.apply(doc)
+            if n1 or n2:
+                with open(cj, "w", encoding="utf-8") as f:
+                    json.dump(doc, f, ensure_ascii=False, indent=1)
+                log("[后处理] %-14s 补拆 %d / 域修正 %d  items=%d 标注=%d aux=%d"
+                    % (os.path.basename(os.path.dirname(cj)), n1, n2, len(doc["items"]),
+                       len(doc["review_queue"]), len(doc["aux_queue"])))
+            tot_split += n1
+            tot_move += n2
+    log("\n后处理重放完成：补拆 %d / 域修正 %d → 重建文档" % (tot_split, tot_move))
+    return regen_docs(demands)
+
+
 def regen_docs(demands):
     """从**已落盘产物**重建每个需求的观测文档（不重跑链路）。
 
@@ -612,6 +667,9 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--skip-existing", action="store_true", help="已有 perf.json 的 PDF 跳过")
     ap.add_argument("--regen", action="store_true", help="只从已落盘产物重建文档，不跑链路")
+    ap.add_argument("--fix-only", action="store_true",
+                    help="只重跑**不需要 PDF**的契约后处理（连读串拆分/域修正）+ 重建队列与文档，"
+                         "不跑链路。改后处理规则时用它替代 85 分钟全批。")
     args = ap.parse_args()
 
     demands = sorted(d for d in os.listdir(DEMAND_ROOT)
@@ -631,6 +689,8 @@ def main():
             % (d, len(inv["pdf"]), len(inv["dwg"]), len(inv["stp"])))
     if args.dry_run:
         return 0
+    if args.fix_only:
+        return fix_only(demands)
     if args.regen:
         return regen_docs(demands)
 

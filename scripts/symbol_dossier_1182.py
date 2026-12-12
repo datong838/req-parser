@@ -210,6 +210,22 @@ def main():
         cp = pg.get_pixmap(clip=pymupdf.Rect(x0 / z, (top + 12) / z, x1 / z, (bot - 12) / z), dpi=1200)
         crop_path = os.path.join(img_dir, "%s_crop.png" % code)
         cp.save(crop_path)
+        # 若符号列几乎无墨（如直线度的「一条横线」与表格线重合），改裁**整行**，
+        # 让图至少能看到该行的全部内容，而不是一张空白（G01 实测 0.0%）
+        _a = np.frombuffer(cp.samples, dtype=np.uint8).reshape(cp.height, cp.width, cp.n)
+        _g = _a[:, :, :3].mean(axis=2) if cp.n >= 3 else _a[:, :, 0]
+        if (_g < 128).mean() < 0.003:
+            cp = pg.get_pixmap(clip=pymupdf.Rect(1000 / z, (top + 8) / z, 5700 / z, (bot - 8) / z), dpi=640)
+            cp.save(crop_path)
+            print("    (%s 符号列无墨，改裁整行)" % code)
+        # 若符号列几乎无墨（如直线度的「一条横线」与表格线重合），改裁**整行**，
+        # 让图至少能看到该行的全部内容，而不是一张空白（G01 实测 0.0%）
+        _a = np.frombuffer(cp.samples, dtype=np.uint8).reshape(cp.height, cp.width, cp.n)
+        _g = _a[:, :, :3].mean(axis=2) if cp.n >= 3 else _a[:, :, 0]
+        if (_g < 128).mean() < 0.003:
+            cp = pg.get_pixmap(clip=pymupdf.Rect(1000 / z, (top + 8) / z, 5700 / z, (bot - 8) / z), dpi=640)
+            cp.save(crop_path)
+            print("    (%s 符号列无墨，改裁整行)" % code)
         # 整行（Specification 列 → 符号列）
         rp = pg.get_pixmap(clip=pymupdf.Rect(1000 / z, (top + 4) / z, 5400 / z, (bot - 4) / z), dpi=640)
         row_path = os.path.join(img_dir, "%s_row.png" % code)

@@ -280,7 +280,7 @@ def ink_ratio(pm):
     return float((g < 128).mean())
 
 
-def write_item(d, code, name, has_char, cands, fig, row, geom, std, img, out_dir, ink, ocr_name, sym_ocr):
+def write_item(d, code, name, has_char, cands, fig, row, geom, std, img, out_dir, ink, ocr_name):
     top, bot, yc, name_ocr = row
     crop_path, row_path, page_path = img
 
@@ -324,12 +324,8 @@ def write_item(d, code, name, has_char, cands, fig, row, geom, std, img, out_dir
              % ocr_name)
     L.append("| 含义列（赠送 word 版） | `%s` | %s |"
              % (name, "✅ 与 OCR 一致" if ocr_name == name else "⚠ 与 OCR 不一致，以 OCR 图为准"))
-    if has_char:
-        L.append("| 符号列（**400dpi 单格 OCR 读到的字符**） | %s | 文字型符号；是否等于上图需你确认 |"
-                 % (("`%s`" % sym_ocr) if sym_ocr else "**OCR 未读到**"))
-    else:
-        L.append("| 符号列（400dpi 单格 OCR 读出） | %s | **无意义** —— 图形符号没有字符可读，"
-                 "这只是它的**字形近似**，不能当符号值 |" % (("`%s`" % sym_ocr) if sym_ocr else "**空**"))
+    L.append("| **符号形状** | **以上方放大图（截图）为准** | **OCR 不参与符号值** —— "
+             "字符层面没有答案，形状只认图 |")
     L.append("| 行区间 | **表格线** %d~%d（几何真值，非 OCR 坐标） | 可靠 |" % (top, bot))
     L.append("")
     L.append("## 三、待你确认")
@@ -377,8 +373,6 @@ def main():
     ap.add_argument("--layout", default="tmp/layout_4458_p15.json")
     ap.add_argument("--names", default="tmp/ocr_names_p15.json",
                     help="含义列 600dpi 单格 OCR 结果")
-    ap.add_argument("--syms", default="tmp/ocr_syms_p15.json",
-                    help="符号列 400dpi 单格 OCR 结果（仅作证据）")
     a = ap.parse_args()
 
     std = STDS[a.std]
@@ -436,16 +430,6 @@ def main():
         print("  ⚠ 含义列 600dpi 结果未取到（%s），退回用 word 骨架" % e)
         for i, row in enumerate(std["rows"]):
             ocr_names[i] = row[1]
-    sym_names = {}
-    try:
-        sym_names = json.load(open(a.syms, encoding="utf-8"))["syms"]
-    except Exception as e:
-        print("  (符号列 OCR 证据未取到：%s)" % e)
-    sym_names = {}
-    try:
-        sym_names = json.load(open(a.syms, encoding="utf-8"))["syms"]
-    except Exception as e:
-        print("  (符号列 OCR 证据未取到：%s)" % e)
     bounds = [(y0, y1, (y0 + y1) // 2, ocr_names.get(i, "（未匹配）"), None)
               for i, (y0, y1) in enumerate(bounds_bands)]
     print("定位到 %d 行" % len(bounds))
@@ -490,7 +474,7 @@ def main():
         fn = write_item(out_dir, code, name, has_char, cands, fig,
                         (top, bot, yc, ocr_name), geom, std,
                         ("img/%s_crop.png" % code, "img/%s_row.png" % code, "img/%s_page.png" % code),
-                        out_dir, ink, ocr_name, sym_names.get(code, ""))
+                        out_dir, ink, ocr_name)
         rows_out.append((code, name, ocr_name, top, bot))
         print("  %s %-10s y=%4d~%4d  OCR含义=%r" % (code, name, top, bot, ocr_name))
 
@@ -517,29 +501,24 @@ def main():
          "| ✅ 按表格水平线切行 | 18 条线 → 16 个条目区间，符号 16/16 居中 |",
          "| ✅ 按行内墨迹收紧左右 | 图形符号与右侧文字（条16）都能包住 |",
          "| ✅ 墨迹重心自检 | 重心须在格中线 ±0.22，否则报错不静默 |", "",
-         "## 三、符号列 OCR 的实测边界（为什么形状必须人看）", "",
-         "**① 同一符号，不同分辨率读出不同结果**（S01 直径 `Ø`，同一格同一 bbox）：", "",
-         "| dpi | OCR 读数 | 对不对 |", "|---|---|---|",
-         "| 300 | `中` | ❌ |", "| **400** | **`φ`** | ✅ |", "| 600 | （空） | ❌ |", "| 900 | `中` | ❌ |", "",
-         "→ 连稳定性都没有，谈不上「信 OCR 的形状」。**word 版里的「中」不是转档独有的，OCR 也会这么错。**", "",
-         "**② 图形型符号 OCR 读出的是字形近似，不是语义**（400dpi）：", "",
-         "| 条 | 含义 | OCR 读出 | 实际图形 | 若误用的后果 |",
-         "|---|---|---|---|---|",
-         "| S09 | 深度 | `↑` | 向**下**箭头 | 方向反了 |",
-         "| S10 | 沉孔或锪平 | `C` | U 形 + 箭头 | 会被当成 45°倒角 |",
-         "| S11 | 埋头孔 | `<` | V 形 | 无意义字符 |",
-         "| S12 | 弧长 | `C` | 一段圆弧 | 会被当成倒角 |",
-         "| S13 | 斜度 | `Λ` | 锐角 ∠ | 希腊字母 |",
-         "| S14 | 锥度 | `∆` | 三角形 + 比例 | 增量符号 |",
-         "| S15 | 展开长 | `Q` | 圆环 + 箭头 | 会被当成字母 |", "",
-         "→ 这些字符**一个都不能当符号值**。所以图形型档案不塞字符候选，只请你确认图形描述。", "",
+         "## 三、符号列不做 OCR，只截图（这条是硬规则）", "",
+         "**① OCR 的答案应该是「直径」这个语义，不是 `φ` 还是 `中`。**",
+         "要求 OCR 输出符号字符，等于把一个没有答案的问题丢给它：",
+         "- 图形型符号（深度/沉孔/埋头孔/斜度/锥度/展开长）在 **Unicode 里没有对应字符**，",
+         "  只能读成字形近似（`↑` `C` `<` `Λ` `∆` `Q`）—— 这些**一个都不能当符号值**；",
+         "- 就算有字符（`Ø`），OCR 也不稳定：**同一格同一 bbox，300dpi 读 `中`、400dpi 读 `φ`、",
+         "  600dpi 读空、900dpi 又读 `中`**。连稳定性都没有，无法采信。", "",
+         "**② 所以本目录的做法**：", "",
+         "| 要什么 | 用什么 | 不用什么 |", "|---|---|---|",
+         "| **符号叫什么** | 含义列 OCR（600dpi，16/16 全对）+ word 互证 → 中文名 | 不用符号列 OCR 猜字符 |",
+         "| **符号长什么样** | **直接截图**（放大 4×）+ 整页红框 | 不用 OCR 转录形状 |", "",
+         "→ 一句话：**语义问 OCR，形状看截图。** 两者不混。", "",
          "## 四、16 条清单", "",
-         "| # | 含义（600dpi OCR，与 word 一致） | 符号列 OCR 读出 | 行区间（px@300，表格线） | 档案 | 符号图 |",
-         "|---|---|---|---|---|---|"]
+         "| # | 含义（600dpi OCR，与 word 互证） | 行区间（px@300，表格线） | 档案 | 符号截图 |",
+         "|---|---|---|---|---|"]
     for code, name, ocr_name, top, bot in rows_out:
-        L.append("| %s | **%s** | %s | %d~%d | [`%s`](%s) | ![](img/%s_crop.png) |"
-                 % (code.replace("S", ""), name,
-                    ("`%s`" % sym_names.get(code, "")) if sym_names.get(code) else "**空**", top, bot,
+        L.append("| %s | **%s** | %d~%d | [`%s`](%s) | ![](img/%s_crop.png) |"
+                 % (code.replace("S", ""), name, top, bot,
                     os.path.basename(next(f for f in os.listdir(out_dir)
                                           if f.startswith(code + "_") and f.endswith(".md"))),
                     next(f for f in os.listdir(out_dir)

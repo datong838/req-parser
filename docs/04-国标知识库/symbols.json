@@ -1,0 +1,346 @@
+{
+  "schema": "Symbols/1",
+  "title": "机械图符知识库 · 尺寸注法符号",
+  "scope": "GB/T 4458.4-2003 表 A.1，共 16 条（一条不漏）",
+  "generated": "2026-12-12",
+  "confirmed_by": null,
+  "design_rule": {
+    "has_char_true": "用 canonical（正规码位）+ aliases（同义写法）记字符；never 列明「明确不是它」的字符",
+    "has_char_false": "**无字符可记** → 用 figure（符号截图）+ geometry（几何描述）表达；图是它的唯一身份",
+    "why": "图形符号在 Unicode 里没有对应字符。要求 OCR 输出字符是范畴错误（同一 Ø 在 300/400/600/900dpi 分别读成 中/φ/空/中）。所以：语义问 OCR（读含义列中文名），形状看截图。",
+    "never_meaning": "「误认」而非「别名」。如直径的 never=[\"中\"]：`中` 是 Ø 的字形误识，图纸上不存在这种写法。"
+  },
+  "figure_note": "figures/ 下的图是符号定义的必要组成（无字符符号只能靠它识别），不是「原始解析结果」。逐条取证档案仍在 D:/work/projects/国标/符号清点_待确认/，不进本目录。",
+  "symbols": {
+    "dia": {
+      "cn_name": "直径",
+      "has_char": true,
+      "binds": "right",
+      "geometry": "圆形中央一条斜线（贯穿圆周）",
+      "figure": "figures/S01_直径.png",
+      "source": {
+        "std": "GB/T 4458.4-2003",
+        "table": "表 A.1 标注尺寸的符号及缩写词",
+        "row": "第1条",
+        "page": 15,
+        "clause": "§5 + 附录A"
+      },
+      "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S01_直径.md",
+      "confirmed": false,
+      "canonical": "⌀",
+      "aliases": [
+        "Ø",
+        "ø",
+        "∅",
+        "φ",
+        "ϕ",
+        "Φ"
+      ],
+      "never": [
+        "中"
+      ]
+    },
+    "rad": {
+      "cn_name": "半径",
+      "has_char": true,
+      "binds": "right",
+      "geometry": "字母 R",
+      "figure": "figures/S02_半径.png",
+      "source": {
+        "std": "GB/T 4458.4-2003",
+        "table": "表 A.1 标注尺寸的符号及缩写词",
+        "row": "第2条",
+        "page": 15,
+        "clause": "§5 + 附录A"
+      },
+      "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S02_半径.md",
+      "confirmed": false,
+      "canonical": "R",
+      "aliases": [
+        "r"
+      ],
+      "never": []
+    },
+    "sphere_dia": {
+      "cn_name": "球直径",
+      "has_char": true,
+      "binds": "right",
+      "geometry": "S + 直径符号",
+      "figure": "figures/S03_球直径.png",
+      "source": {
+        "std": "GB/T 4458.4-2003",
+        "table": "表 A.1 标注尺寸的符号及缩写词",
+        "row": "第3条",
+        "page": 15,
+        "clause": "§5 + 附录A"
+      },
+      "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S03_球直径.md",
+      "confirmed": false,
+      "canonical": "S⌀",
+      "aliases": [
+        "SØ",
+        "SΦ",
+        "Sφ",
+        "S∅"
+      ],
+      "never": []
+    },
+    "sphere_rad": {
+      "cn_name": "球半径",
+      "has_char": true,
+      "binds": "right",
+      "geometry": "S + R",
+      "figure": "figures/S04_球半径.png",
+      "source": {
+        "std": "GB/T 4458.4-2003",
+        "table": "表 A.1 标注尺寸的符号及缩写词",
+        "row": "第4条",
+        "page": 15,
+        "clause": "§5 + 附录A"
+      },
+      "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S04_球半径.md",
+      "confirmed": false,
+      "canonical": "SR",
+      "aliases": [
+        "Sr"
+      ],
+      "never": []
+    },
+    "thickness": {
+      "cn_name": "厚度",
+      "has_char": true,
+      "binds": "left",
+      "geometry": "小写字母 t",
+      "figure": "figures/S05_厚度.png",
+      "source": {
+        "std": "GB/T 4458.4-2003",
+        "table": "表 A.1 标注尺寸的符号及缩写词",
+        "row": "第5条",
+        "page": 15,
+        "clause": "§5 + 附录A"
+      },
+      "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S05_厚度.md",
+      "confirmed": false,
+      "canonical": "t",
+      "aliases": [],
+      "never": []
+    },
+    "equal_spacing": {
+      "cn_name": "均布",
+      "has_char": true,
+      "binds": "left",
+      "geometry": "字母 EQS",
+      "figure": "figures/S06_均布.png",
+      "source": {
+        "std": "GB/T 4458.4-2003",
+        "table": "表 A.1 标注尺寸的符号及缩写词",
+        "row": "第6条",
+        "page": 15,
+        "clause": "§5 + 附录A"
+      },
+      "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S06_均布.md",
+      "confirmed": false,
+      "canonical": "EQS",
+      "aliases": [
+        "EQS."
+      ],
+      "never": []
+    },
+    "chamfer": {
+      "cn_name": "45°倒角",
+      "has_char": true,
+      "binds": "left",
+      "geometry": "字母 C（后接数值，如 C1 = 1×45°）",
+      "figure": "figures/S07_45°倒角.png",
+      "source": {
+        "std": "GB/T 4458.4-2003",
+        "table": "表 A.1 标注尺寸的符号及缩写词",
+        "row": "第7条",
+        "page": 15,
+        "clause": "§5 + 附录A"
+      },
+      "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S07_45°倒角.md",
+      "confirmed": false,
+      "canonical": "C",
+      "aliases": [],
+      "never": []
+    },
+    "square": {
+      "cn_name": "正方形",
+      "has_char": true,
+      "binds": "left",
+      "geometry": "正方形方框",
+      "figure": "figures/S08_正方形.png",
+      "source": {
+        "std": "GB/T 4458.4-2003",
+        "table": "表 A.1 标注尺寸的符号及缩写词",
+        "row": "第8条",
+        "page": 15,
+        "clause": "§5 + 附录A"
+      },
+      "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S08_正方形.md",
+      "confirmed": false,
+      "canonical": "□",
+      "aliases": [
+        "▢"
+      ],
+      "never": []
+    },
+    "depth": {
+      "cn_name": "深度",
+      "has_char": false,
+      "binds": "left",
+      "geometry": "向下箭头（箭杆上端带一横）—— 方向不可反",
+      "figure": "figures/S09_深度.png",
+      "source": {
+        "std": "GB/T 4458.4-2003",
+        "table": "表 A.1 标注尺寸的符号及缩写词",
+        "row": "第9条",
+        "page": 15,
+        "clause": "§5 + 附录A"
+      },
+      "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S09_深度.md",
+      "confirmed": false,
+      "canonical": null,
+      "aliases": [],
+      "never": [
+        "↓"
+      ]
+    },
+    "counterbore": {
+      "cn_name": "沉孔或锪平",
+      "has_char": false,
+      "binds": "left",
+      "geometry": "U 形（开口向上）+ 中心向下箭头",
+      "figure": "figures/S10_沉孔或锪平.png",
+      "source": {
+        "std": "GB/T 4458.4-2003",
+        "table": "表 A.1 标注尺寸的符号及缩写词",
+        "row": "第10条",
+        "page": 15,
+        "clause": "§5 + 附录A"
+      },
+      "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S10_沉孔或锪平.md",
+      "confirmed": false,
+      "canonical": null,
+      "aliases": [],
+      "never": []
+    },
+    "countersink": {
+      "cn_name": "埋头孔",
+      "has_char": false,
+      "binds": "left",
+      "geometry": "V 形（开口向下）",
+      "figure": "figures/S11_埋头孔.png",
+      "source": {
+        "std": "GB/T 4458.4-2003",
+        "table": "表 A.1 标注尺寸的符号及缩写词",
+        "row": "第11条",
+        "page": 15,
+        "clause": "§5 + 附录A"
+      },
+      "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S11_埋头孔.md",
+      "confirmed": false,
+      "canonical": null,
+      "aliases": [],
+      "never": []
+    },
+    "arc_length": {
+      "cn_name": "弧长",
+      "has_char": true,
+      "binds": "left",
+      "geometry": "一段圆弧（弧线上方标注数值）",
+      "figure": "figures/S12_弧长.png",
+      "source": {
+        "std": "GB/T 4458.4-2003",
+        "table": "表 A.1 标注尺寸的符号及缩写词",
+        "row": "第12条",
+        "page": 15,
+        "clause": "§5 + 附录A"
+      },
+      "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S12_弧长.md",
+      "confirmed": false,
+      "canonical": "⌒",
+      "aliases": [],
+      "never": []
+    },
+    "slope": {
+      "cn_name": "斜度",
+      "has_char": true,
+      "binds": "left",
+      "geometry": "锐角符号（斜边朝下）+ 比例 1:n",
+      "figure": "figures/S13_斜度.png",
+      "source": {
+        "std": "GB/T 4458.4-2003",
+        "table": "表 A.1 标注尺寸的符号及缩写词",
+        "row": "第13条",
+        "page": 15,
+        "clause": "§5 + 附录A"
+      },
+      "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S13_斜度.md",
+      "confirmed": false,
+      "canonical": "∠",
+      "aliases": [],
+      "never": []
+    },
+    "taper": {
+      "cn_name": "锥度",
+      "has_char": false,
+      "binds": "left",
+      "geometry": "三角形（尖端朝右）+ 比例 1:n",
+      "figure": "figures/S14_锥度.png",
+      "source": {
+        "std": "GB/T 4458.4-2003",
+        "table": "表 A.1 标注尺寸的符号及缩写词",
+        "row": "第14条",
+        "page": 15,
+        "clause": "§5 + 附录A"
+      },
+      "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S14_锥度.md",
+      "confirmed": false,
+      "canonical": null,
+      "aliases": [],
+      "never": []
+    },
+    "developed_length": {
+      "cn_name": "展开长",
+      "has_char": false,
+      "binds": "left",
+      "geometry": "圆环 + 箭头（环在左，箭头朝右下）",
+      "figure": "figures/S15_展开长.png",
+      "source": {
+        "std": "GB/T 4458.4-2003",
+        "table": "表 A.1 标注尺寸的符号及缩写词",
+        "row": "第15条",
+        "page": 15,
+        "clause": "§5 + 附录A"
+      },
+      "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S15_展开长.md",
+      "confirmed": false,
+      "canonical": null,
+      "aliases": [],
+      "never": [
+        "Q"
+      ]
+    },
+    "profile_section": {
+      "cn_name": "型材截面形状",
+      "has_char": false,
+      "binds": "left",
+      "geometry": "本格无图形，是文字说明「按 GB/T 4656.1」",
+      "figure": "figures/S16_型材截面形状.png",
+      "source": {
+        "std": "GB/T 4458.4-2003",
+        "table": "表 A.1 标注尺寸的符号及缩写词",
+        "row": "第16条",
+        "page": 15,
+        "clause": "§5 + 附录A"
+      },
+      "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S16_型材截面形状.md",
+      "confirmed": false,
+      "canonical": null,
+      "aliases": [],
+      "never": []
+    }
+  }
+}

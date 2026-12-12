@@ -516,7 +516,9 @@ def _write_review_list(runs):
         rlp = os.path.join(os.path.dirname(BATCH_DOC), "待人工核查清单.md")
         st = _rl.generate(
             items, rlp,
-            title="批次2 · %s 自动生成" % time.strftime("%Y-%m-%d %H:%M"),
+            # 只到"日"：带分钟后每次重建都会产生一行时间戳 diff，`--fix-only`/`--regen`
+            # 频繁重放时把 git 工作树搅浑，反而看不清真实变化。
+            title="批次2 · %s 自动生成" % time.strftime("%Y-%m-%d"),
             with_images=True)
         log("待人工核查清单 %d 条（含 %d 张裁剪图）→ %s"
             % (st["total"], st["images"],

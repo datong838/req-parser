@@ -22,13 +22,13 @@
     },
     {
       "page": 3,
-      "title": "GB/T 4459.1-1995",
+      "title": "",
       "chars": 27,
       "clauses_on_page": []
     },
     {
       "page": 4,
-      "title": "GB/T 4459.1-1995",
+      "title": "M6—7H",
       "chars": 275,
       "clauses_on_page": [
         "3.2",
@@ -41,7 +41,7 @@
     },
     {
       "page": 5,
-      "title": "GB/T 4459.1-1995",
+      "title": "3.8 圆锥外螺纹和圆锥内螺纹的表示法如图10、11。",
       "chars": 122,
       "clauses_on_page": [
         "3.8",
@@ -50,7 +50,7 @@
     },
     {
       "page": 6,
-      "title": "GB/T 4459.1-1995",
+      "title": "4 螺纹的标注方法",
       "chars": 172,
       "clauses_on_page": [
         "4",
@@ -60,7 +60,7 @@
     },
     {
       "page": 7,
-      "title": "GB/T 4459.1-1995",
+      "title": "4.3 管螺纹，其标记一律注在引出线上，引出线应由大径处引出(图18～20)或由",
       "chars": 267,
       "clauses_on_page": [
         "4.3",
@@ -70,7 +70,7 @@
     },
     {
       "page": 8,
-      "title": "GB/T 4459.1-1995",
+      "title": "4.6 图样中标注的螺纹长度，均指不包括螺尾在内的有效螺纹长度(图25);否则，",
       "chars": 305,
       "clauses_on_page": [
         "4.6",
@@ -81,7 +81,7 @@
     },
     {
       "page": 9,
-      "title": "GB/T 4459.1-1995",
+      "title": "Rc景/R",
       "chars": 212,
       "clauses_on_page": [
         "6",
@@ -91,7 +91,7 @@
     },
     {
       "page": 10,
-      "title": "GB/T 4459.1-1995",
+      "title": "6.3 在装配图中，常用螺栓、螺钉的头部及螺母等也可采用表1所列的简化画法，如图",
       "chars": 74,
       "clauses_on_page": [
         "6.3"
@@ -99,19 +99,19 @@
     },
     {
       "page": 11,
-      "title": "GB/T 4459.1-1995",
+      "title": "简 化 画 法",
       "chars": 105,
       "clauses_on_page": []
     },
     {
       "page": 12,
-      "title": "GB/T 4459.1-1995",
+      "title": "简 化 画 法",
       "chars": 123,
       "clauses_on_page": []
     },
     {
       "page": 13,
-      "title": "GB/T 4459.1-1995",
+      "title": "简 化 画 法",
       "chars": 346,
       "clauses_on_page": [
         "7",
@@ -122,19 +122,19 @@
     },
     {
       "page": 14,
-      "title": "GB/T 4459.1-1995",
+      "title": "螺套的画法",
       "chars": 96,
       "clauses_on_page": []
     },
     {
       "page": 15,
-      "title": "GB/T 4459.1-1995",
+      "title": "附 录 A",
       "chars": 692,
       "clauses_on_page": []
     },
     {
       "page": 16,
-      "title": "GB/T 4459.1-1995",
+      "title": "螺纹副标记示例",
       "chars": 276,
       "clauses_on_page": []
     }

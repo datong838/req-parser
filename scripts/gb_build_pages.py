@@ -82,9 +82,13 @@ def main():
             recs = []
             for pno, lines in secs:
                 body = [x.strip() for x in lines if x.strip()]
+                # 首行常是页眉（GB/T1182—2018）或纯图注，跳过它们取正文首行
+                pick = next((x for x in body
+                             if not re.match(r"^GB/?T?\s*[\d.]+", x)
+                             and len(x) > 4), "")
                 recs.append({
                     "page": pno,
-                    "title": body[0][:40] if body else "",
+                    "title": pick[:40],
                     "chars": sum(len(x) for x in body),
                     "clauses_on_page": [m.group(1) for x in body if (m := RE_SUB.match(x))],
                 })

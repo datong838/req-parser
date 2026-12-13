@@ -11,13 +11,13 @@
     },
     {
       "page": 2,
-      "title": "GB/T 4459.3-2000",
+      "title": "本标准是根据ISO 6413;1988《技术制图 花键联结和细齿联结的表示法》编",
       "chars": 420,
       "clauses_on_page": []
     },
     {
       "page": 3,
-      "title": "GB/T 4459.3-2000",
+      "title": "ISO前言",
       "chars": 295,
       "clauses_on_page": []
     },
@@ -37,7 +37,7 @@
     },
     {
       "page": 5,
-      "title": "GB/T 4459.3—2000",
+      "title": "4.1.3 外花键工作长度的终止端和尾部长度的末端均用细实线绘制，并与轴线垂直，",
       "chars": 310,
       "clauses_on_page": [
         "4.1.3",
@@ -47,7 +47,7 @@
     },
     {
       "page": 6,
-      "title": "GB/T 4459.3—2000",
+      "title": "4.2 渐开线花键的画法及其尺寸标注",
       "chars": 293,
       "clauses_on_page": [
         "4.2",
@@ -59,7 +59,7 @@
     },
     {
       "page": 7,
-      "title": "GB/T 4459.3—2000",
+      "title": "6.2 标注方法",
       "chars": 317,
       "clauses_on_page": [
         "6.2"
@@ -67,7 +67,7 @@
     },
     {
       "page": 8,
-      "title": "GB/T 4459.3—2000",
+      "title": "附 录 A",
       "chars": 320,
       "clauses_on_page": []
     }

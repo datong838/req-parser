@@ -11,7 +11,7 @@
     },
     {
       "page": 2,
-      "title": "GB/T 4457.2—2003/ISO 128-22:1999",
+      "title": "前言 ⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯",
       "chars": 561,
       "clauses_on_page": [
         "1",
@@ -26,13 +26,13 @@
     },
     {
       "page": 3,
-      "title": "GB/T 4457.2—2003/ISO 128-22:1999",
+      "title": "本部分等同采用ISO 128-22:1999《技术制图 通用规则 指引线和参考线",
       "chars": 299,
       "clauses_on_page": []
     },
     {
       "page": 4,
-      "title": "GB/T 4457.2—2003/ISO 128-22:1999",
+      "title": "技术制图 图样画法",
       "chars": 899,
       "clauses_on_page": [
         "1",
@@ -43,13 +43,13 @@
     },
     {
       "page": 5,
-      "title": "GB/T 4457.2—2003/ISO 128-22:1999",
+      "title": "",
       "chars": 56,
       "clauses_on_page": []
     },
     {
       "page": 6,
-      "title": "GB/T 4457.2—2003/ISO 128-22:1999",
+      "title": "5 基准线的表达",
       "chars": 267,
       "clauses_on_page": [
         "5"
@@ -57,7 +57,7 @@
     },
     {
       "page": 7,
-      "title": "GB/T 4457.2—2003/ISO 128-22:1999",
+      "title": "不适用基准线的情况下，均可省略基准线如图12、图19、图20所示。",
       "chars": 331,
       "clauses_on_page": [
         "6"
@@ -65,25 +65,25 @@
     },
     {
       "page": 8,
-      "title": "GB/T 4457.2—2003/ISO 128-22:1999",
+      "title": "附 录 A",
       "chars": 167,
       "clauses_on_page": []
     },
     {
       "page": 9,
-      "title": "GB/T 4457.2—2003/ISO 128-22:1999",
+      "title": "表A.1(续)",
       "chars": 88,
       "clauses_on_page": []
     },
     {
       "page": 10,
-      "title": "GB/T 4457.2—2003/ISO 128-22:1999",
+      "title": "附 录 B",
       "chars": 242,
       "clauses_on_page": []
     },
     {
       "page": 11,
-      "title": "GB/T 457.2-203/ISO 128-2:19",
+      "title": "中 华 人 民 共 和 国",
       "chars": 338,
       "clauses_on_page": []
     }

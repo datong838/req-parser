@@ -291,6 +291,37 @@ assert gt['binds'] == 'frame_cell1'
 | **准入** | 只收能追到原文的内容。16 份「深度解析」已标 `reliability: low` 并留在过程目录。 |
 | **重跑** | 脚本幂等：`confirmed: true` 的条目重跑时保留，不被自动提取覆盖。 |
 
+## 十一、怎么调这个库（程序接口）
+
+```python
+from kb import KB
+kb = KB()
+
+kb.symbol('Φ')                # 按字符 / 别名 / 中文名查 → [直径 ⌀]
+kb.thread('M20×2LH—6H')       # → {code:'M', size:'20', pitch:'2', lh:True, tol_class:'6H'}
+kb.it(20, 'IT7')              # → {um: 21, mm: 0.021, segment: '18~30'}
+kb.clause('4458.4', '4.1')    # → [条款 4.1 尺寸界线]
+kb.page('1182', 17)           # → [该页起始行 + 出现的条款号]
+kb.search('公差')             # → 跨符号/规约/条款
+```
+
+命令行：
+
+```bash
+python scripts/kb.py sym Φ
+python scripts/kb.py thread "M20×2LH—6H"
+python scripts/kb.py it 20 IT7
+python scripts/kb.py clause 4458.4 4.1
+python scripts/kb.py page 1182 17
+python scripts/kb.py search 公差
+```
+
+**为什么要有解析层**：图纸上写的是 `M20×2LH—6H`、`Φ20±0.1`、`▽17`，
+链路要的是拆开的语义。只有查表没有解析，这库就只是个字典。
+
+**已处理的坑**：管螺纹分数规格 `G1/2` 的 size 必须取 `1/2` 不是 `1`；
+IT 表 IT12 以下原表单位是 mm（0.1/0.14），必须换算成 μm 才能和 IT7 的 21 比。
+
 ## 状态
 
 全部条目 `confirmed: false`。机器只给几何位置与截图，**不对「这个形状叫什么」下最终结论**；

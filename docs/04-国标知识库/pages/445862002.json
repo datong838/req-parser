@@ -11,13 +11,13 @@
     },
     {
       "page": 2,
-      "title": "GB/T 4458.6—2002",
+      "title": "本部分是《机械制图 图样画法》系列国家标准之一。下面列出了这些国家标准的预计结构",
       "chars": 845,
       "clauses_on_page": []
     },
     {
       "page": 3,
-      "title": "GB/T 4458.6—2002",
+      "title": "机械制图 图样画法 剖视图和断面图",
       "chars": 1158,
       "clauses_on_page": [
         "1",
@@ -31,7 +31,7 @@
     },
     {
       "page": 4,
-      "title": "GB/T 4458.6—2002",
+      "title": "图1 剖视图的配置(一)",
       "chars": 102,
       "clauses_on_page": [
         "5",
@@ -40,7 +40,7 @@
     },
     {
       "page": 5,
-      "title": "GB/T 4458.6—2002",
+      "title": "图3 单一剖切平面获得的剖视图(一)",
       "chars": 124,
       "clauses_on_page": [
         "5.2"
@@ -48,7 +48,7 @@
     },
     {
       "page": 6,
-      "title": "GB/T 4458.6—2002",
+      "title": "B一B展开",
       "chars": 392,
       "clauses_on_page": [
         "5.3",
@@ -57,25 +57,25 @@
     },
     {
       "page": 7,
-      "title": "GB/T 4458.6—2002",
+      "title": "图8 用几个相交的剖切平面获得的剖视图(一)",
       "chars": 76,
       "clauses_on_page": []
     },
     {
       "page": 8,
-      "title": "GB/T 4458.6—2002",
+      "title": "图 10 旋转绘制的剖视图(一}",
       "chars": 93,
       "clauses_on_page": []
     },
     {
       "page": 9,
-      "title": "GB/T 4458.6—2002",
+      "title": "4—A展开",
       "chars": 60,
       "clauses_on_page": []
     },
     {
       "page": 10,
-      "title": "GB/T 4458.6—2002",
+      "title": "图 15 剖切产生的不完整要亲的处理",
       "chars": 234,
       "clauses_on_page": [
         "5.5",
@@ -84,7 +84,7 @@
     },
     {
       "page": 11,
-      "title": "GB/T 4458.6—2002",
+      "title": "图18 被剖切结构为回转体的局部剖视图",
       "chars": 239,
       "clauses_on_page": [
         "5.7",
@@ -94,7 +94,7 @@
     },
     {
       "page": 12,
-      "title": "GB/T 4458.5—2002",
+      "title": "图21 用几个剖切平面获得相同图形的剖视图",
       "chars": 336,
       "clauses_on_page": [
         "5.10",
@@ -105,7 +105,7 @@
     },
     {
       "page": 13,
-      "title": "GB/T 4458.6—2002",
+      "title": "6.2 当剖视图按投影关系配置，中间又没有其他图形隔开时，可省略箭头，见图5、图",
       "chars": 305,
       "clauses_on_page": [
         "6.2",
@@ -117,7 +117,7 @@
     },
     {
       "page": 14,
-      "title": "GB/T 4458.6—2002",
+      "title": "7.2 移出断面的图形对称时也可画在视图的中断处。见图27。",
       "chars": 281,
       "clauses_on_page": [
         "7.2",
@@ -128,13 +128,13 @@
     },
     {
       "page": 15,
-      "title": "GB/T 4458.6—2002",
+      "title": "B一B展开",
       "chars": 103,
       "clauses_on_page": []
     },
     {
       "page": 16,
-      "title": "GB/T 4458.6—2002",
+      "title": "图33 按剖视图要求始制的移出断面图(四)",
       "chars": 221,
       "clauses_on_page": [
         "7.6",
@@ -143,7 +143,7 @@
     },
     {
       "page": 17,
-      "title": "GB/T 4458.6—2002",
+      "title": "A-A30°",
       "chars": 428,
       "clauses_on_page": [
         "8",
@@ -153,7 +153,7 @@
     },
     {
       "page": 18,
-      "title": "GB/T 4458.6—2002",
+      "title": "图36右边的两个断面图。",
       "chars": 155,
       "clauses_on_page": [
         "8.3",

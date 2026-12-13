@@ -5,13 +5,13 @@
   "records": [
     {
       "page": 1,
-      "title": "GB",
+      "title": "中华人民共和国国家标准",
       "chars": 308,
       "clauses_on_page": []
     },
     {
       "page": 2,
-      "title": "GB/T 4457.4—2002",
+      "title": "前言⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯",
       "chars": 527,
       "clauses_on_page": [
         "1",
@@ -23,13 +23,13 @@
     },
     {
       "page": 3,
-      "title": "GB/T 4457.4—2002",
+      "title": "本部分是《机械制图 图样画法》系列国家标准之一。下面列出了这些国家标准的预计结构",
       "chars": 950,
       "clauses_on_page": []
     },
     {
       "page": 4,
-      "title": "GB/T 4457.4—2002",
+      "title": "机制制图 图样画法 图线",
       "chars": 570,
       "clauses_on_page": [
         "1",
@@ -42,13 +42,13 @@
     },
     {
       "page": 5,
-      "title": "GB/T 4457.4—2002",
+      "title": "表1(续)",
       "chars": 416,
       "clauses_on_page": []
     },
     {
       "page": 6,
-      "title": "GB/T 4457.4—2002",
+      "title": "表1(续)",
       "chars": 428,
       "clauses_on_page": [
         "5"
@@ -56,61 +56,61 @@
     },
     {
       "page": 7,
-      "title": "GB/T 4457.4—2002",
+      "title": "附 录 A",
       "chars": 181,
       "clauses_on_page": []
     },
     {
       "page": 8,
-      "title": "GB/T 4457.4--2002",
+      "title": "表A.1(续)",
       "chars": 156,
       "clauses_on_page": []
     },
     {
       "page": 9,
-      "title": "GB/T 4457.4—2002",
+      "title": "表A.1(续)",
       "chars": 164,
       "clauses_on_page": []
     },
     {
       "page": 10,
-      "title": "GB/T 4457.4—2002",
+      "title": "表A.1(续)",
       "chars": 189,
       "clauses_on_page": []
     },
     {
       "page": 11,
-      "title": "GB/T 4457.4—2002",
+      "title": "表A.1(续)",
       "chars": 152,
       "clauses_on_page": []
     },
     {
       "page": 12,
-      "title": "GB/T 4457.4—2002",
+      "title": "表A.1(续)",
       "chars": 212,
       "clauses_on_page": []
     },
     {
       "page": 13,
-      "title": "GB/T 4457.4—2002",
+      "title": "表A.1(续)",
       "chars": 152,
       "clauses_on_page": []
     },
     {
       "page": 14,
-      "title": "GB/T 4457.4—2002",
+      "title": "表A.(续)",
       "chars": 147,
       "clauses_on_page": []
     },
     {
       "page": 15,
-      "title": "GB/T 4457.4—2002",
+      "title": "表A.1(续)",
       "chars": 115,
       "clauses_on_page": []
     },
     {
       "page": 16,
-      "title": "GB/T 4457.4-2002",
+      "title": "表A.1(续)",
       "chars": 773,
       "clauses_on_page": []
     }

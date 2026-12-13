@@ -11,13 +11,13 @@
     },
     {
       "page": 2,
-      "title": "中",
+      "title": "产品几何技术规范(GPS)",
       "chars": 196,
       "clauses_on_page": []
     },
     {
       "page": 3,
-      "title": "前  言",
+      "title": "———第1部分:公差、偏差和配合的基础;",
       "chars": 1361,
       "clauses_on_page": []
     },
@@ -77,7 +77,7 @@
     },
     {
       "page": 11,
-      "title": "尺寸。",
+      "title": "过盈配合 interferencefit",
       "chars": 405,
       "clauses_on_page": []
     },
@@ -89,13 +89,13 @@
     },
     {
       "page": 13,
-      "title": "说明:",
+      "title": "1———基准孔“H”;",
       "chars": 321,
       "clauses_on_page": []
     },
     {
       "page": 14,
-      "title": "说明:",
+      "title": "1———基准轴“h”;",
       "chars": 815,
       "clauses_on_page": [
         "4",
@@ -109,7 +109,7 @@
     },
     {
       "page": 15,
-      "title": "示例:",
+      "title": "对于公称尺寸大于120mm~180mm,IT20的值为:",
       "chars": 1089,
       "clauses_on_page": [
         "4",
@@ -121,7 +121,7 @@
     },
     {
       "page": 16,
-      "title": "示例1:",
+      "title": "32H7     ≡    32",
       "chars": 814,
       "clauses_on_page": [
         "3",
@@ -158,7 +158,7 @@
     },
     {
       "page": 20,
-      "title": "极限偏差",
+      "title": "(见表4)",
       "chars": 1202,
       "clauses_on_page": []
     },
@@ -200,7 +200,7 @@
     },
     {
       "page": 27,
-      "title": "4.",
+      "title": "4 公差带代号的选取",
       "chars": 467,
       "clauses_on_page": [
         "4",
@@ -211,7 +211,7 @@
     },
     {
       "page": 28,
-      "title": "5.",
+      "title": "2 极限偏差的确定(读规则)",
       "chars": 778,
       "clauses_on_page": [
         "2",
@@ -251,7 +251,7 @@
     },
     {
       "page": 32,
-      "title": "示例3:",
+      "title": "计算配合:ϕ36H7/s6",
       "chars": 509,
       "clauses_on_page": [
         "3",
@@ -260,7 +260,7 @@
     },
     {
       "page": 33,
-      "title": "说明:",
+      "title": "最大间隙       c1=0.",
       "chars": 774,
       "clauses_on_page": [
         "4",
@@ -287,7 +287,7 @@
     },
     {
       "page": 36,
-      "title": "GB/T1800.",
+      "title": "1—2020",
       "chars": 714,
       "clauses_on_page": [
         "1",

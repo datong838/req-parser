@@ -1,0 +1,184 @@
+{
+  "note": "纯探针：补单边档后重算 tol_conform，未写回契约",
+  "rows": [
+    {
+      "contract": "26111A00257-0102A.PDF",
+      "demand": "10 L97",
+      "halves_patched": 1,
+      "before": {
+        "checked": 10,
+        "exact": 2,
+        "tighter": 3,
+        "suspect": 0,
+        "out_of_range": 5
+      },
+      "after": {
+        "checked": 22,
+        "exact": 6,
+        "tighter": 13,
+        "suspect": 0,
+        "out_of_range": 3
+      },
+      "oor_detail": [
+        {
+          "token": "3/8-∅5.8±0.2",
+          "nominal": 5.8
+        },
+        {
+          "token": "5.5±0.5",
+          "nominal": 5.5
+        },
+        {
+          "token": "15.3±0.1",
+          "nominal": 15.3
+        }
+      ]
+    },
+    {
+      "contract": "36111A00939-0101A.PDF",
+      "demand": "2 M50",
+      "halves_patched": 1,
+      "before": {
+        "checked": 10,
+        "exact": 1,
+        "tighter": 4,
+        "suspect": 0,
+        "out_of_range": 5
+      },
+      "after": {
+        "checked": 15,
+        "exact": 5,
+        "tighter": 6,
+        "suspect": 0,
+        "out_of_range": 4
+      },
+      "oor_detail": [
+        {
+          "token": "4-5.2±0.1",
+          "nominal": 5.2
+        },
+        {
+          "token": "Ø5.2±0.1",
+          "nominal": 5.2
+        },
+        {
+          "token": "5.5±0.15",
+          "nominal": 5.5
+        },
+        {
+          "token": "10-5.5±0.1",
+          "nominal": 5.5
+        }
+      ]
+    },
+    {
+      "contract": "DP36111A00935-0101A外管组-L-1.pdf",
+      "demand": "3 G68",
+      "halves_patched": 2,
+      "before": {
+        "checked": 5,
+        "exact": 0,
+        "tighter": 0,
+        "suspect": 0,
+        "out_of_range": 3
+      },
+      "after": {
+        "checked": 5,
+        "exact": 1,
+        "tighter": 1,
+        "suspect": 3,
+        "out_of_range": 0
+      },
+      "oor_detail": []
+    },
+    {
+      "contract": "DP13201-0152-A 外管L H67A侧窗遮阳帘.pdf",
+      "demand": "5 H67A",
+      "halves_patched": 0,
+      "before": {
+        "checked": 35,
+        "exact": 13,
+        "tighter": 0,
+        "suspect": 0,
+        "out_of_range": 12
+      },
+      "after": {
+        "checked": 35,
+        "exact": 4,
+        "tighter": 31,
+        "suspect": 0,
+        "out_of_range": 0
+      },
+      "oor_detail": []
+    },
+    {
+      "contract": "DP13201-0173-A A版 外管L H66A二排侧窗遮阳帘.pdf",
+      "demand": "6 H66A二排",
+      "halves_patched": 0,
+      "before": {
+        "checked": 14,
+        "exact": 13,
+        "tighter": 1,
+        "suspect": 0,
+        "out_of_range": 0
+      },
+      "after": {
+        "checked": 18,
+        "exact": 1,
+        "tighter": 17,
+        "suspect": 0,
+        "out_of_range": 0
+      },
+      "oor_detail": []
+    },
+    {
+      "contract": "DP13201-0178-A A版 外管-L H66A三排侧窗遮阳帘.pdf",
+      "demand": "7 H66A三排",
+      "halves_patched": 0,
+      "before": {
+        "checked": 8,
+        "exact": 5,
+        "tighter": 3,
+        "suspect": 0,
+        "out_of_range": 0
+      },
+      "after": {
+        "checked": 18,
+        "exact": 13,
+        "tighter": 5,
+        "suspect": 0,
+        "out_of_range": 0
+      },
+      "oor_detail": []
+    },
+    {
+      "contract": "26111A00262-0101.pdf",
+      "demand": "9 761外管",
+      "halves_patched": 1,
+      "before": {
+        "checked": 15,
+        "exact": 3,
+        "tighter": 5,
+        "suspect": 0,
+        "out_of_range": 7
+      },
+      "after": {
+        "checked": 20,
+        "exact": 7,
+        "tighter": 11,
+        "suspect": 0,
+        "out_of_range": 2
+      },
+      "oor_detail": [
+        {
+          "token": "4-5.8±0.1",
+          "nominal": 5.8
+        },
+        {
+          "token": "2-5.7±0.2",
+          "nominal": 5.7
+        }
+      ]
+    }
+  ]
+}

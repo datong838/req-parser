@@ -279,7 +279,14 @@ def check(items, range_tables, min_entries=3, pair=True):
                     nominal, (tab.get("zones") or ["?"])[0]),
             })
             continue
-        allowed = [t["value"] for t in entry["tolerances"]]
+        # 表里可能有无法解析的格：`+0-0.6`（不对称，parse_tol 只认 ±N）、
+        # 或整项为 None。直接 max() 会抛 TypeError（实测 3 G68 / 6 H66A二排，3/99 格）。
+        # 处理：跳过无值项并**如实计数**，不让它静默消失，也不替它编一个值。
+        allowed = [t["value"] for t in (entry.get("tolerances") or [])
+                   if isinstance(t, dict) and t.get("value") is not None]
+        if not allowed:
+            recorded["unparsed_cell"] = recorded.get("unparsed_cell", 0) + 1
+            continue
         loosest = max(allowed)
 
         if kind == "sym":

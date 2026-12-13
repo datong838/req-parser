@@ -114,6 +114,21 @@ def _pair_sequence(texts, min_rows=3, tol_max=6):
                    "tolerances": []}
             entries.append(cur)
             continue
+        # 单边档：`5>`（首档 <=5）/ `1000>`（末档 >=1000）。
+        # 2026-12-14 修：parse_half 早就写了（12-10 轮次7 为 G68 加的），这里却只调
+        # parse_range，导致 `5>` 不成档 -> lo/hi 全 None -> lookup 匹配不到 <=5 的尺寸
+        # -> M50 的 5 条小尺寸（2.4/3.5/5.2/5.5）全被记成 out_of_range。
+        # 首档上界含 N（下一档从 N+1 起），末档下界含 N，故 open 取 False。
+        half = parse_half(s)
+        if half:
+            if half["half"] == "upper":
+                lo, hi, lo_open, hi_open = 0.0, half["bound"], True, False
+            else:
+                lo, hi, lo_open, hi_open = half["bound"], 1e9, False, True
+            cur = {"range": half["raw"], "lo": lo, "hi": hi,
+                   "lo_open": lo_open, "hi_open": hi_open, "tolerances": []}
+            entries.append(cur)
+            continue
         tol = parse_tol(s)
         if tol and cur is not None and 0 < tol["value"] <= tol_max:
             # 无符号**整数**不是允差：公差表里 `0.2` 是 ±0.2 的简写，但 `1`/`2`/`0`

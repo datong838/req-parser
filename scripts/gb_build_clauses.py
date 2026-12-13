@@ -50,9 +50,23 @@ def level_of(no):
     return no.count(".") + 1
 
 
+def rejoin_clause_no(text):
+    """把被换行拆开的条款号接回来。
+
+    实测 1800.1：条款号「4.1」在文本层被拆成两行 —— 上行 "4."、下行 "1 总则"，
+    结果条款号全变成 "1"。同类还有 "10." 被空格拆成 "1 0."。
+    """
+    # 行尾是 "4." 形式，下一行以数字+空格+汉字开头 → 接回去
+    text = re.sub(r"\n(\d+)\.\s*\n(\d+)\s+(?=[\u4e00-\u9fff])", r"\n\1.\2 ", text)
+    # 数字被空格拆开："1 0." → "10."
+    text = re.sub(r"\n(\d)\s(\d)\.(?=\s)", r"\n\1\2.", text)
+    return text
+
+
 def parse_one(path):
     raw = open(path, encoding="utf-8").read()
     raw = norm_fig(raw)
+    raw = rejoin_clause_no(raw)
     lines = [l.strip() for l in raw.split("\n")]
 
     toc_ch, toc_fig, toc_tab = [], [], []
@@ -103,6 +117,11 @@ def parse_one(path):
         pending_no = None
 
         mc = RE_CLAUSE.match(s)
+        # 排除引用文献：形如「1 产品几何技术规范(GPS) 尺寸公差 第1部分:…(GB/T 38762.1)」
+        # 这些是 [1][2] 编号的国际/国家标准清单，不是本标准条款
+        if mc and re.search(r"GB/T\s*\d|ISO\s*\d|第\s*\d+\s*部分", mc.group(2)[:40]) \
+                and not re.match(r"^\d+\.\d", mc.group(1)):
+            mc = None
         if mc:
             in_body = True
             no, rest = mc.group(1), mc.group(2).strip()
@@ -198,12 +217,22 @@ def main():
                        [c for c in prev.values() if c["no"] not in {x["no"] for x in d["clauses"]}]
         for c in d["clauses"]:
             c.setdefault("confirmed", False)
+        # 质量等级：看条款号唯一性。重复率高 = 切分错了（引用文献编号、被换行拆开的条款号
+        # 都会变成假的条款号）。宁可标废，不假装 934 条都能用。
+        _n = len(d["clauses"]); _u = len({c["no"] for c in d["clauses"]})
+        _r = (_n - _u) / _n if _n else 0
+        d["clause_quality"] = "good" if _r <= 0.15 else ("low" if _r <= 0.35 else "void")
+        d["dup_ratio"] = round(_r, 3)
+        d["clause_note"] = {"good": "条款号唯一性 ≥85%，可用",
+                            "low": "条款号重复 15~35%，条款号需人工核，正文可用",
+                            "void": "条款号重复 >35%，切分错误，**不可用于检索**"}[d["clause_quality"]]
         d["auto_extracted"] = True
         d["status"] = "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
         json.dump(d, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
         n = len(d["clauses"])
         total += n
         idx[key] = {"std": std, "file": os.path.basename(out), "clauses": n,
+                    "clause_quality": d["clause_quality"], "dup_ratio": d["dup_ratio"],
                     "toc_chapters": len(d["toc_chapters"]), "toc_figures": len(d["toc_figures"]),
                     "extraction_quality": d["extraction_quality"],
                     "auto_extracted": True, "confirmed": 0}
@@ -211,9 +240,15 @@ def main():
             std, n, len(d["toc_chapters"]), len(d["toc_figures"]), os.path.basename(out)))
 
     low = [v["std"] for v in idx.values() if "low" in v["extraction_quality"]]
+    qc = {q: sum(1 for v in idx.values() if v["clause_quality"] == q) for q in ("good", "low", "void")}
+    qn = {q: sum(v["clauses"] for v in idx.values() if v["clause_quality"] == q)
+          for q in ("good", "low", "void")}
     json.dump({"count": len(idx), "total_clauses": total,
                "quality_high": len(idx) - len(low), "quality_low": len(low),
                "low_standards": low,
+               "clause_quality": {"份数": qc, "条款数": qn,
+                                  "说明": "按条款号唯一性判：good≥85% 可用；low 15~35% 需人工核；"
+                                          "void<65% 切分错误不可检索"},
                "governance": {
                    "status": "全部 auto_extracted=true / confirmed=false —— 机器切分，未复核",
                    "high": "真文本层或 docx，行结构完整，条款号可信",

@@ -10,7 +10,8 @@
       "text": "本标准规定了花键的表示法。\n本标准适用于在机械图样中表示矩形花键和渐开线花键及其联结。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "2",
@@ -19,7 +20,8 @@
       "text": "下列标准所包含的条文，通过在本标准中引用而构成为本标准的条文。本标准出版时，所示版本均\n为有效。所有标准都会被修订，使用本标准的各方应探讨使用下列标准最新版本的可能性。\nGB/T 1144—1987 矩形花键尺寸，公差和检验(neg 1SO14:1982)\nGB/T 3478.1—1995 圆柱直齿渐开线花键 模数 基本齿廓 公差(eqv ISO 4156:1981)\nGB/T 14691—1993 技术制图 字体(eqv ISO 3098-1:1974)\nGB/T 15758—1995 花键基本术语(nen ISO 4156:1981)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "3",
@@ -28,7 +30,8 @@
       "text": "本标准所涉及的术语见GB/T 15758。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "4",
@@ -37,7 +40,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "4.1",
@@ -46,7 +50,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "4.1.1",
@@ -59,7 +64,8 @@
         2,
         14
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "1",
@@ -71,7 +77,8 @@
         1,
         24
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "4.1.4",
@@ -91,7 +98,8 @@
         62,
         74
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "4.2.1",
@@ -102,7 +110,8 @@
       "fig_refs": [
         8
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "4.2.2",
@@ -117,7 +126,8 @@
         9,
         10
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "6",
@@ -129,7 +139,8 @@
         11,
         12
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "6.2",
@@ -143,7 +154,8 @@
         15,
         16
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "20",
@@ -152,7 +164,8 @@
       "text": "字悴线宽d",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "2.0",
@@ -161,13 +174,18 @@
       "text": "t",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     }
   ],
   "std": "GB/T 4459.3-2000",
   "extraction_quality": "high",
   "source_text": "GB-T_4459.3-2000_机械制图_花键表示法.txt",
   "reviewed_at": null,
+  "clause_quality": "good",
+  "dup_ratio": 0.071,
+  "clause_note": "条款号唯一性 ≥85%，可用",
   "auto_extracted": true,
-  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
+  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）",
+  "pages_available": true
 }

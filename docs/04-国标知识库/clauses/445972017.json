@@ -152,7 +152,8 @@
       "text": "GB/T 4459的本部分规定了滚动轴承的通用画法、特征画法和规定画法。\n本部分适用于在装配图中不需要确切地表示其形状和结构的标准滚动轴承。非标准滚动轴承也可\n参照采用。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "2",
@@ -161,7 +162,8 @@
       "text": "下列文件对于本文件的应用是必不可少的。凡是注日期的引用文件，仅注日期的版本适用于本文\n件。凡是不注日期的引用文件，其最新版本(包括所有的修改单)适用于本文件。\nGB/T 4457.4 机械制图 图线\nGB/T 6930 滚动轴承 词汇\nGB/T 16675.1 技术制图 简化表示法 第1部分：图样画法",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "3",
@@ -170,7 +172,8 @@
       "text": "GB/T 6930和GB/T 16675.1界定的术语和定义适用于本文件。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "4",
@@ -179,7 +182,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "4.1",
@@ -188,7 +192,8 @@
       "text": "通用画法、特征画法及规定画法中的各种符号、矩形线框和轮廓线均用GB/T 4457.4中规定的粗\n实线绘制。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "4.2",
@@ -197,7 +202,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "4.2.1",
@@ -206,7 +212,8 @@
       "text": "绘制滚动轴承时，其矩形线框或外形轮廓的大小应与滚动轴承的外形尺寸一致，并与所属图样\n采用同一比例。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "4.2.2",
@@ -215,7 +222,8 @@
       "text": "通用画法、特征画法及规定画法的尺寸比例示例参见附录A。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "4.3",
@@ -224,7 +232,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "4.3.1",
@@ -233,7 +242,8 @@
       "text": "在剖视图中，用通用画法或特征画法绘制滚动轴承时，一律不画剖面符号(剖面线)。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "4.3.2",
@@ -250,7 +260,8 @@
         5,
         6
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "2",
@@ -262,7 +273,8 @@
       ],
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "4.4",
@@ -271,7 +283,8 @@
       "text": "采用通用画法或特征画法绘制滚动轴承时，在同一图样中一般只采用其中一种画法。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "5",
@@ -280,7 +293,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "5.1",
@@ -296,7 +310,8 @@
         3,
         4
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "5.2",
@@ -307,7 +322,8 @@
       "fig_refs": [
         5
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "5.3",
@@ -318,7 +334,8 @@
       "fig_refs": [
         6
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "5.4",
@@ -331,7 +348,8 @@
         8,
         9
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "5.5",
@@ -347,7 +365,8 @@
       "fig_refs": [
         10
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "2",
@@ -361,7 +380,8 @@
       ],
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "6",
@@ -370,7 +390,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "6.1",
@@ -379,7 +400,8 @@
       "text": "在剖视图中，如需较形象地表示滚动轴承的结构特征时，可采用在矩形线框内画出其结构要素符\n号(见表1)的方法表示，滚动轴承结构特征和载荷特性的要素符号组合见表2,滚动轴承的特征画法及\n其应用如表3～表6所示。\n特征画法应绘制在轴的两侧。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "6.2",
@@ -392,7 +414,8 @@
       ],
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "7",
@@ -401,7 +424,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "7.1",
@@ -410,7 +434,8 @@
       "text": "必要时，在滚动轴承的产品图样、产品样本、产品标准、用户手册和使用说明书中可采用表3～表6\n的规定画法绘制滚动轴承。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "7.2",
@@ -419,7 +444,8 @@
       "text": "在装配图中，滚动轴承的保持架及倒角等可省略不画。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "7.3",
@@ -428,7 +454,8 @@
       "text": "规定画法一般绘制在轴的一侧，另一侧按通用画法绘制。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "8",
@@ -437,7 +464,8 @@
       "text": "序号\n要素符号\n说明\n应用\n1.1 ——\n长的粗实线\n表示非调心轴承的滚动体的滚动\n轴线",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "1.2",
@@ -446,7 +474,8 @@
       "text": "长的粗圆弧线\n表示调心轴承的调心表面或滚动体\n滚动轴线的包络线\n短的粗实线，与序号1.1、1.2的要素\n符号相交成90°角(或相交于法线方\n表示滚动体的列数和位置\n向),并通过每个滚动体的中心",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "1.3",
@@ -455,7 +484,8 @@
       "text": "圆\n球\n宽矩形\n圆柱滚子\n长矩形\n长圆柱滚子、滚针\n根据轴承的类型，可以倾斜画出。\n这些要素符号可代替短的粗实线表示滚动体。\n\n轴承结构特征\n轴承承载特性\n两个套圈\n三个套圈\n单列\n双列\n单列\n双列\n非调心\n径向承载\n调心\n十十\n非调心\n十\n林\n轴向承载\n调心\n( ( 十\n(土\n非调心\n×× x\n径向和轴向承载\n调心\n×\n注：表中的滚动轴承，只画出了其轴线一侧的部分。\n\n规定画法\n序号\n特征画法\n球轴承\n滚子轴承",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "3.3",
@@ -464,7 +494,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "3.4",
@@ -473,7 +504,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "3.6",
@@ -482,7 +514,8 @@
       "text": "(三点接触)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "3.7",
@@ -491,7 +524,8 @@
       "text": "××\n×",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "3.10",
@@ -500,7 +534,8 @@
       "text": "序号\n特征画法\n规定画法\n五\nh",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "4.3",
@@ -509,7 +544,8 @@
       "text": "特征画法\n规定画法\nh\n\n规定画法\n序号\n特征画法\n球轴承\n滚子轴承",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "6.1",
@@ -518,7 +554,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "6.4",
@@ -536,7 +573,8 @@
         12,
         15
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "2",
@@ -545,13 +583,18 @@
       "text": "序号\n特征画法\n规定画法\n60°\nB\nl\nSle\nA.1.7\n60°\n人\nB\n十\nB\nB\n量\nle\nm\nIe\nA.1.8\n60°\nT\nT\n60°\n2 1\nll\n1o\nA.1.9\n适\n十\n\n表A.1(续)\n尺寸比例\n序号\n特征画法\n规定画法\n515\nl~\n2r;\nA.1.10\n可\n十十\nT.\nTi\n43]\n43]\n\n参 考 文 献\n[1] GB/T 276 滚动轴承 深沟球轴承 外形尺寸\n[2] GB/T 281 滚动轴承 调心球轴承 外形尺寸\n[3] GB/T 283 滚动轴承 圆柱滚子轴承 外形尺寸\n[4] GB/T 285 滚动轴承 双列圆柱滚子轴承 外形尺寸\n[5] GB/T 288 滚动轴承 调心滚子轴承 外形尺寸\n[6] GB/T 290 滚动轴承 冲压外圈滚针轴承 外形尺寸\n[7] GB/T 292 滚动轴承 角接触球轴承 外形尺寸\n[8] GB/T 294 滚动轴承 三点和四点接触球轴承 外形尺寸\n[9] GB/T 296 滚动轴承 双列角接触球轴承 外形尺寸\n[10] GB/T 297 滚动轴承 圆锥滚子轴承 外形尺寸\n[11] GB/T 299 滚动轴承 双列圆锥滚子轴承 外形尺寸\n[12] GB/T 300 滚动轴承 四列圆锥滚子轴承 外形尺寸\n[13] GB/T 301 滚动轴承 推力球轴承 外形尺寸\n[14] GB/T 3882 外球面球轴承和偏心套 外形尺寸\n[15] GB/T 4605 滚动轴承 推力滚针和保持架组件及推力垫圈\n[16] GB/T 4663 滚动轴承 推力圆柱滚子轴承 外形尺寸\n[17] GB/T 5800.1 滚动轴承 仪器用精密轴承 第1部分：公制系列轴承的外形尺寸、公差和\n特性\n[18]GB/T 5800.2 滚动轴承 仪器用精密轴承 第2部分：英制系列轴承的外形尺寸、公差和\n特性\n[19] GB/T 5801 滚动轴承 48、49和69尺寸系列滚针轴承 外形尺寸和公差\n[20] GB/T 5859 滚动轴承 推力调心滚子轴承 外形尺寸\n[21] GB/T 6445 滚动轴承 滚轮滚针轴承 外形尺寸和公差\n[22] GB/T 7218 滚动轴承 凸缘外圈微型向心球轴承 外形尺寸\n[23] GB/T 7810 滚动轴承 带座外球面球轴承 外形尺寸\n[24] GB/T 12764 滚动轴承 无内圈、冲压外圈滚针轴承 外形尺寸和公差\n[25] GB/T 16643 滚动轴承 滚针和推力圆柱滚子组合轴承 外形尺寸\n[26] GB/T 16940 滚动轴承 套筒型直线球轴承 外形尺寸和公差\n[27] GB/T 20056 滚动轴承 向心滚针和保持架组件 外形尺寸和公差\n[28] JB/T 3122 滚动轴承 滚针和推力球组合轴承 外形尺寸\n[29] JB/T 3123 滚动轴承 滚针和角接触球组合轴承 外形尺寸\n[30] JB/T 3588 滚动轴承 满装滚针轴承 外形尺寸和公差\n[31] JB/T 3632 滚动轴承 轧机压下机构用满装圆锥滚子推力轴承\n[32] JB/T 6362 滚动轴承 机床主轴用双向推力角接触球轴承\n[33] JB/T 6644 滚动轴承 滚针和双向推力圆柱滚子组合轴承\n[34] JB/T 7915 滚针轴承 推力滚针和保持架组件、推力垫圈\n\n[35] JB/T 8717 滚动轴承 转向器用推力角接触球轴承\n[36] JB/T 10188 滚动轴承 汽车转向节用推力轴承\n[37] JB/T 10238 滚动轴承 汽车轮毂轴承单元\n\n\n中 华 人 民 共 和 国\n国 家 标 准\n机械制图 滚动轴承表示法\n中国标准出版社出版发行\n北京市朝阳区和平里西街甲2号(100029)\n北京市西城区三里河北街16号(100045)\n网址：www.spc.org.cn\n服务热线：400-168-0010\n2017年7月第一版\n书号：155066·1-55801\n版权专有 侵权必究",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 19
     }
   ],
   "std": "GB/T 4459.7-2017",
   "extraction_quality": "high",
   "source_text": "GB_T 4459.7-2017 机械制图 滚动轴承表示法.txt",
   "reviewed_at": null,
+  "clause_quality": "good",
+  "dup_ratio": 0.128,
+  "clause_note": "条款号唯一性 ≥85%，可用",
   "auto_extracted": true,
-  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
+  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）",
+  "pages_available": true
 }

@@ -162,7 +162,9 @@
       "text": "本部分规定了齿轮的表示法。\n本部分适用于机械图样中齿轮的绘制。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "2",
@@ -171,7 +173,9 @@
       "text": "下列文件中的条款通过GB/T 4459的本部分的引用而成为本部分的条款。凡是注日期的引用文件，其随后所有的修改单(不包括勘误的内容)或修订版均不适用于本部分，然而，鼓励根据本部分达成协议的各方研究是否可使用这些文件的最新版本。凡是不注日期的引用文件，其最新版本适用于本部分。\nGB/T 3374 齿轮基本术语(neq ISO/R 1122-1)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3",
@@ -180,7 +184,9 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.1",
@@ -192,7 +198,9 @@
         1,
         7
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.1.1",
@@ -201,7 +209,9 @@
       "text": "齿顶圆和齿顶线用粗实线绘制。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.1.2",
@@ -210,7 +220,9 @@
       "text": "分度圆和分度线用细点画线绘制。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.1.3",
@@ -219,7 +231,9 @@
       "text": "齿根圆和齿根线用细实线绘制，也可省略不画；在剖视图中，齿根线用粗实线绘制。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.2",
@@ -231,7 +245,9 @@
         1,
         3
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.3",
@@ -246,7 +262,9 @@
         4,
         7
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.4",
@@ -258,7 +276,9 @@
         4,
         7
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.5",
@@ -270,7 +290,9 @@
         6,
         8
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.6",
@@ -281,7 +303,9 @@
       "fig_refs": [
         4
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.7",
@@ -301,7 +325,9 @@
       "fig_refs": [
         6
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4",
@@ -310,7 +336,9 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1",
@@ -323,7 +351,9 @@
         11,
         12
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.2",
@@ -335,7 +365,9 @@
         10,
         14
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.3",
@@ -352,7 +384,9 @@
         17,
         18
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.4",
@@ -363,7 +397,9 @@
       "fig_refs": [
         19
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.5",
@@ -375,7 +411,9 @@
         15,
         18
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.6",
@@ -387,7 +425,9 @@
         19,
         20
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.7",
@@ -399,7 +439,9 @@
         21,
         23
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.8",
@@ -410,7 +452,9 @@
       "fig_refs": [
         24
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "5",
@@ -436,7 +480,9 @@
       ],
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "附录 A",
@@ -445,7 +491,9 @@
       "text": "本附录仅列举出渐开线圆柱齿轮(图A.1) 、锥齿轮(图 A.2) 、蜗杆(图A.3) 和蜗轮(图A.4) 的图样格式。\n图中的参数表一般放在图样的右上角。\n参数表中列出的参数项目可根据需要增减，检验项目按功能要求而定。\n图样中的技术要求一般放在该图样的右下角。\n其余\n法向模数\nma\n齿数\n=\n齿形角\nα\n齿顶高系数\nha\n螺旋角\nβ\n螺旋方向\n径向变位系数\nx\n齿厚\n精度等级\n齿轮副中心距\n及其极限偏差\na±f\n配对齿轮\n图号\n齿数\n公差组\n检验项目代号\n公差(或极限\n偏差)值\n技术要求\n(标题栏)\n图 A.1 渐开线圆柱齿轮图样格式示例\n其余\n模数\nm\n齿数\nz\n法向齿形角\nα\n分度圆直径\nd\n分锥角\nδ\n根锥角",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "8",
@@ -454,7 +502,9 @@
       "text": "R\n螺旋角及方向\nβ\n变位系数\n高度\nx\n切向\n测量\n齿厚",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "8",
@@ -463,13 +513,19 @@
       "text": "ha\n精度等级\n接触斑点\n%\n齿高\n齿长\n全齿高\nh\n轴交角\n∑\n侧隙\nj\n配对齿轮齿数\n=M\n配对齿轮图号\n公差组\n项目代号\n公差值\n技术要求\n(标题栏)\n图A.2锥齿轮图样格式示例\n其余\n4-B\n蜗杆类型\n模数\nm\n齿数\nZ₁\n齿形角\nα\n齿顶高系数\nha1\n导程\nP₂\n导程角\nY\n螺旋方向\n法向齿厚\nS₁\n精度等级\n配对蜗轮\n图号\n齿数\n公差组\n检验项目\n公差(或极限偏差)值\nⅡ\nⅢ\n4-B\n④ B\n技术要求\n(标题栏)\n图 A.3 蜗杆图样格式示例\n其余\n模数\nm\n齿数\nZ₂\n分度圆直径\nd₂\n齿顶高系数\nha2\n变位系数\nx2\n④\nA\n分度圆齿厚\nS₂\n精度等级\n配对蜗杆\n图号\n齿数\n公差组\n检验项目\n公差(或极限偏差)值\nI\n40022-3067784厂\nⅡ\nⅢ\n技术要求\n(标题栏)\n图 A.4 蜗轮图样格式示例",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     }
   ],
   "std": "GB/T 4459.2-2003",
   "extraction_quality": "high",
   "source_text": "GBT_4459.2-2003_机械制图_齿轮表示法.txt",
   "reviewed_at": null,
+  "clause_quality": "good",
+  "dup_ratio": 0.038,
+  "clause_note": "条款号唯一性 ≥85%，可用",
   "auto_extracted": true,
-  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
+  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）",
+  "pages_available": false
 }

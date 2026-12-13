@@ -112,7 +112,9 @@
       "text": "本部分规定了弹簧的表示法。\n本部分适用于机械制图中弹簧的表示法。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "2",
@@ -121,7 +123,9 @@
       "text": "下列文件中的条款通过 GB/T 4459 的本部分的引用而成为本部分的条款。凡是注日期的引用文件，其随后所有的修改单(不包括勘误的内容)或修订版均不适用于本部分，然而，鼓励根据本部分达成协议的各方研究是否可使用这些文件的最新版本。凡是不注日期的引用文件，其最新版本适用于本部分。\nGB/T 1805 弹簧术语",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3",
@@ -130,7 +134,9 @@
       "text": "GB/T 1805 确立的术语和定义适用于本部分。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4",
@@ -139,7 +145,9 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1",
@@ -148,7 +156,9 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1.1",
@@ -157,7 +167,9 @@
       "text": "在平行于螺旋弹簧轴线的投影面的视图中，其各圈的轮廓应画成直线，并按表1、表2、表3的形式绘制。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1.2",
@@ -166,7 +178,9 @@
       "text": "螺旋弹簧均可画成右旋，对必须保证的旋向要求应在“技术要求”中注明。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1.3",
@@ -175,7 +189,9 @@
       "text": "螺旋压缩弹簧，如要求两端并紧且磨平时，不论支承圈的圈数多少和末端贴紧情况如何，均按表1形式绘制。\n必要时也可按支承圈的实际结构绘制。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1.4",
@@ -184,7 +200,9 @@
       "text": "螺旋拉伸弹簧按表2的形式绘制。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1.5",
@@ -193,7 +211,9 @@
       "text": "圆柱螺旋扭转弹簧按表3的形式绘制。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1.6",
@@ -202,7 +222,9 @@
       "text": "截锥涡卷弹簧(用带材制成的截锥螺旋弹簧)按表4的形式绘制。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1.7",
@@ -213,7 +235,9 @@
       "fig_refs": [
         4
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.4",
@@ -222,7 +246,9 @@
       "text": "弓形板弹簧由多种零件组成，其画法如附录 A 图 A.8 所示。\n视图\n示意图",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.5",
@@ -231,7 +257,9 @@
       "text": "片弹簧的视图一般按自由状态下的形状绘制。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "5",
@@ -240,7 +268,9 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "5.1",
@@ -251,7 +281,9 @@
       "fig_refs": [
         1
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "5.2",
@@ -265,7 +297,9 @@
         5,
         6
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "5.3",
@@ -276,7 +310,9 @@
       "fig_refs": [
         3
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "5.4",
@@ -287,7 +323,9 @@
       "fig_refs": [
         4
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "5.5",
@@ -299,7 +337,9 @@
         7,
         8
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "5.6",
@@ -321,7 +361,9 @@
       "fig_refs": [
         9
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "6",
@@ -330,7 +372,9 @@
       "text": "弹簧图样格式参见附录A。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "附录 A",
@@ -339,7 +383,9 @@
       "text": "本附录列举了一些常用图例，绘制时应按实际情况的需要适当增、减图例中的内容。\nA.1 几项要求\nA.1.1 弹簧的参数应直接标注在图形上，当直接标注有困难时可在“技术要求”中说明。\nA.1.2 一般用图解方式表示弹簧特性。圆柱螺旋压缩(拉伸)弹簧的机械性能曲线均画成直线，标注在主视图上方。圆柱螺旋扭转弹簧的机械性能曲线一般画在左视图上方，也允许画在主视图上方，性能曲线画成直线。\n机械性能曲线(或直线形式)用粗实线绘制。\nA.1.3 当某些弹簧只需给定刚度要求时，允许不画机械性能图，而在“技术要求”中说明刚度的要求。\nA.2 弹簧的术语及代号\n弹簧的术语及代号见表A.1\n表 A.1 弹簧的术语及代号\n序号\n术语\n代号\n序号\n术语\n代号",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "1",
@@ -348,7 +394,9 @@
       "text": "F1.2,3…… ” T1.2,3……",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "13",
@@ -357,7 +405,9 @@
       "text": "H₆",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "14",
@@ -366,7 +416,9 @@
       "text": "1、2、3…… Ⅱ",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "15",
@@ -375,7 +427,9 @@
       "text": "q;",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "16",
@@ -384,7 +438,9 @@
       "text": "qs",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "17",
@@ -393,7 +449,9 @@
       "text": "F'、T'",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "18",
@@ -402,7 +460,9 @@
       "text": "F₀",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "2",
@@ -411,7 +471,9 @@
       "text": "F,T;",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "19",
@@ -420,7 +482,9 @@
       "text": "n",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3",
@@ -429,7 +493,9 @@
       "text": "F.",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "20",
@@ -438,7 +504,9 @@
       "text": "n1",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4",
@@ -447,7 +515,9 @@
       "text": "Fb",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "21",
@@ -456,7 +526,9 @@
       "text": "N₂",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "5",
@@ -465,7 +537,9 @@
       "text": "Tb",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "22",
@@ -474,7 +548,9 @@
       "text": "D₂",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "6",
@@ -483,7 +559,9 @@
       "text": "f1、2,3…….",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "23",
@@ -492,7 +570,9 @@
       "text": "D₁",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "7",
@@ -501,7 +581,9 @@
       "text": "f;",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "24",
@@ -510,7 +592,9 @@
       "text": "D",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "8",
@@ -519,7 +603,9 @@
       "text": "H₀",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "25",
@@ -528,7 +614,9 @@
       "text": "d",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "9",
@@ -537,7 +625,9 @@
       "text": "Φ。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "26",
@@ -546,7 +636,9 @@
       "text": "t",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "10",
@@ -555,7 +647,9 @@
       "text": "H1、2、3……",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "27",
@@ -564,7 +658,9 @@
       "text": "δ",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "11",
@@ -573,7 +669,9 @@
       "text": "H;",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "28",
@@ -582,7 +680,9 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "12",
@@ -591,7 +691,9 @@
       "text": "H₅\nA.3 图例(图A.1～ 图 A.8)\n其余\n技术要求\n1(旋向)\n2有效圈数n=\n3总圈数n₁=\n4工作极限应力tj= 5(热处理要求)\n6(检验要求)\n(标题栏)\n图 A.1 圆柱螺旋压缩弹簧的图样格式(一)\n其余\n技术要求\n1(旋向)\n2有效圈数n=\n3总圈数n₁=\n4工作极限应力j= 5(热处理要求) 6(检验要求)\n(标题栏)\n图 A.2 圆柱螺旋压缩弹簧的图样格式(二)\n其余\n技术要求\n1(旋向)\n2有效圈数n=\n3工作极限应力rj= 4(热处理要求)\n5(检验要求)\n(标题栏)\n图 A.3 圆柱螺旋拉伸弹簧的图样格式(一)\n0-833105GB/T 4459.4—2003\n其余\n(万)\nF₂\nFi\nFo\n-Ti-\nf₂-\nHo -fj-\nd\n技术要求\n1(旋向)\n2有效圈数n=\n3工作极限应力巧j= 4(热处理要求)\n5(检验要求)\n(标题栏)\n图 A.4 圆柱螺旋拉伸弹簧的图样格式(二)\n0-833105GB/T 4459.4—2003\n其余\n(7)\n技术要求\n1(旋向)\n2有效圈数n=\n3工作极限应力tj= 4(热处理要求)\n5(检验要求)\n(标题栏)\n图 A.5 圆柱螺旋扭转弹簧的图样格式(一)\n0-813949GB/T 4459.4—2003\n其余\n(/;)\nT2\nTi\nP₁\n9-\nd\nH₀\n技术要求\n1(旋向)\n2有效圈数n=\n3工作极限应力Tj= 4(热处理要求)\n5(检验要求)\n……\n(标题栏)\n图 A.6 圆柱螺旋扭转弹簧的图样格式(二)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "15",
@@ -600,13 +702,19 @@
       "text": "技术要求\n1有效圈数n=\n2工作极限应力tj= 3(热处理要求)\n4(检验要求)\n(标题栏)\n图 A.7 圆柱螺旋扭转弹簧的图样格式(三)\n0-820350GB/T 4459.4—2003\nA\nA\nI.\nA-A\n2:1\n技术要求\n1(热处理及表面处理要求) 2总成刚度为\n(标题栏)\n图 A.8 板弹簧的图样格式",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     }
   ],
   "std": "GB/T 4459.4-2003",
   "extraction_quality": "high",
   "source_text": "GBT_4459.4-2003_机械制图_弹簧表示法.txt",
   "reviewed_at": null,
+  "clause_quality": "good",
+  "dup_ratio": 0.135,
+  "clause_note": "条款号唯一性 ≥85%，可用",
   "auto_extracted": true,
-  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
+  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）",
+  "pages_available": false
 }

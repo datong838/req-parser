@@ -197,7 +197,9 @@
       "text": "本部分规定了在图样中标注尺寸的基本方法。\n本部分适用于机械图样的绘制。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "2",
@@ -206,7 +208,9 @@
       "text": "下列文件中的条款通过GB/T 4458的本部分的引用而成为本部分的条款。凡是注日期的引用文件， 其随后所有的修改单(不包括勘误的内容)或修订版均不适用于本部分，然而，鼓励根据本部分达成协议的各方研究是否可使用这些文件的最新版本。凡是不注日期的引用文件，其最新版本适用于本部分。\nGB/T 1182 形状和位置公差通则、定义、符号和图样表示法(eqv ISO 1101)\nGB/T 4656.1 技术制图棒料、型材及其断面的简化表示法(idt ISO5261)\nGB/T 14691 技术制图字体(eqv ISO 3098-1)\nGB/T 15754 技术制图圆锥的尺寸和公差注法(eqv ISO 3040:1990)\nGB/T 16675.2 技术制图简化表示法第2部分：尺寸注法\nGB/T 18594 技术产品文件字体拉丁字母、数字和符号的 CAD 字体(idt ISO 3098-5:1997)\nGB/T 19096 技术制图图样画法未定义形状边的术语和注法(ISO 13715:2000,IDT)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3",
@@ -215,7 +219,9 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.1",
@@ -224,7 +230,9 @@
       "text": "机件的真实大小应以图样上所注的尺寸数值为依据，与图形的大小及绘图的准确度无关。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.2",
@@ -233,7 +241,9 @@
       "text": "图样中(包括技术要求和其他说明)的尺寸，以毫米为单位时，不需标注单位符号(或名称),如采用其他单位，则应注明相应的单位符号。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.3",
@@ -242,7 +252,9 @@
       "text": "图样中所标注的尺寸，为该图样所示机件的最后完工尺寸，否则应另加说明。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.4",
@@ -251,7 +263,9 @@
       "text": "机件的每一尺寸，一般只标注一次，并应标注在反映该结构最清晰的图形上。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4",
@@ -260,7 +274,9 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1",
@@ -269,7 +285,9 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1.1",
@@ -284,7 +302,9 @@
         1,
         24
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1.2",
@@ -300,7 +320,9 @@
         2,
         3
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1.3",
@@ -314,7 +336,9 @@
       "fig_refs": [
         4
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1.4",
@@ -325,7 +349,9 @@
       "fig_refs": [
         4
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1.5",
@@ -345,7 +371,9 @@
         7,
         8
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.2",
@@ -354,7 +382,9 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.2.1",
@@ -371,7 +401,9 @@
         10,
         11
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.2.2",
@@ -380,7 +412,9 @@
       "text": "标注线性尺寸时，尺寸线应与所标注的线段平行。\n尺寸线不能用其他图线代替， 一般也不得与其他图线重合或画在其延长线上。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.2.3",
@@ -397,7 +431,9 @@
         12,
         13
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.2.4",
@@ -406,7 +442,9 @@
       "text": "标注角度时，尺寸线应画成圆弧，其圆心是该角的顶点。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.2.5",
@@ -421,7 +459,9 @@
       "fig_refs": [
         14
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.2.6",
@@ -435,7 +475,9 @@
       "fig_refs": [
         16
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.3",
@@ -444,7 +486,9 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.3.1",
@@ -458,7 +502,9 @@
       "fig_refs": [
         17
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.3.2",
@@ -478,7 +524,9 @@
         20,
         21
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.3.3",
@@ -494,7 +542,9 @@
         22,
         23
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.3.4",
@@ -508,7 +558,9 @@
       "fig_refs": [
         24
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "5",
@@ -517,7 +569,9 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "5.1",
@@ -526,7 +580,9 @@
       "text": "标注尺寸的符号及缩写词应符合附录A 的规定。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "5.2",
@@ -542,7 +598,9 @@
         25,
         26
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "5.3",
@@ -553,7 +611,9 @@
       "fig_refs": [
         7
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "5.4",
@@ -567,7 +627,9 @@
       "fig_refs": [
         27
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "5.5",
@@ -581,7 +643,9 @@
       "fig_refs": [
         28
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "5.6",
@@ -596,7 +660,9 @@
       "fig_refs": [
         29
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "5.7",
@@ -607,7 +673,9 @@
       "fig_refs": [
         30
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "5.8",
@@ -622,7 +690,9 @@
         31,
         32
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "6",
@@ -631,7 +701,9 @@
       "text": "尺寸的简化注法按GB/T 16675.2。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "7",
@@ -640,7 +712,9 @@
       "text": "需要确切地指定边的形状和给出极限尺寸要求时，应按GB/T 19096/ISO 13715:2000 进行标注。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "附录 A",
@@ -649,7 +723,9 @@
       "text": "标注尺寸的符号及缩写词\n标注尺寸的符号及缩写词应符合表 A.1 的规定。表 A.1 中符号的线宽为 h/10(h 为字体高度)。 符号的比例画法见图A.1 和 GB/T 18594—2001 中的有关规定。\n表 A.1 标注尺寸的符号及缩写词\n序号\n含义\n符号或缩写词",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "1",
@@ -658,7 +734,9 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "2",
@@ -667,7 +745,9 @@
       "text": "R",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3",
@@ -676,7 +756,9 @@
       "text": "Sp",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4",
@@ -685,7 +767,9 @@
       "text": "SR",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "5",
@@ -694,7 +778,9 @@
       "text": "t",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "6",
@@ -703,7 +789,9 @@
       "text": "EQS\n45°倒角\nC",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "8",
@@ -712,7 +800,9 @@
       "text": "□",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "9",
@@ -721,7 +811,9 @@
       "text": "工",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "10",
@@ -730,7 +822,9 @@
       "text": "口",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "11",
@@ -739,7 +833,9 @@
       "text": "V",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "12",
@@ -748,7 +844,9 @@
       "text": "n",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "13",
@@ -757,7 +855,9 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "14",
@@ -766,7 +866,9 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "15",
@@ -775,7 +877,9 @@
       "text": "○",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "16",
@@ -784,13 +888,19 @@
       "text": "(按GB/T 4656.1—2000)\n符号的比例画法见图A.1。\nh\n0.6h\n心\n60°\na)\nb)\nc) d) e)\n图 A.1 标注尺寸用符号的比例画法",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     }
   ],
   "std": "GB/T 4458.4-2003",
   "extraction_quality": "high",
   "source_text": "GBT_4458.4-2003_机械制图_尺寸注法.txt",
   "reviewed_at": null,
+  "clause_quality": "good",
+  "dup_ratio": 0.113,
+  "clause_note": "条款号唯一性 ≥85%，可用",
   "auto_extracted": true,
-  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
+  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）",
+  "pages_available": false
 }

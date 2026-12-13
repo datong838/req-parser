@@ -10,7 +10,9 @@
       "text": "GB/T 4457 的本部分规定了机械图样中各种剖面符号及其画法。\n本部分适用于机械图样的剖视图和断面图中剖面区域表示。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "2",
@@ -19,7 +21,9 @@
       "text": "下列文件对于本文件的应用是必不可少的。凡是注日期的引用文件，仅注日期的版本适用于本文件。凡是不注日期的引用文件，其最新版本(包括所有的修改单)适用于本文件。\nGB/T 4457.4—2002 机械制图图样画法图线\nGB/T 17453—2005 技术制图图样画法剖面区域的表示法",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3",
@@ -28,7 +32,9 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.1",
@@ -37,7 +43,9 @@
       "text": "本部分是对GB/T 17453的补充。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.2",
@@ -46,7 +54,9 @@
       "text": "在剖视图和断面图中， 一般采用剖面符号填充表示剖面区域。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4",
@@ -55,7 +65,9 @@
       "text": "常用的剖面符号如表1所示。\n金属材料\n(已有规定剖面符号者除外)\n木质胶合板\n(不分层数)\n线圈绕组元件\n基础周围的泥土\n转子、电枢、变压器和电抗器等的叠钢片\n混凝土\n非金属材料\n(已有规定剖面符号者除外)\n钢筋混凝土\n型砂、填砂、粉末冶金、砂\n轮、陶瓷刀片、硬质合金\n刀片等\n砖\n工\n玻璃及供观察用的其他透明材料\n格网\n(筛网、过滤网等)\n木材\n纵断面\n液体\n横断面\n注：1.剖面符号仅表示材料的类型，材料的名称和代号另行注明。\n2.叠钢片的剖面线方向，应与束装中叠钢片的方向一致。\n3.液面用细实线绘制。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1",
@@ -71,7 +83,9 @@
         1,
         2
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.2",
@@ -85,7 +99,9 @@
       "fig_refs": [
         3
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.3",
@@ -99,7 +115,9 @@
       "fig_refs": [
         4
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.4",
@@ -113,7 +131,9 @@
       "fig_refs": [
         5
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.5",
@@ -122,7 +142,9 @@
       "text": "在零件图中也可以涂色或点阵代替剖面符号。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.6",
@@ -136,7 +158,9 @@
       "fig_refs": [
         6
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.7",
@@ -148,7 +172,9 @@
         4,
         5
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.8",
@@ -168,7 +194,9 @@
         9,
         10
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.9",
@@ -177,7 +205,9 @@
       "text": "由不同材料嵌入或粘贴在一起的成品，用其中主要材料的剖面符号表示。例如，夹丝玻璃的剖面符号，用玻璃的剖面符号表示；复合钢板的剖面符号，用钢板的剖面符号表示。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.10",
@@ -193,13 +223,19 @@
         11,
         12
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     }
   ],
   "std": "GB/T 4457.5-2013",
   "extraction_quality": "high",
   "source_text": "GBT_4457.5-2013_机械制图_剖面区域的表示法.txt",
   "reviewed_at": null,
+  "clause_quality": "good",
+  "dup_ratio": 0.0,
+  "clause_note": "条款号唯一性 ≥85%，可用",
   "auto_extracted": true,
-  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
+  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）",
+  "pages_available": false
 }

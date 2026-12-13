@@ -52,7 +52,9 @@
       "text": "本部分规定了在机械装配图中零件、部件序号的编排方法。\n本部分适用于机械装配图的绘制。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "2",
@@ -61,7 +63,9 @@
       "text": "下列文件中的条款通过GB/T 4458 的本部分的引用而成为本部分的条款。凡是注日期的引用文件，其随后所有的修改单(不包括勘误的内容)或修订版均不适用于本部分。然而，鼓励根据本部分达成协议的各方研究是否可使用这些文件的最新版本。凡是不注日期的引用文件，其最新版本适用于本部分。\nGB/T 14691 技术制图字体(eqv ISO 3098-1,ISO 3098-2)\nGB/T 4457.4—2002 机械制图图样画法图线(ISO 128-24,MOD)\nGB/T 4457.2—2003 技术制图图样画法指引线和基准线的基本规定(ISO 128-22,IDT)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3",
@@ -70,7 +74,9 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.1",
@@ -79,7 +85,9 @@
       "text": "装配图中所有的零、部件均应编号。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.2",
@@ -88,7 +96,9 @@
       "text": "装配图中一个部件可以只编写一个序号；同一装配图中相同的零、部件用一个序号，一般只标注一次；多处出现的相同的零、部件，必要时也可重复标注。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.3",
@@ -97,7 +107,9 @@
       "text": "装配图中零、部件的序号，应与明细栏(表)中的序号一致。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.4",
@@ -106,7 +118,9 @@
       "text": "装配图中所用的指引线和基准线应按GB/T 4457.2—2003的规定绘制。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "3.5",
@@ -115,7 +129,9 @@
       "text": "装配图中字体的写法应符合GB/T 14691的规定。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4",
@@ -124,7 +140,9 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1",
@@ -133,7 +151,9 @@
       "text": "装配图中编写零、部件序号的表示方法有以下三种。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1.1",
@@ -145,7 +165,9 @@
       ],
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1.2",
@@ -156,7 +178,9 @@
       "fig_refs": [
         1
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.1.3",
@@ -167,7 +191,9 @@
       "fig_refs": [
         1
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.2",
@@ -176,7 +202,9 @@
       "text": "同一装配图中编排序号的形式应一致。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.3",
@@ -193,7 +221,9 @@
         2,
         3
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.5",
@@ -202,7 +232,9 @@
       "text": "装配图中序号应按水平或竖直方向排列整齐，可按下列两种方法编排。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.5.1",
@@ -213,7 +245,9 @@
       "fig_refs": [
         4
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     },
     {
       "no": "4.5.2",
@@ -225,13 +259,19 @@
       ],
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": null,
+      "page_note": "源文本是 docx，无页码信息"
     }
   ],
   "std": "GB/T 4458.2-2003",
   "extraction_quality": "high",
   "source_text": "GBT_4458.2-2003_机械制图_装配图中零、部件序号及其编排方法.txt",
   "reviewed_at": null,
+  "clause_quality": "good",
+  "dup_ratio": 0.0,
+  "clause_note": "条款号唯一性 ≥85%，可用",
   "auto_extracted": true,
-  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
+  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）",
+  "pages_available": false
 }

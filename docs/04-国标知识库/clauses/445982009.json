@@ -10,7 +10,8 @@
       "text": "GB/T 4459的本部分规定了动密封圈简化表示法中通用的画法。\n本部分适用于在装配图中不需要确切地表示其形状和结构的动密封圈。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "2",
@@ -19,7 +20,8 @@
       "text": "下列文件中的条款通过GB/T 4459的本部分的引用而成为本部分的条款。凡是注日期的引用文\n件，其随后所有的修改单(不包括勘误的内容)或修订版均不适用于本部分，然而，鼓励根据本部分达成\n协议的各方研究是否可使用这些文件的最新版本。凡是不注日期的引用文件，其最新版本适用于本\n部分。\nGB/T?457.4 机械制图 图样画法 图线(GB/T 4457.4-·2002,ISO 128-24:1999,Technical\ndrawings Gencral principles of presentation Part 24:Lincs on mechanical engincering drawings,\nMOD)\nGB/T 4459.9 机械制图 动密封圈 第2部分：特征简化表示法(GB/T' 4459.9--2009,\nISO 9222-2:1989,Technical drawings-Seals for dynanic application⋯Part 2:Dctailed simplified rep-\nrcsentation,IDT)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "3",
@@ -28,7 +30,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "3.1",
@@ -37,7 +40,8 @@
       "text": "用通用画法绘制密封圈时，轮廓线、矩形线框和符号均用GB/T 4457.4中规定的粗实线绘制。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "3.2",
@@ -46,7 +50,8 @@
       "text": "用通用画法绘制密封圈时，其外形轮廓尺寸应与所属图样采用同一比例绘制。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "3.3",
@@ -67,7 +72,8 @@
         3,
         4
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "4",
@@ -83,13 +89,18 @@
         5,
         6
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     }
   ],
   "std": "GB/T 4459.8-2009",
   "extraction_quality": "high",
   "source_text": "GB-T_4459.8-2009_机械制图_动密封圈_第1部分.txt",
   "reviewed_at": null,
+  "clause_quality": "good",
+  "dup_ratio": 0.0,
+  "clause_note": "条款号唯一性 ≥85%，可用",
   "auto_extracted": true,
-  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
+  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）",
+  "pages_available": true
 }

@@ -165,6 +165,18 @@ def main():
     cl = json.load(open(os.path.join(LIB, "clauses_index.json"), encoding="utf-8"))
     check("cl_23", cl["count"] == 23, cl["count"])
     check("cl_total", cl["total_clauses"] >= 900, cl["total_clauses"])
+    # 条款质量必须逐份标注，且三档加起来等于总数（不许有"没标注就混过去"的）
+    cq = cl["clause_quality"]
+    check("cl_quality_sum",
+          cq["份数"]["good"] + cq["份数"]["low"] + cq["份数"]["void"] == cl["count"],
+          cq["份数"])
+    check("cl_quality_clauses_sum",
+          sum(cq["条款数"].values()) == cl["total_clauses"], cq["条款数"])
+    # 真可用的条款数远小于总数 —— 这个数字必须体现在索引里，防止拿总数充数
+    check("cl_good_lt_total", cq["条款数"]["good"] < cl["total_clauses"], cq["条款数"]["good"])
+    # 每份都要有 clause_quality 与 dup_ratio
+    miss_q = [v["std"] for v in cl["standards"].values() if not v.get("clause_quality")]
+    check("cl_all_graded", not miss_q, miss_q)
     # 每份都必须有质量等级，不许有"没标注就混进去"的
     noq = [v["std"] for v in cl["standards"].values() if not v.get("extraction_quality")]
     check("cl_all_quality_tagged", not noq, noq)
@@ -187,6 +199,7 @@ def main():
     check("readme_has_all_codes", not miss, miss)
     check("readme_confirmed_note", "confirmed: false" in readme, None)
     check("readme_clauses", "条款库" in readme, None)
+    check("readme_clause_quality", "不可用于检索" in readme, None)
     check("readme_governance", "怎么治理" in readme, None)
 
     print("GB_LIB TEST %d/%d" % (n_ok, n_all))

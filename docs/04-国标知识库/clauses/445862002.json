@@ -10,7 +10,8 @@
       "text": "下列文件中的条款通过GB/T 4458的本部分的引用而成为本部分的条款。凡是注日期的引用文\n件，其随后所有的修改单(不包括勘误的内容)或修订版均不适用于本部分，然面，鼓励根据本部分达成\n协议的各方研究是否可使用这些文件的最新版本。凡是不注日期的引用文件，其最新版本适用于本\n部分。\nGB/T 13361 技术制图 通用术语(neq ISO10209-1)\nGB/T 14609.4 技术制图 对缩微复制原件的要求(neq ISO6428)\nGB/T 14692 技术制图 投影法(neq 1S()5456)\nGB/T 16675.1 技术制图 简化表示法 第1部分：图样面法\nGB/T16948 技术产品文件 词汇 投影法术语(eqv ISO 10209-2)\nGB/T 17450 技术制图 图线(idt IS0 128-20)\nGB/T 17452 技术制图 图样画法 剖视图和断面图(eqv ISO 128-40)\nGB/T 4457.4—2002 机械制图 图样画法 图线(ISO 128-24:1999,Technical drawing-General\nprinciples of presentation-part 24;Lines on mechanical engineering drawing,MOD)\nGB/T 4458.1--2002 机械制图 图样画法 视图(IS0 128-34:2001,Technical drawings-Gener-\nal principles of presentation-part 34:Views on mechanical engineering drawings,MOD)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "3",
@@ -19,7 +20,8 @@
       "text": "GB/T 13361和GB/T 16948确立的术语和定义适用于本部分。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "4",
@@ -28,7 +30,8 @@
       "text": "4.1 GB/T 17451是本部分的基础，本部分是对GB/T 17452的补充。全剖视图、半剖视图、局部剖视\n图、移出断面图、重合断面图的基本表示法见GB/T 17452。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "4.2",
@@ -37,7 +40,8 @@
       "text": "绘制剖视图和断面图的图线应符合GB/T 17450和GB/T 4457.4的规定。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "4.3",
@@ -46,7 +50,8 @@
       "text": "剖面区域的表示法应遵循GB/T 17452的要求。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "4.4",
@@ -62,7 +67,8 @@
         1,
         2
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "5",
@@ -79,7 +85,8 @@
         4,
         5
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "5.2",
@@ -109,7 +116,8 @@
         14,
         15
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "5.5",
@@ -125,7 +133,8 @@
         16,
         17
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "5.6",
@@ -143,7 +152,8 @@
         19,
         20
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "5.9",
@@ -160,7 +170,8 @@
         21,
         23
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 11
     },
     {
       "no": "6.1",
@@ -174,7 +185,8 @@
         9,
         20
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "6.2",
@@ -194,7 +206,8 @@
         24,
         25
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "7",
@@ -209,7 +222,8 @@
         7,
         26
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "7.2",
@@ -232,7 +246,8 @@
         31,
         33
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 14
     },
     {
       "no": "7.6",
@@ -243,7 +258,8 @@
       "fig_refs": [
         34
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 16
     },
     {
       "no": "7.7",
@@ -262,7 +278,8 @@
         37,
         38
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 16
     },
     {
       "no": "8",
@@ -271,7 +288,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 17
     },
     {
       "no": "8.1",
@@ -285,7 +303,8 @@
       "fig_refs": [
         39
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 17
     },
     {
       "no": "8.2",
@@ -305,7 +324,8 @@
         35,
         40
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 17
     },
     {
       "no": "8.3",
@@ -321,13 +341,18 @@
         38,
         41
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 18
     }
   ],
   "std": "GB/T 4458.6-2002",
   "extraction_quality": "high",
   "source_text": "GBT_4458.6-2002_机械制图_图样画法_剖视图和断面图.txt",
   "reviewed_at": null,
+  "clause_quality": "good",
+  "dup_ratio": 0.0,
+  "clause_note": "条款号唯一性 ≥85%，可用",
   "auto_extracted": true,
-  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
+  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）",
+  "pages_available": true
 }

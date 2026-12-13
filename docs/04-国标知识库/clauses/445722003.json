@@ -51,7 +51,8 @@
       "text": "本部分规定了技术制图、图样画法指引线、基准线及其组成部分表达的总原则，以及在各类技术文\n件中的说明和指引线的表达方法。\n本部分适用于技术产品图样，其他有关范围的图样也可参照使用。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "2",
@@ -60,7 +61,8 @@
       "text": "下列文件中的条款通过GB/T 4457的本部分的引用而成为木部分的条款。凡是注口期的引用文\n件，其随后所有的修改单(不包括勘误的内容)或修订版均不适用于本部分，然而，鼓励根据本部分达成\n协议的各方研究是否可使用这些文件的最新版本。凡是不注日期的引用文件，其最新版本适用于本\n部分。\nGB/T 17450 技术制图 图线(idt ISO 128-20)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "3",
@@ -69,7 +71,8 @@
       "text": "下列术语和定义适用于本部分。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "3.1",
@@ -78,7 +81,8 @@
       "text": "指引线为细实线，它以明确的方式建立图形表达和附加的字母数字或文本说明(注意事项，技术要\n求，参照条款等)之间的联系的线。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "3.2",
@@ -87,7 +91,8 @@
       "text": "与指引线相连的水平或竖直的细实线，可在上方或旁边注写附加说明。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "4",
@@ -114,7 +119,8 @@
         13,
         92
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "5",
@@ -130,7 +136,8 @@
         21,
         22
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "8",
@@ -146,7 +153,8 @@
         19,
         20
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "6",
@@ -165,7 +173,8 @@
         21,
         22
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "1",
@@ -174,7 +183,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "2",
@@ -183,7 +193,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "3",
@@ -192,7 +203,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "4",
@@ -201,7 +213,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "5",
@@ -213,7 +226,8 @@
       ],
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "6",
@@ -222,7 +236,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "7",
@@ -231,7 +246,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "8",
@@ -240,7 +256,8 @@
       "text": "320\n\nGB/T 4457.2—2003/ISO 128-22:1999\n附 录 B\n(资料性附录)\n指引线上注释及附加“圆”符号的意义和应用\n如果一个零件和其他零件相关联的几个侧表面或轮廓线有同样的特征要求，那么可以仅注释说明\n一次，注释说明方法是在指引线和基准线连接点处画一个圆(d=8×指引线宽),如图B.1～图B.3\n所示。\n在下面两种情况下不能使用“圆”符号。\na) 使用“圆”符号可能产生误解。\nb) 使用“圆”符号涉及到一个零件的所有表面或转角。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "5",
@@ -249,7 +266,8 @@
       "text": "e\n图B.2\n-0.2\nQ",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "6.3",
@@ -258,13 +276,18 @@
       "text": "GB/T 457.2-203/ISO 128-2:19\n中 华 人 民 共 和 国\n国 家 标 准\n技术制图 图样画法\n指引线和基准线的基本规定\nGB/T 4457.2—2003/ISO 128-22:1999\n中国标准出版社出版\n北京复兴门外三里河北街16号\n邮政编码：100045\n电话：68523946 68517548\n中国标准出版社秦皇岛印刷厂印刷\n新华书店北京发行所发行 各地新华书店经售\n开本880×1230 1/16 印张 3/4 字数16千字\n2003年12月第一版 2003年12月第一次印刷\n印数1-3000\n书号：155066·1-20084 定价 10.00 元\n网址 www.bzcbs.com\n版权专有 侵权必究\n举报电话：(010)68533533",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     }
   ],
   "std": "GB/T 4457.2-2003",
   "extraction_quality": "high",
   "source_text": "GB_T 4457.2-2003 技术制图 图样画法 指引线和基准线的基本规定_.txt",
   "reviewed_at": null,
+  "clause_quality": "void",
+  "dup_ratio": 0.421,
+  "clause_note": "条款号重复 >35%，切分错误，**不可用于检索**",
   "auto_extracted": true,
-  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
+  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）",
+  "pages_available": true
 }

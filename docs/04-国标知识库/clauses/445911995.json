@@ -10,7 +10,8 @@
       "text": "本标准规定了螺纹及螺纹紧固件的表示法。\n本标准适用于机械工业产品图样及有关技术文件。其他图样和技术文件也可参照采用。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "2",
@@ -19,7 +20,8 @@
       "text": "GB 4457.4 机械制图 图线\nGB 4458.1 机械制图 图样画法\nGB 4458.4 机械制图 尺寸注法\nGB 3099 螺栓、螺钉、螺母及附件名词术语\nGB 5276 紧固件、螺栓、螺钉、螺柱及螺母尺寸代号和标注\nGB/T 14791 螺纹术语",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "3",
@@ -28,7 +30,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "3.1",
@@ -40,7 +43,8 @@
         1,
         4
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "1",
@@ -56,7 +60,8 @@
         32,
         53
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "3.3",
@@ -67,7 +72,8 @@
       "fig_refs": [
         1
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "3.4",
@@ -78,7 +84,8 @@
       "fig_refs": [
         6
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "3.5",
@@ -89,7 +96,8 @@
       "fig_refs": [
         2
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "3.6",
@@ -100,7 +108,8 @@
       "fig_refs": [
         3
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "3.7",
@@ -117,7 +126,8 @@
         75,
         83
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "3.9",
@@ -129,7 +139,8 @@
         12,
         13
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "4",
@@ -138,7 +149,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "4.1",
@@ -147,7 +159,8 @@
       "text": "标准的螺纹，应注出相应标准所规定的螺纹标记(见附录A)。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "4.2",
@@ -161,7 +174,8 @@
         16,
         17
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "4.3",
@@ -175,7 +189,8 @@
         20,
         21
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "4.4",
@@ -187,7 +202,8 @@
         22,
         23
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "7",
@@ -196,7 +212,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "4.5",
@@ -207,7 +224,8 @@
       "fig_refs": [
         24
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "4.6",
@@ -219,7 +237,8 @@
         25,
         26
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "5",
@@ -228,7 +247,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "5.1",
@@ -237,7 +257,8 @@
       "text": "需要时，在装配图中应标注出螺纹副的标记。该标记的表示方法按相应螺纹标准的规定(见附录\nA)。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "5.2",
@@ -250,7 +271,8 @@
         28,
         29
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "6",
@@ -259,7 +281,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "6.1",
@@ -271,7 +294,8 @@
         30,
         31
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "6.2",
@@ -285,7 +309,8 @@
         32,
         33
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "6.3",
@@ -296,7 +321,8 @@
       "fig_refs": [
         33
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "1",
@@ -305,7 +331,8 @@
       "text": "(螺栓)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 11
     },
     {
       "no": "2",
@@ -314,7 +341,8 @@
       "text": "(螺栓)\n圆柱头",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 11
     },
     {
       "no": "3",
@@ -323,7 +351,8 @@
       "text": "(螺钉)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 11
     },
     {
       "no": "4",
@@ -332,7 +361,8 @@
       "text": "(螺钉)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 11
     },
     {
       "no": "5",
@@ -341,7 +371,8 @@
       "text": "(螺钉)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 11
     },
     {
       "no": "6",
@@ -350,7 +381,8 @@
       "text": "(螺钉)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 11
     },
     {
       "no": "7",
@@ -359,7 +391,8 @@
       "text": "(螺钉)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 11
     },
     {
       "no": "8",
@@ -368,7 +401,8 @@
       "text": "(螺钉)\n\n续表1\n序号\n形式\n简 化 画 法",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 11
     },
     {
       "no": "9",
@@ -377,7 +411,8 @@
       "text": "(螺钉)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "10",
@@ -386,7 +421,8 @@
       "text": "(自攻螺钉)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "11",
@@ -395,7 +431,8 @@
       "text": "(螺母)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "12",
@@ -404,7 +441,8 @@
       "text": "(螺母)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "13",
@@ -413,7 +451,8 @@
       "text": "(螺母)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "14",
@@ -422,7 +461,8 @@
       "text": "(螺母)\n梯",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "15",
@@ -431,7 +471,8 @@
       "text": "(螺母)\n开",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "16",
@@ -440,7 +481,8 @@
       "text": "(螺钉)\n半沉头",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "17",
@@ -449,7 +491,8 @@
       "text": "(螺钉)\n\n续表1\n序号\n形式\n简 化 画 法",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "18",
@@ -458,7 +501,8 @@
       "text": "(螺钉)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "19",
@@ -467,7 +511,8 @@
       "text": "(螺栓)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "20",
@@ -476,7 +521,8 @@
       "text": "(木螺钉)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "7",
@@ -485,7 +531,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "7.1",
@@ -497,7 +544,8 @@
         34,
         35
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "7.2",
@@ -506,7 +554,8 @@
       "text": "在不致引起误解的情况下，钢丝螺套和整体式螺套均可采用简化表示法，见表2之3。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "7.3",
@@ -515,7 +564,8 @@
       "text": "螺套的标记通常由螺纹代号和缩写词“INS”(指螺套)组成。\n示例：M30×1.5 INS\n螺套标记的标注示例见表2。若不需说明螺套的详细尺寸规格时，也可仅标注缩写词“INS”。\n表2\n的画法见表2之1,整体式螺套的画法见表2之2。\n螺套的面法",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "3",
@@ -524,7 +574,8 @@
       "text": "整体式螺套的画法\n螺套的简化表示法\nM30×1.5\nM30×1.5\nM30×1.5INS\n螺套\n\n续表2",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "3",
@@ -533,7 +584,8 @@
       "text": "钢丝螺套的画法\n整体式螺套的画法\n螺：套的简化表示法\nINS\n在通孔中\n螺套的旋合\nM30×1.5INS\n在盲孔中",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 14
     },
     {
       "no": "2",
@@ -542,7 +594,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 14
     },
     {
       "no": "4",
@@ -551,7 +604,8 @@
       "text": "在盲孔中\n\n附 录 A\n(参考件)\n表A1\n标准螺纹的标记\n螺纹类别\n标准编号\n特征\n代号\n标记示例\n螺纹副标记示例\n附 注\n普通螺纹\nGB 197—81\nM\nM10—5g6g-S M20×2LH—6H/普通螺纹粗牙不注螺距\nM20×2LH—6H 6g\n中等旋合长度不标N(以下同)\n内螺纹中径公差带为4H,顶径公\n小螺纹\nGB/T 15054.4-\nS\nS0.8 4H5\nS1.2 LH5h3\nS0.94H5/5h3\n差等级为5级\n外螺纹中径公差带为5h,顶径公\n差等级为3级\nTr40×7—7H\n梯形螺纹\nGB 5796.4—86\nTr\nTr40×14(P7)Tr36×6—7H/7e多线螺纹螺距和导程都可参照此\nLH-7e\n格式标注\nB40×7—7A\n锯齿形螺纹\nGB/T 13576—92 B\nB40× 14(P7)B40×7—7A/7c\nLH—8c—L\nZM10\n米制锥螺纹\nGB/T 1415—92\nZM M10×1·GBZM10/ZM10\n圆锥内螺纹与圆锥外螺纹配合\n1415\nM10×1· GB圆柱内螺纹与圆锥外螺纹配合\nZM10-S\n1415/ZM10—S\nS为短基距代号，标准基距不注代\n号(以下同)\n60°圆锥管螺纹GB/T 12716~91 NPT NPT3/8-LH\n内、外螺纹均仅有一种公差带，故\n不注公差带代号(以下同)\n非螺纹密封的\n管螺纹\nGB 7307—87\nG\nG 1%A\n外螺纹公差等级分A级和B级两\nG1/2—LH\nG1∠G14A\n种\n内螺纹公差等级只有一种\n圆锥外\n螺纹\nR\nR1/2—LH\nRc1?1%\n用螺纹\n密封的圆锥内\n管螺纹\n螺纹GB 7306—87\nRe Re14\nRe1?1??\nLH\n内外螺纹均只有一种公差带\n圆柱内\n螺纹\nRp Rp%\nRp12/R1%\n\n续表A1\n螺纹类别\n标准编号\n特征\n代号\n标记示例\n螺纹副标记示例\n附 注\n使用时，应先制出螺纹底孔(预制\n自攻螺钉用螺纹GB 5280—85\nST\nGB 5280 ST3.5\n孔)\n自攻锁紧\n使用时，应先制出螺纹底孔(预制\n螺钉用螺纹\nGB 6559-86\nM\nGB 6559 M5×20\n孔)\n(粗牙普通螺纹)\n标记示例中的20指螺杆长度\n附加说明：",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 14
     },
     {
       "no": "15",
@@ -560,13 +614,18 @@
       "text": "本标准由机械工业部机械标准化研究所、东南大学、北京理工大学、中国纺织大学等单位负责起草。\n本标准主要起草人陈增群、强毅、蒋知民、倪宜平。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 16
     }
   ],
   "std": "GB/T 4459.1-1995",
   "extraction_quality": "high",
   "source_text": "GBT_4459.1-1995_机械制图_螺纹及螺纹紧固件表示法.txt",
   "reviewed_at": null,
+  "clause_quality": "low",
+  "dup_ratio": 0.255,
+  "clause_note": "条款号重复 15~35%，条款号需人工核，正文可用",
   "auto_extracted": true,
-  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
+  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）",
+  "pages_available": true
 }

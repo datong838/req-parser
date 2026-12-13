@@ -10,7 +10,8 @@
       "text": "本标准规定了中心孔的表示法。\n本标准适用于在机械图样中不需要确切地表示出形状和结构的标准中心孔。非标准中心孔也可参\n照采用。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "2",
@@ -19,7 +20,8 @@
       "text": "下列标准所包含的条文，通过在本标准中引用而构成为本标准的条文。本标准出版时，所示版本均\n为有效。所有标准都会被修订，使用本标准的各方应探讨使用下列标准最新版本的可能性。\nGB/T 145—1985 中心孔(1999年确认有效)\nGB/T 10609.4—1989 技术制图 对缩微复制原件的要求(1999年确认有效)\nGB/T 14691—1993 技术制图 字体\nGB/T 17450—1998 技术制图 图线",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "3",
@@ -28,7 +30,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "3.1",
@@ -37,7 +40,8 @@
       "text": "在机械图样中，完工零件上是否保留中心孔的要求通常有三种：\na)在完工的零件上要求保留中心孔；\nb)在完工的零件上可以保留中心孔；\nc)在完工的零件上不允许保留中心孔。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "3.2",
@@ -46,7 +50,8 @@
       "text": "为了表达在完工的零件上是否保留中心孔的要求，可采用表1中规定的符号。中心孔符号的比例和\n尺寸见附录B(提示的附录)。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "4",
@@ -55,7 +60,8 @@
       "text": "4.1 R型(弧形)、A型(不带护锥)和B型(带护锥)中心孔的标记包括：本标准编号；型式(用字母R、A\n或B表示);导向孔直径D;锥形孔端面直径D?。\n示例：B型中心孔；D=2.5mm;D?=8mm\n在图样上的标记为：GB/T 4459.5-B2.5/8\n4.2 C型(带螺纹)中心孔的标记包括：本标准编号；型式(用字母C表示);螺纹代号D(用普通螺纹特\n征代号M和公称直径表示);螺纹长度(用字母L和数值表示);锥形孔端面直径D?。\n示例：C型中心孔；D=M10;L=30 mm;D?=16.3 mm\n在图样上的标记为：GB/T 4459.5-CM10L30/16.3",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "4.3",
@@ -64,7 +70,8 @@
       "text": "四种标准中心孔的标记说明见表2。图样中标注所涉及的尺寸参数见附录A(提示的附录)。\n2000-03-01实施",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "1",
@@ -73,7 +80,8 @@
       "text": "表1\n要 求\n符 号\n表示法示例\n说 明\n采用B型中心孔\n在完工的零件上\nGB/T 4459.5-B2.5/8\nD=2.5 mm D?=8mm\n要求保留中心孔\n在完工的零件上要求保留\n采用A型中心孔\n在完工的零件上\nD=4 mm D?=8.5 mm\n可以保留中心孔\nGB/T 4459.5-A4/8.5\n在完工的零件上是否保留都可以\n采用A型中心孔\n在完工的零件上\nGB/T 4459.5-A1.6/3.35\nD=1.6mm D?=3.35 mm\n不允许保留中心孔\n在完工的零件上不允许保留\n表2\n中心孔的型式\n标 记 示 例\n标 注 说 明\nR\n(弧形)\nGB/T 4459.5-R3.15/6.7\nD=3.15 mm\n根据GB/T 145选择中心钻\nD?=6.7 mm\nA\n60°max\n(不带护锥)\nGB/T 4459.5-A4/8.5\nD=4mm\n根据GB/T 145选择中心钻\nD?=8.5mm\n12)\nB\n120°\n(带护锥)\nGB/T 4459.5-B2.5/8\nD=2.5 mm\n60°max\n根据GB/T 145选择中心钻\nD?=8 mm\nz2)\nC\nGB/T 4459.5-CM10L30/\nD=M10\n120°\n(带螺纹)\nQ\n60°max\nL=30 mm\n根据GB/T 145选择中心钻\nD?=16.3 mm\nL3)\n1)尺寸t见附录A。\n2)尺寸1取决于中心钻的长度，不能小于t。\n3)尺寸L取决于零件的功能要求。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "5",
@@ -82,7 +90,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "5.1",
@@ -91,7 +100,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "5.1.1",
@@ -100,7 +110,8 @@
       "text": "对于已经有相应标准规定的中心孔，在图样中可不绘制其详细结构，只需在零件轴端面绘制出\n对中心孔要求的符号，随后标注出其相应标记。中心孔的规定表示法示例见表1。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "5.1.2",
@@ -117,7 +128,8 @@
         32,
         45
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "5.2",
@@ -126,7 +138,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "5.2.1",
@@ -139,7 +152,8 @@
         5,
         55
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "0.5",
@@ -148,7 +162,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "0.6",
@@ -157,7 +172,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "0.9",
@@ -166,7 +182,8 @@
       "text": "1.4.",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "3.5",
@@ -175,7 +192,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "5.5",
@@ -184,7 +202,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "8.7",
@@ -193,7 +212,8 @@
       "text": "表A2 (对C型)\nmm\nD\n公称尺寸\nM3\nM4\nM5\nM6\nM8\nM10\nM12\nM16\nM20\nM24\nD?\n公称尺寸",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "38.0",
@@ -202,7 +222,8 @@
       "text": "(提示的附录)\n中心孔符号的比例和尺寸\nB1 基本要求\n中心孔符号的大小应与图样上其他尺寸和符号协调一致。\nB1.1 中心孔符号的图线宽度(d')等于相应图样上所注尺寸数字字高(h)的1/10。\nB1.2 中心孔标记中的数字和大写字母应按GB/T 14691的规定选取，与相应图样上的字体型式、字体\n宽度(d)和字体高度(h)相一致。\nB1.3 相邻图线间的最小间隙应按照GB/T 17450和GB/T 10609.4的有关规定，建议这个间隙不得\n小于0.7 mm。\n\nB2 比例\n中心孔符号与零件轴端面和标记区域的比例关系见图B1。\nB3 尺寸\n与中心孔符号有关的尺寸参数见表B1。\n表B1\nmm\n注：图B1中的a 区用于标注中心孔的标记。\n轮廓线宽度b",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "2.8",
@@ -211,7 +232,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "20",
@@ -220,7 +242,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "2",
@@ -229,13 +252,18 @@
       "text": "见B1.2\n高度H?\nd\n60°、\nd\na\nb\n60°\n图B1\n\nGB/T 459.5-199\n中 华 人 民 共 和 国\n国 家 标 准，\n机械制图 中心孔表示法\n中国标准出版社出版\n北京复兴门外三里河北街16号\n邮政编码：100045\n电 话：68522112\n中国标准出版社秦皇岛印刷厂印刷\n新华书店北京发行所发行 各地新华书店经售\n版权专有 不得翻印\n开本 880×1230 1/16 印张 3/4 字数 12 千字\n1999年12月第一版 1999年12月第一次印刷\n印数1-10 000\n书号：155066·1-16348 定价8.00 元",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     }
   ],
   "std": "GB/T 4459.5-1999",
   "extraction_quality": "high",
   "source_text": "GB-T_4459.5-1999_机械制图_中心孔表示法_full.txt",
   "reviewed_at": null,
+  "clause_quality": "good",
+  "dup_ratio": 0.083,
+  "clause_note": "条款号唯一性 ≥85%，可用",
   "auto_extracted": true,
-  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
+  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）",
+  "pages_available": true
 }

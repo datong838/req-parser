@@ -194,15 +194,29 @@ def main():
     L.append("> 标准正文本身就是条款编号结构（4 / 4.1 / 4.1.1），按条款切开后每一条都能独立检索。")
     L.append("> 共 **%d** 条，覆盖 23 份标准。" % cl["total_clauses"])
     L.append("")
-    L.append("| 标准 | 条款数 | 目次章 | 目次图 | 提取质量 |")
-    L.append("|---|---:|---:|---:|---|")
-    for _, v in sorted(cl["standards"].items(), key=lambda x: x[1]["std"]):
-        q = "**low**（OCR）" if "low" in v["extraction_quality"] else "high"
-        L.append("| %s | %d | %d | %d | %s |" % (
-            v["std"], v["clauses"], v["toc_chapters"], v["toc_figures"], q))
+    cq = cl["clause_quality"]
+    L.append("| 等级 | 份数 | 条款 | 含义 |")
+    L.append("|---|---:|---:|---|")
+    L.append("| **可用** | %d | **%d** | 条款号唯一性 ≥85%% |" % (cq["份数"]["good"], cq["条款数"]["good"]))
+    L.append("| 需核 | %d | %d | 条款号重复 15~35%%，条款号需人工核，正文可用 |" % (
+        cq["份数"]["low"], cq["条款数"]["low"]))
+    L.append("| **废** | %d | %d | 条款号重复 >35%%，切分错误，**不可用于检索** |" % (
+        cq["份数"]["void"], cq["条款数"]["void"]))
     L.append("")
-    L.append("**全部 `auto_extracted: true` / `confirmed: false`** —— 机器切的，未复核。"
-             "用之前先看质量等级。")
+    L.append("| 标准 | 条款数 | 重复率 | 等级 |")
+    L.append("|---|---:|---:|---|")
+    for _, v in sorted(cl["standards"].items(),
+                       key=lambda x: (-x[1]["clauses"])):
+        q = {"good": "可用", "low": "需核", "void": "**废**"}[v["clause_quality"]]
+        L.append("| %s | %d | %.0f%% | %s |" % (
+            v["std"], v["clauses"], v["dup_ratio"] * 100, q))
+    L.append("")
+    L.append("**废的 5 份为什么废**：切条款用的是「行首是不是条款号」，而这些标准的文本里，")
+    L.append("引用文献编号（`[1] GB/T 38762.1…`）、被换行拆开的条款号（`4.` 与 `1 总则` 分两行）、")
+    L.append("数字碎片（`10.` 读成 `1 0.`）都会被当成条款号，导致同一个号出现几十次。")
+    L.append("**宁可标废，不假装 934 条都能用。**")
+    L.append("")
+    L.append("**全部 `auto_extracted: true` / `confirmed: false`** —— 机器切的，未复核。")
     L.append("")
     idx += 1
 

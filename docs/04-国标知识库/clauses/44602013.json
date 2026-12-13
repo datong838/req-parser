@@ -36,7 +36,8 @@
       "text": "构件及其组成部分连接的简图图形符号⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "7",
@@ -45,7 +46,8 @@
       "text": "多杆构件及其组成部分的简图图形符号⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯5",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "8",
@@ -54,7 +56,8 @@
       "text": "摩擦机构与齿轮机构的简图图形符号⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯8",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "9",
@@ -63,7 +66,8 @@
       "text": "凸轮机构的简图图形符号⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯13",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "10",
@@ -72,7 +76,8 @@
       "text": "槽轮机构和棘轮机构的简图图形符号⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯14",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "11",
@@ -81,7 +86,8 @@
       "text": "联轴器、离合器及制动器的简图图形符号⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯15",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "12",
@@ -90,7 +96,8 @@
       "text": "其他机构及其组件简图图形符号⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯17\nI\n\n前 言\n本标准按照GB/T 1.1—2009给出的规则起草。\n本标准代替GB/T 4460—1984《机械制图 机构运动简图符号》。\n本标准与GB/T 4460—1984相比主要技术变化如下：\n——将标准名称修改为《机械制图 机构运动简图用图形符号》;\n——增加了“范围”“规范性引用文件”并添加了相关内容；\n——增加了第3章“图线”,并添加了相关内容；\n——修改了第4章～第12章的章名，与标准名称一致；\n—增加了表1～表9的表名；\n——修改了表1中“往复运动”图例序号为4.9,表中的分类进行了调整；\n——增加了表9中12.1带传动的一种基本符号，使其与ISO 3952-4:1997一致；\n——增加了表9中12.7分度头的可用符号，使其与ISO 3952-4:1997一致；\n—-将附录A收录到标准正文的第9章。\n本标准重新翻译编制参考ISO 3952-4;1997《运动学简易表示法 第4部分：复杂机构及其部件》起\n草，属于非等效采用。\n本标准由全国技术产品文件标准化技术委员会(SAC/TC 146)提出并归口。\n本标准起草单位：中机生产力促进中心，北京科新纪元信息技术有限公司、合肥京联信息科技有限\n公司、中国电子科技集团公司第三十八研究所、安徽波顿重工有限公司、安徽红桥金属制造有限公司、合\n肥工业大学、江苏理工学院、大连海事大学。\n本标准主要起草人：杨东拜，李岱松，沈玫、胡祥涛、程五四、张样祥、薛明、韩震宇、余昌国、金陈义、\n李克顺、刘静、张红旗、高宏伟、李学京、王槐德、邹玉堂。\n本标准所代替标准的历次版本发布情况为：\nGB/T 4460—1984。\n\n机械制图 机构运动简图用图形符号",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "1",
@@ -99,7 +106,8 @@
       "text": "本标准规定了机构运动简图中使用的图形符号。\n本标准适用于绘制机构运动简图。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "2",
@@ -108,7 +116,8 @@
       "text": "下列文件对于本文件的应用是必不可少的。凡是注日期的引用文件，仅注日期的版本适用于本文\n件。凡是不注日期的引用文件，其最新版本(包括所有的修改单)适用于本文件。\nGB/T 4457.4 机械制图 图样画法 图线\nGB/T 4459.4 机械制图 弹簧表示法\nGB/T 17450 技术制图 图线",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "3",
@@ -117,7 +126,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "3.1",
@@ -126,7 +136,8 @@
       "text": "构成机械运动简图用图形符号的图线应符合GB/T 4457.4和GB/T 17450的规定。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "3.2",
@@ -135,7 +146,8 @@
       "text": "图形符号中的表示轴、杆符号的图线应用两倍粗实线(2d,d为粗实线线宽)表示。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "4",
@@ -144,7 +156,8 @@
       "text": "机构构件运动简图图形符号见表1。\n条 号\n名 称\n基本符号\n可用符号\n附 注",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "4.1",
@@ -153,7 +166,8 @@
       "text": "直线运动\n曲线运动",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "4.2",
@@ -162,7 +176,8 @@
       "text": "表示点沿\n轨迹运动\n的指向\n4,3\n中间位量的醉时\n直线运动\n停顿\n回转运动\n4,4\n中间位置的停留",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "4.5",
@@ -171,7 +186,8 @@
       "text": "条 号\n名 称\n基本符号\n可用符号\n附 注\n直线运动",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "4.6",
@@ -180,7 +196,8 @@
       "text": "回转运动",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "4.7",
@@ -189,7 +206,8 @@
       "text": "4,8\n单向运动\n4,8,1\n直线或曲线的单向\n运动\nO\n真线运动\n曲线运动",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "4.8.2",
@@ -198,7 +216,8 @@
       "text": "向运动\n直线运动\n回转运动\n4,8,3\n具有停留的单向\n运动\n直线运动\n回转运动",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "4.8.4",
@@ -207,7 +226,8 @@
       "text": "向运动\n直线运动\n回转运动\n4,8.5\n具有局部反向及停\n留的单向运动\n直线运动\n回转运动",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "4.9",
@@ -216,7 +236,8 @@
       "text": "4,9.1\n直线或回转的往复\n运动\n直线运动\n回转运动",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "4.9.2",
@@ -225,7 +246,8 @@
       "text": "留的往复运动\n直线运动\n回转运动",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "4.9.3",
@@ -234,7 +256,8 @@
       "text": "留的往复运动\n直线运动\n回转运动\n\n条 号\n名 称\n基本符号\n可用符号\n附 注",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "4.9.4",
@@ -243,7 +266,8 @@
       "text": "往复运动\n直线运动\n回转运动",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "4.10",
@@ -252,7 +276,8 @@
       "text": "直线运动\n回转运动",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "5",
@@ -261,7 +286,8 @@
       "text": "运动副的简图图形见表2.\n条 号\n名 称\n基本符号\n可用符号\n附 注",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "5.1",
@@ -270,7 +296,8 @@
       "text": "运动副",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "5.1.1",
@@ -279,7 +306,8 @@
       "text": "a)平面机构\nb) 空间机构\n5,1.2\n棱柱副\n(移动副)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "5.1.3",
@@ -288,7 +316,8 @@
       "text": "盖",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "5.2",
@@ -297,7 +326,8 @@
       "text": "运动副",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "5.2.1",
@@ -306,7 +336,8 @@
       "text": "1!\n\n裹2(续)\n条 号\n名 称\n基本符号\n可用符号\n附 注\n5,2,2\n球销副",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "5.3",
@@ -315,7 +346,8 @@
       "text": "运动副",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "5.3.1",
@@ -324,7 +356,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "5.3.2",
@@ -333,7 +366,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "5.4",
@@ -342,7 +376,8 @@
       "text": "运动副",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "5.4.1",
@@ -351,7 +386,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "5.5",
@@ -360,7 +396,8 @@
       "text": "运动副",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "5.5.1",
@@ -369,7 +406,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "6",
@@ -378,7 +416,8 @@
       "text": "构件及其组成部分连接的简图图形符号见表3。\n条 号\n名 称\n碁本符号\n可用符号\n附 注",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "6.1",
@@ -387,7 +426,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "6.2",
@@ -396,7 +436,8 @@
       "text": "条 号\n名 称\n基本符号\n可用符号\n附 注",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "6.3",
@@ -405,7 +446,8 @@
       "text": "久连接",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "6.4",
@@ -414,7 +456,8 @@
       "text": "的固定连接\n×-",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "6.5",
@@ -423,7 +466,8 @@
       "text": "调连接",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "7",
@@ -432,7 +476,8 @@
       "text": "多杆构件及其组成部分的简图图形符号见表4。\n条 号\n名 称\n基本符号\n可用符号\n附 注",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "7.1",
@@ -441,7 +486,8 @@
       "text": "细实线所画\n为相邻构件",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "7.2",
@@ -450,7 +496,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "7.2.1",
@@ -459,7 +506,8 @@
       "text": "部分\na) 平面机构\nb) 空间机构",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "7.2.2",
@@ -468,7 +516,8 @@
       "text": "部分\na) 平面机构\nb) 空间机构\n7,2.3\n构件是棱柱副的一\n部分\n\n条 号\n名 称\n基本符号\n可用符号\n附 注",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "7.2.4",
@@ -477,7 +526,8 @@
       "text": "部分",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "7.2.5",
@@ -486,7 +536,8 @@
       "text": "部分\n人p",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "7.3",
@@ -495,7 +546,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "7.3.1",
@@ -504,7 +556,8 @@
       "text": "构作",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "7.3.1.1",
@@ -513,7 +566,8 @@
       "text": "a) 平面机构\nh) 空间机构",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "7.3.1.2",
@@ -522,7 +576,8 @@
       "text": "a)平面机构\nb) 空间机构\n场",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "7.3.1.3",
@@ -531,7 +586,8 @@
       "text": "g",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "7.3.2",
@@ -540,7 +596,8 @@
       "text": "构件\n\n条 号\n名 称\n基本符号\n可用符号\n附 注",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "7.3.2.1",
@@ -549,7 +606,8 @@
       "text": "7.3,2,2\n滑块\nβ",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "7.3.3",
@@ -558,7 +616,8 @@
       "text": "副的构件",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "7.3.3.1",
@@ -567,7 +626,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "7.3.3.2",
@@ -576,7 +636,8 @@
       "text": "只",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "7.3.3.3",
@@ -585,7 +646,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "7.4",
@@ -594,7 +656,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "7.5",
@@ -603,7 +666,8 @@
       "text": "符号与双副元素、\n三副元素构件类似",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "8",
@@ -612,7 +676,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "8.1",
@@ -621,7 +686,8 @@
       "text": "摩擦机构与齿轮机构的简图图形符号见表5。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 11
     },
     {
       "no": "8.2",
@@ -635,7 +701,8 @@
       "fig_refs": [
         1
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 11
     },
     {
       "no": "8.3",
@@ -644,7 +711,8 @@
       "text": "绘制摩擦机构时，轮子和轴固定连接的符号，只需画在一个轮子上。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "8.4",
@@ -658,7 +726,8 @@
       "fig_refs": [
         2
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "8.1",
@@ -667,7 +736,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 11
     },
     {
       "no": "8.1.1",
@@ -676,7 +746,8 @@
       "text": "a) 圆柱轮\nb) 圆惟轮十正\n子\n,\ne)曲线轮\nd) 冕状轮一\ne) 挠性轮一\n\n条 号\n名 称\n基本符号\n可用符号\n附 注\n8,1.2\n摩擦传动\na)圆柱轮\n十\n①\nb) 圆雒轮\n”\ne) 双曲面轮\nd)可调圆锥轮一\n带中间体的可\n调圆雒轮\n×\n带可调圆环的\n图锥轮\n带可调球面轮\n的圆锥轮\ne)可调冕状轮\n\n条 号\n名 称\n基本符号\n可用符号\n附 注",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "8.2",
@@ -685,7 +756,8 @@
       "text": "明齿线)\na) 圆柱齿轮\nb) 圆锥齿轮\nc) 挠性齿轮年",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 14
     },
     {
       "no": "8.2.2",
@@ -694,7 +766,8 @@
       "text": "a) 圆柱齿轮\n1) 直齿\n2) 斜齿\n3) 人字齿\n图\nb) 圆维齿轮\n1) 真齿\n2) 斜齿\n3) 弧齿\n\n条 号\n名 称\n基本符号\n可用符号\n附 注",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 14
     },
     {
       "no": "8.2.3",
@@ -703,7 +776,8 @@
       "text": "(不指明齿线)\nX\na)圆柱齿轮\nb) 非圆齿轮8\nX\ne) 圆锥齿轮\n母\nd) 准双曲面齿轮\n*\ne)蜗轮与\n圆柱蜗杆\n基\nf) 蜗轮与球面蜗杆\n文舟\n8) 交错轴斜齿轮中\n水\n\n裹5(续)\n条 号\n名 称\n基本符号\n可用符号\n附 注\n8,2.4\n齿条传动\na) 一般表示\nb) 蜗线齿条与\n蜗杆\n上\nc)齿条与蜗杆\n×",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 15
     },
     {
       "no": "8.2.5",
@@ -712,7 +786,8 @@
       "text": "术一",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 16
     },
     {
       "no": "9",
@@ -721,7 +796,8 @@
       "text": "凸轮机构的简图图形符号见表6。\n条 号\n名 称\n基本符号\n可用符号\n附 注",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "9.1",
@@ -730,7 +806,8 @@
       "text": "钩槽盘形凸轮",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 16
     },
     {
       "no": "9.2",
@@ -739,7 +816,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 16
     },
     {
       "no": "9.3",
@@ -748,7 +826,8 @@
       "text": "可调连接\n\n条 号\n名 称\n基本符号\n可用符号\n附 注",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 16
     },
     {
       "no": "9.4",
@@ -757,7 +836,8 @@
       "text": "a)圆柱凸轮\nX\n×\nb) 圆锥凸轮\nX\nc)双曲面凸轮\n×",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 17
     },
     {
       "no": "9.5",
@@ -766,7 +846,8 @@
       "text": "a) 尖顶从动杆\n文\n在凸轮中，凸轮\n从动杆的符号\n立\nO\nb)曲面从动杆\nO\nO\nc) 滚子从动杆\nO\nd) 平底从动杆",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 17
     },
     {
       "no": "10",
@@ -775,7 +856,8 @@
       "text": "槽轮机构和棘轮机构的简图图形符号见表7。\n条 号\n名 称\n基本符号\n可用符号\n附 注",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "10.1",
@@ -784,7 +866,8 @@
       "text": "一般符号\na) 外啮合\nb) 内啮合\n\n条 号\n名 称\n基本符号\n可用符号\n附 注\n10,2\n棘轮机构\na) 外啮合\nb) 内啮合\n十\ne)兼齿条啮合",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 17
     },
     {
       "no": "11",
@@ -793,7 +876,8 @@
       "text": "联轴器、离合器及制动器的简图图形符号见表8。\n条 号\n名 称\n基本符号\n可用符号\n附 注\n11,1\n联轴器—\n一般符号(不指明类\n型)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "11.1.1",
@@ -802,7 +886,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 18
     },
     {
       "no": "11.1.2",
@@ -811,7 +896,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 18
     },
     {
       "no": "11.1.3",
@@ -820,7 +906,8 @@
       "text": "条 号\n名 称\n基本符号\n可用符号\n附 注",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 18
     },
     {
       "no": "11.2",
@@ -829,7 +916,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 19
     },
     {
       "no": "11.2.1",
@@ -838,7 +926,8 @@
       "text": "口\na) 单向式\n□\nPi\nb) 双向式",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 19
     },
     {
       "no": "11.2.2",
@@ -847,7 +936,8 @@
       "text": "日) 单向式\nb) 双向式\n对于11.2、11.3 及\n11.4,当需要表明操纵方",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 19
     },
     {
       "no": "11.2.3",
@@ -856,7 +946,8 @@
       "text": "式时，可使用下列符号：\n一般符号\nM——机动的；\nH——液动的；\nP——气动的；",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 19
     },
     {
       "no": "11.2.4",
@@ -865,7 +956,8 @@
       "text": "E——屯动的\n(如电磁)。\n例：具有气动开关启\n11,3\n自动离合器—\n动的单向摩擦离合器\n一般符号\nP",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 19
     },
     {
       "no": "11.3.1",
@@ -874,7 +966,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 19
     },
     {
       "no": "11.3.2",
@@ -883,7 +976,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 19
     },
     {
       "no": "11.3.3",
@@ -892,7 +986,8 @@
       "text": "a) 带有易损元件\nb) 无易损元件\n\n条 号\n名 称\n基本符号\n可用符号\n附 注",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 19
     },
     {
       "no": "11.4",
@@ -901,7 +996,8 @@
       "text": "一般符号\n不规定制动器外观",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 20
     },
     {
       "no": "12",
@@ -910,7 +1006,8 @@
       "text": "其他机构及其组件简图图形符号见表9。\n条 号\n名 称\n基本符号\n可用符号\n附 注",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "12.1",
@@ -919,7 +1016,8 @@
       "text": "若需指明皮带类型可采\n号(不指明类型)\n用下列符号：\n三角带\n▽\n圆带\nX\nX\n同步齿形带\n或\n平带\n例：三角带传动\n夕",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 20
     },
     {
       "no": "12.2",
@@ -928,7 +1026,8 @@
       "text": "×",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 20
     },
     {
       "no": "12.3",
@@ -937,7 +1036,8 @@
       "text": "若需指明链条类型，可采\n号(不指明类型)\n用下列符号：\n环形链\n渣子链\n无声链\n*\n例：无声链传动\nw_\n\n茶 号\n名 称\n基本符号\n可用符号\n附 注",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 20
     },
     {
       "no": "12.4",
@@ -946,7 +1046,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 21
     },
     {
       "no": "12.4.1",
@@ -955,7 +1056,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 21
     },
     {
       "no": "12.4.2",
@@ -964,7 +1066,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 21
     },
     {
       "no": "12.4.3",
@@ -973,7 +1076,8 @@
       "text": "12,5\n挠性轴\n可以只画一部分\n一网一\n12,6\n轴上飞轮",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 21
     },
     {
       "no": "12.7",
@@ -982,7 +1086,8 @@
       "text": "伊\nn为分度数",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 21
     },
     {
       "no": "12.8",
@@ -991,7 +1096,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 21
     },
     {
       "no": "12.8.1",
@@ -1000,7 +1106,8 @@
       "text": "8)滑动轴承\nb) 滚动轴承\n\n条 号\n名 称\n基本符号\n可用符号\n附 注\n12,8.2\n推力轴承\n若有需要，可指明轴承\na) 单向\n型号\nb) 双向\nc) 滚动轴承",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 21
     },
     {
       "no": "12.8.3",
@@ -1009,7 +1116,8 @@
       "text": "a) 单向\nL\nb) 双向\nc) 滚动轴承\n可",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 22
     },
     {
       "no": "9",
@@ -1018,7 +1126,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 22
     },
     {
       "no": "12.9",
@@ -1027,7 +1136,8 @@
       "text": "弹簧的符号详见\nGB/T 4459.4\na) 压缩弹簧\nb) 拉伸弹簧MD\ne) 扭转弹簧MA\nd) 磷形弹簧丹的\n\n条 号\n名 称\n基本符号\n可用符号\n附 注",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 22
     },
     {
       "no": "12.9",
@@ -1036,13 +1146,18 @@
       "text": "GB/T 4459.4\ne)截锥涡卷弹簧\nf 涡卷弹簧\ng) 板状弹簧由\n\n中 华 人 民 共 和 国\n国 家 标 推\n机械制留\n机构运动简图用图形符号\n中国标准出版社出版发行\n北京市朝阳区和平里西街甲2号(100029)\n北京市西城区三里河北街16号(100045)\n网址www.spc.net.cn\n总编室：(010)61275323 发行中心：(01D)51780235\n读者服务部：(010)68523946\n中国标准出版社秦皇岛印刷印刷\n各地新华书店经销\n芒\n开本880×1230 1/16 印张 1.75 字数 42 下字\n2014年9月第一版 2014年9月第一次印刷\n书5号：155066·1-49108 定价 27.00元\n如有印装差错 由本社发行中心调换\n版权专有 侵权必究\n举报电话：(010)68510107\n打印H期：2014年10月22H F009A",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 23
     }
   ],
   "std": "GB/T 4460-2013",
   "extraction_quality": "high",
   "source_text": "GB-T_4460-2013_机械制图_机构运动简图用图形符号.txt",
   "reviewed_at": null,
+  "clause_quality": "good",
+  "dup_ratio": 0.099,
+  "clause_note": "条款号唯一性 ≥85%，可用",
   "auto_extracted": true,
-  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
+  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）",
+  "pages_available": true
 }

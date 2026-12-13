@@ -10,7 +10,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "2",
@@ -19,7 +20,8 @@
       "text": "4基本概念\n5符号\n被测要素\n+\n7公差带…",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "11",
@@ -28,7 +30,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "8",
@@ -37,7 +40,8 @@
       "text": "G",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "10",
@@ -46,7 +50,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "12",
@@ -55,7 +60,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "13",
@@ -64,7 +70,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "14",
@@ -73,7 +80,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "15",
@@ -82,7 +90,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "16",
@@ -91,7 +100,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "17",
@@ -100,7 +110,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "3.1",
@@ -109,7 +120,8 @@
       "text": "由一个或两个理想的几何线要素或面要素所限定的、由一个或多个线性尺寸表示公差值的区域。\n注：也可参见4.4。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "3.2",
@@ -118,7 +130,8 @@
       "text": "由工件的提取要素建立的平面，用于标识提取面上的线要素（组成要素或中心要素）或标识提取线\n上的点要素。\n注1：使用相交平面可不依赖于视图定义被测要素。\n注2：对于区域性的表面结构，可使用相交平面定义评价该区域的方向，参见ISO25178-1。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "3.3",
@@ -127,7 +140,8 @@
       "text": "由工件的提取要素建立的平面，用于标识公差带的方向。\n注1：使用定向平面可不依赖于TED（位置）或基准（方向）定义限定公差带的平面或圆柱的方向。仅当被测要素是\n中心要素（中心点、中心线）且公差带由两平行直线或平行平面所定义时，或被测要素是中心点、圆柱时，才可\n使用定向平面。\n注2：定向平面可用于定义矩形局部区域的方向",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "3.4",
@@ -136,7 +150,8 @@
       "text": "由工件的提取要素建立的理想要素，用于标识公差带宽度（局部偏差）的方向\n注1：方向要素可以是平面、圆柱面或圆锥面。\n注2：使用方向要素可改变在面要素上的线要素的公差带宽度的方向。\n注3：当公差值适用在规定的方向，而非规定的几何形状的法线方向时，可使用方向要素\n注4：可使用标注在方向要素框格中第二格的基准构建方向要素。可使用被测要素的几何形状确定方向要素的几\n何形状。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "3.5",
@@ -145,7 +160,8 @@
       "text": "由多个单一要素无缝组合在一起的单一要素\n注1：组合连续要素可以是封闭的或非封闭的。\n注2：非封闭的组合连续要素可用“区间”符号（见9.1.4）与UF修饰符（如适用）定义。\n注3：封闭的组合连续要素可用“全周”符号（见9.1.2）与UF修饰符定义。此时，它是一组单个要素，与平行于组合\n平面的任何平面相交所形成的是线要素或点要素。\n注4：封闭的组合连续要素可用“全表面”符号（见9.1.2）与UF修饰符定义。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "3.6",
@@ -154,7 +170,8 @@
       "text": "由工件上的要素建立的平面，用于定义封闭的组合连续要素。\n注：当使用“全周”符号时总是使用组合平面。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "3.7",
@@ -163,7 +180,8 @@
       "text": "TED\n在GPS操作中用于定义要素理论正确几何形状、范围、位置与方向的线性或角度尺寸\n注1：术语“理论正确尺寸”在本标准中缩写为TED。\n注2：可使用TED定义：\n要素的公称形状与尺寸；\n理论正确要素（TEF）；\n要素的局部位置与尺寸，包括局部被测要素；\n被测要素的延伸长度；\n两个或多个公差带的相对位置与方向；\n基准目标的相对位置与方向，包括可移动基准目标；\n公差带相对于基准与基准体系的位置与方向；\n公差带宽度的方向\n注3：TED可以明确标注，或是缺省的。标注时，明确的TED可使用包含数值，还可包含相关符号，例如φ或R，的\n矩形框标注。在三维模型中，明确的TED可通过查询获得。\n注4：缺省的TED可不标注。缺省的TED可以包括：0mm，0°，90°，180°，270°以及在完整的圆上均匀分布的要\n素之间的角度距离\n注5：TED不受单个或通用规范的影响。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "3.8",
@@ -174,7 +192,8 @@
       "fig_refs": [
         110
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "3.9",
@@ -186,7 +205,8 @@
         13,
         48
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "17.8",
@@ -195,7 +215,8 @@
       "text": "no\nParallelism\nyes\nPerpendicularity\n⊥\nyes\nAngularity\nOrientation\n∠\nyes\nLine profile\nyes\nSurface profile\n\"\nyes\nb\nno\nPosition\n+\nyes\nConcentricily（for\n@\nyes\ncentre points)\nLocation\nCoaxiality(for\n©\nyes\nmedian lines)\nSymmetry\n=\nyes\nLine profile\na\nyes\nSurface profile\nyes\nCircular run-out\nd\nyes\nRun-out\nTotal run-out\nyes\n描述\n符号\n引用\n组合规范元素\n组合公差带\nCZ\n8.2.3.1.2\nB.2.3.1.2\nGB/T16671—201X和\n独立公差带\nSZ\nGB/T 13319\n不对称公差带\n（规定偏置量的）偏置公差带\nUZ\nB.2.3.1.3\n公差带约束\n（未规定偏置量的）\nOZ\n8.2.3.1.4.1\n线性偏置公差带\n\n描述\n符号\n引用\n公差带约束\n（未规定偏置量的）\nVA\n8.2.3.1.4.2\n角度偏置公差带\n拟合被测要素\n最小区域（切比雪夫）要素\nC\n8.2.3.2.2\n最小二乘（高斯）要素\n©\n8.2.3.2.2\nN\n最小外接要素\n8.2.3.2.2\n贴切要素\n①\n8.2.3.2.2\n?\n最大内切要素\n8.2.3.2.2\n导出要素\n中心要素\nA\n第6章和8.2.3.2.3\n延伸公差带\n①\n第12章和8.2.3.2.3\n评定参照要素的拟合\n无约束的最小区域\nC\n8.2.3.3.1\n（切比雪夫）拟合被测要素\n实体外部约束的最小区域\nCE\n8.2.3.3.1\n（切比雪夫）拟合被测要素\n实体内部约束的最小区域\nCI\n8.2.3.3.1\n（切比雪夫）拟合被测要素\n无约束的最小二乘\nG\n8.2.3.3.1\n（高斯）拟合被测要素\n实体外部约束的最小二乘\nGE\n8.2.3.3.1\n（高斯）拟合被测要素\n实体内部约束的最小二乘\nGI\n8.2.3.3.1\n（高斯）拟合被测要素\n最小外接拟合被测要素\nN\n8.2.3.3.1\n最大内切拟合被测要素\nX\n8.2.3.3.1\n参数\n偏差的总体范围\nT\n8.2.3.3.2\n峰值\nP\n8.2.3.3.2\n谷深\nV\n8.2.3.3.2\n标准差\nQ\n8.2.3.3.2\n被测要素标识符\n3.5.7.2,8.2.2.1.1,8.2.2.1.3,\n区间\n8.4.2,9.1.3和 9.1.4\n\n符号\n描述\n引用\n被测要素标识符\n联合要素\nUF\n3.9和8.4.2\n小径\nLD",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 11
     },
     {
       "no": "8.4.2",
@@ -204,7 +225,8 @@
       "text": "MD",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "8.4.2",
@@ -213,7 +235,8 @@
       "text": "PD",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "8.4.2",
@@ -222,7 +245,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "9.1.2",
@@ -231,7 +255,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "9.1.2",
@@ -240,7 +265,8 @@
       "text": "第6章\n无基准的几何规范标注\nD\n有基准的几何规范标注\n第6章和GB/T17851\n辅助要素标识符或框格\n任意横截面\nACS",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "8.4.2",
@@ -249,7 +275,8 @@
       "text": "IB\n第13章",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "7",
@@ -263,7 +290,8 @@
         10,
         11
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 17
     },
     {
       "no": "7.3",
@@ -277,7 +305,8 @@
         117,
         150
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 18
     },
     {
       "no": "8",
@@ -294,7 +323,8 @@
         11,
         12
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 19
     },
     {
       "no": "1",
@@ -316,7 +346,8 @@
         95,
         150
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 20
     },
     {
       "no": "2",
@@ -325,7 +356,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 23
     },
     {
       "no": "2",
@@ -342,7 +374,8 @@
         14,
         22
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 23
     },
     {
       "no": "1",
@@ -351,7 +384,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 24
     },
     {
       "no": "2",
@@ -360,7 +394,8 @@
       "text": "公差带界限：",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 24
     },
     {
       "no": "5",
@@ -376,7 +411,8 @@
         23,
         24
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 24
     },
     {
       "no": "8.2.3.2",
@@ -392,7 +428,8 @@
       ],
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 25
     },
     {
       "no": "2",
@@ -407,7 +444,8 @@
       "fig_refs": [
         29
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 28
     },
     {
       "no": "8.2.3.3",
@@ -431,7 +469,8 @@
         42,
         43
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 32
     },
     {
       "no": "20",
@@ -440,7 +479,8 @@
       "text": "参数；\nQ\n被测要素长度；",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 35
     },
     {
       "no": "1",
@@ -457,7 +497,8 @@
         46,
         441
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 35
     },
     {
       "no": "8.6",
@@ -478,7 +519,8 @@
         54,
         55
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 39
     },
     {
       "no": "3",
@@ -499,7 +541,8 @@
         60,
         63
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 41
     },
     {
       "no": "1",
@@ -518,7 +561,8 @@
         62,
         63
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 43
     },
     {
       "no": "9.2",
@@ -538,7 +582,8 @@
         66,
         67
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 44
     },
     {
       "no": "1",
@@ -549,7 +594,8 @@
       "fig_refs": [
         68
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "1",
@@ -558,7 +604,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 46
     },
     {
       "no": "2",
@@ -567,7 +614,8 @@
       "text": "被测要素；",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 46
     },
     {
       "no": "4",
@@ -588,7 +636,8 @@
         73,
         74
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 46
     },
     {
       "no": "1",
@@ -597,7 +646,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 48
     },
     {
       "no": "5",
@@ -608,7 +658,8 @@
       "fig_refs": [
         73
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 48
     },
     {
       "no": "1",
@@ -617,7 +668,8 @@
       "text": "拟合要素；\nm\n延伸被测要素的长度，本例中为25mm（=32一7）；",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 49
     },
     {
       "no": "4",
@@ -629,7 +681,8 @@
         74,
         75
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 49
     },
     {
       "no": "2",
@@ -638,7 +691,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 49
     },
     {
       "no": "3",
@@ -647,7 +701,8 @@
       "text": "延伸被测要素的长度，本例中为25mm；",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 49
     },
     {
       "no": "4",
@@ -659,7 +714,8 @@
       ],
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 49
     },
     {
       "no": "13.1",
@@ -684,7 +740,8 @@
         81,
         90
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 49
     },
     {
       "no": "14",
@@ -712,7 +769,8 @@
         130,
         132
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "15",
@@ -721,7 +779,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "15.1",
@@ -736,7 +795,8 @@
         85,
         86
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 53
     },
     {
       "no": "2",
@@ -748,7 +808,8 @@
       ],
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 54
     },
     {
       "no": "5",
@@ -770,7 +831,8 @@
         110,
         111
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 63
     },
     {
       "no": "5",
@@ -782,7 +844,8 @@
       ],
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 65
     },
     {
       "no": "17.10",
@@ -812,7 +875,8 @@
         120,
         121
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 65
     },
     {
       "no": "1",
@@ -829,7 +893,8 @@
         122,
         123
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 69
     },
     {
       "no": "17.10.7",
@@ -845,7 +910,8 @@
         126,
         127
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 70
     },
     {
       "no": "17.11",
@@ -865,7 +931,8 @@
         130,
         131
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 71
     },
     {
       "no": "1",
@@ -882,7 +949,8 @@
         132,
         133
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 69
     },
     {
       "no": "1",
@@ -895,7 +963,8 @@
       ],
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 69
     },
     {
       "no": "4",
@@ -914,7 +983,8 @@
         136,
         137
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 74
     },
     {
       "no": "17.11.6",
@@ -930,7 +1000,8 @@
         138,
         139
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 75
     },
     {
       "no": "17.12",
@@ -939,7 +1010,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 75
     },
     {
       "no": "17.12.1",
@@ -971,7 +1043,8 @@
         146,
         147
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 75
     },
     {
       "no": "17.12.5",
@@ -983,7 +1056,8 @@
       ],
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 79
     },
     {
       "no": "5",
@@ -996,7 +1070,8 @@
       ],
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 80
     },
     {
       "no": "1",
@@ -1019,7 +1094,8 @@
         155,
         156
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 81
     },
     {
       "no": "1",
@@ -1032,7 +1108,8 @@
       ],
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 84
     },
     {
       "no": "17.13.4",
@@ -1041,7 +1118,8 @@
       "text": "B\n6×0.4\nAB\na）2D\n6×0.4\nB\nA",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 84
     },
     {
       "no": "2",
@@ -1056,7 +1134,8 @@
         157,
         158
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 84
     },
     {
       "no": "1",
@@ -1065,7 +1144,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 85
     },
     {
       "no": "10",
@@ -1084,7 +1164,8 @@
         159,
         160
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 85
     },
     {
       "no": "4",
@@ -1099,7 +1180,8 @@
         161,
         162
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 86
     },
     {
       "no": "1",
@@ -1108,7 +1190,8 @@
       "text": "星事\n广\n1/2",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 86
     },
     {
       "no": "7",
@@ -1137,7 +1220,8 @@
         167,
         168
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 86
     },
     {
       "no": "17.15.2",
@@ -1156,7 +1240,8 @@
         170,
         171
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 89
     },
     {
       "no": "2",
@@ -1168,7 +1253,8 @@
       ],
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 54
     },
     {
       "no": "17.16",
@@ -1190,7 +1276,8 @@
         174,
         175
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 90
     },
     {
       "no": "3",
@@ -1224,7 +1311,8 @@
         182,
         183
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 92
     },
     {
       "no": "17.17",
@@ -1241,7 +1329,8 @@
         184,
         185
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 95
     },
     {
       "no": "1",
@@ -1253,7 +1342,8 @@
       ],
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 96
     },
     {
       "no": "8",
@@ -1262,7 +1352,8 @@
       "text": "0.2CA",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 98
     },
     {
       "no": "1",
@@ -1271,7 +1362,8 @@
       "text": "仅适用于形状及尺寸要素基准相关的球形与圆柱形要素。\n表 D.2参数符号\n符号\n参数\n峰高\nP\nV\n谷深\nT\n峰谷值\nQ\n标准差（RMS）\n106",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 112
     },
     {
       "no": "5",
@@ -1280,7 +1372,8 @@
       "text": "-5\n-10\n-15\n-20\nmm\n说明：\n未经滤波的轮廓。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 65
     },
     {
       "no": "1",
@@ -1289,7 +1382,8 @@
       "text": "高斯、样条与小波滤波器本质上的工作方式是相同的。它们将轮廓分割成短波段与长波段并且忽\n略其中之一。本标准考虑最常见的情况是长波通滤波器，忽略轮廓的短波段。嵌套指数标注了滤波器\n中忽略与保留部分之间的重合点。图E.2给出了与图E.1相同的轮廓，但采用了长波通高斯滤波器\n107\n\nuuri\n-10\n-15\n-20\nmm\na）0.8mm的长波通高斯滤波器\nuri\n中\n-5\n-10\n-15\n-20\nmm\nb）2.5mm的长波通高斯滤波器\n说明：\n未经滤波的轮廓（灰色）；\n已滤波的轮廓（黑色）。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 113
     },
     {
       "no": "2",
@@ -1298,7 +1392,8 @@
       "text": "在图E.2a)中已滤波的轮廓比图E.2b)中已滤波的轮廓包含更多的细节，但已滤波的轮廓的整体形\n状与偏差程度在两副图中是类似的。0.8mm与2.5mm截止波长的不同并不会导致具体的轮廓出现\n重大的差异，其总高度极差约为30μm。另外，根据图E.2所示，与样条和小波滤波器类似，高斯滤波器\n108\n\n所生成的已滤波的轮廓位于未经滤波的轮廓中间\n图E.3所示的轮廓与图E.1相同，但采用了封闭盘滤波器，其构件元素为半径0.5mm的盘。封闭\n球滤波器可模拟某一直径的球在表面上滚动。球与表面的最高峰接触，但不可穿透进最低谷，即在轮廓\n外面滤波。\n-2\n-10\n-15\nmm\n说明：\n未经滤波的轮廓（灰色）；",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 114
     },
     {
       "no": "2",
@@ -1307,7 +1402,8 @@
       "text": "图E.3经封闭球滤波器滤波后的表面轮廓\n封闭球滤波器也是一种长波通滤波器，去除了轮廓的一些短波细节。在本示例中，最后已滤波的轮\n廓的总共高度极差约为35μm，但是与高斯滤波器对比，它保留了表面的最高峰。如果功能取决于这些\n高峰的位置，那么这就是有用的。\n图E.4所示的轮廓与图E.1相同，但采用了凸包滤波器。凸包滤波器相当于在表面上描出一片橡\n胶。它可保留轮廓中的最高峰并用直线将它们相连（即轮廓的三角形小面）。\n109\n\nwd\n-10\n-15\n-20\nmm\n说明：\n未经滤的波轮廓；",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 115
     },
     {
       "no": "2",
@@ -1316,7 +1412,8 @@
       "text": "图E.4经凸包滤波器滤波的表面轮廓\n凸包滤波器是一种长波通滤波器。它去除了轮廓中几乎所有的细节而仅考虑最高峰。在本示例\n中，最后已滤波的轮廓的总共高度极差约为25μm。\n图E.5所示为另外一个表面轮廓。与图E.1中的轮廓类似，它长50mm并且总共的高度极差略大\n于40μm，但此表面的结构不同。\n110\n\nwd\n-10\n-20\n-30\nmm\n说明：",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 116
     },
     {
       "no": "1",
@@ -1325,7 +1422,8 @@
       "text": "图E.5 未经滤波的表面轮廓\n如未经滤波，图E.1与图E.5中的轮廓若使用同一个规范检验，结果可能是都通过或都不通过。能\n通过同一个规范的检验并且无法通过同一个规范的检验。\nr\n-10\n-20\n-30\nmm\na）0.8mm的长波通高斯滤波器\n图E.6经高斯滤波器滤波后的表面轮廓\n111\n\n-10\n-20\n-30\nmm\nb）2.5mm的长波通高斯滤波器\n说明：\n未经滤波的轮廓（灰色）；",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 117
     },
     {
       "no": "1",
@@ -1334,7 +1432,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 118
     },
     {
       "no": "2",
@@ -1343,7 +1442,8 @@
       "text": "同样，图E.6a）中使用较短的截止波长滤波的轮廓比图E.6b）中已滤波的轮廓含有更多的细节。但\n是，在本示例中，高度的极差明显不同。在图E.6a）中的已滤波表面的高度极差约为20μum，而图E.6b）\n中的高度极差约为5μm。所以如果图E.5中的轮廓可满足功能，但图E.1中的轮廓则不可满足，那么\n截止波长2.5mm的高斯滤波器便可以合适地辨别出这两者，然而截止波长0.8mm的高斯滤波器只能\n给出两个轮廓间微小的差异\n图E.7所示的轮廓与图E.5相同，但采用了封闭盘滤波器，其构件元素为半径0.5mm的盘。\n112",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 118
     },
     {
       "no": "10",
@@ -1352,7 +1452,8 @@
       "text": "-10\n-20\n-30\nmm\n说明：\n未经滤波的轮廓（灰色）；",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 119
     },
     {
       "no": "1",
@@ -1361,7 +1462,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 118
     },
     {
       "no": "2",
@@ -1370,7 +1472,8 @@
       "text": "最后已滤波的轮廓的总高度极差约为35μm，所以直径1mm的封闭球滤波器无法区分这两个轮\n廓。如果使用直径较大的球作为构建元素的封闭球滤波器，则会有所不同。如果高峰处在正确的位置，\n且功能取决于这些高峰的位置，而图E.1中的轮廓不可接受，但图E.5中的轮廓可接受，那么使用较大\n尺寸构件元素的封闭球滤波就比较合适。\n图E.8所示与图E.5相同的轮廓，但采用了凸包滤波器。\n113\n\n-10\n-20\n-30\nmm\n说明：\n未经滤波的轮廓；",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 119
     },
     {
       "no": "2",
@@ -1379,13 +1482,18 @@
       "text": "图E.8 经凸包滤波器滤波后的表面轮廓\n在本示例中，最后已滤波的轮廓的总共高度极差约为10μm，所以凸包滤波器能够区分这两个轮\n廓。如果高峰处在正确的位置且功能取决于这些高峰的位置，而图E.1中的轮廊不可接受，但图E.5中\n的轮廓可接受，那么使用凸包滤波器就比较合适。在这个具体示例中，凸包滤波器所分辨出的两个轮廊\n间的差异比封闭球滤波器更大。\n」\n更多信息，见GB/Z26958系列标准，特别是GB/Z26958.1。\nE.2使用滤波器的规范示例\n图E.9所示为一个使用长波通滤波器的平行度公差示例。S表示样条滤波器。数值0.25表示\n0.25mm的截止波长而且因为数值后面有“一”，所以这是长波通滤波器，会去除比截止值短的波长，\n因此规范所适用的要素需先使用0.25mm长波通样条滤波器进行滤波。在公差框格边上的相交平面\n框格表示此规范适用于与基准C平行的线素，所以每条单独滤波后的线应在公差带范围内与基准V平\n行，公差带的定义为距离0.2mm的两条直线之间的区域。\n114\n\n0.2S0.25-VC\n图E.9使用长波通滤波器的平行度公差示例\n图E.10所示为一个使用短波通滤波器的直线度公差示例。SW表示样条小波滤波器。数值8表\n示8mm的截止波长而且因为数值前面有“一”，所以这是短波通滤波器，会去除比截止值长的波长。因\n此规范所适用的要素需先使用8mm短波通样条小波滤波器进行滤波。与公差框格相邻的相交平面框\n格表示规范适用于平行于基准C的线素，因此每条单独滤波后的线要素应在公差带范围内保持直线，\n公差带的定义为距离0.3mm的两条线之间的区域。\n0.3 SW-BC\n图E.10使用短波通滤波器的直线度公差示例\n短波通滤波器只能用于形状规范，如不参照基准的规范，因为它们去除了被测要素的位置与方向\n属性。\n图E.11所示为一个使用带通滤波器的直线度公差示例，使用了一种滤波器类型。G表示规定的是\n高斯滤波器。因为有两个用“一”分开的数值，所以规范的是带通滤波器。第一个值，0.25，表示截止值\n0.25mm的长波通滤波器，会去除比截止值短的波长。数值8表示截止值8mm的短波通滤波，会去除\n比截止值长的波长。因此规范所适用的要素需使用0.25mm长波通高斯滤波器与8mm短波通高斯\n滤波器进行滤波，两个共同形成了一个带通滤波器，可保留0.25mm与8mm之间的波长，实际上已将\n其定义为一种波形规范的类型。与公差框格相邻的相交平面框格表示规范适用于平行于基准C的线\n素，因此每条单独滤波后的线要素应在公差带范围内保持直线，公差带为距离0.4mm的两条直线之间\n的区域。\n115\n\n1/\n0.4G0.258\nC\n图E.11使用带通滤波器，用一种滤波器滤波后的直线度公差示例\n因为带通滤波期包括短波通滤波期，所以只能用于形状规范，如不参照基准的规范，因为短波通滤\n波器可去除被测要素的位置与方向属性。\n图E.12所示为一个使用带通滤波器的直线度公差示例，并且使用了两种不同的滤波器类型。长波\n通滤波器应写在短波通滤波器的前面。S表示规定的是样条滤波器。数值0.08表示截止波长0.08mm\n而且因为前面没有“—”，所以这是长波通滤波器，会去除比截止值短的波长。CW表示组合小波滤波\n器。数值2.5表示2.5mm的截止波长而且因为前面有“一”，所以这是短波通滤波器，会去除比截止值\n长的波长。规范所适用的要素需使用0.08mm长波通样条滤波器与2.5mm的短波通组合小波滤波器\n进行滤波，两者共同形成了一个带通滤波器，可保留0.08mm与2.5mm之间的波长，实际上已将其定\n义为一种波形规范的类型。与公差框格相邻的相交平面框格表示规范适用于平行于基准C的线素，因\n此每条单独滤波后的线应在公差带范围内保持笔直，公差带为距离0.2mm的两条直线之间的区域\n0.2 S0.08-CW-2.5C\n图E.12使用带通滤波器，用两种不同滤波器滤波后的直线度公差示例\n图E.13所示为一个圆度公差示例。G表示高斯滤波器。因为这是圆度公差，所以将被测要素认为\n是一个封闭的特征，因此嵌套指数是以UPR（每周圈的波动）给出的。因此数值50表示50UPR而且\n因为数值后面有“一”，所以是长波通滤波器，会去除短的波长（高于UPR数）。因此规范所适用的要素\n需适用50UPR高斯长波通滤波器进行滤波。每条单独滤波后的圆周线应在公差带范围内，公差带为\n半径差0.01mm的两个同心圆之间的区域。\n116\n\n0.01050-\n图E.13圆度公差示例\n高斯滤波器\n图E.14所示为一个圆柱度公差示例。CB表示封闭球滤波器。数值1.5表示构件元素应适用半径\n1.5的球而且因为数值后面有“—”，所以是长波通滤波器，会去除短的波长。滤波后的表面应在公差带\n范围内，公差带为半径差0.05mm的两个同轴圆柱之间的区域。\n0.05CB1.5\n图E.14圆度公差示例\n封闭球滤波器\n图E.15所示为一个使用两种不同的长波通滤波器的平面度公差示例。第一个S表示规定的是样\n条滤波器，其方向用相交平面表示。数值0.25表示0.25mm的截止波长而且因为后面有“—”，所以是\n长波通滤波器，会去除比截止值短的波长。用“×”将两个滤波器标注分开。第二个G表示高斯滤波\n器，其方向与相交平面表示的方向垂直。数值0.8表示0.8mm的截止波长而且因为后面有“一”，所以\n是长波通滤波器，会去除比截止值短的波长。因此规范所适用的要素需在一个方向上用0.25mm的长\n波通样条滤波器以及在垂直方向上用0.8mm的长波通高斯滤波器进行滤波。滤波后的表面应在距离\n0.02mm的两个平面之间\nD\n117\n\n0.02S0.25-xG0.8-/\nF\na） 2D\n口\n02 S0.25-xG0.8-\n0.\nM\n上\nb） 3D\n图E.15\n使用两种不同的长波通滤波器的平面度公差示例\n图E.16所示为一个圆柱度公差示例。G表示高斯滤波器。因为这是圆柱度公差，被测要素在轴线\n方向上是开放要素且在圆周方向上是封闭要素。因为在轴线方向上嵌套指数是以mm给出的而在圆\n周方向上嵌套指数是以UPR给出的。根据约定，轴线滤波器数值应先于圆周滤波器数值给出。因此\n数值8表示8mm而数值15表示15UPR。因为后面都有“—”，所以都是长波通滤波器。因为规范所\n适用的要素需在轴线方向上用8mm的高斯长波通滤波器以及在圆周方向上用15UPR的高斯长波通\n滤波器进行滤波。滤波后的表面应在公差带范围内，公差带为半径差 0.05mm的两个同轴圆柱之间的\n区域。因为两个滤波器是同一类型，所以没有按图E.15的方式将类型标注两次。\n0.05G8x15\n图E.16圆度公差示例高斯滤波器\n图E.17所示为一个圆度公差示例。F（傅里叶）表示规范适用于一个单一波形（长波或UPR数）或\n一系列波形。当规范适用于封闭要素（圆）时，数值7表示所定义的波形为7UPR，。因此规范适用于\n要素的第7道波形。每条单独滤波后的圆周线应在公差带范围内，公差带为半径差0.02mm的两个同\n心圆之间的区域。\n注：因为UPR值与波长是相反的而且是先定义短的波长，所以较高的UPR值先标注给封闭要素的带通滤波器。\n118\n\n0.02 F7\n图E.17适用于单一或一系列谐波的圆度公差示例\n例如“F7-”的标注应用于表示规范所适用的已滤波要素，其包含的所有波形长于或等于标注值\n（UPR数较低），在本示例中是从1到7UPR的波形。例如“F-7”的标注应用于表示规范所适用的已滤\n波要素，其包含的所有波形短于或等于标注值（UPR数较高），在本示例中是7UPR或所有更高的波\n形。例如“F7-2”的标注应用于表示规范所适用的已滤波要素包含标注的波形范围，在本示例中是从\n2UPR～7UPR的所有波形。\n图E.18所示为一个位置度公差示例。H表示规范所适用的要素需经过凸包滤波器。数值0表示\n该滤波是凸包滤波器。滤波后的表面应在距离0.2mm的两个平面范围内，它们相对于基准D的方向\n与位置都是理论正确状态\n0.2H0\nD\nD\n图E.18\n位置度公差示例\n119",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 116
     }
   ],
   "std": "GB/T 1182-2018",
   "extraction_quality": "low（OCR 文本，版面被打乱，条款号需人工核）",
   "source_text": "GB_T 1182-2018 产品几何技术规范（GPS） 几何公差 形状、方向、位置和跳动公差标注.txt",
   "reviewed_at": null,
+  "clause_quality": "void",
+  "dup_ratio": 0.558,
+  "clause_note": "条款号重复 >35%，切分错误，**不可用于检索**",
   "auto_extracted": true,
-  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
+  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）",
+  "pages_available": true
 }

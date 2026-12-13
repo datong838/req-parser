@@ -45,7 +45,8 @@
       "text": "本部分规定了机械制图中所用图线的一般规则。\n本部分适用于机械工程图样。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "2",
@@ -54,7 +55,8 @@
       "text": "下列文件中的条款通过GB/T 4457的本部分的引用而成为本部分的条款。凡是注日期的引用文\n件，其随后所有的修改单(不包括勘误的内容)或修订版均不适用于本部分，然面，鼓励根据本部分达成\n协议的各方研究是否可使用这些文件的最新版本。凡是不注日期的引用文件，其最新版本适用于本\n部分。\nGB/T 10609.4 技术制图 对缩微复制原件的要求(neq ISO 6428)\nGB/T 17450 技术制图 图线(idt ISO 128-20)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "3",
@@ -63,7 +65,8 @@
       "text": "3.1 GB/T 17450是本部分的基础，本部分是对GB/T 17450的补充。图线标准中所涉及的基本线型\n的结构、尺寸、标记和绘制规则见GB/T 17450,",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "3.2",
@@ -72,7 +75,8 @@
       "text": "对图线缩微复制的要求见GB/T 10609.4,",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "4",
@@ -81,7 +85,8 @@
       "text": "代码 No.\n线 型\n一般 应用",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "01.1",
@@ -90,7 +95,8 @@
       "text": ".1 过渡线\n.2 尺寸线\n.3 尺寸界线\n.4 指引线和基准线\n.5 剖面线\n.6 重合断面的轮廓线\n.7 短中心线\n.8 螺纹牙底线",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "9",
@@ -99,7 +105,8 @@
       "text": ".10 表示平面的对角线\n.11 零件成形前的考折线\n.12 范围线及分界线\n\n代码No.\n线 型\n一般 应 用",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "01.1",
@@ -108,7 +115,8 @@
       "text": ".13 重复要素表示线，例如：齿轮的齿根线\n,14 锥形结构的基面位置线\n.15 叠片结构位置线，例如：变压器叠钢片\n,16 辅助线\n.17 不连续同一表面连线\n.18 成规律分布的相同要素连线\n.19 投影线\n.20 网格线\n波浪线\n.21 断裂处边界线；视图与剖视图的分界线\n双折线\n.22 断裂处边界线；视图与剖视图的分界线",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "01.2",
@@ -117,7 +125,8 @@
       "text": ".1 可见栈边线\n.2 可见轮廓线\n.3 相贯线\n.4 螺纹牙顶线\n.5 螺纹长度终止线\n,6 齿顶圆(线》\n.7 表格图、流程图中的主要表示线\n.8 系统结构线(金属结构工程)\n.9 模样分型线\n.10 剖切符号用线\n细虚线\n.1 不可见棱边线\n.2 不可见轮廓线",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "02.2",
@@ -126,7 +135,8 @@
       "text": ".1 允许表面处理的表示线",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "04.1",
@@ -135,7 +145,8 @@
       "text": ".1 轴线\n.2 对称中心线\n.3 分度圆(线)\n.4 孔系分布的中心线\n.5 剖切线",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "04.2",
@@ -144,7 +155,8 @@
       "text": "一一\n,1 限定范围表示线\n\n代码 No.\n线 型\n一 般 应用",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "05.1",
@@ -153,7 +165,8 @@
       "text": ".1 相邻辅助零件的轮廓线\n.2 可动零件的极限位置的轮郸线\n.3 重心线\n,4 成形前轮廓线\n.5 剖切面前的结构轮廓线\n,6 轨迹线\n.7 毛坯图中制成品的轮廓线\n.8 特定区域线\n.9 延伸公差带表示线\n.10 工艺用结构的轮廓线\n.11 中断线\n在一张图样上一般采用一种线型，即采用波浪线或双折线。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "5",
@@ -162,7 +175,8 @@
       "text": "图线宽度和图线组别见表2。在机械图样中采用粗细两种线宽，它们之间的比例为2:1.\nmm\n与线型代码对应的线型宽度\n线型组别\n01.2:02.2:04.2\n01.1;02.1:04.1:05.1\n0,35\n1,4",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 2
     },
     {
       "no": "1",
@@ -171,7 +185,8 @@
       "text": "图线宽度和图线组别的选择应根据图样的类型、尺寸、比例和缩微复制的要求确定。\n\n附 录 A\n(资料性附录)\n线型的应用示例\n表A.1给出了表1中各种线型的应用示例。表A.1中图形采用第一角画法，线型的应用同样适用\n于按第三角画法绘制的图形。\n表A.1 线型的应用示例",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "01.1",
@@ -180,7 +195,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "01.1.1",
@@ -189,7 +205,8 @@
       "text": "01.L.2\n尺寸线",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "01.1.3",
@@ -198,7 +215,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "01.1.4",
@@ -207,7 +225,8 @@
       "text": "1:5\n①\n\n表A.1(续)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "01.1.5",
@@ -216,7 +235,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "01.1.6",
@@ -225,7 +245,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "01.1.7",
@@ -234,7 +255,8 @@
       "text": "0L.1",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "03.1.8",
@@ -243,7 +265,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "01.1.9",
@@ -252,7 +275,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "01.1.10",
@@ -261,7 +285,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "01.1.11",
@@ -270,7 +295,8 @@
       "text": "属 开\nI1\n\n表A.1(续)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 8
     },
     {
       "no": "01.1.12",
@@ -279,7 +305,8 @@
       "text": "OL.I",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "01.1.13",
@@ -288,7 +315,8 @@
       "text": "D1.1\n0L.2",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "01.1.14",
@@ -297,7 +325,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "01.1.15",
@@ -306,7 +335,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "01.1.16",
@@ -315,7 +345,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "01.1",
@@ -324,7 +355,8 @@
       "text": "四\n4g\n\n表A.1(续)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 9
     },
     {
       "no": "01.1.17",
@@ -333,7 +365,8 @@
       "text": "/12.5",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "01.1.18",
@@ -342,7 +375,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "01.1.19",
@@ -351,7 +385,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "01.1.20",
@@ -360,7 +395,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "01.1.21",
@@ -369,7 +405,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "01.1.22",
@@ -378,7 +415,8 @@
       "text": "表A.1(续)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 10
     },
     {
       "no": "01.2",
@@ -387,7 +425,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 11
     },
     {
       "no": "01.2.1",
@@ -396,7 +435,8 @@
       "text": "01,2",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 11
     },
     {
       "no": "01.2.2",
@@ -405,7 +445,8 @@
       "text": "0L.2",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 11
     },
     {
       "no": "01.2.3",
@@ -414,7 +455,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 11
     },
     {
       "no": "01.2.4",
@@ -423,7 +465,8 @@
       "text": "ot.2\n01,2.5\n螺纹长度终此线\nD.2",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 11
     },
     {
       "no": "01.2.6",
@@ -432,7 +475,8 @@
       "text": "表格图，流程图中的主要表示线\n\n表A.1(续)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 11
     },
     {
       "no": "01.2.8",
@@ -441,7 +485,8 @@
       "text": "主\n3013\n2250\n3021\n2905\n1992\n340\n150\n1761\n9002\n1750\n3000\n000\n2250\n20000",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "01.2.9",
@@ -450,7 +495,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "01.2",
@@ -459,7 +505,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "01.2.10",
@@ -468,7 +515,8 @@
       "text": "A\nB\n4-A\nB一B\n二\nA\nB",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "02.1",
@@ -477,7 +525,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "02.1.1",
@@ -486,7 +535,8 @@
       "text": "2052\n2500\n2400\n1700\n150\n\n表A.1(续)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 12
     },
     {
       "no": "02.1.2",
@@ -495,7 +545,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "02.2",
@@ -504,7 +555,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "02.2.1",
@@ -513,7 +565,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "04.1",
@@ -522,7 +575,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "04.1.1",
@@ -531,7 +585,8 @@
       "text": "A2\nA2\nA3",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "04.1.2",
@@ -540,7 +595,8 @@
       "text": "04,1.3\n分度圆(线)\n04.1,4\n孔系分布的中心线\nD4.1\n\n表A.(续)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 13
     },
     {
       "no": "04.1.5",
@@ -549,7 +605,8 @@
       "text": "中",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 14
     },
     {
       "no": "04.2",
@@ -558,7 +615,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 14
     },
     {
       "no": "04.2.1",
@@ -567,7 +625,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 14
     },
     {
       "no": "05.1",
@@ -576,7 +635,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 14
     },
     {
       "no": "05.1.1",
@@ -585,7 +645,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 14
     },
     {
       "no": "05.1.2",
@@ -594,7 +655,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 14
     },
     {
       "no": "05.1.3",
@@ -603,7 +665,8 @@
       "text": "表A.1(续)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 14
     },
     {
       "no": "05.1.4",
@@ -612,7 +675,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 15
     },
     {
       "no": "05.1.5",
@@ -621,7 +685,8 @@
       "text": "A-A\nAi",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 15
     },
     {
       "no": "05.1.6",
@@ -630,7 +695,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 15
     },
     {
       "no": "05.1.7",
@@ -639,7 +705,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 15
     },
     {
       "no": "05.1.8",
@@ -648,7 +715,8 @@
       "text": "表A.1(续)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 15
     },
     {
       "no": "05.1.9",
@@ -657,7 +725,8 @@
       "text": "05.1.",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 16
     },
     {
       "no": "05.1.10",
@@ -666,7 +735,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 16
     },
     {
       "no": "05.1.11",
@@ -675,13 +745,18 @@
       "text": "见01.1.18图\n!@\n参考 文 献\nGB/T 4458.2—1984 机械制图 装配图中零，部件序号及其编排方法(eqv ISO 6433;1981)\nGB/T 4458.4—1984 机械制图 尺寸注法(neq ISO 129:1985)\nGB/T 4459.1—1995 机械制图 螺纹及螺纹紧固件表示法(eqv ISO 6410:1993)\nGB/T 4459.2—1995 机械制9 齿轮画法(neq ISO 2203:1973)\nGB/T 15754—1995 技术制图 圆锥的尺寸和公差注法(eqv ISO 3040:1990)\nGB/T 4656.1—2000 技术制图 棒料、型材及其断面的简化表示法(idt ISO 5261:1995)\nGB/T 17773—1999 形状和位置公差 延伸公差带及其表示法(eqv ISO 10578:1992)\nGB/T 4458.1—2002 机械制图 图样画法 视图(ISO 128-34:2001,Technical drawings-Gener\nal principles of presentation-part 34:Views on mechanical engineering drawings,MOD)\nGB/T 4458.6—2002 机械制图 图样画法 剖视图和断面图(ISO 128-44:2000.Technical\ndrawings—General principles of principles of presentation-part 44:Sections on mechanical engineering\ndrawings,MOD)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 16
     }
   ],
   "std": "GB/T 4457.4-2002",
   "extraction_quality": "high",
   "source_text": "GBT_4457.4-2002_机械制图_图样画法_图线.txt",
   "reviewed_at": null,
+  "clause_quality": "good",
+  "dup_ratio": 0.141,
+  "clause_note": "条款号唯一性 ≥85%，可用",
   "auto_extracted": true,
-  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
+  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）",
+  "pages_available": true
 }

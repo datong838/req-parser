@@ -10,7 +10,8 @@
       "text": "GB/T 4459的本部分规定了动密封圈简化表示法中的结构特征画法。\n本部分适用于在装配图中不需要确切地表示其形状和结构的旋转轴腾形密封圈、往复运动橡胶密\n封圈和橡胶防尘圈。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "2",
@@ -19,7 +20,8 @@
       "text": "下列文件中的条款通过GB/T 4459的本部分的引用而成为本部分的条款。凡是注日期的引用文\n件，其随后所有的修改单(不包括勘误的内容)或修订版均不适用于本部分，然而，鼓励根据本部分达成\n协议的各方研究是否可使用这些文件的最新版本。凡是不注日期的引用文件，其最新版本适用于本\n部分。\nGB/T 4457.4 机械制图 图样画法 图线(GB/T 4457.4 2002,ISO 128-24:1999,Technical\ndrawings-Gencral principles of presentation Part 24:Lines on mechanical cnginecring drawings,\nMOD)\nGB/T 4459.8 机械制图 动密封圈 第1部分：通用简化表示法(GB/T 4459.8—2009,\nISO 9222-1:1989,Technical drawings Seals for dynamic application—Part 1:Gencral simplificd rep-\nrescntation,IDT)\nGB/T 14690 技术制图 比例(GB/T 14690 1993,cgv ISO 5455:1979)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "3",
@@ -28,7 +30,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "3.1",
@@ -37,7 +40,8 @@
       "text": "图线、比例等表示法中的基本规定应与GB/T 4459.8和GB/T 14690相一致。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "3.2",
@@ -46,7 +50,8 @@
       "text": "密封要素符号见表1。\n序号\n要素符号\n说 明\n应 用",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "3.2.1",
@@ -55,7 +60,8 @@
       "text": "长的粗实线(平行于密封表面的母线)\n静态密封要素(密封圈或防尘圈上具有\n静态密封功能的部分)\n动态密封要素(密封圈和防尘圈上具有\n动态密封功能的唇以及有防尘除尘功能",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "3.2.3",
@@ -64,7 +70,8 @@
       "text": "长的粗实线(与相应的轮廓线成对角形\n的结构);\n式)\n与序号3.2.1的要素符号组合使用，倾\n斜方向应与工作介质流动的方向相反(工\n作介质包括液体、气体和固体)\n短的粗实线(与相应的轮廓线成对角形\n表示有防尘、除尘功能的副唇；\n式，与序号3.2.2的要素符号成90°)°\n与序号3.2.2的要素符号组合使用\n\nGB/T 4459.9—2009/ISO 9222-2:1989\n序号\n要素符号\n说 明\n应 用",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 3
     },
     {
       "no": "3.2.4",
@@ -73,7 +80,8 @@
       "text": "短的粗实线(由矩形线框的中心画出',与\n表示往复运动的动态密封要素；\n相应的轮廓线成30°)\n与序号3.2.5的要素符号组合使用\n短的粗实线(由矩形线框的中心画出’,与",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "3.2.5",
@@ -82,7 +90,8 @@
       "text": "相应的轮廓线平行)",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "3.2.6",
@@ -91,7 +100,8 @@
       "text": "表示非接触密封，例如迷宫式密封；\nT型和U型织合使用",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "3.2.7",
@@ -100,7 +110,8 @@
       "text": "”必要时，可附加一个表示密封方向的箭头。",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "3.3",
@@ -109,7 +120,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "3.3.1",
@@ -118,7 +130,8 @@
       "text": "旋转轴唇形密封圈的详细的简化表示法及规定画法见表2。\n序号\n详细的简化表示法\n应用\n规定画法\nZ\n主要用于旋转轴\n唇形密封圈，也可用",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "3.3.1.1",
@@ -127,7 +140,8 @@
       "text": "唇形密封圈及结构\n类似的防尘圈\n中\n口",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "3.3.1.2",
@@ -136,7 +150,8 @@
       "text": "/\n\nGB/T 4459.9—2009/ISO 9222-2:1989\n序号\n详细的简化表示法\n应用\n规定画法\n尽\n主要用于有副唇\n的旋转轴唇形密封",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 4
     },
     {
       "no": "3.3.1.3",
@@ -147,7 +162,8 @@
       "fig_refs": [
         3
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "3.3.1.5",
@@ -156,7 +172,8 @@
       "text": "主要用于双向密\n封旋转轴唇形密封\n圈，也可用于结构类\n似的往复运动活塞\n杆唇形密封圈",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "3.3.1.6",
@@ -165,7 +182,8 @@
       "text": "同3.3.1.5(孔用)\n注：规定画法通常用于产品目录、用户手册、说明书等，也可用于技术图样。\n\nGB/T 4459.9—2009/ISO 9222-2:1989",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 5
     },
     {
       "no": "3.3.2",
@@ -174,7 +192,8 @@
       "text": "往复运动密封圈的详细的简化表示法及规定画法见表3。\n序号\n详细的简化表示法\n规定画法\n3.3.2.1 >\n3.3.2.2 》\n申中中\n3.3.2.3 1",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "3.3.2.6",
@@ -183,7 +202,8 @@
       "text": "",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "3.3.2.7",
@@ -192,7 +212,8 @@
       "text": "GB/T 4459.9—2009/ISO 9222-2:1989",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 6
     },
     {
       "no": "3.3.3",
@@ -201,7 +222,8 @@
       "text": "迷宫式密封圈的详细的简化表示法见表4.",
       "tables": [],
       "fig_refs": [],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     },
     {
       "no": "4",
@@ -220,13 +242,18 @@
         3,
         5
       ],
-      "confirmed": false
+      "confirmed": false,
+      "page": 7
     }
   ],
   "std": "GB/T 4459.9-2009",
   "extraction_quality": "high",
   "source_text": "GB-T_4459.9-2009_机械制图_动密封圈_第2部分.txt",
   "reviewed_at": null,
+  "clause_quality": "good",
+  "dup_ratio": 0.0,
+  "clause_note": "条款号唯一性 ≥85%，可用",
   "auto_extracted": true,
-  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
+  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）",
+  "pages_available": true
 }

@@ -1,0 +1,141 @@
+{
+  "std": "GB/T 24739-2009",
+  "method": "page",
+  "count": 20,
+  "records": [
+    {
+      "page": 1,
+      "title": "犐犆犛０１．１００．０１",
+      "chars": 183,
+      "clauses_on_page": []
+    },
+    {
+      "page": 2,
+      "title": "",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": 3,
+      "title": "前　　言",
+      "chars": 155,
+      "clauses_on_page": []
+    },
+    {
+      "page": 4,
+      "title": "",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": 5,
+      "title": "机械制图",
+      "chars": 1140,
+      "clauses_on_page": [
+        "１",
+        "２",
+        "３",
+        "４"
+      ]
+    },
+    {
+      "page": 6,
+      "title": "４．２　图样中的线性尺寸和角度一般应标注在反映实形和实角的图形上。当变形较小且不",
+      "chars": 342,
+      "clauses_on_page": [
+        "５"
+      ]
+    },
+    {
+      "page": 7,
+      "title": "５．３　某些复斜面，也可先按ＧＢ／Ｔ４４５８．６—２００２中的５．４采用几个相交",
+      "chars": 314,
+      "clauses_on_page": [
+        "６"
+      ]
+    },
+    {
+      "page": 8,
+      "title": "图５　两平面的交线为复斜线时的斜视图（二）",
+      "chars": 180,
+      "clauses_on_page": [
+        "７"
+      ]
+    },
+    {
+      "page": 9,
+      "title": "图７　复斜线轴线与平面间的实角标注",
+      "chars": 256,
+      "clauses_on_page": [
+        "８"
+      ]
+    },
+    {
+      "page": 10,
+      "title": "８．３　弯管的尺寸也可按图９所示方法标注。",
+      "chars": 46,
+      "clauses_on_page": []
+    },
+    {
+      "page": 11,
+      "title": "附　录　犃",
+      "chars": 196,
+      "clauses_on_page": []
+    },
+    {
+      "page": 12,
+      "title": "单位为毫米",
+      "chars": 27,
+      "clauses_on_page": []
+    },
+    {
+      "page": 13,
+      "title": "单位为毫米",
+      "chars": 27,
+      "clauses_on_page": []
+    },
+    {
+      "page": 14,
+      "title": "单位为毫米",
+      "chars": 28,
+      "clauses_on_page": []
+    },
+    {
+      "page": 15,
+      "title": "附　录　犅",
+      "chars": 444,
+      "clauses_on_page": []
+    },
+    {
+      "page": 16,
+      "title": "图犅．２　求两平面间实角步骤图",
+      "chars": 355,
+      "clauses_on_page": []
+    },
+    {
+      "page": 17,
+      "title": "图犅．４　求线面间实角步骤图",
+      "chars": 30,
+      "clauses_on_page": []
+    },
+    {
+      "page": 18,
+      "title": "",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": 19,
+      "title": "",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": 20,
+      "title": "９",
+      "chars": 263,
+      "clauses_on_page": []
+    }
+  ],
+  "note": "页级索引：页码来自 PDF 原生页序，可靠；粒度比条款级粗"
+}

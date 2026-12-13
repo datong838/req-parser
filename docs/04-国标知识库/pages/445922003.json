@@ -1,0 +1,105 @@
+{
+  "std": "GB/T 4459.2-2003",
+  "method": "section",
+  "count": 11,
+  "records": [
+    {
+      "page": null,
+      "section": "1",
+      "title": "范围 1",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "2",
+      "title": "规范性引用文件 1",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "3",
+      "title": "齿轮、齿条、蜗杆、蜗轮及链轮的画法 1",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "4",
+      "title": "齿轮、蜗杆、蜗轮啮合画法 3",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "5",
+      "title": "齿轮图样格式 3",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "附录A",
+      "title": "(资料性附录)齿轮图样格式示例 7",
+      "chars": 978,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "1",
+      "title": "范围",
+      "chars": 30,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "2",
+      "title": "规范性引用文件",
+      "chars": 171,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "3",
+      "title": "齿轮、齿条、蜗杆、蜗轮及链轮的画法",
+      "chars": 475,
+      "clauses_on_page": [
+        "3.1",
+        "3.1.1",
+        "3.1.2",
+        "3.1.3",
+        "3.2",
+        "3.3",
+        "3.4",
+        "3.5",
+        "3.6",
+        "3.7"
+      ]
+    },
+    {
+      "page": null,
+      "section": "4",
+      "title": "齿轮、蜗杆、蜗轮啮合画法",
+      "chars": 421,
+      "clauses_on_page": [
+        "4.1",
+        "4.2",
+        "4.3",
+        "4.4",
+        "4.5",
+        "4.6",
+        "4.7",
+        "4.8"
+      ]
+    },
+    {
+      "page": null,
+      "section": "5",
+      "title": "齿轮图样格式",
+      "chars": 1015,
+      "clauses_on_page": []
+    }
+  ],
+  "note": "页级索引：页码来自 PDF 原生页序，可靠；粒度比条款级粗"
+}

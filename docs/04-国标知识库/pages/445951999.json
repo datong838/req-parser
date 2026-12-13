@@ -1,0 +1,86 @@
+{
+  "std": "GB/T 4459.5-1999",
+  "method": "page",
+  "count": 10,
+  "records": [
+    {
+      "page": 1,
+      "title": "ICS 01.100.30",
+      "chars": 162,
+      "clauses_on_page": []
+    },
+    {
+      "page": 2,
+      "title": "GB/T 4459.5—1999",
+      "chars": 459,
+      "clauses_on_page": []
+    },
+    {
+      "page": 3,
+      "title": "GB/T 4459.5—1999",
+      "chars": 301,
+      "clauses_on_page": []
+    },
+    {
+      "page": 4,
+      "title": "中华人民共和国国家标准",
+      "chars": 916,
+      "clauses_on_page": [
+        "1",
+        "2",
+        "3",
+        "3.1",
+        "3.2",
+        "4",
+        "4.3"
+      ]
+    },
+    {
+      "page": 5,
+      "title": "GB/T 4459.5—1999",
+      "chars": 579,
+      "clauses_on_page": []
+    },
+    {
+      "page": 6,
+      "title": "GB/T 4459.5—1999",
+      "chars": 403,
+      "clauses_on_page": [
+        "5",
+        "5.1",
+        "5.1.1",
+        "5.1.2",
+        "5.1.3",
+        "5.1.4",
+        "5.2",
+        "5.2.1",
+        "5.2.2"
+      ]
+    },
+    {
+      "page": 7,
+      "title": "GB/T 4459.5—1999",
+      "chars": 744,
+      "clauses_on_page": []
+    },
+    {
+      "page": 8,
+      "title": "GB/T 4459.5—1999",
+      "chars": 199,
+      "clauses_on_page": []
+    },
+    {
+      "page": 9,
+      "title": "GB/T 459.5-199",
+      "chars": 245,
+      "clauses_on_page": []
+    },
+    {
+      "page": 10,
+      "title": "",
+      "chars": 0,
+      "clauses_on_page": []
+    }
+  ],
+  "note": "页级索引：页码来自 PDF 原生页序，可靠；粒度比条款级粗"
+}

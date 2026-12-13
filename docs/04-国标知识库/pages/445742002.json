@@ -1,0 +1,119 @@
+{
+  "std": "GB/T 4457.4-2002",
+  "method": "page",
+  "count": 16,
+  "records": [
+    {
+      "page": 1,
+      "title": "GB",
+      "chars": 308,
+      "clauses_on_page": []
+    },
+    {
+      "page": 2,
+      "title": "GB/T 4457.4—2002",
+      "chars": 527,
+      "clauses_on_page": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ]
+    },
+    {
+      "page": 3,
+      "title": "GB/T 4457.4—2002",
+      "chars": 950,
+      "clauses_on_page": []
+    },
+    {
+      "page": 4,
+      "title": "GB/T 4457.4—2002",
+      "chars": 570,
+      "clauses_on_page": [
+        "1",
+        "2",
+        "3",
+        "3.2",
+        "4",
+        "9"
+      ]
+    },
+    {
+      "page": 5,
+      "title": "GB/T 4457.4—2002",
+      "chars": 416,
+      "clauses_on_page": []
+    },
+    {
+      "page": 6,
+      "title": "GB/T 4457.4—2002",
+      "chars": 428,
+      "clauses_on_page": [
+        "5"
+      ]
+    },
+    {
+      "page": 7,
+      "title": "GB/T 4457.4—2002",
+      "chars": 181,
+      "clauses_on_page": []
+    },
+    {
+      "page": 8,
+      "title": "GB/T 4457.4--2002",
+      "chars": 156,
+      "clauses_on_page": []
+    },
+    {
+      "page": 9,
+      "title": "GB/T 4457.4—2002",
+      "chars": 164,
+      "clauses_on_page": []
+    },
+    {
+      "page": 10,
+      "title": "GB/T 4457.4—2002",
+      "chars": 189,
+      "clauses_on_page": []
+    },
+    {
+      "page": 11,
+      "title": "GB/T 4457.4—2002",
+      "chars": 152,
+      "clauses_on_page": []
+    },
+    {
+      "page": 12,
+      "title": "GB/T 4457.4—2002",
+      "chars": 212,
+      "clauses_on_page": []
+    },
+    {
+      "page": 13,
+      "title": "GB/T 4457.4—2002",
+      "chars": 152,
+      "clauses_on_page": []
+    },
+    {
+      "page": 14,
+      "title": "GB/T 4457.4—2002",
+      "chars": 147,
+      "clauses_on_page": []
+    },
+    {
+      "page": 15,
+      "title": "GB/T 4457.4—2002",
+      "chars": 115,
+      "clauses_on_page": []
+    },
+    {
+      "page": 16,
+      "title": "GB/T 4457.4-2002",
+      "chars": 773,
+      "clauses_on_page": []
+    }
+  ],
+  "note": "页级索引：页码来自 PDF 原生页序，可靠；粒度比条款级粗"
+}

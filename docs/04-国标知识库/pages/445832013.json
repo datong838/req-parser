@@ -1,0 +1,152 @@
+{
+  "std": "GB/T 4458.3-2013",
+  "method": "page",
+  "count": 16,
+  "records": [
+    {
+      "page": 1,
+      "title": "ICS01.",
+      "chars": 161,
+      "clauses_on_page": []
+    },
+    {
+      "page": 2,
+      "title": "目  次",
+      "chars": 418,
+      "clauses_on_page": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ]
+    },
+    {
+      "page": 3,
+      "title": "前  言",
+      "chars": 459,
+      "clauses_on_page": []
+    },
+    {
+      "page": 4,
+      "title": "机械制图 轴测图",
+      "chars": 616,
+      "clauses_on_page": [
+        "1",
+        "2",
+        "4",
+        "5",
+        "4",
+        "3",
+        "4",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "page": 5,
+      "title": "p=q=r=1",
+      "chars": 120,
+      "clauses_on_page": [
+        "2",
+        "3"
+      ]
+    },
+    {
+      "page": 6,
+      "title": "必要时允许采用其他轴测图。",
+      "chars": 351,
+      "clauses_on_page": [
+        "2",
+        "3",
+        "5",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "page": 7,
+      "title": "椭圆1的长轴垂直于Z 轴",
+      "chars": 211,
+      "clauses_on_page": []
+    },
+    {
+      "page": 8,
+      "title": "5.",
+      "chars": 139,
+      "clauses_on_page": [
+        "3"
+      ]
+    },
+    {
+      "page": 9,
+      "title": "图9 轴测剖视图(三)",
+      "chars": 136,
+      "clauses_on_page": [
+        "4"
+      ]
+    },
+    {
+      "page": 10,
+      "title": "图11 肋等结构轴测剖视表示法(一)",
+      "chars": 125,
+      "clauses_on_page": [
+        "5"
+      ]
+    },
+    {
+      "page": 11,
+      "title": "图14 轴测图中局部视图的表示法",
+      "chars": 255,
+      "clauses_on_page": [
+        "6",
+        "6",
+        "1"
+      ]
+    },
+    {
+      "page": 12,
+      "title": "图17 轴测图中线性尺寸注法(三)",
+      "chars": 209,
+      "clauses_on_page": [
+        "2",
+        "3"
+      ]
+    },
+    {
+      "page": 13,
+      "title": "向上(图20)。",
+      "chars": 110,
+      "clauses_on_page": [
+        "7"
+      ]
+    },
+    {
+      "page": 14,
+      "title": "附 录 A",
+      "chars": 99,
+      "clauses_on_page": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "page": 15,
+      "title": "",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": 16,
+      "title": "柱塞泵轴测分解图",
+      "chars": 40,
+      "clauses_on_page": [
+        "1"
+      ]
+    }
+  ],
+  "note": "页级索引：页码来自 PDF 原生页序，可靠；粒度比条款级粗"
+}

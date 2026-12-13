@@ -1,0 +1,176 @@
+{
+  "std": "GB/T 4458.5-2003",
+  "method": "section",
+  "count": 21,
+  "records": [
+    {
+      "page": null,
+      "section": "1",
+      "title": "范围 1",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "2",
+      "title": "规范性引用文件 1",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "3",
+      "title": "基本要求 1",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "4",
+      "title": "在零件图上的公差注法 1",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "5",
+      "title": "在装配图上的配合注法 3",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "6",
+      "title": "角度公差的标注方法 4",
+      "chars": 1,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "1",
+      "title": "注写公差带代号的公差注法(一) 1",
+      "chars": 1,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "2",
+      "title": "注写公差带代号的公差注法(二) 1",
+      "chars": 1,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "3",
+      "title": "注写极限偏差的公差注法(一) 2",
+      "chars": 1,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "4",
+      "title": "注写极限偏差的公差注法(二) 2",
+      "chars": 1,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "5",
+      "title": "同时注出公差带代号和极限偏差的公差注法(一) 2",
+      "chars": 1,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "6",
+      "title": "同时注出公差带代号和极限偏差的公差注法(二) 2",
+      "chars": 1,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "7",
+      "title": "极限偏差的注法(一) 2",
+      "chars": 1,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "8",
+      "title": "极限偏差的注法(二) 2",
+      "chars": 1,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "9",
+      "title": "极限偏差的注法(三) 2",
+      "chars": 807,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "1",
+      "title": "范围",
+      "chars": 65,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "2",
+      "title": "规范性引用文件",
+      "chars": 289,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "3",
+      "title": "基本要求",
+      "chars": 95,
+      "clauses_on_page": [
+        "3.1",
+        "3.2",
+        "3.3"
+      ]
+    },
+    {
+      "page": null,
+      "section": "4",
+      "title": "在零件图上的公差注法",
+      "chars": 1022,
+      "clauses_on_page": [
+        "4.1",
+        "4.1.1",
+        "4.1.2",
+        "4.1.3",
+        "4.1.4",
+        "4.1.5",
+        "4.1.6",
+        "4.2",
+        "4.2.1",
+        "4.2.2",
+        "4.2.3"
+      ]
+    },
+    {
+      "page": null,
+      "section": "5",
+      "title": "在装配图上的配合注法",
+      "chars": 469,
+      "clauses_on_page": [
+        "5.1",
+        "5.2",
+        "5.3",
+        "5.4"
+      ]
+    },
+    {
+      "page": null,
+      "section": "6",
+      "title": "角度公差的标注方法",
+      "chars": 69,
+      "clauses_on_page": []
+    }
+  ],
+  "note": "页级索引：页码来自 PDF 原生页序，可靠；粒度比条款级粗"
+}

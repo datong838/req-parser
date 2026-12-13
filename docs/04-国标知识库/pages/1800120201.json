@@ -1,0 +1,302 @@
+{
+  "std": "GB_T 1800.1-2020 产品几何技术规范（GPS） 线性尺寸公差ISO代号体系 第1部分：公差、偏差和配合的基础",
+  "method": "page",
+  "count": 36,
+  "records": [
+    {
+      "page": 1,
+      "title": "ICS17.",
+      "chars": 299,
+      "clauses_on_page": []
+    },
+    {
+      "page": 2,
+      "title": "中",
+      "chars": 196,
+      "clauses_on_page": []
+    },
+    {
+      "page": 3,
+      "title": "前  言",
+      "chars": 1361,
+      "clauses_on_page": []
+    },
+    {
+      "page": 4,
+      "title": "的术语和定义,删除了引用规范中的图5和示例。",
+      "chars": 703,
+      "clauses_on_page": [
+        "3"
+      ]
+    },
+    {
+      "page": 5,
+      "title": "产品几何技术规范(GPS)",
+      "chars": 874,
+      "clauses_on_page": [
+        "1",
+        "2",
+        "1",
+        "3",
+        "1"
+      ]
+    },
+    {
+      "page": 6,
+      "title": "楔形体和圆锥体被认为是尺寸要素,没有提及圆环。",
+      "chars": 916,
+      "clauses_on_page": []
+    },
+    {
+      "page": 7,
+      "title": "注1:见3.",
+      "chars": 656,
+      "clauses_on_page": [
+        "2"
+      ]
+    },
+    {
+      "page": 8,
+      "title": "ei(用于外尺寸要素)",
+      "chars": 412,
+      "clauses_on_page": []
+    },
+    {
+      "page": 9,
+      "title": "注2:公差也可以是上极限偏差与下极限偏差之差。",
+      "chars": 1049,
+      "clauses_on_page": [
+        "3"
+      ]
+    },
+    {
+      "page": 10,
+      "title": "a) 详细画法               b) 简化画法",
+      "chars": 524,
+      "clauses_on_page": []
+    },
+    {
+      "page": 11,
+      "title": "尺寸。",
+      "chars": 405,
+      "clauses_on_page": []
+    },
+    {
+      "page": 12,
+      "title": "a) 详细画法                 b) 简化画法",
+      "chars": 547,
+      "clauses_on_page": []
+    },
+    {
+      "page": 13,
+      "title": "说明:",
+      "chars": 321,
+      "clauses_on_page": []
+    },
+    {
+      "page": 14,
+      "title": "说明:",
+      "chars": 815,
+      "clauses_on_page": [
+        "4",
+        "1",
+        "1",
+        "2",
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "page": 15,
+      "title": "示例:",
+      "chars": 1089,
+      "clauses_on_page": [
+        "4",
+        "5",
+        "2",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "page": 16,
+      "title": "示例1:",
+      "chars": 814,
+      "clauses_on_page": [
+        "3",
+        "3",
+        "1",
+        "2",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "page": 17,
+      "title": "因此,标准公差值为52μm。",
+      "chars": 928,
+      "clauses_on_page": [
+        "3",
+        "4",
+        "5"
+      ]
+    },
+    {
+      "page": 18,
+      "title": "表3:对于公称尺寸大于18mm~30mm 的IT7的Δ,Δ=8μm",
+      "chars": 600,
+      "clauses_on_page": [
+        "3"
+      ]
+    },
+    {
+      "page": 19,
+      "title": "b) 轴(外尺寸要素)",
+      "chars": 494,
+      "clauses_on_page": []
+    },
+    {
+      "page": 20,
+      "title": "极限偏差",
+      "chars": 1202,
+      "clauses_on_page": []
+    },
+    {
+      "page": 21,
+      "title": "表1(续)",
+      "chars": 1473,
+      "clauses_on_page": []
+    },
+    {
+      "page": 22,
+      "title": "表2(续)",
+      "chars": 866,
+      "clauses_on_page": []
+    },
+    {
+      "page": 23,
+      "title": "! !!\" !!\"##$%&'()",
+      "chars": 1587,
+      "clauses_on_page": []
+    },
+    {
+      "page": 24,
+      "title": "表3(续)",
+      "chars": 960,
+      "clauses_on_page": []
+    },
+    {
+      "page": 25,
+      "title": "表4(续)",
+      "chars": 927,
+      "clauses_on_page": []
+    },
+    {
+      "page": 26,
+      "title": "表5 轴k~zc的基本偏差数值",
+      "chars": 1995,
+      "clauses_on_page": []
+    },
+    {
+      "page": 27,
+      "title": "4.",
+      "chars": 467,
+      "clauses_on_page": [
+        "4",
+        "1",
+        "2",
+        "1"
+      ]
+    },
+    {
+      "page": 28,
+      "title": "5.",
+      "chars": 778,
+      "clauses_on_page": [
+        "2",
+        "3",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "page": 29,
+      "title": "图13 基轴制配合的优先配合",
+      "chars": 155,
+      "clauses_on_page": [
+        "5"
+      ]
+    },
+    {
+      "page": 30,
+      "title": "附 录 A",
+      "chars": 756,
+      "clauses_on_page": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "page": 31,
+      "title": "附 录 B",
+      "chars": 882,
+      "clauses_on_page": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "page": 32,
+      "title": "示例3:",
+      "chars": 509,
+      "clauses_on_page": [
+        "3",
+        "1"
+      ]
+    },
+    {
+      "page": 33,
+      "title": "说明:",
+      "chars": 774,
+      "clauses_on_page": [
+        "4",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "page": 34,
+      "title": "孔的公差带代号为H8,该要素的尺寸是40H8。",
+      "chars": 622,
+      "clauses_on_page": []
+    },
+    {
+      "page": 35,
+      "title": "附 录 C",
+      "chars": 489,
+      "clauses_on_page": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "page": 36,
+      "title": "GB/T1800.",
+      "chars": 714,
+      "clauses_on_page": [
+        "1",
+        "1",
+        "2",
+        "1",
+        "2"
+      ]
+    }
+  ],
+  "note": "页级索引：页码来自 PDF 原生页序，可靠；粒度比条款级粗"
+}

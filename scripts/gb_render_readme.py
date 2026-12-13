@@ -218,6 +218,23 @@ def main():
     L.append("")
     L.append("**全部 `auto_extracted: true` / `confirmed: false`** —— 机器切的，未复核。")
     L.append("")
+    # 页级索引：条款切不准的兜底
+    try:
+        pg = json.load(open(os.path.join(LIB, "pages", "_index.json"), encoding="utf-8"))
+        L.append("### 兜底：页级索引（`pages/`）")
+        L.append("")
+        L.append("> 上表里标「需核 / 废」的标准，条款切不准。但**页码是 PDF 原生的，永远准**，")
+        L.append("> 所以另出一套页级索引：每页一条，记录该页的起始行、出现的条款号、字符数。")
+        L.append("> 查「哪一页讲什么」照样能查，代价只是粒度粗一点 —— **粗但对，好过细而错**。")
+        L.append("")
+        L.append("| 项 | 值 |")
+        L.append("|---|---:|")
+        L.append("| 覆盖 | %d 份 / %d 条页级记录 |" % (pg["count"], pg["total_records"]))
+        L.append("| 粒度 | 21 份按页（PDF 原生页序）、2 份按章节（docx 无页码） |")
+        L.append("")
+    except Exception:
+        pass
+    L.append("")
     idx += 1
 
     # ---------- 规约库 ----------

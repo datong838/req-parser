@@ -1,0 +1,193 @@
+{
+  "std": "GB/T 4459.7-2017",
+  "method": "page",
+  "count": 24,
+  "records": [
+    {
+      "page": 1,
+      "title": "ICS 01.100.20",
+      "chars": 410,
+      "clauses_on_page": []
+    },
+    {
+      "page": 2,
+      "title": "GB/T 4459.7—2017",
+      "chars": 1581,
+      "clauses_on_page": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ]
+    },
+    {
+      "page": 3,
+      "title": "GB/T 4459.7—2017",
+      "chars": 1016,
+      "clauses_on_page": []
+    },
+    {
+      "page": 4,
+      "title": "",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": 5,
+      "title": "GB/T 4459.7—2017",
+      "chars": 704,
+      "clauses_on_page": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "4.1",
+        "4.2",
+        "4.2.1",
+        "4.2.2",
+        "4.3",
+        "4.3.1",
+        "4.3.2"
+      ]
+    },
+    {
+      "page": 6,
+      "title": "GB/T 4459.7—2017",
+      "chars": 487,
+      "clauses_on_page": [
+        "4.4",
+        "5",
+        "5.1",
+        "5.2",
+        "5.3",
+        "5.4",
+        "5.5"
+      ]
+    },
+    {
+      "page": 7,
+      "title": "GB/T 4459.7—2017",
+      "chars": 356,
+      "clauses_on_page": [
+        "6",
+        "6.1",
+        "6.2"
+      ]
+    },
+    {
+      "page": 8,
+      "title": "GB/T 4459.7—2017",
+      "chars": 386,
+      "clauses_on_page": [
+        "7",
+        "7.1",
+        "7.2",
+        "7.3",
+        "8"
+      ]
+    },
+    {
+      "page": 9,
+      "title": "GB/T 4459.7—2017",
+      "chars": 133,
+      "clauses_on_page": []
+    },
+    {
+      "page": 10,
+      "title": "GB/T 4459.7—2017",
+      "chars": 111,
+      "clauses_on_page": [
+        "3.6"
+      ]
+    },
+    {
+      "page": 11,
+      "title": "GB/T 4459.7—2017",
+      "chars": 95,
+      "clauses_on_page": []
+    },
+    {
+      "page": 12,
+      "title": "GB/T 4459.7—2017",
+      "chars": 71,
+      "clauses_on_page": []
+    },
+    {
+      "page": 13,
+      "title": "GB/T 4459.7—2017",
+      "chars": 99,
+      "clauses_on_page": []
+    },
+    {
+      "page": 14,
+      "title": "GB/T 4459.7—2017",
+      "chars": 83,
+      "clauses_on_page": []
+    },
+    {
+      "page": 15,
+      "title": "GB/T 4459.7—2017",
+      "chars": 140,
+      "clauses_on_page": []
+    },
+    {
+      "page": 16,
+      "title": "GB/T 4459.7—2017",
+      "chars": 111,
+      "clauses_on_page": []
+    },
+    {
+      "page": 17,
+      "title": "GB/T 4459.7—2017",
+      "chars": 104,
+      "clauses_on_page": []
+    },
+    {
+      "page": 18,
+      "title": "GB/T 4459.7—2017",
+      "chars": 96,
+      "clauses_on_page": []
+    },
+    {
+      "page": 19,
+      "title": "GB/T 4459.7—2017",
+      "chars": 96,
+      "clauses_on_page": []
+    },
+    {
+      "page": 20,
+      "title": "GB/T 4459.7—2017",
+      "chars": 68,
+      "clauses_on_page": []
+    },
+    {
+      "page": 21,
+      "title": "GB/T 4459.7—2017",
+      "chars": 1201,
+      "clauses_on_page": []
+    },
+    {
+      "page": 22,
+      "title": "GB/T 4459.7—2017",
+      "chars": 110,
+      "clauses_on_page": []
+    },
+    {
+      "page": 23,
+      "title": "",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": 24,
+      "title": "GB/T 459.7-2017",
+      "chars": 204,
+      "clauses_on_page": []
+    }
+  ],
+  "note": "页级索引：页码来自 PDF 原生页序，可靠；粒度比条款级粗"
+}

@@ -1,0 +1,165 @@
+{
+  "std": "GB/T 4458.6-2002",
+  "method": "page",
+  "count": 18,
+  "records": [
+    {
+      "page": 1,
+      "title": "ICS 01.100.20",
+      "chars": 320,
+      "clauses_on_page": []
+    },
+    {
+      "page": 2,
+      "title": "GB/T 4458.6—2002",
+      "chars": 845,
+      "clauses_on_page": []
+    },
+    {
+      "page": 3,
+      "title": "GB/T 4458.6—2002",
+      "chars": 1158,
+      "clauses_on_page": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "4.2",
+        "4.3",
+        "4.4"
+      ]
+    },
+    {
+      "page": 4,
+      "title": "GB/T 4458.6—2002",
+      "chars": 102,
+      "clauses_on_page": [
+        "5",
+        "5.1"
+      ]
+    },
+    {
+      "page": 5,
+      "title": "GB/T 4458.6—2002",
+      "chars": 124,
+      "clauses_on_page": [
+        "5.2"
+      ]
+    },
+    {
+      "page": 6,
+      "title": "GB/T 4458.6—2002",
+      "chars": 392,
+      "clauses_on_page": [
+        "5.3",
+        "5.4"
+      ]
+    },
+    {
+      "page": 7,
+      "title": "GB/T 4458.6—2002",
+      "chars": 76,
+      "clauses_on_page": []
+    },
+    {
+      "page": 8,
+      "title": "GB/T 4458.6—2002",
+      "chars": 93,
+      "clauses_on_page": []
+    },
+    {
+      "page": 9,
+      "title": "GB/T 4458.6—2002",
+      "chars": 60,
+      "clauses_on_page": []
+    },
+    {
+      "page": 10,
+      "title": "GB/T 4458.6—2002",
+      "chars": 234,
+      "clauses_on_page": [
+        "5.5",
+        "5.6"
+      ]
+    },
+    {
+      "page": 11,
+      "title": "GB/T 4458.6—2002",
+      "chars": 239,
+      "clauses_on_page": [
+        "5.7",
+        "5.8",
+        "5.9"
+      ]
+    },
+    {
+      "page": 12,
+      "title": "GB/T 4458.5—2002",
+      "chars": 336,
+      "clauses_on_page": [
+        "5.10",
+        "5.11",
+        "6",
+        "6.1"
+      ]
+    },
+    {
+      "page": 13,
+      "title": "GB/T 4458.6—2002",
+      "chars": 305,
+      "clauses_on_page": [
+        "6.2",
+        "6.3",
+        "6.4",
+        "7",
+        "7.1"
+      ]
+    },
+    {
+      "page": 14,
+      "title": "GB/T 4458.6—2002",
+      "chars": 281,
+      "clauses_on_page": [
+        "7.2",
+        "7.3",
+        "7.4",
+        "7.5"
+      ]
+    },
+    {
+      "page": 15,
+      "title": "GB/T 4458.6—2002",
+      "chars": 103,
+      "clauses_on_page": []
+    },
+    {
+      "page": 16,
+      "title": "GB/T 4458.6—2002",
+      "chars": 221,
+      "clauses_on_page": [
+        "7.6",
+        "7.7"
+      ]
+    },
+    {
+      "page": 17,
+      "title": "GB/T 4458.6—2002",
+      "chars": 428,
+      "clauses_on_page": [
+        "8",
+        "8.1",
+        "8.2"
+      ]
+    },
+    {
+      "page": 18,
+      "title": "GB/T 4458.6—2002",
+      "chars": 155,
+      "clauses_on_page": [
+        "8.3",
+        "9"
+      ]
+    }
+  ],
+  "note": "页级索引：页码来自 PDF 原生页序，可靠；粒度比条款级粗"
+}

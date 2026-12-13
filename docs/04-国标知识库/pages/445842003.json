@@ -1,0 +1,188 @@
+{
+  "std": "GB/T 4458.4-2003",
+  "method": "section",
+  "count": 21,
+  "records": [
+    {
+      "page": null,
+      "section": "1",
+      "title": "范围 1",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "2",
+      "title": "规范性引用文件1",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "3",
+      "title": "基本规则1",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "4",
+      "title": "尺寸界线、尺寸线、尺寸数字 1",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "5",
+      "title": "标注尺寸的符号及缩写词8",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "6",
+      "title": "简化注法 11",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "7",
+      "title": "未定义形状边的注法 11",
+      "chars": 0,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "附录A",
+      "title": "(规范性附录) 标注尺寸的符号及缩写词 12",
+      "chars": 50,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "4",
+      "title": "尺寸界线与尺寸线斜交的注法 2",
+      "chars": 1,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "5",
+      "title": "标注角度的尺寸界线画法 3",
+      "chars": 1,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "6",
+      "title": "标注弦长的尺寸界线画法 3",
+      "chars": 1,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "7",
+      "title": "弧长的尺寸注法 3",
+      "chars": 1,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "8",
+      "title": "弧度较大时的弧长注法 3",
+      "chars": 1,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "9",
+      "title": "尺寸线终端的箭头 3",
+      "chars": 899,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "1",
+      "title": "范围",
+      "chars": 34,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "2",
+      "title": "规范性引用文件",
+      "chars": 444,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "3",
+      "title": "基本规则",
+      "chars": 185,
+      "clauses_on_page": [
+        "3.1",
+        "3.2",
+        "3.3",
+        "3.4"
+      ]
+    },
+    {
+      "page": null,
+      "section": "4",
+      "title": "尺寸界线、尺寸线、尺寸数字",
+      "chars": 1784,
+      "clauses_on_page": [
+        "4.1",
+        "4.1.1",
+        "4.1.2",
+        "4.1.3",
+        "4.1.4",
+        "4.1.5",
+        "4.2",
+        "4.2.1",
+        "4.2.2",
+        "4.2.3",
+        "4.2.4",
+        "4.2.5",
+        "4.2.6",
+        "4.3",
+        "4.3.1",
+        "4.3.2",
+        "4.3.3",
+        "4.3.4"
+      ]
+    },
+    {
+      "page": null,
+      "section": "5",
+      "title": "标注尺寸的符号及缩写词",
+      "chars": 689,
+      "clauses_on_page": [
+        "5.1",
+        "5.2",
+        "5.3",
+        "5.4",
+        "5.5",
+        "5.6",
+        "5.7",
+        "5.8"
+      ]
+    },
+    {
+      "page": null,
+      "section": "6",
+      "title": "简化注法",
+      "chars": 21,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "7",
+      "title": "未定义形状边的注法",
+      "chars": 384,
+      "clauses_on_page": []
+    }
+  ],
+  "note": "页级索引：页码来自 PDF 原生页序，可靠；粒度比条款级粗"
+}

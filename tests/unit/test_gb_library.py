@@ -11,6 +11,7 @@
 """
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -191,6 +192,20 @@ def main():
     miss_cl = [v["file"] for v in cl["standards"].values()
                if not os.path.exists(os.path.join(LIB, "clauses", v["file"]))]
     check("cl_files_exist", not miss_cl, miss_cl)
+
+    # ---------- 页级索引（条款切不准的兜底） ----------
+    pg = json.load(open(os.path.join(LIB, "pages", "_index.json"), encoding="utf-8"))
+    check("pg_23", pg["count"] == 23, pg["count"])
+    check("pg_records", pg["total_records"] >= 480, pg["total_records"])
+    # 每份都要有记录文件
+    miss_pg = [x["std"] for x in pg["standards"]
+               if not os.path.exists(os.path.join(LIB, "pages",
+                   re.sub(r"[^\d]+", "", x["std"].replace("GB/T", "")) + ".json"))]
+    check("pg_files", not miss_pg, miss_pg)
+    # 页级索引必须覆盖条款库标废的那几份（否则兜底没兜住）
+    void_std = {v["std"] for v in cl["standards"].values() if v["clause_quality"] == "void"}
+    pg_std = {x["std"] for x in pg["standards"]}
+    check("pg_covers_void", void_std <= pg_std, void_std - pg_std)
 
     # ---------- README 与 JSON 不许脱节 ----------
     check("readme_symbols_40", readme.count("| `figures/") == 40, readme.count("| `figures/"))

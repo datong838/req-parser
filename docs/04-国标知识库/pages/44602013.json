@@ -1,0 +1,193 @@
+{
+  "std": "GB/T 4460-2013",
+  "method": "page",
+  "count": 24,
+  "records": [
+    {
+      "page": 1,
+      "title": "1CS 01.100.20",
+      "chars": 329,
+      "clauses_on_page": []
+    },
+    {
+      "page": 2,
+      "title": "GB/T 4460—2013",
+      "chars": 617,
+      "clauses_on_page": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ]
+    },
+    {
+      "page": 3,
+      "title": "GB/T 4460—2013",
+      "chars": 677,
+      "clauses_on_page": []
+    },
+    {
+      "page": 4,
+      "title": "GB/T 4460—2013",
+      "chars": 452,
+      "clauses_on_page": [
+        "1",
+        "2",
+        "3",
+        "3.1",
+        "3.2",
+        "4"
+      ]
+    },
+    {
+      "page": 5,
+      "title": "GB/T 4460—2013",
+      "chars": 271,
+      "clauses_on_page": []
+    },
+    {
+      "page": 6,
+      "title": "GB/T 4460—2013",
+      "chars": 213,
+      "clauses_on_page": [
+        "5"
+      ]
+    },
+    {
+      "page": 7,
+      "title": "GB/T 4460—2013",
+      "chars": 214,
+      "clauses_on_page": [
+        "6"
+      ]
+    },
+    {
+      "page": 8,
+      "title": "GB/T 4460—2013",
+      "chars": 258,
+      "clauses_on_page": [
+        "7"
+      ]
+    },
+    {
+      "page": 9,
+      "title": "GB/T 4460—2013",
+      "chars": 170,
+      "clauses_on_page": []
+    },
+    {
+      "page": 10,
+      "title": "GB/T 4460—2013",
+      "chars": 139,
+      "clauses_on_page": []
+    },
+    {
+      "page": 11,
+      "title": "GB/T 4460—2013",
+      "chars": 126,
+      "clauses_on_page": [
+        "8",
+        "8.1",
+        "8.2"
+      ]
+    },
+    {
+      "page": 12,
+      "title": "GB/T 4460—2013",
+      "chars": 199,
+      "clauses_on_page": [
+        "8.3",
+        "8.4"
+      ]
+    },
+    {
+      "page": 13,
+      "title": "GB/T 4460—2013",
+      "chars": 113,
+      "clauses_on_page": []
+    },
+    {
+      "page": 14,
+      "title": "GB/T 4460—2013",
+      "chars": 136,
+      "clauses_on_page": []
+    },
+    {
+      "page": 15,
+      "title": "GB/T 4460—2013",
+      "chars": 121,
+      "clauses_on_page": []
+    },
+    {
+      "page": 16,
+      "title": "GB/T 4460—2013",
+      "chars": 179,
+      "clauses_on_page": [
+        "9"
+      ]
+    },
+    {
+      "page": 17,
+      "title": "GB/T 4460—2013",
+      "chars": 227,
+      "clauses_on_page": [
+        "10"
+      ]
+    },
+    {
+      "page": 18,
+      "title": "GB/T 4460—2013",
+      "chars": 200,
+      "clauses_on_page": [
+        "11"
+      ]
+    },
+    {
+      "page": 19,
+      "title": "GB/T 4460—2013",
+      "chars": 281,
+      "clauses_on_page": []
+    },
+    {
+      "page": 20,
+      "title": "GB/T 4460—2013",
+      "chars": 252,
+      "clauses_on_page": [
+        "12"
+      ]
+    },
+    {
+      "page": 21,
+      "title": "GB/T 4460—2013",
+      "chars": 143,
+      "clauses_on_page": []
+    },
+    {
+      "page": 22,
+      "title": "GB/T 4460—2013",
+      "chars": 170,
+      "clauses_on_page": []
+    },
+    {
+      "page": 23,
+      "title": "GB/T 4460—2013",
+      "chars": 82,
+      "clauses_on_page": []
+    },
+    {
+      "page": 24,
+      "title": "GB/T 4460-2013",
+      "chars": 360,
+      "clauses_on_page": []
+    }
+  ],
+  "note": "页级索引：页码来自 PDF 原生页序，可靠；粒度比条款级粗"
+}

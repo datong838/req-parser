@@ -1,0 +1,143 @@
+{
+  "std": "GB/T 4459.1-1995",
+  "method": "page",
+  "count": 16,
+  "records": [
+    {
+      "page": 1,
+      "title": "ICS 01.100.20",
+      "chars": 168,
+      "clauses_on_page": []
+    },
+    {
+      "page": 2,
+      "title": "中华人民共和国国家标准",
+      "chars": 580,
+      "clauses_on_page": [
+        "1",
+        "2",
+        "3",
+        "3.1"
+      ]
+    },
+    {
+      "page": 3,
+      "title": "GB/T 4459.1-1995",
+      "chars": 27,
+      "clauses_on_page": []
+    },
+    {
+      "page": 4,
+      "title": "GB/T 4459.1-1995",
+      "chars": 275,
+      "clauses_on_page": [
+        "3.2",
+        "3.3",
+        "3.4",
+        "3.5",
+        "3.6",
+        "3.7"
+      ]
+    },
+    {
+      "page": 5,
+      "title": "GB/T 4459.1-1995",
+      "chars": 122,
+      "clauses_on_page": [
+        "3.8",
+        "3.9"
+      ]
+    },
+    {
+      "page": 6,
+      "title": "GB/T 4459.1-1995",
+      "chars": 172,
+      "clauses_on_page": [
+        "4",
+        "4.1",
+        "4.2"
+      ]
+    },
+    {
+      "page": 7,
+      "title": "GB/T 4459.1-1995",
+      "chars": 267,
+      "clauses_on_page": [
+        "4.3",
+        "4.4",
+        "4.5"
+      ]
+    },
+    {
+      "page": 8,
+      "title": "GB/T 4459.1-1995",
+      "chars": 305,
+      "clauses_on_page": [
+        "4.6",
+        "5",
+        "5.1",
+        "5.2"
+      ]
+    },
+    {
+      "page": 9,
+      "title": "GB/T 4459.1-1995",
+      "chars": 212,
+      "clauses_on_page": [
+        "6",
+        "6.1",
+        "6.2"
+      ]
+    },
+    {
+      "page": 10,
+      "title": "GB/T 4459.1-1995",
+      "chars": 74,
+      "clauses_on_page": [
+        "6.3"
+      ]
+    },
+    {
+      "page": 11,
+      "title": "GB/T 4459.1-1995",
+      "chars": 105,
+      "clauses_on_page": []
+    },
+    {
+      "page": 12,
+      "title": "GB/T 4459.1-1995",
+      "chars": 123,
+      "clauses_on_page": []
+    },
+    {
+      "page": 13,
+      "title": "GB/T 4459.1-1995",
+      "chars": 346,
+      "clauses_on_page": [
+        "7",
+        "7.1",
+        "7.2",
+        "7.3"
+      ]
+    },
+    {
+      "page": 14,
+      "title": "GB/T 4459.1-1995",
+      "chars": 96,
+      "clauses_on_page": []
+    },
+    {
+      "page": 15,
+      "title": "GB/T 4459.1-1995",
+      "chars": 692,
+      "clauses_on_page": []
+    },
+    {
+      "page": 16,
+      "title": "GB/T 4459.1-1995",
+      "chars": 276,
+      "clauses_on_page": []
+    }
+  ],
+  "note": "页级索引：页码来自 PDF 原生页序，可靠；粒度比条款级粗"
+}

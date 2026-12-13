@@ -1,0 +1,50 @@
+{
+  "std": "GB/T 4457.5-2013",
+  "method": "section",
+  "count": 4,
+  "records": [
+    {
+      "page": null,
+      "section": "1",
+      "title": "范围",
+      "chars": 59,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "2",
+      "title": "规范性引用文件",
+      "chars": 137,
+      "clauses_on_page": []
+    },
+    {
+      "page": null,
+      "section": "3",
+      "title": "一般规定",
+      "chars": 55,
+      "clauses_on_page": [
+        "3.1",
+        "3.2"
+      ]
+    },
+    {
+      "page": null,
+      "section": "4",
+      "title": "剖面符号",
+      "chars": 1339,
+      "clauses_on_page": [
+        "4.1",
+        "4.2",
+        "4.3",
+        "4.4",
+        "4.5",
+        "4.6",
+        "4.7",
+        "4.8",
+        "4.9",
+        "4.10"
+      ]
+    }
+  ],
+  "note": "页级索引：页码来自 PDF 原生页序，可靠；粒度比条款级粗"
+}

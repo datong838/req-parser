@@ -1,0 +1,144 @@
+{
+  "count": 23,
+  "total_records": 503,
+  "standards": [
+    {
+      "std": "GB/T 4459.3-2000",
+      "method": "page",
+      "records": 8,
+      "chars": 2779
+    },
+    {
+      "std": "GB/T 4459.5-1999",
+      "method": "page",
+      "records": 10,
+      "chars": 4008
+    },
+    {
+      "std": "GB/T 4459.8-2009",
+      "method": "page",
+      "records": 5,
+      "chars": 2496
+    },
+    {
+      "std": "GB/T 4459.9-2009",
+      "method": "page",
+      "records": 9,
+      "chars": 3891
+    },
+    {
+      "std": "GB/T 4460-2013",
+      "method": "page",
+      "records": 24,
+      "chars": 5929
+    },
+    {
+      "std": "GB/T 15754-2025",
+      "method": "page",
+      "records": 27,
+      "chars": 9506
+    },
+    {
+      "std": "GB/T 24739-2009",
+      "method": "page",
+      "records": 20,
+      "chars": 3986
+    },
+    {
+      "std": "GB/T 4457.4-2002",
+      "method": "page",
+      "records": 16,
+      "chars": 5440
+    },
+    {
+      "std": "GB/T 4457.5-2013",
+      "method": "section",
+      "records": 4,
+      "chars": 1590
+    },
+    {
+      "std": "GB/T 4458.1-2002",
+      "method": "page",
+      "records": 15,
+      "chars": 8004
+    },
+    {
+      "std": "GB/T 4458.2-2003",
+      "method": "section",
+      "records": 8,
+      "chars": 1843
+    },
+    {
+      "std": "GB/T 4458.3-2013",
+      "method": "page",
+      "records": 16,
+      "chars": 3449
+    },
+    {
+      "std": "GB/T 4458.4-2003",
+      "method": "section",
+      "records": 21,
+      "chars": 4495
+    },
+    {
+      "std": "GB/T 4458.5-2003",
+      "method": "section",
+      "records": 21,
+      "chars": 2825
+    },
+    {
+      "std": "GB/T 4458.6-2002",
+      "method": "page",
+      "records": 18,
+      "chars": 5472
+    },
+    {
+      "std": "GB/T 4459.1-1995",
+      "method": "page",
+      "records": 16,
+      "chars": 3840
+    },
+    {
+      "std": "GB/T 4459.2-2003",
+      "method": "section",
+      "records": 11,
+      "chars": 3090
+    },
+    {
+      "std": "GB/T 4459.4-2003",
+      "method": "section",
+      "records": 12,
+      "chars": 3666
+    },
+    {
+      "std": "GB/T 1182-2018",
+      "method": "page",
+      "records": 132,
+      "chars": 63120
+    },
+    {
+      "std": "GB/T 131-2006",
+      "method": "page",
+      "records": 39,
+      "chars": 23905
+    },
+    {
+      "std": "GB/T 1800.1-2020",
+      "method": "page",
+      "records": 36,
+      "chars": 28159
+    },
+    {
+      "std": "GB/T 4457.2-2003",
+      "method": "page",
+      "records": 11,
+      "chars": 3631
+    },
+    {
+      "std": "GB/T 4459.7-2017",
+      "method": "page",
+      "records": 24,
+      "chars": 7662
+    }
+  ]
+}

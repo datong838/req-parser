@@ -1,7 +1,12 @@
 # -*- coding: utf-8 -*-
-"""校验：需求图纸上的 STANDARD TOLERANCE 表 vs GB/T 1804。
+"""解析：需求图纸上的 STANDARD TOLERANCE 表，与 GB/T 1804 数值并列输出。
 
-用户的判定规则：**客户公差要求应高于（严于或等于）国标；比国标还松就说明有问题。**
+**本脚本只做解析，不做判定。**
+  做：把需求图纸上的公差表逐格读出来，旁边列出 GB/T 1804 同一尺寸段的 f/m/c/v 四个值
+  不做：不判「松/严」、不判「是否合规」、不判「图纸有没有问题」
+
+为什么不做判定：判定权在用户/审核方。脚本给出可比对的原始数据，
+判「这格比国标松、图纸有问题」是人的动作，不是解析器的动作。
 
 口径（必须先定死，否则结论不唯一）：
   GB/T 1804 有 f/m/c/v 四级，逐段比较客户值落在哪两级之间：
@@ -105,20 +110,9 @@ def parse_customer_table(rows):
     return out or None
 
 
-def grade_of(cust, gb):
-    """客户值等于/严于/松于 1804 哪一级。"""
-    res = {}
-    for g in ("f", "m", "c", "v"):
-        v = num(gb.get(g, ""))
-        if v is None:
-            continue
-        if cust < v - 1e-9:
-            res[g] = "<"      # 比该级严
-        elif abs(cust - v) < 1e-9:
-            res[g] = "="
-        else:
-            res[g] = ">"
-    return res
+def side_by_side(cust, gb):
+    """只并列数值，不下判定。返回 {等级: 国标值} 与客户值本身。"""
+    return {g: num(gb.get(g, "")) for g in ("f", "m", "c", "v")}
 
 
 def main():
@@ -141,46 +135,35 @@ def main():
                 cand = [k for k in gb if not (k[1] <= lo or k[0] >= hi)]
                 if not cand:
                     cand = [min(gb, key=lambda k: abs((k[0] + k[1]) / 2 - (lo + hi) / 2))]
-                strict = {}
-                for gname in ("f", "m", "c", "v"):
-                    vs = [num(gb[k][gname]) for k in cand if num(gb[k].get(gname, ""))]
-                    if vs:
-                        strict[gname] = "±%.3g" % min(vs)
-                g = strict
+                # 不做「取最严」的取舍 —— 把覆盖到的每个国标段原样列出，由人比
+                cand_detail = [{"seg": "%.3g~%.3g" % k,
+                                **{gname: num(gb[k].get(gname, ""))
+                                   for gname in ("f", "m", "c", "v")}}
+                               for k in cand]
                 for col, cv in vals.items():
                     if cv is None:
                         continue
-                    gr = grade_of(cv, g)
-                    seg1804 = "+".join("%.3g~%.3g" % k for k in cand)
-                    rows_out.append({"seg": "%.3g~%.3g" % (lo, hi), "col": col, "cust": cv,
-                                     "gb1804_seg": seg1804, "gb1804": gr})
+                    rows_out.append({"seg": "%.3g~%.3g" % (lo, hi), "col": col,
+                                     "cust_value": cv, "gb1804": cand_detail})
             report.append({"contract": name, "table_zone": t["zone"], "rows": rows_out})
 
-    # 判定：比 m 还松 = 有问题；比 f 松 = 信息
-    issues = []
-    for r in report:
-        for x in r["rows"]:
-            if x["gb1804"].get("m") == ">":
-                issues.append((r["contract"], x))
-
     json.dump({"std_baseline": "GB/T 1804-2000 表1",
-               "rule": "客户公差应严于或等于国标；比 1804-m（中等）还松即判有问题",
+               "scope": "只解析：把需求图纸公差表逐格读出，并列国标同段各级值；不做合规判定",
                "contracts": report,
                "not_adapted": [{"contract": c, "zone": z} for c, z in skipped],
                "not_adapted_note": "表头不是 RANGE|√|A|B 的，格式未适配（实测硬套会读出假值），不做判定"},
               open(OUT, "w", encoding="utf-8"),
               ensure_ascii=False, indent=2)
 
-    print("%-30s %-10s %-2s %-8s %-12s %s" % ("契约", "段", "列", "客户值", "1804 段", "相对 f/m/c/v"))
+    print("%-26s %-10s %-2s %-7s %s" % ("契约", "图纸段", "列", "图纸值", "国标覆盖段 → f/m/c/v"))
     for r in report:
         for x in r["rows"]:
-            g = x["gb1804"]
-            print("%-30s %-10s %-2s %-8s %-12s f%s m%s c%s v%s" % (
-                r["contract"][:28], x["seg"], x["col"], x["cust"], x["gb1804_seg"],
-                g.get("f", "?"), g.get("m", "?"), g.get("c", "?"), g.get("v", "?")))
-    print("\n比 1804-m 还松的（= 有问题）：%d 条" % len(issues))
-    for c, x in issues:
-        print("  %s  %s 列 %s 客户 %s vs m=%s" % (c[:26], x["col"], x["seg"], x["cust"], "更松"))
+            det = " ; ".join("%s→%s/%s/%s/%s" % (d["seg"], d["f"], d["m"], d["c"], d["v"])
+                             for d in x["gb1804"])
+            print("%-26s %-10s %-2s %-7s %s" % (
+                r["contract"][:24], x["seg"], x["col"], x["cust_value"], det))
+    print("\n共 %d 个契约的 %d 格（数值并列，未做合规判定）" % (
+        len(report), sum(len(r["rows"]) for r in report)))
 
 
 if __name__ == "__main__":

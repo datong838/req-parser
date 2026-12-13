@@ -112,6 +112,24 @@ def make_card(page, sym, fig_path, y0, y1):
     raw = crop_symbol(page, y0, y1)   # 只为拿到原件符号实际尺寸，用于记录
 
     rw, rh = raw.size
+    # 平行度：标准符号是两条**倾斜**的平行线（与水平约 60°）。
+    # Unicode 的 ∥ (U+2225) 是垂直双线，字形不对 —— 字体里没有"斜平行线"这个字符，
+    # 只能自绘。用户对照标准表1 指出：应是两条倾斜平行线，不是两条竖线。
+    if sym.get("cn_name") == "平行度":
+        import math
+        size, gap, wide = 190, 48, 10
+        ang = math.radians(60)
+        dx, dy = size * math.cos(ang), -size * math.sin(ang)
+        cx = CARD_W // 2
+        cy = HEAD_H + H_SYM // 2 + 10
+        for i in (-1, 1):
+            x0 = cx - dx / 2 + i * gap / 2
+            y0 = cy - dy / 2
+            d.line([(x0, y0), (x0 + dx, y0 + dy)], fill="black", width=wide)
+        d.rectangle([(0, 0), (CARD_W - 1, card.size[1] - 1)], outline="#bbbbbb", width=2)
+        card.save(fig_path)
+        return 0, 0, (int(dx), int(-dy))
+
     # 矢量字符（居中）
     ch = sym.get("canonical") or "?"
     sup = sym["cn_name"].endswith("轮廓度")

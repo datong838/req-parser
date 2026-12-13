@@ -1,0 +1,249 @@
+{
+  "count": 23,
+  "total_clauses": 941,
+  "quality_high": 20,
+  "quality_low": 3,
+  "low_standards": [
+    "GB/T 15754-2025",
+    "GB/T 1182-2018",
+    "GB/T 131-2006"
+  ],
+  "governance": {
+    "status": "全部 auto_extracted=true / confirmed=false —— 机器切分，未复核",
+    "high": "真文本层或 docx，行结构完整，条款号可信",
+    "low": "OCR 文本，版面被打乱；已清掉页码/表内编号误判，仍可能有残留；1 级章名不可信",
+    "idempotent": "重跑保留 confirmed=true 的条目，不覆盖人工修正"
+  },
+  "standards": {
+    "445932000": {
+      "std": "GB/T 4459.3-2000",
+      "file": "445932000.json",
+      "clauses": 14,
+      "toc_chapters": 0,
+      "toc_figures": 0,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "445951999": {
+      "std": "GB/T 4459.5-1999",
+      "file": "445951999.json",
+      "clauses": 24,
+      "toc_chapters": 0,
+      "toc_figures": 0,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "445982009": {
+      "std": "GB/T 4459.8-2009",
+      "file": "445982009.json",
+      "clauses": 7,
+      "toc_chapters": 0,
+      "toc_figures": 0,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "445992009": {
+      "std": "GB/T 4459.9-2009",
+      "file": "445992009.json",
+      "clauses": 23,
+      "toc_chapters": 0,
+      "toc_figures": 0,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "44602013": {
+      "std": "GB/T 4460-2013",
+      "file": "44602013.json",
+      "clauses": 111,
+      "toc_chapters": 5,
+      "toc_figures": 0,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "157542025": {
+      "std": "GB/T 15754-2025",
+      "file": "157542025.json",
+      "clauses": 16,
+      "toc_chapters": 0,
+      "toc_figures": 0,
+      "extraction_quality": "low（OCR 文本，版面被打乱，条款号需人工核）",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "247392009": {
+      "std": "GB/T 24739-2009",
+      "file": "247392009.json",
+      "clauses": 21,
+      "toc_chapters": 0,
+      "toc_figures": 0,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "445742002": {
+      "std": "GB/T 4457.4-2002",
+      "file": "445742002.json",
+      "clauses": 71,
+      "toc_chapters": 5,
+      "toc_figures": 0,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "445752013": {
+      "std": "GB/T 4457.5-2013",
+      "file": "445752013.json",
+      "clauses": 16,
+      "toc_chapters": 0,
+      "toc_figures": 0,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "445812002": {
+      "std": "GB/T 4458.1-2002",
+      "file": "445812002.json",
+      "clauses": 54,
+      "toc_chapters": 0,
+      "toc_figures": 0,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "445822003": {
+      "std": "GB/T 4458.2-2003",
+      "file": "445822003.json",
+      "clauses": 18,
+      "toc_chapters": 4,
+      "toc_figures": 4,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "445832013": {
+      "std": "GB/T 4458.3-2013",
+      "file": "445832013.json",
+      "clauses": 38,
+      "toc_chapters": 0,
+      "toc_figures": 0,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "445842003": {
+      "std": "GB/T 4458.4-2003",
+      "file": "445842003.json",
+      "clauses": 53,
+      "toc_chapters": 8,
+      "toc_figures": 29,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "445852003": {
+      "std": "GB/T 4458.5-2003",
+      "file": "445852003.json",
+      "clauses": 24,
+      "toc_chapters": 6,
+      "toc_figures": 22,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "445862002": {
+      "std": "GB/T 4458.6-2002",
+      "file": "445862002.json",
+      "clauses": 21,
+      "toc_chapters": 0,
+      "toc_figures": 0,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "445911995": {
+      "std": "GB/T 4459.1-1995",
+      "file": "445911995.json",
+      "clauses": 55,
+      "toc_chapters": 0,
+      "toc_figures": 0,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "445922003": {
+      "std": "GB/T 4459.2-2003",
+      "file": "445922003.json",
+      "clauses": 26,
+      "toc_chapters": 6,
+      "toc_figures": 24,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "445942003": {
+      "std": "GB/T 4459.4-2003",
+      "file": "445942003.json",
+      "clauses": 52,
+      "toc_chapters": 6,
+      "toc_figures": 9,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "11822018": {
+      "std": "GB/T 1182-2018",
+      "file": "11822018.json",
+      "clauses": 104,
+      "toc_chapters": 0,
+      "toc_figures": 0,
+      "extraction_quality": "low（OCR 文本，版面被打乱，条款号需人工核）",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "1312006": {
+      "std": "GB/T 131-2006",
+      "file": "1312006.json",
+      "clauses": 26,
+      "toc_chapters": 0,
+      "toc_figures": 0,
+      "extraction_quality": "low（OCR 文本，版面被打乱，条款号需人工核）",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "180012020": {
+      "std": "GB/T 1800.1-2020",
+      "file": "180012020.json",
+      "clauses": 109,
+      "toc_chapters": 0,
+      "toc_figures": 0,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "445722003": {
+      "std": "GB/T 4457.2-2003",
+      "file": "445722003.json",
+      "clauses": 19,
+      "toc_chapters": 8,
+      "toc_figures": 0,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    },
+    "445972017": {
+      "std": "GB/T 4459.7-2017",
+      "file": "445972017.json",
+      "clauses": 39,
+      "toc_chapters": 8,
+      "toc_figures": 15,
+      "extraction_quality": "high",
+      "auto_extracted": true,
+      "confirmed": 0
+    }
+  }
+}

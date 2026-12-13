@@ -63,6 +63,9 @@ def main():
         len(it["rows"]), len(it["levels"])))
     tm = json.load(open(os.path.join(LIB, "tables", "thread_marks.json"), encoding="utf-8"))
     L.append("| 螺纹标记 | **%d** 类代号（4459.1 表A1，`tables/thread_marks.json`） |" % len(tm["marks"]))
+    cl = json.load(open(os.path.join(LIB, "clauses_index.json"), encoding="utf-8"))
+    L.append("| 条款 | **%d** 条 / %d 份标准（`clauses/`，high %d / low %d） |" % (
+        cl["total_clauses"], cl["count"], cl["quality_high"], cl["quality_low"]))
     L.append("| 已人工复核 | **%d / %d**（全部待复核） |" % (n_conf, n_sym + n_con))
     L.append("| 来源档案 | 77 条（`D:/work/projects/国标/符号清点_待确认/`，质检 0 问题） |")
     L.append("")
@@ -184,6 +187,25 @@ def main():
     L.append("")
     idx += 1
 
+    # ---------- 条款库 ----------
+    cl = json.load(open(os.path.join(LIB, "clauses_index.json"), encoding="utf-8"))
+    L.append("## %s、条款库（clauses/）" % "一二三四五六七八九十"[idx])
+    L.append("")
+    L.append("> 标准正文本身就是条款编号结构（4 / 4.1 / 4.1.1），按条款切开后每一条都能独立检索。")
+    L.append("> 共 **%d** 条，覆盖 23 份标准。" % cl["total_clauses"])
+    L.append("")
+    L.append("| 标准 | 条款数 | 目次章 | 目次图 | 提取质量 |")
+    L.append("|---|---:|---:|---:|---|")
+    for _, v in sorted(cl["standards"].items(), key=lambda x: x[1]["std"]):
+        q = "**low**（OCR）" if "low" in v["extraction_quality"] else "high"
+        L.append("| %s | %d | %d | %d | %s |" % (
+            v["std"], v["clauses"], v["toc_chapters"], v["toc_figures"], q))
+    L.append("")
+    L.append("**全部 `auto_extracted: true` / `confirmed: false`** —— 机器切的，未复核。"
+             "用之前先看质量等级。")
+    L.append("")
+    idx += 1
+
     # ---------- 规约库 ----------
     L.append("## %s、表示法 / 画法规约（conventions.json）" % "一二三四五六七八九十"[idx])
     L.append("")
@@ -217,6 +239,20 @@ def main():
     L.append("| 4460 的逐符号形状 | 表格不规整，机器切必错 | 人工对着 p4~p23 填 |")
     L.append("| GB/T 324 焊接符号 | **原件缺失**（`D:/work/projects/国标/` 里没有这份） | 需要补文件；"
              "客户图上「三角形内含数字」最可能出自它 |")
+    L.append("")
+    L.append("## %s、这套库怎么治理" % "一二三四五六七八九十"[idx + 2])
+    L.append("")
+    L.append("| 规则 | 内容 |")
+    L.append("|---|---|")
+    L.append("| **分层** | `D:/work/projects/国标/解析文本/` 是原始解析产物（可重生成、会变）；"
+             "本目录是结果库（复核后稳定）。两者不混。 |")
+    L.append("| **分级** | `high` = 真文本层/docx，行结构完整；`low` = OCR 文本，版面被打乱，"
+             "页码与表内编号会混进条款号；**不可用** = 16 份 AI 水文解读，永不进本目录。 |")
+    L.append("| **血缘** | 符号有 `evidence`+`source{std/table/page/clause}`；"
+             "IT 表有 `page_of_row`+`repairs`；条款有 `source_text`。"
+             "**缺页码**是已知缺陷（docx 无页码），不掩盖。 |")
+    L.append("| **准入** | 只收能追到原文的内容。16 份「深度解析」已标 `reliability: low` 并留在过程目录。 |")
+    L.append("| **重跑** | 脚本幂等：`confirmed: true` 的条目重跑时保留，不被自动提取覆盖。 |")
     L.append("")
     L.append("## 状态")
     L.append("")

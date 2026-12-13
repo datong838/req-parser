@@ -1,0 +1,572 @@
+{
+  "toc_chapters": [],
+  "toc_figures": [],
+  "toc_tables": [],
+  "clauses": [
+    {
+      "no": "1",
+      "level": 1,
+      "title": "主题内容与适用范围",
+      "text": "本标准规定了螺纹及螺纹紧固件的表示法。\n本标准适用于机械工业产品图样及有关技术文件。其他图样和技术文件也可参照采用。",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "2",
+      "level": 1,
+      "title": "引用标准",
+      "text": "GB 4457.4 机械制图 图线\nGB 4458.1 机械制图 图样画法\nGB 4458.4 机械制图 尺寸注法\nGB 3099 螺栓、螺钉、螺母及附件名词术语\nGB 5276 紧固件、螺栓、螺钉、螺柱及螺母尺寸代号和标注\nGB/T 14791 螺纹术语",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3",
+      "level": 1,
+      "title": "螺纹的表示法",
+      "text": "",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3.1",
+      "level": 2,
+      "title": "螺纹牙顶圆的投影用粗实线表示，牙底圆",
+      "text": "螺纹牙顶圆的投影用粗实线表示，牙底圆的投影用细实线表示，在螺杆的倒角或倒圆部分也应画\n出。在垂直于螺纹轴线的投影面的视图中，表示牙底圆的细实线只画约3/4圈(空出约1/4圈的位置不\n作规定),此时，螺杆或螺孔上的倒角投影不应画出(图1～3)。\n在垂直于螺纹轴线的投影面的视图中，需要表示部分螺纹时，表示牙底圆的细实线也应适当地空出\n一段，如图4所示。\n1996-07-01实施",
+      "tables": [],
+      "fig_refs": [
+        1,
+        4
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "1",
+      "level": 1,
+      "title": "国家技术监督局1995-11-23批准",
+      "text": "a\nb\n图1\na\nb\n图2\n图32\n\nM6—7H\n图4\n&\nb\nc\n图53.2 有效螺纹的终止界线(简称螺纹终止线)用粗实线表示，外螺纹终止线的画法如图1a、2a;内螺纹\n终止线的画法如图3、5a。",
+      "tables": [],
+      "fig_refs": [
+        1,
+        2,
+        3,
+        4,
+        32,
+        53
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "3.3",
+      "level": 2,
+      "title": "螺尾部分一般不必画出，当需要表示螺尾",
+      "text": "螺尾部分一般不必画出，当需要表示螺尾时，该部分用与轴线成30°的细实线画出(图1a、5a)。",
+      "tables": [],
+      "fig_refs": [
+        1
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "3.4",
+      "level": 2,
+      "title": "不可见螺纹的所有图线用虚线绘制(图6",
+      "text": "不可见螺纹的所有图线用虚线绘制(图6)。",
+      "tables": [],
+      "fig_refs": [
+        6
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "3.5",
+      "level": 2,
+      "title": "无论是外螺纹或内螺纹，在剖视或剖面图",
+      "text": "无论是外螺纹或内螺纹，在剖视或剖面图中的剖面线都应画到粗实线(图2～5)。",
+      "tables": [],
+      "fig_refs": [
+        2
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "3.6",
+      "level": 2,
+      "title": "绘制不穿通的螺孔时，一般应将钻孔深度",
+      "text": "绘制不穿通的螺孔时，一般应将钻孔深度与螺纹部分的深度分别画出(图3、5a)。",
+      "tables": [],
+      "fig_refs": [
+        3
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "3.7",
+      "level": 2,
+      "title": "当需要表示螺纹牙型时，可按图7～9的",
+      "text": "当需要表示螺纹牙型时，可按图7～9的形式绘制。\n\n图6\nV\n图83.8 圆锥外螺纹和圆锥内螺纹的表示法如图10、11。\n图75:1\n图9\n图10\n图11",
+      "tables": [],
+      "fig_refs": [
+        6,
+        7,
+        9,
+        10,
+        11,
+        75,
+        83
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "3.9",
+      "level": 2,
+      "title": "以剖视图表示内外螺纹的连接时，其旋合",
+      "text": "以剖视图表示内外螺纹的连接时，其旋合部分应按外螺纹的画法绘制，其余部分仍按各自的画法\n表示(图12、13、28)。\n\n图12\nA\nA—A\nAl\n图13",
+      "tables": [],
+      "fig_refs": [
+        12,
+        13
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "4",
+      "level": 1,
+      "title": "螺纹的标注方法",
+      "text": "",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "4.1",
+      "level": 2,
+      "title": "标准的螺纹，应注出相应标准所规定的螺",
+      "text": "标准的螺纹，应注出相应标准所规定的螺纹标记(见附录A)。",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "4.2",
+      "level": 2,
+      "title": "公称直径以mm为单位的螺纹，其标记应",
+      "text": "公称直径以mm为单位的螺纹，其标记应直接注在大径的尺寸线上(图14)或其引出线上(图15~\n17)。\nH6-01M\nM20—6g\n图14\nM16×1.5—5g6g—S\n图16\n图15\nTr32×6LH—7e\n图17",
+      "tables": [],
+      "fig_refs": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "4.3",
+      "level": 2,
+      "title": "管螺纹，其标记一律注在引出线上，引出",
+      "text": "管螺纹，其标记一律注在引出线上，引出线应由大径处引出(图18～20)或由对称中心处引出(图21)。\nG1A\n图18\nRc1/2\n图20\nNPT3/4—LH\n图19\nR3/4\n图21",
+      "tables": [],
+      "fig_refs": [
+        18,
+        19,
+        20,
+        21
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "4.4",
+      "level": 2,
+      "title": "米制锥螺纹，其标记一般应注在引出线上",
+      "text": "米制锥螺纹，其标记一般应注在引出线上，引出线应由大径(图22)或对称中心处引出。也可以直\n接标注在从基面处画出的尺寸线上(图23)。\n8TWZ\nZM14-S\n图22",
+      "tables": [],
+      "fig_refs": [
+        22,
+        23
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "7",
+      "level": 1,
+      "title": "图23",
+      "text": "",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "4.5",
+      "level": 2,
+      "title": "非标准的螺纹，应画出螺纹的牙型，并注",
+      "text": "非标准的螺纹，应画出螺纹的牙型，并注出所需要的尺寸及有关要求(图24)。\nM12×0.5-6H\nφ16\n10:1\n60°\nφ14.8\n15-\np16路\n图24",
+      "tables": [],
+      "fig_refs": [
+        24
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "4.6",
+      "level": 2,
+      "title": "图样中标注的螺纹长度，均指不包括螺尾",
+      "text": "图样中标注的螺纹长度，均指不包括螺尾在内的有效螺纹长度(图25);否则，应另加说明或按实\n际需要标注(图26)。\n图25\n图 26",
+      "tables": [],
+      "fig_refs": [
+        25,
+        26
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "5",
+      "level": 1,
+      "title": "螺纹副的标注方法",
+      "text": "",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "5.1",
+      "level": 2,
+      "title": "需要时，在装配图中应标注出螺纹副的标",
+      "text": "需要时，在装配图中应标注出螺纹副的标记。该标记的表示方法按相应螺纹标准的规定(见附录\nA)。",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "5.2",
+      "level": 2,
+      "title": "螺纹副标记的标注方法与螺纹标记的标注",
+      "text": "螺纹副标记的标注方法与螺纹标记的标注方法相同，米制螺纹：其标记应直接标注在大径的尺寸\n线上或其引出线上(图27);管螺纹：其标记应采用引出线由配合部分的大径处引出标注(图28);米制锥\n螺纹：其标记一般应采用引出线由配合部分的大径处引出标注，也可直接标注在从基面处画出的尺寸线\n上(图29)。\nM14×1.5—6H/6g\n图27\n\nRc景/R\n图28\nM10×1·GB1415/ZM10\n图29",
+      "tables": [],
+      "fig_refs": [
+        27,
+        28,
+        29
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "6",
+      "level": 1,
+      "title": "在装配图中螺纹紧固件的画法",
+      "text": "",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "6.1",
+      "level": 2,
+      "title": "在装配图中，当剖切平面通过螺杆的轴线",
+      "text": "在装配图中，当剖切平面通过螺杆的轴线时，对于螺柱、螺栓、螺钉、螺母及垫圈等均按未剖切绘制\n(图30～33);螺纹紧固件的工艺结构，如倒角、退刀槽、缩颈、凸肩等均可省略不画(图31～33)。",
+      "tables": [],
+      "fig_refs": [
+        30,
+        31
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "6.2",
+      "level": 2,
+      "title": "在装配图中，不穿通的螺纹孔可不画出钻",
+      "text": "在装配图中，不穿通的螺纹孔可不画出钻孔深度，仅按有效螺纹部分的深度(不包括螺尾)画出(图31～33)。\n\n图30\n图31\n图32\n图33",
+      "tables": [],
+      "fig_refs": [
+        30,
+        31,
+        32,
+        33
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "6.3",
+      "level": 2,
+      "title": "在装配图中，常用螺栓、螺钉的头部及螺",
+      "text": "在装配图中，常用螺栓、螺钉的头部及螺母等也可采用表1所列的简化画法，如图33所示。\n\n表1\n序号\n形式\n简 化 画 法",
+      "tables": [],
+      "fig_refs": [
+        33
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "1",
+      "level": 1,
+      "title": "六角头",
+      "text": "(螺栓)",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "2",
+      "level": 1,
+      "title": "方头",
+      "text": "(螺栓)\n圆柱头",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3",
+      "level": 1,
+      "title": "内六角",
+      "text": "(螺钉)",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "4",
+      "level": 1,
+      "title": "无头内六角",
+      "text": "(螺钉)",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "5",
+      "level": 1,
+      "title": "无头开槽",
+      "text": "(螺钉)",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "6",
+      "level": 1,
+      "title": "沉头开槽",
+      "text": "(螺钉)",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "7",
+      "level": 1,
+      "title": "半沉头开槽",
+      "text": "(螺钉)",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "8",
+      "level": 1,
+      "title": "圆柱头开槽",
+      "text": "(螺钉)\n\n续表1\n序号\n形式\n简 化 画 法",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "9",
+      "level": 1,
+      "title": "盘头开槽",
+      "text": "(螺钉)",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "10",
+      "level": 1,
+      "title": "沉头开槽",
+      "text": "(自攻螺钉)",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "11",
+      "level": 1,
+      "title": "六角",
+      "text": "(螺母)",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "12",
+      "level": 1,
+      "title": "方头",
+      "text": "(螺母)",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "13",
+      "level": 1,
+      "title": "六角开槽",
+      "text": "(螺母)",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "14",
+      "level": 1,
+      "title": "六角法兰面",
+      "text": "(螺母)\n梯",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "15",
+      "level": 1,
+      "title": "蝶形",
+      "text": "(螺母)\n开",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "16",
+      "level": 1,
+      "title": "沉头十字槽",
+      "text": "(螺钉)\n半沉头",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "17",
+      "level": 1,
+      "title": "十字槽",
+      "text": "(螺钉)\n\n续表1\n序号\n形式\n简 化 画 法",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "18",
+      "level": 1,
+      "title": "盘头十字槽",
+      "text": "(螺钉)",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "19",
+      "level": 1,
+      "title": "六角法兰面",
+      "text": "(螺栓)",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "20",
+      "level": 1,
+      "title": "圆头十字槽",
+      "text": "(木螺钉)",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "7",
+      "level": 1,
+      "title": "螺套的画法和标记",
+      "text": "",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "7.1",
+      "level": 2,
+      "title": "常用螺套有钢丝螺套(图34)和整体式",
+      "text": "常用螺套有钢丝螺套(图34)和整体式螺套(图35)等，其画法与一般螺纹件的画法相同。钢丝螺套\n图34\n图35",
+      "tables": [],
+      "fig_refs": [
+        34,
+        35
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "7.2",
+      "level": 2,
+      "title": "在不致引起误解的情况下，钢丝螺套和整",
+      "text": "在不致引起误解的情况下，钢丝螺套和整体式螺套均可采用简化表示法，见表2之3。",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "7.3",
+      "level": 2,
+      "title": "螺套的标记通常由螺纹代号和缩写词“I",
+      "text": "螺套的标记通常由螺纹代号和缩写词“INS”(指螺套)组成。\n示例：M30×1.5 INS\n螺套标记的标注示例见表2。若不需说明螺套的详细尺寸规格时，也可仅标注缩写词“INS”。\n表2\n的画法见表2之1,整体式螺套的画法见表2之2。\n螺套的面法",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3",
+      "level": 1,
+      "title": "钢丝螺套的画法",
+      "text": "整体式螺套的画法\n螺套的简化表示法\nM30×1.5\nM30×1.5\nM30×1.5INS\n螺套\n\n续表2",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3",
+      "level": 1,
+      "title": "螺套的画法",
+      "text": "钢丝螺套的画法\n整体式螺套的画法\n螺：套的简化表示法\nINS\n在通孔中\n螺套的旋合\nM30×1.5INS\n在盲孔中",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "2",
+      "level": 1,
+      "title": "在通孔中",
+      "text": "",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "4",
+      "level": 1,
+      "title": "螺套的装配",
+      "text": "在盲孔中\n\n附 录 A\n(参考件)\n表A1\n标准螺纹的标记\n螺纹类别\n标准编号\n特征\n代号\n标记示例\n螺纹副标记示例\n附 注\n普通螺纹\nGB 197—81\nM\nM10—5g6g-S M20×2LH—6H/普通螺纹粗牙不注螺距\nM20×2LH—6H 6g\n中等旋合长度不标N(以下同)\n内螺纹中径公差带为4H,顶径公\n小螺纹\nGB/T 15054.4-\nS\nS0.8 4H5\nS1.2 LH5h3\nS0.94H5/5h3\n差等级为5级\n外螺纹中径公差带为5h,顶径公\n差等级为3级\nTr40×7—7H\n梯形螺纹\nGB 5796.4—86\nTr\nTr40×14(P7)Tr36×6—7H/7e多线螺纹螺距和导程都可参照此\nLH-7e\n格式标注\nB40×7—7A\n锯齿形螺纹\nGB/T 13576—92 B\nB40× 14(P7)B40×7—7A/7c\nLH—8c—L\nZM10\n米制锥螺纹\nGB/T 1415—92\nZM M10×1·GBZM10/ZM10\n圆锥内螺纹与圆锥外螺纹配合\n1415\nM10×1· GB圆柱内螺纹与圆锥外螺纹配合\nZM10-S\n1415/ZM10—S\nS为短基距代号，标准基距不注代\n号(以下同)\n60°圆锥管螺纹GB/T 12716~91 NPT NPT3/8-LH\n内、外螺纹均仅有一种公差带，故\n不注公差带代号(以下同)\n非螺纹密封的\n管螺纹\nGB 7307—87\nG\nG 1%A\n外螺纹公差等级分A级和B级两\nG1/2—LH\nG1∠G14A\n种\n内螺纹公差等级只有一种\n圆锥外\n螺纹\nR\nR1/2—LH\nRc1?1%\n用螺纹\n密封的圆锥内\n管螺纹\n螺纹GB 7306—87\nRe Re14\nRe1?1??\nLH\n内外螺纹均只有一种公差带\n圆柱内\n螺纹\nRp Rp%\nRp12/R1%\n\n续表A1\n螺纹类别\n标准编号\n特征\n代号\n标记示例\n螺纹副标记示例\n附 注\n使用时，应先制出螺纹底孔(预制\n自攻螺钉用螺纹GB 5280—85\nST\nGB 5280 ST3.5\n孔)\n自攻锁紧\n使用时，应先制出螺纹底孔(预制\n螺钉用螺纹\nGB 6559-86\nM\nGB 6559 M5×20\n孔)\n(粗牙普通螺纹)\n标记示例中的20指螺杆长度\n附加说明：",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "15",
+      "level": 1,
+      "title": "本标准由中华人民共和国机械工业部提出，由机械工业部机械标准化研究所归口。",
+      "text": "本标准由机械工业部机械标准化研究所、东南大学、北京理工大学、中国纺织大学等单位负责起草。\n本标准主要起草人陈增群、强毅、蒋知民、倪宜平。",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    }
+  ],
+  "std": "GB/T 4459.1-1995",
+  "extraction_quality": "high",
+  "source_text": "GBT_4459.1-1995_机械制图_螺纹及螺纹紧固件表示法.txt",
+  "reviewed_at": null,
+  "auto_extracted": true,
+  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
+}

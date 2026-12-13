@@ -136,12 +136,31 @@ def main():
     no_raw = [k for k, v in tmr["marks"].items() if not v.get("raw_ocr_rows")]
     check("tm_traceable", not no_raw, no_raw)
 
+    # ---------- 条款库：23 份 / 941 条 ----------
+    cl = json.load(open(os.path.join(LIB, "clauses_index.json"), encoding="utf-8"))
+    check("cl_23", cl["count"] == 23, cl["count"])
+    check("cl_total", cl["total_clauses"] >= 900, cl["total_clauses"])
+    # 每份都必须有质量等级，不许有"没标注就混进去"的
+    noq = [v["std"] for v in cl["standards"].values() if not v.get("extraction_quality")]
+    check("cl_all_quality_tagged", not noq, noq)
+    # OCR 的 3 份必须标 low（版面被打乱，条款号可能有残留误判）
+    check("cl_low_3", cl["quality_low"] == 3, cl["quality_low"])
+    check("cl_1182_low", any("1182" in s for s in cl["low_standards"]), cl["low_standards"])
+    # 全部未复核 —— 不许出现偷偷标 confirmed 的
+    check("cl_unconfirmed", all(v.get("confirmed") == 0 for v in cl["standards"].values()), None)
+    # 条款文件都在
+    miss_cl = [v["file"] for v in cl["standards"].values()
+               if not os.path.exists(os.path.join(LIB, "clauses", v["file"]))]
+    check("cl_files_exist", not miss_cl, miss_cl)
+
     # ---------- README 与 JSON 不许脱节 ----------
     check("readme_symbols_40", readme.count("| `figures/") == 40, readme.count("| `figures/"))
     # 每条规约编号都要在 README 里出现
     miss = [v["code"] for v in E.values() if ("`%s`" % v["code"]) not in readme]
     check("readme_has_all_codes", not miss, miss)
     check("readme_confirmed_note", "confirmed: false" in readme, None)
+    check("readme_clauses", "条款库" in readme, None)
+    check("readme_governance", "怎么治理" in readme, None)
 
     print("GB_LIB TEST %d/%d" % (n_ok, n_all))
     return 0 if n_ok == n_all else 1

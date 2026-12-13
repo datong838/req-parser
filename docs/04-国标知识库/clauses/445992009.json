@@ -1,0 +1,232 @@
+{
+  "toc_chapters": [],
+  "toc_figures": [],
+  "toc_tables": [],
+  "clauses": [
+    {
+      "no": "1",
+      "level": 1,
+      "title": "范围",
+      "text": "GB/T 4459的本部分规定了动密封圈简化表示法中的结构特征画法。\n本部分适用于在装配图中不需要确切地表示其形状和结构的旋转轴腾形密封圈、往复运动橡胶密\n封圈和橡胶防尘圈。",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "2",
+      "level": 1,
+      "title": "规范性引用文件",
+      "text": "下列文件中的条款通过GB/T 4459的本部分的引用而成为本部分的条款。凡是注日期的引用文\n件，其随后所有的修改单(不包括勘误的内容)或修订版均不适用于本部分，然而，鼓励根据本部分达成\n协议的各方研究是否可使用这些文件的最新版本。凡是不注日期的引用文件，其最新版本适用于本\n部分。\nGB/T 4457.4 机械制图 图样画法 图线(GB/T 4457.4 2002,ISO 128-24:1999,Technical\ndrawings-Gencral principles of presentation Part 24:Lines on mechanical cnginecring drawings,\nMOD)\nGB/T 4459.8 机械制图 动密封圈 第1部分：通用简化表示法(GB/T 4459.8—2009,\nISO 9222-1:1989,Technical drawings Seals for dynamic application—Part 1:Gencral simplificd rep-\nrescntation,IDT)\nGB/T 14690 技术制图 比例(GB/T 14690 1993,cgv ISO 5455:1979)",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3",
+      "level": 1,
+      "title": "表示法",
+      "text": "",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3.1",
+      "level": 2,
+      "title": "总则",
+      "text": "图线、比例等表示法中的基本规定应与GB/T 4459.8和GB/T 14690相一致。",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3.2",
+      "level": 2,
+      "title": "密封要素符号",
+      "text": "密封要素符号见表1。\n序号\n要素符号\n说 明\n应 用",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3.2.1",
+      "level": 3,
+      "title": "一—------",
+      "text": "长的粗实线(平行于密封表面的母线)\n静态密封要素(密封圈或防尘圈上具有\n静态密封功能的部分)\n动态密封要素(密封圈和防尘圈上具有\n动态密封功能的唇以及有防尘除尘功能",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3.2.3",
+      "level": 3,
+      "title": "人",
+      "text": "长的粗实线(与相应的轮廓线成对角形\n的结构);\n式)\n与序号3.2.1的要素符号组合使用，倾\n斜方向应与工作介质流动的方向相反(工\n作介质包括液体、气体和固体)\n短的粗实线(与相应的轮廓线成对角形\n表示有防尘、除尘功能的副唇；\n式，与序号3.2.2的要素符号成90°)°\n与序号3.2.2的要素符号组合使用\n\nGB/T 4459.9—2009/ISO 9222-2:1989\n序号\n要素符号\n说 明\n应 用",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3.2.4",
+      "level": 3,
+      "title": "二",
+      "text": "短的粗实线(由矩形线框的中心画出',与\n表示往复运动的动态密封要素；\n相应的轮廓线成30°)\n与序号3.2.5的要素符号组合使用\n短的粗实线(由矩形线框的中心画出’,与",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3.2.5",
+      "level": 3,
+      "title": "表示往复运动的静态密封要素",
+      "text": "相应的轮廓线平行)",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3.2.6",
+      "level": 3,
+      "title": "粗实线(T型：凸起)",
+      "text": "表示非接触密封，例如迷宫式密封；\nT型和U型织合使用",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3.2.7",
+      "level": 3,
+      "title": "粗实线(U型：凹下)",
+      "text": "”必要时，可附加一个表示密封方向的箭头。",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3.3",
+      "level": 2,
+      "title": "详细的简化表示法",
+      "text": "",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3.3.1",
+      "level": 3,
+      "title": "旋转轴唇形密封圈的详细的简化表示法及",
+      "text": "旋转轴唇形密封圈的详细的简化表示法及规定画法见表2。\n序号\n详细的简化表示法\n应用\n规定画法\nZ\n主要用于旋转轴\n唇形密封圈，也可用",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3.3.1.1",
+      "level": 4,
+      "title": "于往复运动活塞杆",
+      "text": "唇形密封圈及结构\n类似的防尘圈\n中\n口",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3.3.1.2",
+      "level": 4,
+      "title": "同3.3.1.1(孔用)",
+      "text": "/\n\nGB/T 4459.9—2009/ISO 9222-2:1989\n序号\n详细的简化表示法\n应用\n规定画法\n尽\n主要用于有副唇\n的旋转轴唇形密封",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3.3.1.3",
+      "level": 4,
+      "title": "圈，也可用于结构类",
+      "text": "入\n似的往复运动活塞\n杆唇形密封图3.3.1.4\n同3.3.1.3(孔用)",
+      "tables": [],
+      "fig_refs": [
+        3
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "3.3.1.5",
+      "level": 4,
+      "title": "又",
+      "text": "主要用于双向密\n封旋转轴唇形密封\n圈，也可用于结构类\n似的往复运动活塞\n杆唇形密封圈",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3.3.1.6",
+      "level": 4,
+      "title": "区",
+      "text": "同3.3.1.5(孔用)\n注：规定画法通常用于产品目录、用户手册、说明书等，也可用于技术图样。\n\nGB/T 4459.9—2009/ISO 9222-2:1989",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3.3.2",
+      "level": 3,
+      "title": "往复运动密封圈的详细的简化表示法及规",
+      "text": "往复运动密封圈的详细的简化表示法及规定画法见表3。\n序号\n详细的简化表示法\n规定画法\n3.3.2.1 >\n3.3.2.2 》\n申中中\n3.3.2.3 1",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3.3.2.6",
+      "level": 4,
+      "title": "人",
+      "text": "",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3.3.2.7",
+      "level": 4,
+      "title": "上",
+      "text": "GB/T 4459.9—2009/ISO 9222-2:1989",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3.3.3",
+      "level": 3,
+      "title": "迷宫式密封圈的详细的简化表示法见表4",
+      "text": "迷宫式密封圈的详细的简化表示法见表4.",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "4",
+      "level": 1,
+      "title": "应用示例",
+      "text": "序号\n详细的简化表示法\n规定画法\n3.3.3.1 T 上\n图1～图5给出了动密封圈的简化画法和规定画法的应用示例。\n压力\n简化再法\n规定画法\nC (\n简化画法\n规定画法\n\nGB/T 4459.9—2009/ISO 9222-2:1989\nM\n简化画法\n规定画法\n图3 V形橡胶密封圈的应用\n简化画法\n规定再法\n简化画法\n规定画法\n\nGB/T 4459.9—2009/ISO 9222-2:1989\n参 考 文 献\n[1] GB/T 5719 橡胶密封制品 词汇.\n[2] GB/T 9877 液压传动 旋转轴唇形密封圈设计规范.\n[3] GB/T 10708.1 往复运动橡胶密封圈结构尺寸系列 第1部分：单向密封橡胶密封圈.\n[4] GB/T 10708.2 往复运动橡胶密封圈结构尺寸系列 第2部分：双向密封橡胶密封圈.\n[5] GB/T 10708.3 往复运动橡胶密封圈结构尺寸系列 第3部分：橡胶防尘密封圈.\n[6] GB/T 13871.1 密封元件为弹性体材料的旋转轴唇形密封圈 第1部分：基本尺寸和公差\n(GB/T 13871.1 2007,ISO6194-1:1982,Rotary shaft lip type seals Part 1:Nominal dimensions and\ntolcerances,MOD).\n[7]GB/T 16675.1 技术制图 简化表示法 第1部分：图样画法，\n[8] GB/T 21283.1 密封元件为热塑性材料的旋转轴唇形密封圈 第1部分：基本尺寸和公差\n(GB/T 21283.1-2007,ISO16589-1:2001,MOD),\n[9] JB/T 6375 气动阀用橡胶密封圈尺寸系列和公差.\n[10] JB/T 6994 VD形橡胶密封圈，",
+      "figs": [
+        "1",
+        "2",
+        "4",
+        "5"
+      ],
+      "tables": [],
+      "fig_refs": [
+        1,
+        3,
+        5
+      ],
+      "confirmed": false
+    }
+  ],
+  "std": "GB/T 4459.9-2009",
+  "extraction_quality": "high",
+  "source_text": "GB-T_4459.9-2009_机械制图_动密封圈_第2部分.txt",
+  "reviewed_at": null,
+  "auto_extracted": true,
+  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
+}

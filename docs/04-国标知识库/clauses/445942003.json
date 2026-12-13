@@ -1,0 +1,612 @@
+{
+  "toc_chapters": [
+    {
+      "no": "1",
+      "title": "范围",
+      "page": 1
+    },
+    {
+      "no": "2",
+      "title": "规范性引用文件",
+      "page": 1
+    },
+    {
+      "no": "3",
+      "title": "术语和定义",
+      "page": 1
+    },
+    {
+      "no": "4",
+      "title": "弹簧的视图、剖视图及示意图画法",
+      "page": 1
+    },
+    {
+      "no": "5",
+      "title": "装配图中弹簧的画法",
+      "page": 6
+    },
+    {
+      "no": "6",
+      "title": "弹簧图样格式",
+      "page": 8
+    }
+  ],
+  "toc_figures": [
+    {
+      "no": "1",
+      "title": "装配图中的圆柱螺旋压缩弹簧画法 6",
+      "page": null
+    },
+    {
+      "no": "2",
+      "title": "装配图中的圆柱螺旋弹簧示意画法(一)6",
+      "page": null
+    },
+    {
+      "no": "3",
+      "title": "装配图中的圆柱螺旋弹簧示意画法(二)7",
+      "page": null
+    },
+    {
+      "no": "4",
+      "title": "装配图中的碟形弹簧画法 7",
+      "page": null
+    },
+    {
+      "no": "5",
+      "title": "装配图中的片弹簧画法 7",
+      "page": null
+    },
+    {
+      "no": "6",
+      "title": "装配图中型材尺寸较小的弹簧画法 8",
+      "page": null
+    },
+    {
+      "no": "7",
+      "title": "装配图中的板弹簧画法(一)8",
+      "page": null
+    },
+    {
+      "no": "8",
+      "title": "装配图中的板弹簧画法(二)8",
+      "page": null
+    },
+    {
+      "no": "9",
+      "title": "装配图中的平面涡卷弹簧画法 8",
+      "page": null
+    }
+  ],
+  "toc_tables": [
+    {
+      "no": "1",
+      "title": "螺旋压缩弹簧的画法 2"
+    },
+    {
+      "no": "2",
+      "title": "圆柱螺旋拉伸弹簧的画法 3"
+    },
+    {
+      "no": "3",
+      "title": "圆柱螺旋扭转弹簧的画法 4"
+    },
+    {
+      "no": "4",
+      "title": "截锥涡卷弹簧的画法 4"
+    },
+    {
+      "no": "5",
+      "title": "碟形弹簧的画法 5"
+    },
+    {
+      "no": "6",
+      "title": "平面涡卷弹簧的画法 5"
+    }
+  ],
+  "clauses": [
+    {
+      "no": "1",
+      "level": 1,
+      "title": "范围",
+      "text": "本部分规定了弹簧的表示法。\n本部分适用于机械制图中弹簧的表示法。",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "2",
+      "level": 1,
+      "title": "规范性引用文件",
+      "text": "下列文件中的条款通过 GB/T 4459 的本部分的引用而成为本部分的条款。凡是注日期的引用文件，其随后所有的修改单(不包括勘误的内容)或修订版均不适用于本部分，然而，鼓励根据本部分达成协议的各方研究是否可使用这些文件的最新版本。凡是不注日期的引用文件，其最新版本适用于本部分。\nGB/T 1805 弹簧术语",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3",
+      "level": 1,
+      "title": "术语和定义",
+      "text": "GB/T 1805 确立的术语和定义适用于本部分。",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "4",
+      "level": 1,
+      "title": "弹簧的视图、剖视图及示意图画法",
+      "text": "",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "4.1",
+      "level": 2,
+      "title": "螺旋弹簧",
+      "text": "",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "4.1.1",
+      "level": 3,
+      "title": "在平行于螺旋弹簧轴线的投影面的视图中",
+      "text": "在平行于螺旋弹簧轴线的投影面的视图中，其各圈的轮廓应画成直线，并按表1、表2、表3的形式绘制。",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "4.1.2",
+      "level": 3,
+      "title": "螺旋弹簧均可画成右旋，对必须保证的旋",
+      "text": "螺旋弹簧均可画成右旋，对必须保证的旋向要求应在“技术要求”中注明。",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "4.1.3",
+      "level": 3,
+      "title": "螺旋压缩弹簧，如要求两端并紧且磨平时",
+      "text": "螺旋压缩弹簧，如要求两端并紧且磨平时，不论支承圈的圈数多少和末端贴紧情况如何，均按表1形式绘制。\n必要时也可按支承圈的实际结构绘制。",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "4.1.4",
+      "level": 3,
+      "title": "螺旋拉伸弹簧按表2的形式绘制。",
+      "text": "螺旋拉伸弹簧按表2的形式绘制。",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "4.1.5",
+      "level": 3,
+      "title": "圆柱螺旋扭转弹簧按表3的形式绘制。",
+      "text": "圆柱螺旋扭转弹簧按表3的形式绘制。",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "4.1.6",
+      "level": 3,
+      "title": "截锥涡卷弹簧(用带材制成的截锥螺旋弹",
+      "text": "截锥涡卷弹簧(用带材制成的截锥螺旋弹簧)按表4的形式绘制。",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "4.1.7",
+      "level": 3,
+      "title": "有效圈数在四圈以上的螺旋弹簧中间部分",
+      "text": "有效圈数在四圈以上的螺旋弹簧中间部分可以省略。圆柱螺旋弹簧中间部分省略后，允许适当缩短图形的长度，截锥涡卷弹簧中间部分省略后用细实线相连。\nN\n名称\n视图\n剖视图\n示意图\n圆柱螺旋\n压缩弹簧\n截锥螺旋\n压缩弹簧\n视图\n剖视图\n示意图\n视图\n剖视图\n示意图\n视图\n剖视图\n示意图4.2 碟形弹簧\n碟形弹簧按表5的形式绘制。\n视图\n剖视图\n示意图4.3 平面涡卷弹簧\n平面涡卷弹簧按表6的形式绘制。",
+      "tables": [],
+      "fig_refs": [
+        4
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "4.4",
+      "level": 2,
+      "title": "板弹簧",
+      "text": "弓形板弹簧由多种零件组成，其画法如附录 A 图 A.8 所示。\n视图\n示意图",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "4.5",
+      "level": 2,
+      "title": "片弹簧",
+      "text": "片弹簧的视图一般按自由状态下的形状绘制。",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "5",
+      "level": 1,
+      "title": "装配图中弹簧的画法",
+      "text": "",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "5.1",
+      "level": 2,
+      "title": "被弹簧挡住的结构一般不画出，可见部分",
+      "text": "被弹簧挡住的结构一般不画出，可见部分应从弹簧的外轮廓线或从弹簧钢丝剖面的中心线画起 (图1)。",
+      "tables": [],
+      "fig_refs": [
+        1
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "5.2",
+      "level": 2,
+      "title": "型材尺寸较小(直径或厚度在图形上等于",
+      "text": "型材尺寸较小(直径或厚度在图形上等于或小于2 mm) 的螺旋弹簧、碟形弹簧、片弹簧允许用示意图表示(图2、图4、图5)。当弹簧被剖切时，也可用涂黑表示(图6)。",
+      "tables": [],
+      "fig_refs": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "5.3",
+      "level": 2,
+      "title": "被剖切弹簧的截面尺寸在图形上等于或小",
+      "text": "被剖切弹簧的截面尺寸在图形上等于或小于2 mm, 并且弹簧内部还有零件，为了便于表达，可用图3的示意图形式表示。",
+      "tables": [],
+      "fig_refs": [
+        3
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "5.4",
+      "level": 2,
+      "title": "四束以上的碟形弹簧，中间部分省略后用",
+      "text": "四束以上的碟形弹簧，中间部分省略后用细实线画出轮廓范围(图4)。",
+      "tables": [],
+      "fig_refs": [
+        4
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "5.5",
+      "level": 2,
+      "title": "板弹簧允许只画出外形轮廓(图7、图8",
+      "text": "板弹簧允许只画出外形轮廓(图7、图8)。",
+      "tables": [],
+      "fig_refs": [
+        7,
+        8
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "5.6",
+      "level": 2,
+      "title": "平面涡卷弹簧的装配图画法如图9所示。",
+      "text": "平面涡卷弹簧的装配图画法如图9所示。",
+      "figs": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "tables": [],
+      "fig_refs": [
+        9
+      ],
+      "confirmed": false
+    },
+    {
+      "no": "6",
+      "level": 1,
+      "title": "弹簧图样格式",
+      "text": "弹簧图样格式参见附录A。",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "附录 A",
+      "level": 1,
+      "title": "(资料性附录) 弹簧图样格式示例",
+      "text": "本附录列举了一些常用图例，绘制时应按实际情况的需要适当增、减图例中的内容。\nA.1 几项要求\nA.1.1 弹簧的参数应直接标注在图形上，当直接标注有困难时可在“技术要求”中说明。\nA.1.2 一般用图解方式表示弹簧特性。圆柱螺旋压缩(拉伸)弹簧的机械性能曲线均画成直线，标注在主视图上方。圆柱螺旋扭转弹簧的机械性能曲线一般画在左视图上方，也允许画在主视图上方，性能曲线画成直线。\n机械性能曲线(或直线形式)用粗实线绘制。\nA.1.3 当某些弹簧只需给定刚度要求时，允许不画机械性能图，而在“技术要求”中说明刚度的要求。\nA.2 弹簧的术语及代号\n弹簧的术语及代号见表A.1\n表 A.1 弹簧的术语及代号\n序号\n术语\n代号\n序号\n术语\n代号",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "1",
+      "level": 1,
+      "title": "工作负荷",
+      "text": "F1.2,3…… ” T1.2,3……",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "13",
+      "level": 1,
+      "title": "压并高度",
+      "text": "H₆",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "14",
+      "level": 1,
+      "title": "工作扭转角",
+      "text": "1、2、3…… Ⅱ",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "15",
+      "level": 1,
+      "title": "极限扭转角",
+      "text": "q;",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "16",
+      "level": 1,
+      "title": "试验扭转角",
+      "text": "qs",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "17",
+      "level": 1,
+      "title": "弹簧刚度",
+      "text": "F'、T'",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "18",
+      "level": 1,
+      "title": "初拉力",
+      "text": "F₀",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "2",
+      "level": 1,
+      "title": "极限负荷",
+      "text": "F,T;",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "19",
+      "level": 1,
+      "title": "有效圈数",
+      "text": "n",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "3",
+      "level": 1,
+      "title": "试验负荷",
+      "text": "F.",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "20",
+      "level": 1,
+      "title": "总圈数",
+      "text": "n1",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "4",
+      "level": 1,
+      "title": "压并负荷",
+      "text": "Fb",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "21",
+      "level": 1,
+      "title": "支承圈数",
+      "text": "N₂",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "5",
+      "level": 1,
+      "title": "压并应力",
+      "text": "Tb",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "22",
+      "level": 1,
+      "title": "弹簧外径",
+      "text": "D₂",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "6",
+      "level": 1,
+      "title": "变形量(挠度)",
+      "text": "f1、2,3…….",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "23",
+      "level": 1,
+      "title": "弹簧内径",
+      "text": "D₁",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "7",
+      "level": 1,
+      "title": "极限负荷下变形量",
+      "text": "f;",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "24",
+      "level": 1,
+      "title": "弹簧中径",
+      "text": "D",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "8",
+      "level": 1,
+      "title": "自由高度(长度)",
+      "text": "H₀",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "25",
+      "level": 1,
+      "title": "线径",
+      "text": "d",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "9",
+      "level": 1,
+      "title": "自由角度(长度)",
+      "text": "Φ。",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "26",
+      "level": 1,
+      "title": "节距",
+      "text": "t",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "10",
+      "level": 1,
+      "title": "工作高度(长度)",
+      "text": "H1、2、3……",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "27",
+      "level": 1,
+      "title": "间距",
+      "text": "δ",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "11",
+      "level": 1,
+      "title": "极限高度(长度)",
+      "text": "H;",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "28",
+      "level": 1,
+      "title": "旋向",
+      "text": "",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "12",
+      "level": 1,
+      "title": "试验负荷下的高度(长度)",
+      "text": "H₅\nA.3 图例(图A.1～ 图 A.8)\n其余\n技术要求\n1(旋向)\n2有效圈数n=\n3总圈数n₁=\n4工作极限应力tj= 5(热处理要求)\n6(检验要求)\n(标题栏)\n图 A.1 圆柱螺旋压缩弹簧的图样格式(一)\n其余\n技术要求\n1(旋向)\n2有效圈数n=\n3总圈数n₁=\n4工作极限应力j= 5(热处理要求) 6(检验要求)\n(标题栏)\n图 A.2 圆柱螺旋压缩弹簧的图样格式(二)\n其余\n技术要求\n1(旋向)\n2有效圈数n=\n3工作极限应力rj= 4(热处理要求)\n5(检验要求)\n(标题栏)\n图 A.3 圆柱螺旋拉伸弹簧的图样格式(一)\n0-833105GB/T 4459.4—2003\n其余\n(万)\nF₂\nFi\nFo\n-Ti-\nf₂-\nHo -fj-\nd\n技术要求\n1(旋向)\n2有效圈数n=\n3工作极限应力巧j= 4(热处理要求)\n5(检验要求)\n(标题栏)\n图 A.4 圆柱螺旋拉伸弹簧的图样格式(二)\n0-833105GB/T 4459.4—2003\n其余\n(7)\n技术要求\n1(旋向)\n2有效圈数n=\n3工作极限应力tj= 4(热处理要求)\n5(检验要求)\n(标题栏)\n图 A.5 圆柱螺旋扭转弹簧的图样格式(一)\n0-813949GB/T 4459.4—2003\n其余\n(/;)\nT2\nTi\nP₁\n9-\nd\nH₀\n技术要求\n1(旋向)\n2有效圈数n=\n3工作极限应力Tj= 4(热处理要求)\n5(检验要求)\n……\n(标题栏)\n图 A.6 圆柱螺旋扭转弹簧的图样格式(二)",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    },
+    {
+      "no": "15",
+      "level": 1,
+      "title": "其余",
+      "text": "技术要求\n1有效圈数n=\n2工作极限应力tj= 3(热处理要求)\n4(检验要求)\n(标题栏)\n图 A.7 圆柱螺旋扭转弹簧的图样格式(三)\n0-820350GB/T 4459.4—2003\nA\nA\nI.\nA-A\n2:1\n技术要求\n1(热处理及表面处理要求) 2总成刚度为\n(标题栏)\n图 A.8 板弹簧的图样格式",
+      "tables": [],
+      "fig_refs": [],
+      "confirmed": false
+    }
+  ],
+  "std": "GB/T 4459.4-2003",
+  "extraction_quality": "high",
+  "source_text": "GBT_4459.4-2003_机械制图_弹簧表示法.txt",
+  "reviewed_at": null,
+  "auto_extracted": true,
+  "status": "机器自动切分，未经人工复核（auto_extracted=true, confirmed=false）"
+}

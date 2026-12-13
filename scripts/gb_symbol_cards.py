@@ -35,7 +35,7 @@ INK_PAD = 36
 DATUM = {
     "form": "no（形状公差不需要基准）",
     "orientation": "yes（方向公差需要基准）",
-    "location": "yes（位置度分两种情况：无基准时条款为 b）",
+    "location": "yes（需基准）",
     "runout": "yes（跳动公差需要基准）",
 }
 GROUP_CN = {"form": "形状公差 Form", "orientation": "方向公差 Orientation",
@@ -76,6 +76,13 @@ SUP = {"gt_profile_line_form", "gt_profile_surface_form", "gt_profile_line_orien
        "gt_profile_surface_orientation", "gt_profile_line_location", "gt_profile_surface_location"}
 
 
+def datum_line(sym):
+    """基准要求按条目细分：位置度是唯一分 no/yes 两行的。"""
+    if sym.get("cn_name") == "位置度":
+        return "no→条款 b ／ yes→17.13（位置度分两种情况）"
+    return DATUM.get(sym.get("group"), "")
+
+
 def make_card(page, sym, fig_path, y0, y1):
     """卡片 = 标注 + 矢量字符 + 原件小图。
 
@@ -86,7 +93,7 @@ def make_card(page, sym, fig_path, y0, y1):
       原件截图缩到 120px 高放在下面，只作「原样长什么样」的凭证，不放大。
     """
     H_SYM = 250
-    card = Image.new("RGB", (CARD_W, HEAD_H + H_SYM + 170), "white")
+    card = Image.new("RGB", (CARD_W, HEAD_H + H_SYM + PAD), "white")
     d = ImageDraw.Draw(card)
     f1 = ImageFont.truetype(FONT, 26)
     f2 = ImageFont.truetype(FONT, 19)
@@ -100,9 +107,11 @@ def make_card(page, sym, fig_path, y0, y1):
     d.text((PAD, 70), "%s ｜ 条款 %s ｜ %s" % (
         GROUP_CN.get(sym.get("group"), sym.get("group", "")),
         (sym.get("source", {}).get("clause") or "—").replace("（未对上）", "待核（见备注）"),
-        DATUM.get(sym.get("group"), "")), font=f3, fill="#666666")
+        datum_line(sym)), font=f3, fill="#666666")
     d.line([(0, HEAD_H - 4), (CARD_W, HEAD_H - 4)], fill="#cccccc", width=2)
+    raw = crop_symbol(page, y0, y1)   # 只为拿到原件符号实际尺寸，用于记录
 
+    rw, rh = raw.size
     # 矢量字符（居中）
     ch = sym.get("canonical") or "?"
     sup = sym["cn_name"].endswith("轮廓度")
@@ -115,22 +124,8 @@ def make_card(page, sym, fig_path, y0, y1):
         # 上标贴右上角：x 落在主字符右侧，y 抬到字符顶部附近
         d.text((x + w - 8, y + 12), "a", font=fsup, fill="black")
 
-    # 原件小图（不放大）
-    y_org = HEAD_H + H_SYM + 6
-    d.line([(0, y_org - 4), (CARD_W, y_org - 4)], fill="#cccccc", width=1)
-    raw = crop_symbol(page, y0, y1)
-    rw, rh = raw.size
-    scale = min(1.0, 110 / rh)          # 只缩不放
-    raw_s = raw.resize((max(1, int(rw * scale)), max(1, int(rh * scale))), Image.LANCZOS)
-    card.paste(raw_s, ((CARD_W - raw_s.size[0]) // 2, y_org + 22))
-    d.text((PAD, y_org + 2),
-           "原件（该页为 72dpi 扫描，符号本体约 40px，此图按原样不放大 —— 仅供对照形状）",
-           font=ftiny, fill="#888888")
-
     d.rectangle([(0, 0), (CARD_W - 1, card.size[1] - 1)], outline="#bbbbbb", width=2)
     card.save(fig_path)
-    pure = fig_path.replace(".png", "_pure.png")
-    raw.save(pure)
     return rw, rh, (w, bbox[3] - bbox[1])
 
 

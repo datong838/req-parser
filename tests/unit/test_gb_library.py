@@ -145,6 +145,22 @@ def main():
     no_raw = [k for k, v in tmr["marks"].items() if not v.get("raw_ocr_rows")]
     check("tm_traceable", not no_raw, no_raw)
 
+    # ---------- 规约：用户 2026-12-13 人工复核页号 ----------
+    con = json.load(open(os.path.join(LIB, "conventions.json"), encoding="utf-8"))
+    E2 = con["entries"]
+    # 36 条确认，B02 待定（条目本身不成立：4459.7 无「标记」章）
+    check("con_confirmed", sum(1 for e in E2.values() if e.get("confirmed")) == 36,
+          sum(1 for e in E2.values() if e.get("confirmed")))
+    # 复核改动必须留痕：改过的条目要有 pages_auto
+    changed = [k for k, e in E2.items() if e.get("pages_source")]
+    check("con_review_traced", len(changed) >= 25, len(changed))
+    check("con_pages_auto_kept", all("pages_auto" in E2[k] for k in changed), None)
+    # 抽查三条用户纠正的（我原值是把前言页算成正文起点）
+    check("con_k02_fixed", E2["4458_6_k02"]["pages"] == [14, 15, 16, 17, 18], E2["4458_6_k02"]["pages"])
+    check("con_n01_fixed", E2["15754_n01"]["pages"] == [7, 8, 9, 10], E2["15754_n01"]["pages"])
+    check("con_l01_fixed", E2["4457_2_l01"]["pages"] == [4, 5], E2["4457_2_l01"]["pages"])
+    check("con_b02_problem", E2["4459_7_b02"].get("problem") is not None, None)
+
     # ---------- 条款库：23 份 / 941 条 ----------
     cl = json.load(open(os.path.join(LIB, "clauses_index.json"), encoding="utf-8"))
     check("cl_23", cl["count"] == 23, cl["count"])
@@ -155,7 +171,9 @@ def main():
     # OCR 的 3 份必须标 low（版面被打乱，条款号可能有残留误判）
     check("cl_low_3", cl["quality_low"] == 3, cl["quality_low"])
     check("cl_1182_low", any("1182" in s for s in cl["low_standards"]), cl["low_standards"])
-    # 全部未复核 —— 不许出现偷偷标 confirmed 的
+    # 用户 2026-12-13 逐条复核后的状态
+    imported_review = False
+    # 条款库仍是机器切的，未复核（符号与规约已复核，条款库没有）
     check("cl_unconfirmed", all(v.get("confirmed") == 0 for v in cl["standards"].values()), None)
     # 条款文件都在
     miss_cl = [v["file"] for v in cl["standards"].values()

@@ -214,14 +214,21 @@
       "clause": "§3 §4",
       "table_or_figure": null,
       "pages": [
-        3,
-        4,
-        5
+        7,
+        8,
+        9,
+        10
       ],
       "extract_method": "OCR（无可用文本层）",
       "summary": "圆锥角/锥度（C）的标注方式与公差写法",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_15754-2025_圆锥标注/N01_圆锥的尺寸与公差标注.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        3,
+        4,
+        5
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "1800_1_g01": {
       "code": "G01",
@@ -236,7 +243,7 @@
       "extract_method": "文本层直解（get_text）",
       "summary": "按「公称尺寸分段 × 标准公差等级 IT01~IT18」查公差值 —— 客户图上 `Φ20H7` 的 `7` 就是 IT7 级",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1800.1-2020_线性尺寸公差/G01_标准公差数值表（表1）.md",
-      "confirmed": false,
+      "confirmed": true,
       "pages_in_dossier": [
         14,
         15,
@@ -253,19 +260,26 @@
       "pages": [
         21,
         22,
-        23
+        23,
+        24
       ],
       "extract_method": "文本层直解（get_text）",
       "summary": "孔的基本偏差代号 A~ZC 对应的偏差数值 —— `H7` 的 `H` 是孔的基本偏差代号",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1800.1-2020_线性尺寸公差/G02_孔的基本偏差（表2、表3）.md",
-      "confirmed": false,
+      "confirmed": true,
       "pages_in_dossier": [
         21,
         22,
         23,
         24
       ],
-      "page_fix_note": "档案原写 p21-22-23-24；实测表2（孔 A~M）p21 + 续页 p22，表3（孔 N~ZC）p23（该页无文本层）。"
+      "page_fix_note": "档案原写 p21-22-23-24；实测表2（孔 A~M）p21 + 续页 p22，表3（孔 N~ZC）p23（该页无文本层）。",
+      "pages_auto": [
+        21,
+        22,
+        23
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "1800_1_g03": {
       "code": "G03",
@@ -281,7 +295,7 @@
       "extract_method": "文本层直解（get_text）",
       "summary": "轴的基本偏差代号 a~zc 对应的偏差数值 —— `g6` 的 `g` 是轴的基本偏差代号",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1800.1-2020_线性尺寸公差/G03_轴的基本偏差（表4、表5）.md",
-      "confirmed": false,
+      "confirmed": true,
       "pages_in_dossier": [
         24,
         25,
@@ -298,13 +312,19 @@
       "pages": [
         5,
         6,
-        7,
-        8
+        7
       ],
       "extract_method": "文本层直解（get_text）",
       "summary": "线性尺寸与角度应标注在反映实形/实角的图形上；复斜面可用相交剖切面变换为单斜面",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_24739-2009_倾斜结构/I01_斜面与斜视图的表示法.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "24739_i02": {
       "code": "I02",
@@ -313,13 +333,19 @@
       "clause": "§7 §8",
       "table_or_figure": null,
       "pages": [
+        8,
         9,
         10
       ],
       "extract_method": "文本层直解（get_text）",
       "summary": "轴线与平面间实角的标注；弯管上轴线间实角与尺寸的标注",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_24739-2009_倾斜结构/I02_轴线与平面间实角、弯管尺寸.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        9,
+        10
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4457_2_l01": {
       "code": "L01",
@@ -328,14 +354,19 @@
       "clause": "§3 §4",
       "table_or_figure": null,
       "pages": [
-        2,
-        3,
-        4
+        4,
+        5
       ],
       "extract_method": "文本层直解（get_text）",
       "summary": "指引线用细实线绘制，末端可用箭头/圆点/无终端指向被标注处；不得与其它线交叉过多",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4457.2-2003_指引线与基准线/L01_指引线的基本规定.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        2,
+        3,
+        4
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4457_2_l02": {
       "code": "L02",
@@ -344,12 +375,16 @@
       "clause": "§5",
       "table_or_figure": null,
       "pages": [
-        7
+        6
       ],
       "extract_method": "文本层直解（get_text）",
       "summary": "基准线用于标注基准要素，与指引线配合使用",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4457.2-2003_指引线与基准线/L02_基准线的画法.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        7
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4457_4_w01": {
       "code": "W01",
@@ -358,14 +393,20 @@
       "clause": "§3 §4",
       "table_or_figure": null,
       "pages": [
-        3,
         4,
-        5
+        5,
+        6
       ],
       "extract_method": "文本层直解（get_text）",
       "summary": "粗实线/细实线/波浪线/双折线/虚线/点划线等的线宽与用途",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4457.4-2002_图线/W01_图线的种类与应用.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        3,
+        4,
+        5
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4457_5_p01": {
       "code": "P01",
@@ -375,12 +416,18 @@
       "table_or_figure": null,
       "pages": [
         3,
-        4
+        4,
+        5
       ],
       "extract_method": "OCR（无可用文本层）",
       "summary": "剖面符号（金属材料等）与剖面线的画法",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4457.5-2013_剖面区域/P01_剖面区域的表示法.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        3,
+        4
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4458_1_v01": {
       "code": "V01",
@@ -396,7 +443,7 @@
       "extract_method": "文本层直解（get_text）",
       "summary": "基本视图/向视图/局部视图/斜视图的画法与标注（局部视图用大写字母 + 箭头指示）",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4458.1-2002_视图/V01_视图的基本画法.md",
-      "confirmed": false
+      "confirmed": true
     },
     "4458_1_v02": {
       "code": "V02",
@@ -413,7 +460,7 @@
       "extract_method": "文本层直解（get_text）",
       "summary": "相贯线简化、断开视图、局部放大图的画法与标注",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4458.1-2002_视图/V02_简化画法与局部放大图.md",
-      "confirmed": false
+      "confirmed": true
     },
     "4458_2_q01": {
       "code": "Q01",
@@ -422,14 +469,20 @@
       "clause": "§3 §4",
       "table_or_figure": null,
       "pages": [
-        3,
         4,
-        5
+        5,
+        6
       ],
       "extract_method": "OCR（无可用文本层）",
       "summary": "序号的形式（数字/字母）、编排规则、指引线画法",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4458.2-2003_序号编排/Q01_零部件序号的编排方法.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        3,
+        4,
+        5
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4458_3_a01": {
       "code": "A01",
@@ -445,7 +498,7 @@
       "extract_method": "文本层直解（get_text）",
       "summary": "正等轴测图/斜二轴测图的轴间角与轴向伸缩系数",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4458.3-2013_轴测图/A01_轴测图的基本画法.md",
-      "confirmed": false
+      "confirmed": true
     },
     "4458_3_a02": {
       "code": "A02",
@@ -464,7 +517,7 @@
       "extract_method": "文本层直解（get_text）",
       "summary": "轴测剖视的画法；轴测图上线性尺寸与角度尺寸的注法",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4458.3-2013_轴测图/A02_轴测剖视图与轴测图上的尺寸注法.md",
-      "confirmed": false
+      "confirmed": true
     },
     "4458_5_f01": {
       "code": "F01",
@@ -473,14 +526,21 @@
       "clause": "§3 §4",
       "table_or_figure": null,
       "pages": [
-        3,
         4,
-        5
+        5,
+        6,
+        7
       ],
       "extract_method": "OCR（无可用文本层）",
       "summary": "公差带代号（H7/g6）与上下偏差的注写形式：代号在尺寸数字右侧、偏差上下排列、配合用分数形式",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4458.5-2003_公差与配合注法/F01_尺寸公差与配合的注法.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        3,
+        4,
+        5
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4458_6_k01": {
       "code": "K01",
@@ -489,6 +549,7 @@
       "clause": "§4 §5",
       "table_or_figure": null,
       "pages": [
+        4,
         5,
         6,
         7
@@ -496,7 +557,13 @@
       "extract_method": "文本层直解（get_text）",
       "summary": "全剖/半剖/局部剖的画法与标注",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4458.6-2002_剖视图与断面图/K01_剖视图的画法.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        5,
+        6,
+        7
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4458_6_k02": {
       "code": "K02",
@@ -505,14 +572,22 @@
       "clause": "§6",
       "table_or_figure": null,
       "pages": [
-        8,
-        9,
-        10
+        14,
+        15,
+        16,
+        17,
+        18
       ],
       "extract_method": "文本层直解（get_text）",
       "summary": "移出断面/重合断面的画法与标注",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4458.6-2002_剖视图与断面图/K02_断面图的画法.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        8,
+        9,
+        10
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4459_1_t01": {
       "code": "T01",
@@ -521,13 +596,19 @@
       "clause": "§3",
       "table_or_figure": null,
       "pages": [
-        2,
-        3
+        3,
+        4,
+        5
       ],
       "extract_method": "文本层直解（get_text）",
       "summary": "牙顶圆用粗实线、牙底圆用细实线；垂直于轴线的视图中细实线只画约 3/4 圈；倒角投影不画",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4459.1-1995_螺纹/T01_螺纹的表示法.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        2,
+        3
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4459_1_t02": {
       "code": "T02",
@@ -543,7 +624,7 @@
       "extract_method": "文本层直解（get_text）",
       "summary": "标记注在尺寸线或引出线上；管螺纹由大径处引出；米制锥螺纹可注在基面尺寸线上",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4459.1-1995_螺纹/T02_螺纹标记的注写位置.md",
-      "confirmed": false
+      "confirmed": true
     },
     "4459_1_t03": {
       "code": "T03",
@@ -552,12 +633,17 @@
       "clause": "§5 螺纹标记",
       "table_or_figure": null,
       "pages": [
-        15
+        15,
+        16
       ],
       "extract_method": "文本层直解（get_text）",
       "summary": "M / Tr / B / G / R / Rc / Rp / NPT / ZM 各代号的标记写法与公差带、旋向",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4459.1-1995_螺纹/T03_螺纹标记示例（表）.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        15
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4459_2_e01": {
       "code": "E01",
@@ -566,14 +652,19 @@
       "clause": "§3",
       "table_or_figure": null,
       "pages": [
-        3,
         4,
         5
       ],
       "extract_method": "OCR（无可用文本层）",
       "summary": "齿轮的规定画法：齿顶圆粗实线、分度圆细点划线、齿根圆细实线",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4459.2-2003_齿轮/E01_齿轮的表示法.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        3,
+        4,
+        5
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4459_2_e02": {
       "code": "E02",
@@ -582,14 +673,22 @@
       "clause": "§4",
       "table_or_figure": null,
       "pages": [
-        6,
-        7,
-        8
+        10,
+        11,
+        12,
+        13,
+        14
       ],
       "extract_method": "OCR（无可用文本层）",
       "summary": "齿轮参数表（模数 m、齿数 z、压力角 α）的注写",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4459.2-2003_齿轮/E02_齿轮的标记与参数表.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        6,
+        7,
+        8
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4459_3_h01": {
       "code": "H01",
@@ -598,13 +697,19 @@
       "clause": "§3",
       "table_or_figure": null,
       "pages": [
-        3,
-        4
+        4,
+        5,
+        6
       ],
       "extract_method": "文本层直解（get_text）",
       "summary": "花键的画法：外花键（轴）与内花键（孔）的粗细实线规则",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4459.3-2000_花键/H01_花键的表示法.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        3,
+        4
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4459_3_h02": {
       "code": "H02",
@@ -613,13 +718,18 @@
       "clause": "§4",
       "table_or_figure": null,
       "pages": [
-        5,
-        6
+        6,
+        7
       ],
       "extract_method": "文本层直解（get_text）",
       "summary": "花键标记的构成（齿数×小径×大径×键宽 + 公差带）",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4459.3-2000_花键/H02_花键的标记.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        5,
+        6
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4459_4_r01": {
       "code": "R01",
@@ -628,14 +738,22 @@
       "clause": "§3",
       "table_or_figure": null,
       "pages": [
-        3,
         4,
-        5
+        5,
+        6,
+        7,
+        8
       ],
       "extract_method": "OCR（无可用文本层）",
       "summary": "螺旋压缩/拉伸/扭转弹簧的规定画法",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4459.4-2003_弹簧/R01_弹簧的表示法.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        3,
+        4,
+        5
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4459_5_c01": {
       "code": "C01",
@@ -644,13 +762,18 @@
       "clause": "§3 §4",
       "table_or_figure": null,
       "pages": [
-        3,
-        4
+        4,
+        5
       ],
       "extract_method": "文本层直解（get_text）",
       "summary": "中心孔用符号 + 标准号 + 规格表示（如 A2/4.25）",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4459.5-1999_中心孔/C01_中心孔的符号与标记.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        3,
+        4
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4459_7_b01": {
       "code": "B01",
@@ -659,28 +782,41 @@
       "clause": "§3",
       "table_or_figure": null,
       "pages": [
-        3,
-        4
+        5,
+        6,
+        7,
+        8
       ],
       "extract_method": "文本层直解（get_text）",
       "summary": "轴承的规定画法与简化画法（剖视中滚子的画法）",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4459.7-2017_滚动轴承/B01_滚动轴承的表示法.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        3,
+        4
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4459_7_b02": {
       "code": "B02",
       "std": "GB/T 4459.7-2017",
-      "title": "滚动轴承的标记",
+      "title": "滚动轴承的要素符号（原「标记」不成立）",
       "clause": "§4",
       "table_or_figure": null,
       "pages": [
-        5,
-        6
+        8,
+        9
       ],
       "extract_method": "文本层直解（get_text）",
       "summary": "轴承代号的标注方式",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4459.7-2017_滚动轴承/B02_滚动轴承的标记.md",
-      "confirmed": false
+      "confirmed": false,
+      "pages_auto": [
+        5,
+        6
+      ],
+      "problem": "用户复核：GB/T 4459.7-2017 无「标记」章，轴承型号在 GB/T 276/281。p8,9 是表1/表2 要素符号；若要画法请用 B01。",
+      "pages_source": "人工复核 2026-12-13"
     },
     "4459_8_s01": {
       "code": "S01",
@@ -696,7 +832,7 @@
       "extract_method": "文本层直解（get_text）",
       "summary": "动密封圈的通用画法与涂黑画法（画出外形轮廓 / 嵌入元件涂黑）",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4459.8-2009_动密封圈1/S01_动密封圈的通用画法.md",
-      "confirmed": false
+      "confirmed": true
     },
     "4459_9_s11": {
       "code": "S11",
@@ -714,7 +850,7 @@
       "extract_method": "文本层直解（get_text）",
       "summary": "往复运动密封圈、迷宫式密封圈的详细简化画法",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4459.9-2009_动密封圈2/S11_密封圈的简化表示法（表1~表4）.md",
-      "confirmed": false
+      "confirmed": true
     },
     "4460_m01": {
       "code": "M01",
@@ -730,7 +866,7 @@
       "extract_method": "文本层直解（get_text）",
       "summary": "构件（杆、块、轴）的运动简图符号",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4460-2013_机构运动简图符号/M01_表1_机构构件运动简图图形符号.md",
-      "confirmed": false
+      "confirmed": true
     },
     "4460_m02": {
       "code": "M02",
@@ -739,13 +875,17 @@
       "clause": "表3",
       "table_or_figure": null,
       "pages": [
-        7,
         8
       ],
       "extract_method": "文本层直解（get_text）",
       "summary": "转动副/移动副/高副等连接符号",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4460-2013_机构运动简图符号/M02_表3_构件及其连接的简图图形符号.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        7,
+        8
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4460_m03": {
       "code": "M03",
@@ -754,14 +894,20 @@
       "clause": "表4",
       "table_or_figure": null,
       "pages": [
+        8,
         9,
-        10,
-        11
+        10
       ],
       "extract_method": "文本层直解（get_text）",
       "summary": "各类机构的简图符号",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4460-2013_机构运动简图符号/M03_表4_机构运动简图图形符号（续）.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        9,
+        10,
+        11
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4460_m04": {
       "code": "M04",
@@ -770,6 +916,7 @@
       "clause": "表5",
       "table_or_figure": null,
       "pages": [
+        11,
         12,
         13,
         14,
@@ -779,7 +926,15 @@
       "extract_method": "文本层直解（get_text）",
       "summary": "摩擦轮、齿轮、蜗杆等传动符号",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4460-2013_机构运动简图符号/M04_表5_摩擦机构与齿轮机构.md",
-      "confirmed": false
+      "confirmed": true,
+      "pages_auto": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
     },
     "4460_m05": {
       "code": "M05",
@@ -794,7 +949,7 @@
       "extract_method": "文本层直解（get_text）",
       "summary": "凸轮与从动件的简图符号",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4460-2013_机构运动简图符号/M05_表6_凸轮机构.md",
-      "confirmed": false
+      "confirmed": true
     },
     "4460_m06": {
       "code": "M06",
@@ -813,7 +968,12 @@
       "extract_method": "文本层直解（get_text）",
       "summary": "间歇机构、联轴器、制动器等符号",
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_4460-2013_机构运动简图符号/M06_表7~表9_其他机构.md",
-      "confirmed": false
+      "confirmed": true
     }
+  },
+  "review": {
+    "by": "用户逐条复核 2026-12-13",
+    "result": "✅13 / ⚠️7 / ❌17，共 37",
+    "note": "页号原为「档案条款引用页」，已改为「内容实际所在页」"
   }
 }

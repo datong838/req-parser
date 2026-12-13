@@ -1,5 +1,5 @@
 {
-  "schema": "Symbols/3",
+  "schema": "Symbols/4",
   "title": "机械图符知识库 · 尺寸注法符号",
   "scope": "3 个域 / 40 条：尺寸注法 16（GB/T 4458.4 表A.1）+ 几何公差 19（GB/T 1182-2018 表1，含同一符号在 3 个 Specification 组的 4 次重复列出）+ 表面结构 5（GB/T 131-2006 图1~图6）",
   "generated": "2026-12-12",
@@ -26,7 +26,7 @@
         "clause": "§5 + 附录A"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S01_直径.md",
-      "confirmed": false,
+      "confirmed": true,
       "canonical": "⌀",
       "aliases": [
         "Ø",
@@ -59,7 +59,7 @@
         "clause": "§5 + 附录A"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S02_半径.md",
-      "confirmed": false,
+      "confirmed": true,
       "canonical": "R",
       "aliases": [
         "r"
@@ -83,7 +83,7 @@
         "clause": "§5 + 附录A"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S03_球直径.md",
-      "confirmed": false,
+      "confirmed": true,
       "canonical": "S⌀",
       "aliases": [
         "SØ",
@@ -110,7 +110,7 @@
         "clause": "§5 + 附录A"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S04_球半径.md",
-      "confirmed": false,
+      "confirmed": true,
       "canonical": "SR",
       "aliases": [
         "Sr"
@@ -134,7 +134,7 @@
         "clause": "§5 + 附录A"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S05_厚度.md",
-      "confirmed": false,
+      "confirmed": true,
       "canonical": "t",
       "aliases": [],
       "never": [],
@@ -156,7 +156,7 @@
         "clause": "§5 + 附录A"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S06_均布.md",
-      "confirmed": false,
+      "confirmed": true,
       "canonical": "EQS",
       "aliases": [
         "EQS."
@@ -180,7 +180,7 @@
         "clause": "§5 + 附录A"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S07_45°倒角.md",
-      "confirmed": false,
+      "confirmed": true,
       "canonical": "C",
       "aliases": [],
       "never": [],
@@ -202,7 +202,7 @@
         "clause": "§5 + 附录A"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S08_正方形.md",
-      "confirmed": false,
+      "confirmed": true,
       "canonical": "□",
       "aliases": [
         "▢"
@@ -226,7 +226,7 @@
         "clause": "§5 + 附录A"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S09_深度.md",
-      "confirmed": false,
+      "confirmed": true,
       "canonical": null,
       "aliases": [
         "↓",
@@ -242,7 +242,7 @@
       "cn_name": "沉孔或锪平",
       "has_char": false,
       "binds": "left",
-      "geometry": "U 形（开口向上）+ 中心向下箭头",
+      "geometry": "类似 U 形（开口向上）+ 底部平、两侧垂直",
       "figure": "figures/S10_沉孔或锪平.png",
       "source": {
         "std": "GB/T 4458.4-2003",
@@ -252,13 +252,15 @@
         "clause": "§5 + 附录A"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S10_沉孔或锪平.md",
-      "confirmed": false,
+      "confirmed": true,
       "canonical": null,
       "aliases": [],
       "never": [],
       "domain": "dimension",
       "group": "dimension",
-      "group_cn": "尺寸注法"
+      "group_cn": "尺寸注法",
+      "geometry_auto": "U 形（开口向上）+ 中心向下箭头",
+      "geometry_source": "用户复核 2026-12-13"
     },
     "countersink": {
       "cn_name": "埋头孔",
@@ -274,7 +276,7 @@
         "clause": "§5 + 附录A"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S11_埋头孔.md",
-      "confirmed": false,
+      "confirmed": true,
       "canonical": null,
       "aliases": [],
       "never": [],
@@ -296,7 +298,7 @@
         "clause": "§5 + 附录A"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S12_弧长.md",
-      "confirmed": false,
+      "confirmed": true,
       "canonical": "⌒",
       "aliases": [],
       "never": [],
@@ -318,7 +320,7 @@
         "clause": "§5 + 附录A"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S13_斜度.md",
-      "confirmed": false,
+      "confirmed": true,
       "canonical": "∠",
       "aliases": [],
       "never": [],
@@ -341,7 +343,7 @@
         "clause": "§5 + 附录A"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S14_锥度.md",
-      "confirmed": false,
+      "confirmed": true,
       "canonical": null,
       "aliases": [],
       "never": [],
@@ -363,7 +365,7 @@
         "clause": "§5 + 附录A"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S15_展开长.md",
-      "confirmed": false,
+      "confirmed": true,
       "canonical": null,
       "aliases": [],
       "never": [
@@ -387,7 +389,7 @@
         "clause": "§5 + 附录A"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GBT_4458.4-2003_机械制图_尺寸注法/S16_型材截面形状.md",
-      "confirmed": false,
+      "confirmed": true,
       "canonical": null,
       "aliases": [],
       "never": [],
@@ -419,7 +421,7 @@
         "clause": "17.2"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G01_Straightness.md",
-      "confirmed": false
+      "confirmed": true
     },
     "gt_flatness": {
       "domain": "geometric_tolerance",
@@ -444,7 +446,7 @@
         "clause": "17.3"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G02_Flatness.md",
-      "confirmed": false
+      "confirmed": true
     },
     "gt_roundness": {
       "domain": "geometric_tolerance",
@@ -469,7 +471,7 @@
         "clause": "17.4"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G03_Roundness.md",
-      "confirmed": false
+      "confirmed": true
     },
     "gt_cylindricity": {
       "domain": "geometric_tolerance",
@@ -492,7 +494,7 @@
         "clause": "17.5"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G04_Cylindricity.md",
-      "confirmed": false
+      "confirmed": true
     },
     "gt_profile_line_form": {
       "domain": "geometric_tolerance",
@@ -505,7 +507,7 @@
       "binds": "frame_cell1",
       "group": "form",
       "group_cn": "形状公差（Form）",
-      "geometry": "一段开口圆弧",
+      "geometry": "⌒ᵃ 一段下开口圆弧，右上角有个小 a",
       "figure": "figures/GT05_线轮廓度.png",
       "source": {
         "std": "GB/T 1182-2018",
@@ -515,8 +517,10 @@
         "clause": "17.6"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G05_Line_profile.md",
-      "confirmed": false,
-      "clause_note": "机器按扫描件行序匹配条款号，四行呈 17.6/17.8/17.7/17.9 交错，与「线轮廓度/面轮廓度」不对应，条款号**待人工核对**；符号形状与分组不受影响。"
+      "confirmed": true,
+      "clause_note": "机器按扫描件行序匹配条款号，四行呈 17.6/17.8/17.7/17.9 交错，与「线轮廓度/面轮廓度」不对应，条款号**待人工核对**；符号形状与分组不受影响。",
+      "geometry_auto": "一段开口圆弧",
+      "geometry_source": "用户复核 2026-12-13"
     },
     "gt_profile_surface_form": {
       "domain": "geometric_tolerance",
@@ -529,7 +533,7 @@
       "binds": "frame_cell1",
       "group": "form",
       "group_cn": "形状公差（Form）",
-      "geometry": "一段圆弧 + 上方一条横线",
+      "geometry": "⌓ᵃ 一段下封口圆弧 + 右上角有个小 a",
       "figure": "figures/GT06_面轮廓度.png",
       "source": {
         "std": "GB/T 1182-2018",
@@ -539,8 +543,10 @@
         "clause": "17.8"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G06_Surface_profile.md",
-      "confirmed": false,
-      "clause_note": "机器按扫描件行序匹配条款号，四行呈 17.6/17.8/17.7/17.9 交错，与「线轮廓度/面轮廓度」不对应，条款号**待人工核对**；符号形状与分组不受影响。"
+      "confirmed": true,
+      "clause_note": "机器按扫描件行序匹配条款号，四行呈 17.6/17.8/17.7/17.9 交错，与「线轮廓度/面轮廓度」不对应，条款号**待人工核对**；符号形状与分组不受影响。",
+      "geometry_auto": "一段圆弧 + 上方一条横线",
+      "geometry_source": "用户复核 2026-12-13"
     },
     "gt_parallelism": {
       "domain": "geometric_tolerance",
@@ -565,7 +571,7 @@
         "clause": "17.10"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G07_Parallelism.md",
-      "confirmed": false
+      "confirmed": true
     },
     "gt_perpendicularity": {
       "domain": "geometric_tolerance",
@@ -588,7 +594,7 @@
         "clause": "17.11"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G08_Perpendicularity.md",
-      "confirmed": false
+      "confirmed": true
     },
     "gt_angularity": {
       "domain": "geometric_tolerance",
@@ -611,7 +617,7 @@
         "clause": "17.12"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G09_Angularity.md",
-      "confirmed": false,
+      "confirmed": true,
       "ambiguity": "与 GB/T 4458.4 的「斜度」同为 ∠。倾斜度在形位公差框内，斜度带 `1:n` 比例。"
     },
     "gt_profile_line_orientation": {
@@ -625,7 +631,7 @@
       "binds": "frame_cell1",
       "group": "orientation",
       "group_cn": "方向公差（Orientation）",
-      "geometry": "一段开口圆弧",
+      "geometry": "⌒ᵃ 一段下开口圆弧，右上角有个小 a",
       "figure": "figures/GT10_线轮廓度.png",
       "source": {
         "std": "GB/T 1182-2018",
@@ -635,9 +641,11 @@
         "clause": "（未对上）"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G10_Line_profile.md",
-      "confirmed": false,
+      "confirmed": true,
       "same_shape_as": "gt_profile_line_form",
-      "same_shape_note": "形状与主条目相同，仅所属 Specification 组不同（标准本身在三组里各列一次）"
+      "same_shape_note": "形状与主条目相同，仅所属 Specification 组不同（标准本身在三组里各列一次）",
+      "geometry_auto": "一段开口圆弧",
+      "geometry_source": "用户复核 2026-12-13"
     },
     "gt_profile_surface_orientation": {
       "domain": "geometric_tolerance",
@@ -650,7 +658,7 @@
       "binds": "frame_cell1",
       "group": "orientation",
       "group_cn": "方向公差（Orientation）",
-      "geometry": "一段圆弧 + 上方一条横线",
+      "geometry": "⌓ᵃ 一段下封口圆弧 + 右上角有个小 a",
       "figure": "figures/GT11_面轮廓度.png",
       "source": {
         "std": "GB/T 1182-2018",
@@ -660,9 +668,11 @@
         "clause": "（未对上）"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G11_Surface_profile.md",
-      "confirmed": false,
+      "confirmed": true,
       "same_shape_as": "gt_profile_surface_form",
-      "same_shape_note": "形状与主条目相同，仅所属 Specification 组不同（标准本身在三组里各列一次）"
+      "same_shape_note": "形状与主条目相同，仅所属 Specification 组不同（标准本身在三组里各列一次）",
+      "geometry_auto": "一段圆弧 + 上方一条横线",
+      "geometry_source": "用户复核 2026-12-13"
     },
     "gt_position": {
       "domain": "geometric_tolerance",
@@ -677,7 +687,7 @@
       "binds": "frame_cell1",
       "group": "location",
       "group_cn": "位置公差（Location）",
-      "geometry": "圆 + 十字，十字的两个端点穿出圆周（⌖）；⊕ 是不穿出的易混写法",
+      "geometry": "带十字准星的圆（⌖），十字端点穿出圆周",
       "figure": "figures/GT12_位置度.png",
       "source": {
         "std": "GB/T 1182-2018",
@@ -687,8 +697,10 @@
         "clause": "17.13"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G12_Position.md",
-      "confirmed": false,
-      "ambiguity": "位置度是 ⌖ —— 十字的两个端点**穿出圆周**。⊕（十字不穿出）是易混写法，扫描件上十字出圈与否常看不清，此时看形位框第二格是否带 ∅ 直径符号（位置度的强特征）。"
+      "confirmed": true,
+      "ambiguity": "位置度是 ⌖ —— 十字的两个端点**穿出圆周**。⊕（十字不穿出）是易混写法，扫描件上十字出圈与否常看不清，此时看形位框第二格是否带 ∅ 直径符号（位置度的强特征）。",
+      "geometry_auto": "圆 + 十字，十字的两个端点穿出圆周（⌖）；⊕ 是不穿出的易混写法",
+      "geometry_source": "用户复核 2026-12-13"
     },
     "gt_concentricity": {
       "domain": "geometric_tolerance",
@@ -713,7 +725,7 @@
         "clause": "17.14"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G13_Concentricity_for_centre_point.md",
-      "confirmed": false
+      "confirmed": true
     },
     "gt_coaxiality": {
       "domain": "geometric_tolerance",
@@ -726,7 +738,7 @@
       "binds": "frame_cell1",
       "group": "location",
       "group_cn": "位置公差（Location）",
-      "geometry": "两个同心圆（◎），与同心度同形",
+      "geometry": "两个同心圆（◎）",
       "figure": "figures/GT14_同轴度.png",
       "source": {
         "std": "GB/T 1182-2018",
@@ -736,8 +748,10 @@
         "clause": "17.14"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G14_Coaxiality_for_median_lines.md",
-      "confirmed": false,
-      "ambiguity": "与同心度同形（都是两个同心圆 ◎），标准表1 里两者符号相同。靠「标注对象」区分：中心点 → 同心度；中心线（轴线）→ 同轴度。图上无法从字形分辨，只能看它对着的是点还是轴线。"
+      "confirmed": true,
+      "ambiguity": "与同心度同形（都是两个同心圆 ◎），标准表1 里两者符号相同。靠「标注对象」区分：中心点 → 同心度；中心线（轴线）→ 同轴度。图上无法从字形分辨，只能看它对着的是点还是轴线。",
+      "geometry_auto": "两个同心圆（◎），与同心度同形",
+      "geometry_source": "用户复核 2026-12-13"
     },
     "gt_symmetry": {
       "domain": "geometric_tolerance",
@@ -760,7 +774,7 @@
         "clause": "17.15"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G15_Symmetry.md",
-      "confirmed": false
+      "confirmed": true
     },
     "gt_profile_line_location": {
       "domain": "geometric_tolerance",
@@ -773,7 +787,7 @@
       "binds": "frame_cell1",
       "group": "location",
       "group_cn": "位置公差（Location）",
-      "geometry": "一段开口圆弧",
+      "geometry": "⌒ᵃ 一段下开口圆弧，右上角有个小 a",
       "figure": "figures/GT16_线轮廓度.png",
       "source": {
         "std": "GB/T 1182-2018",
@@ -783,10 +797,12 @@
         "clause": "17.7"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G16_Line_profile.md",
-      "confirmed": false,
+      "confirmed": true,
       "same_shape_as": "gt_profile_line_form",
       "same_shape_note": "形状与主条目相同，仅所属 Specification 组不同（标准本身在三组里各列一次）",
-      "clause_note": "机器按扫描件行序匹配条款号，四行呈 17.6/17.8/17.7/17.9 交错，与「线轮廓度/面轮廓度」不对应，条款号**待人工核对**；符号形状与分组不受影响。"
+      "clause_note": "机器按扫描件行序匹配条款号，四行呈 17.6/17.8/17.7/17.9 交错，与「线轮廓度/面轮廓度」不对应，条款号**待人工核对**；符号形状与分组不受影响。",
+      "geometry_auto": "一段开口圆弧",
+      "geometry_source": "用户复核 2026-12-13"
     },
     "gt_profile_surface_location": {
       "domain": "geometric_tolerance",
@@ -799,7 +815,7 @@
       "binds": "frame_cell1",
       "group": "location",
       "group_cn": "位置公差（Location）",
-      "geometry": "一段圆弧 + 上方一条横线",
+      "geometry": "⌓ᵃ 一段下封口圆弧 + 右上角有个小 a",
       "figure": "figures/GT17_面轮廓度.png",
       "source": {
         "std": "GB/T 1182-2018",
@@ -809,10 +825,12 @@
         "clause": "17.9"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G17_Surface_profile.md",
-      "confirmed": false,
+      "confirmed": true,
       "same_shape_as": "gt_profile_surface_form",
       "same_shape_note": "形状与主条目相同，仅所属 Specification 组不同（标准本身在三组里各列一次）",
-      "clause_note": "机器按扫描件行序匹配条款号，四行呈 17.6/17.8/17.7/17.9 交错，与「线轮廓度/面轮廓度」不对应，条款号**待人工核对**；符号形状与分组不受影响。"
+      "clause_note": "机器按扫描件行序匹配条款号，四行呈 17.6/17.8/17.7/17.9 交错，与「线轮廓度/面轮廓度」不对应，条款号**待人工核对**；符号形状与分组不受影响。",
+      "geometry_auto": "一段圆弧 + 上方一条横线",
+      "geometry_source": "用户复核 2026-12-13"
     },
     "gt_circular_runout": {
       "domain": "geometric_tolerance",
@@ -835,7 +853,7 @@
         "clause": "17.16"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G18_Circular_run-out.md",
-      "confirmed": false
+      "confirmed": true
     },
     "gt_total_runout": {
       "domain": "geometric_tolerance",
@@ -848,7 +866,7 @@
       "binds": "frame_cell1",
       "group": "runout",
       "group_cn": "跳动公差（Run-out）",
-      "geometry": "两个斜向箭头（↗↗ 叠置）",
+      "geometry": "两个斜向箭头（⌰ 叠置）",
       "figure": "figures/GT19_全跳动.png",
       "source": {
         "std": "GB/T 1182-2018",
@@ -858,7 +876,9 @@
         "clause": "17.17"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G19_Total_run-out.md",
-      "confirmed": false
+      "confirmed": true,
+      "geometry_auto": "两个斜向箭头（↗↗ 叠置）",
+      "geometry_source": "用户复核 2026-12-13"
     },
     "st_basic": {
       "domain": "surface_texture",
@@ -885,7 +905,7 @@
         "clause": "§4.2 + §3.1"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_131-2006_表面结构/Q01_表面结构的基本图形符号.md",
-      "confirmed": false
+      "confirmed": true
     },
     "st_removed_material": {
       "domain": "surface_texture",
@@ -911,7 +931,7 @@
         "clause": "§4.3.1"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_131-2006_表面结构/Q02_表示去除材料的扩展图形符号.md",
-      "confirmed": false
+      "confirmed": true
     },
     "st_no_removed_material": {
       "domain": "surface_texture",
@@ -937,7 +957,7 @@
         "clause": "§4.3.2"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_131-2006_表面结构/Q03_表示不去除材料的扩展图形符号.md",
-      "confirmed": false
+      "confirmed": true
     },
     "st_complete": {
       "domain": "surface_texture",
@@ -963,7 +983,7 @@
         "clause": "§3.3 + §4.4"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_131-2006_表面结构/Q04_完整图形符号.md",
-      "confirmed": false
+      "confirmed": true
     },
     "st_supplement_positions": {
       "domain": "surface_texture",
@@ -987,7 +1007,7 @@
         "clause": "§5.2"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_131-2006_表面结构/Q05_补充要求的注写位置（a~e）.md",
-      "confirmed": false
+      "confirmed": true
     }
   },
   "files": {

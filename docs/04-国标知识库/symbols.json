@@ -669,15 +669,15 @@
       "cn_name": "位置度",
       "en_name": "Position",
       "has_char": true,
-      "canonical": "⊕",
+      "canonical": "⌖",
       "aliases": [
-        "⌖"
+        "⊕"
       ],
       "never": [],
       "binds": "frame_cell1",
       "group": "location",
       "group_cn": "位置公差（Location）",
-      "geometry": "圆内十字，十字端点不超出圆周（⊕）；⌖ 为十字穿出圆周的变体",
+      "geometry": "圆 + 十字，十字的两个端点穿出圆周（⌖）；⊕ 是不穿出的易混写法",
       "figure": "figures/GT12_位置度.png",
       "source": {
         "std": "GB/T 1182-2018",
@@ -688,7 +688,7 @@
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G12_Position.md",
       "confirmed": false,
-      "ambiguity": "位置度印为 ⊕（圆内十字，十字端点不超出圆周）；⌖ 是十字穿出圆周的变体，扫描件上两者极难分辨，需放大确认十字是否出圈。另：形位框第二格带 ∅ 直径符号也是位置度的强特征。"
+      "ambiguity": "位置度是 ⌖ —— 十字的两个端点**穿出圆周**。⊕（十字不穿出）是易混写法，扫描件上十字出圈与否常看不清，此时看形位框第二格是否带 ∅ 直径符号（位置度的强特征）。"
     },
     "gt_concentricity": {
       "domain": "geometric_tolerance",

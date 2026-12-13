@@ -39,10 +39,10 @@ GT_META = {
                 same_shape_as="gt_profile_line_form"),
     "G11": dict(key="gt_profile_surface_orientation", char="⌓", aliases=[], group_id="orientation",
                 same_shape_as="gt_profile_surface_form"),
-    "G12": dict(key="gt_position",                char="⊕", aliases=["⌖"], group_id="location",
-                ambiguity="位置度印为 ⊕（圆内十字，十字端点不超出圆周）；⌖ 是十字穿出圆周的变体，"
-                          "扫描件上两者极难分辨，需放大确认十字是否出圈。"
-                          "另：形位框第二格带 ∅ 直径符号也是位置度的强特征。"),
+    "G12": dict(key="gt_position",                char="⌖", aliases=["⊕"], group_id="location",
+                ambiguity="位置度是 ⌖ —— 十字的两个端点**穿出圆周**。"
+                          "⊕（十字不穿出）是易混写法，扫描件上十字出圈与否常看不清，"
+                          "此时看形位框第二格是否带 ∅ 直径符号（位置度的强特征）。"),
     "G13": dict(key="gt_concentricity",           char="◎", aliases=["⊙"], group_id="location"),
     "G14": dict(key="gt_coaxiality",              char="◎", aliases=[], group_id="location",
                 ambiguity="与同心度同形（都是两个同心圆 ◎），标准表1 里两者符号相同。"
@@ -59,7 +59,7 @@ GT_META = {
 
 # 档案里机器草案的几何描述有误 → 按用户核对的标准表1 原图覆盖（2026-12-13）
 GEO_OVERRIDE = {
-    "G12": "圆内十字，十字端点不超出圆周（⊕）；⌖ 为十字穿出圆周的变体",
+    "G12": "圆 + 十字，十字的两个端点穿出圆周（⌖）；⊕ 是不穿出的易混写法",
     "G14": "两个同心圆（◎），与同心度同形",
 }
 

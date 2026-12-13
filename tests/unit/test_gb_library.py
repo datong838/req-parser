@@ -82,8 +82,8 @@ def main():
     for k in ("gt_position", "gt_coaxiality"):
         check("amb_" + k, bool(S[k].get("ambiguity")), S[k].get("ambiguity"))
     # 标准表1 实际字形（用户按原表核对过）：
-    #   位置度 ⊕（圆内十字不穿出）／同心度 ◎ ／同轴度 ◎（与同心度同形）
-    check("pos_glyph", S["gt_position"]["canonical"] == "⊕", S["gt_position"]["canonical"])
+    #   位置度 ⌖（十字穿出圆周）／同心度 ◎ ／同轴度 ◎（与同心度同形）
+    check("pos_glyph", S["gt_position"]["canonical"] == "⌖", S["gt_position"]["canonical"])
     check("conc_glyph", S["gt_concentricity"]["canonical"] == "◎", S["gt_concentricity"]["canonical"])
     check("coax_glyph", S["gt_coaxiality"]["canonical"] == "◎", S["gt_coaxiality"]["canonical"])
     # 同心度与同轴度必须同形 —— 这正是它们难分的根源，写进断言防止将来被"优化"掉

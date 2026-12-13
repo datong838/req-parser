@@ -48,7 +48,9 @@ def main():
     # ---------- 总账 ----------
     n_sym = len(S)
     n_con = len(E)
-    n_conf = sum(1 for v in S.values() if v.get("confirmed")) + sum(1 for v in E.values() if v.get("confirmed"))
+    n_sym_conf = sum(1 for v in S.values() if v.get("confirmed"))
+    n_con_conf = sum(1 for v in E.values() if v.get("confirmed"))
+    n_conf = n_sym_conf + n_con_conf
     L.append("| 项 | 值 |")
     L.append("|---|---|")
     L.append("| 标准份数 | %d（23 份全盘扫描，无遗漏） |" % len(set(
@@ -64,10 +66,17 @@ def main():
     tm = json.load(open(os.path.join(LIB, "tables", "thread_marks.json"), encoding="utf-8"))
     L.append("| 螺纹标记 | **%d** 类代号（4459.1 表A1，`tables/thread_marks.json`） |" % len(tm["marks"]))
     cl = json.load(open(os.path.join(LIB, "clauses_index.json"), encoding="utf-8"))
-    L.append("| 条款 | **%d** 条 / %d 份标准（`clauses/`，high %d / low %d） |" % (
-        cl["total_clauses"], cl["count"], cl["quality_high"], cl["quality_low"]))
-    L.append("| 已人工复核 | **%d / %d**（全部待复核） |" % (n_conf, n_sym + n_con))
-    L.append("| 来源档案 | 77 条（`D:/work/projects/国标/符号清点_待确认/`，质检 0 问题） |")
+    cq = cl["clause_quality"]
+    L.append("| 条款（可用） | **%d** 条 / 23 份中的 %d 份（`clauses/`） |" % (
+        cq["条款数"]["good"], cq["份数"]["good"]))
+    L.append("| 条款（全部） | %d 条，其中 **%d 条不可检索**（切分错误，见第七章） |" % (
+        cl["total_clauses"], cq["条款数"]["void"]))
+    L.append("| 人工复核 | 符号 **%d/%d**、规约 **%d/%d**（B02 待定：4459.7 无「标记」章） |" % (
+        n_sym_conf, n_sym, n_con_conf, n_con))
+    L.append("| 页级索引 | **%s** 条（`pages/`，条款切不准时的兜底） |" % (
+        json.load(open(os.path.join(LIB, "pages", "_index.json"), encoding="utf-8"))["total_records"]
+        if os.path.exists(os.path.join(LIB, "pages", "_index.json")) else "—"))
+    L.append("| 来源档案 | 77 条（`D:/work/projects/国标/符号清点_待确认/`） |")
     L.append("")
     L.append("## 一、怎么用")
     L.append("")

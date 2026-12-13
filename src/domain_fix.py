@@ -125,6 +125,16 @@ def judge(item, doc):
             return "text", "duration_hour_near_test_ctx"
         return None, None
 
+    # ③b 表格内的单字符数字：是表格的序号/数量/特性符号，不是尺寸。
+    # 依据（2026-12-14 探针）：
+    #   · golden 2 M50 的 32 条标注里，没有一条是表格内的孤立数字
+    #     （唯一带编号的 `[1]Ø5.2±0.1` 是"三角内 1 是焊接符号编号"，本身是标注）
+    #   · 全批 71 个「cell 非空 + 单数字 + mode=plain」，其中 12 个已被判成 seq_mark
+    #   · 它们正是配对误配的来源：3 G68 的 `1`（特殊符号列）被配上公差表 A 列的 ±0.4
+    # 只收单字符 0~9；两位以上、带小数点的一律不动（可能是真尺寸）。
+    if item.get("cell") and len(t) == 1 and t.isdigit():
+        return "aux", "table_single_digit"
+
     # ④ 序号列表 1、2
     if R_ENUM_LIST.match(t):
         return "text", "enum_list"

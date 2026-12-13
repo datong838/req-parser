@@ -54,6 +54,10 @@ def main():
                    if not os.path.exists(os.path.join(LIB, v["figure"]))
                    or os.path.getsize(os.path.join(LIB, v["figure"])) < 1024]
     check("fig_all_exist", not missing_fig, missing_fig)
+    # 几何公差 19 条必须有纯符号图（卡片图含文字标注，程序匹配要用纯符号）
+    no_pure = [k for k, v in S.items()
+               if v.get("domain") == "geometric_tolerance" and not v.get("figure_pure")]
+    check("gt_has_pure", not no_pure, no_pure)
     no_geo = [k for k, v in S.items() if not v.get("geometry")]
     check("geo_all_present", not no_geo, no_geo)
     no_std = [k for k, v in S.items() if not v.get("source", {}).get("std")]
@@ -62,6 +66,8 @@ def main():
     check("evidence_all", not no_ev, no_ev)
     # 图片孤儿：figures/ 下的图都应被引用
     used = {os.path.basename(v["figure"]) for v in S.values()}
+    # figure_pure 也是被引用的（几何公差的纯符号图，卡片里是矢量字符+原件小图）
+    used |= {os.path.basename(v["figure_pure"]) for v in S.values() if v.get("figure_pure")}
     on_disk = set(os.listdir(os.path.join(LIB, "figures")))
     check("fig_no_orphan", not (on_disk - used), sorted(on_disk - used))
 

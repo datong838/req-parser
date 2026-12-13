@@ -419,7 +419,9 @@
         "clause": "17.2"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G01_Straightness.md",
-      "confirmed": false
+      "confirmed": false,
+      "figure_pure": "figures/GT01_直线度_pure.png",
+      "figure_note": "卡片图：上方标注(中文名/英文名/组/条款/基准) + 中间为矢量字符渲染 + 下方为原件小图。符号本体在扫描件里仅约 40px，放大必糊，故用字符渲染，figure_pure 为纯符号图。"
     },
     "gt_flatness": {
       "domain": "geometric_tolerance",
@@ -444,7 +446,9 @@
         "clause": "17.3"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G02_Flatness.md",
-      "confirmed": false
+      "confirmed": false,
+      "figure_pure": "figures/GT02_平面度_pure.png",
+      "figure_note": "卡片图：上方标注(中文名/英文名/组/条款/基准) + 中间为矢量字符渲染 + 下方为原件小图。符号本体在扫描件里仅约 40px，放大必糊，故用字符渲染，figure_pure 为纯符号图。"
     },
     "gt_roundness": {
       "domain": "geometric_tolerance",
@@ -469,7 +473,9 @@
         "clause": "17.4"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G03_Roundness.md",
-      "confirmed": false
+      "confirmed": false,
+      "figure_pure": "figures/GT03_圆度_pure.png",
+      "figure_note": "卡片图：上方标注(中文名/英文名/组/条款/基准) + 中间为矢量字符渲染 + 下方为原件小图。符号本体在扫描件里仅约 40px，放大必糊，故用字符渲染，figure_pure 为纯符号图。"
     },
     "gt_cylindricity": {
       "domain": "geometric_tolerance",
@@ -492,7 +498,9 @@
         "clause": "17.5"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G04_Cylindricity.md",
-      "confirmed": false
+      "confirmed": false,
+      "figure_pure": "figures/GT04_圆柱度_pure.png",
+      "figure_note": "卡片图：上方标注(中文名/英文名/组/条款/基准) + 中间为矢量字符渲染 + 下方为原件小图。符号本体在扫描件里仅约 40px，放大必糊，故用字符渲染，figure_pure 为纯符号图。"
     },
     "gt_profile_line_form": {
       "domain": "geometric_tolerance",
@@ -516,7 +524,9 @@
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G05_Line_profile.md",
       "confirmed": false,
-      "clause_note": "机器按扫描件行序匹配条款号，四行呈 17.6/17.8/17.7/17.9 交错，与「线轮廓度/面轮廓度」不对应，条款号**待人工核对**；符号形状与分组不受影响。"
+      "clause_note": "机器按扫描件行序匹配条款号，四行呈 17.6/17.8/17.7/17.9 交错，与「线轮廓度/面轮廓度」不对应，条款号**待人工核对**；符号形状与分组不受影响。",
+      "figure_pure": "figures/GT05_线轮廓度_pure.png",
+      "figure_note": "卡片图：上方标注(中文名/英文名/组/条款/基准) + 中间为矢量字符渲染 + 下方为原件小图。符号本体在扫描件里仅约 40px，放大必糊，故用字符渲染，figure_pure 为纯符号图。"
     },
     "gt_profile_surface_form": {
       "domain": "geometric_tolerance",
@@ -540,7 +550,9 @@
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G06_Surface_profile.md",
       "confirmed": false,
-      "clause_note": "机器按扫描件行序匹配条款号，四行呈 17.6/17.8/17.7/17.9 交错，与「线轮廓度/面轮廓度」不对应，条款号**待人工核对**；符号形状与分组不受影响。"
+      "clause_note": "机器按扫描件行序匹配条款号，四行呈 17.6/17.8/17.7/17.9 交错，与「线轮廓度/面轮廓度」不对应，条款号**待人工核对**；符号形状与分组不受影响。",
+      "figure_pure": "figures/GT06_面轮廓度_pure.png",
+      "figure_note": "卡片图：上方标注(中文名/英文名/组/条款/基准) + 中间为矢量字符渲染 + 下方为原件小图。符号本体在扫描件里仅约 40px，放大必糊，故用字符渲染，figure_pure 为纯符号图。"
     },
     "gt_parallelism": {
       "domain": "geometric_tolerance",
@@ -565,7 +577,9 @@
         "clause": "17.10"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G07_Parallelism.md",
-      "confirmed": false
+      "confirmed": false,
+      "figure_pure": "figures/GT07_平行度_pure.png",
+      "figure_note": "卡片图：上方标注(中文名/英文名/组/条款/基准) + 中间为矢量字符渲染 + 下方为原件小图。符号本体在扫描件里仅约 40px，放大必糊，故用字符渲染，figure_pure 为纯符号图。"
     },
     "gt_perpendicularity": {
       "domain": "geometric_tolerance",
@@ -588,7 +602,9 @@
         "clause": "17.11"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G08_Perpendicularity.md",
-      "confirmed": false
+      "confirmed": false,
+      "figure_pure": "figures/GT08_垂直度_pure.png",
+      "figure_note": "卡片图：上方标注(中文名/英文名/组/条款/基准) + 中间为矢量字符渲染 + 下方为原件小图。符号本体在扫描件里仅约 40px，放大必糊，故用字符渲染，figure_pure 为纯符号图。"
     },
     "gt_angularity": {
       "domain": "geometric_tolerance",
@@ -612,7 +628,9 @@
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G09_Angularity.md",
       "confirmed": false,
-      "ambiguity": "与 GB/T 4458.4 的「斜度」同为 ∠。倾斜度在形位公差框内，斜度带 `1:n` 比例。"
+      "ambiguity": "与 GB/T 4458.4 的「斜度」同为 ∠。倾斜度在形位公差框内，斜度带 `1:n` 比例。",
+      "figure_pure": "figures/GT09_倾斜度_pure.png",
+      "figure_note": "卡片图：上方标注(中文名/英文名/组/条款/基准) + 中间为矢量字符渲染 + 下方为原件小图。符号本体在扫描件里仅约 40px，放大必糊，故用字符渲染，figure_pure 为纯符号图。"
     },
     "gt_profile_line_orientation": {
       "domain": "geometric_tolerance",
@@ -637,7 +655,9 @@
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G10_Line_profile.md",
       "confirmed": false,
       "same_shape_as": "gt_profile_line_form",
-      "same_shape_note": "形状与主条目相同，仅所属 Specification 组不同（标准本身在三组里各列一次）"
+      "same_shape_note": "形状与主条目相同，仅所属 Specification 组不同（标准本身在三组里各列一次）",
+      "figure_pure": "figures/GT10_线轮廓度_pure.png",
+      "figure_note": "卡片图：上方标注(中文名/英文名/组/条款/基准) + 中间为矢量字符渲染 + 下方为原件小图。符号本体在扫描件里仅约 40px，放大必糊，故用字符渲染，figure_pure 为纯符号图。"
     },
     "gt_profile_surface_orientation": {
       "domain": "geometric_tolerance",
@@ -662,7 +682,9 @@
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G11_Surface_profile.md",
       "confirmed": false,
       "same_shape_as": "gt_profile_surface_form",
-      "same_shape_note": "形状与主条目相同，仅所属 Specification 组不同（标准本身在三组里各列一次）"
+      "same_shape_note": "形状与主条目相同，仅所属 Specification 组不同（标准本身在三组里各列一次）",
+      "figure_pure": "figures/GT11_面轮廓度_pure.png",
+      "figure_note": "卡片图：上方标注(中文名/英文名/组/条款/基准) + 中间为矢量字符渲染 + 下方为原件小图。符号本体在扫描件里仅约 40px，放大必糊，故用字符渲染，figure_pure 为纯符号图。"
     },
     "gt_position": {
       "domain": "geometric_tolerance",
@@ -688,7 +710,9 @@
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G12_Position.md",
       "confirmed": false,
-      "ambiguity": "图纸上的 ⊕ 既可能是位置度、也可能是同轴度（旧标写法）。消歧判据：形位框第二格带 ∅ 直径符号 → 位置度；仅一个 ⊕ 后直接跟数值 → 需人工核。"
+      "ambiguity": "图纸上的 ⊕ 既可能是位置度、也可能是同轴度（旧标写法）。消歧判据：形位框第二格带 ∅ 直径符号 → 位置度；仅一个 ⊕ 后直接跟数值 → 需人工核。",
+      "figure_pure": "figures/GT12_位置度_pure.png",
+      "figure_note": "卡片图：上方标注(中文名/英文名/组/条款/基准) + 中间为矢量字符渲染 + 下方为原件小图。符号本体在扫描件里仅约 40px，放大必糊，故用字符渲染，figure_pure 为纯符号图。"
     },
     "gt_concentricity": {
       "domain": "geometric_tolerance",
@@ -713,7 +737,9 @@
         "clause": "17.14"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G13_Concentricity_for_centre_point.md",
-      "confirmed": false
+      "confirmed": false,
+      "figure_pure": "figures/GT13_同心度_pure.png",
+      "figure_note": "卡片图：上方标注(中文名/英文名/组/条款/基准) + 中间为矢量字符渲染 + 下方为原件小图。符号本体在扫描件里仅约 40px，放大必糊，故用字符渲染，figure_pure 为纯符号图。"
     },
     "gt_coaxiality": {
       "domain": "geometric_tolerance",
@@ -737,7 +763,9 @@
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G14_Coaxiality_for_median_lines.md",
       "confirmed": false,
-      "ambiguity": "与位置度同形（都是圆 + 十字准星 ⌖），且与同心度 ◎ 也易混。2018 版靠「标注对象」区分：点/中心线 → 同轴度，尺寸要素的定位 → 位置度。字面上无法分辨，必须结合框内是否有 ∅ 与标注对象判定。"
+      "ambiguity": "与位置度同形（都是圆 + 十字准星 ⌖），且与同心度 ◎ 也易混。2018 版靠「标注对象」区分：点/中心线 → 同轴度，尺寸要素的定位 → 位置度。字面上无法分辨，必须结合框内是否有 ∅ 与标注对象判定。",
+      "figure_pure": "figures/GT14_同轴度_pure.png",
+      "figure_note": "卡片图：上方标注(中文名/英文名/组/条款/基准) + 中间为矢量字符渲染 + 下方为原件小图。符号本体在扫描件里仅约 40px，放大必糊，故用字符渲染，figure_pure 为纯符号图。"
     },
     "gt_symmetry": {
       "domain": "geometric_tolerance",
@@ -760,7 +788,9 @@
         "clause": "17.15"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G15_Symmetry.md",
-      "confirmed": false
+      "confirmed": false,
+      "figure_pure": "figures/GT15_对称度_pure.png",
+      "figure_note": "卡片图：上方标注(中文名/英文名/组/条款/基准) + 中间为矢量字符渲染 + 下方为原件小图。符号本体在扫描件里仅约 40px，放大必糊，故用字符渲染，figure_pure 为纯符号图。"
     },
     "gt_profile_line_location": {
       "domain": "geometric_tolerance",
@@ -786,7 +816,9 @@
       "confirmed": false,
       "same_shape_as": "gt_profile_line_form",
       "same_shape_note": "形状与主条目相同，仅所属 Specification 组不同（标准本身在三组里各列一次）",
-      "clause_note": "机器按扫描件行序匹配条款号，四行呈 17.6/17.8/17.7/17.9 交错，与「线轮廓度/面轮廓度」不对应，条款号**待人工核对**；符号形状与分组不受影响。"
+      "clause_note": "机器按扫描件行序匹配条款号，四行呈 17.6/17.8/17.7/17.9 交错，与「线轮廓度/面轮廓度」不对应，条款号**待人工核对**；符号形状与分组不受影响。",
+      "figure_pure": "figures/GT16_线轮廓度_pure.png",
+      "figure_note": "卡片图：上方标注(中文名/英文名/组/条款/基准) + 中间为矢量字符渲染 + 下方为原件小图。符号本体在扫描件里仅约 40px，放大必糊，故用字符渲染，figure_pure 为纯符号图。"
     },
     "gt_profile_surface_location": {
       "domain": "geometric_tolerance",
@@ -812,7 +844,9 @@
       "confirmed": false,
       "same_shape_as": "gt_profile_surface_form",
       "same_shape_note": "形状与主条目相同，仅所属 Specification 组不同（标准本身在三组里各列一次）",
-      "clause_note": "机器按扫描件行序匹配条款号，四行呈 17.6/17.8/17.7/17.9 交错，与「线轮廓度/面轮廓度」不对应，条款号**待人工核对**；符号形状与分组不受影响。"
+      "clause_note": "机器按扫描件行序匹配条款号，四行呈 17.6/17.8/17.7/17.9 交错，与「线轮廓度/面轮廓度」不对应，条款号**待人工核对**；符号形状与分组不受影响。",
+      "figure_pure": "figures/GT17_面轮廓度_pure.png",
+      "figure_note": "卡片图：上方标注(中文名/英文名/组/条款/基准) + 中间为矢量字符渲染 + 下方为原件小图。符号本体在扫描件里仅约 40px，放大必糊，故用字符渲染，figure_pure 为纯符号图。"
     },
     "gt_circular_runout": {
       "domain": "geometric_tolerance",
@@ -835,7 +869,9 @@
         "clause": "17.16"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G18_Circular_run-out.md",
-      "confirmed": false
+      "confirmed": false,
+      "figure_pure": "figures/GT18_圆跳动_pure.png",
+      "figure_note": "卡片图：上方标注(中文名/英文名/组/条款/基准) + 中间为矢量字符渲染 + 下方为原件小图。符号本体在扫描件里仅约 40px，放大必糊，故用字符渲染，figure_pure 为纯符号图。"
     },
     "gt_total_runout": {
       "domain": "geometric_tolerance",
@@ -858,7 +894,9 @@
         "clause": "17.17"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G19_Total_run-out.md",
-      "confirmed": false
+      "confirmed": false,
+      "figure_pure": "figures/GT19_全跳动_pure.png",
+      "figure_note": "卡片图：上方标注(中文名/英文名/组/条款/基准) + 中间为矢量字符渲染 + 下方为原件小图。符号本体在扫描件里仅约 40px，放大必糊，故用字符渲染，figure_pure 为纯符号图。"
     },
     "st_basic": {
       "domain": "surface_texture",

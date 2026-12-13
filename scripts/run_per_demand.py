@@ -103,7 +103,9 @@ def run_dwg(demand, dwg, out_dir):
     rec = {
         "file": os.path.basename(dwg), "type": "dwg", "status": "l0_direct_ok" if not outlined else "text_outlined",
         "source_dxf": src, "n_entities": r.get("n_entities"), "n_tokens": len(toks),
-        "n_dim_like": len(dims), "n_layers": len(r.get("layers") or {}),
+        # split_dims 返回 (尺寸类, 文字类) 元组 —— len(元组) 恒等于 2，
+        # 写成 len(dims) 就是永远报 2（8 557 实测 342 条含数字却报 2）。
+        "n_dim_like": len(dims[0]), "n_layers": len(r.get("layers") or {}),
         "errors": r.get("errors"), "stats": r.get("stats"),
         # 文案必须说真话：run_dwg 只做 dxf_channel.read()，并没有实现渲染 OCR。
         # A28 的"转渲染 OCR"是 **PDF 侧** L0_RENDER_ONLY 的职责；同一需求里

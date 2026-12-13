@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 """解析：需求图纸上的 STANDARD TOLERANCE 表，与 GB/T 1804 数值并列输出。
 
-**本脚本只做解析，不做判定。**
-  做：把需求图纸上的公差表逐格读出来，旁边列出 GB/T 1804 同一尺寸段的 f/m/c/v 四个值
-  不做：不判「松/严」、不判「是否合规」、不判「图纸有没有问题」
+本脚本 = 解析 + 反馈现象，**不替下游做决策**。
+  做：① 把需求图纸公差表逐格读出；② 并列 GB/T 1804 覆盖段的 f/m/c/v 值；
+      ③ **把数值上超出参照基准的格子标出来、记录进报告**（feedback）
+  不做：不写「图纸有问题」「不合格」「应返工」这类结论 —— 决策在下游环节
 
-为什么不做判定：判定权在用户/审核方。脚本给出可比对的原始数据，
-判「这格比国标松、图纸有问题」是人的动作，不是解析器的动作。
+「超出参照」是**数值事实**（0.14 > 0.1），可以记；
+「所以图纸错了」是**判断**，由人做。解析器把现象留痕，下游才看得见。
 
 口径（必须先定死，否则结论不唯一）：
   GB/T 1804 有 f/m/c/v 四级，逐段比较客户值落在哪两级之间：
@@ -110,14 +111,39 @@ def parse_customer_table(rows):
     return out or None
 
 
-def side_by_side(cust, gb):
-    """只并列数值，不下判定。返回 {等级: 国标值} 与客户值本身。"""
-    return {g: num(gb.get(g, "")) for g in ("f", "m", "c", "v")}
+def relation(cust, cand_detail):
+    """算图纸值与国标各级的**数值关系**，并给下游留决策标记。
+
+    只输出事实：
+      - 与某一级相等 / 大于 / 小于哪几个等级
+      - 超出「参照级」（默认 m 中等，机械图最常用）的百分比
+    不输出结论。decision 字段恒为 PENDING，供下游环节填写。
+    """
+    ref = "m"
+    refvals = [d.get(ref) for d in cand_detail if d.get(ref) is not None]
+    if not refvals:
+        return {"ref_grade": ref, "ref_values": [], "facts": [], "decision": "PENDING"}
+    refv = min(refvals)          # 覆盖多段时给最严的那个作参照值，并注明原因
+    facts = []
+    for d in cand_detail:
+        for g in ("f", "m", "c", "v"):
+            v = d.get(g)
+            if v is None:
+                continue
+            if abs(cust - v) < 1e-9:
+                facts.append("图纸值 = 国标%s(%s)" % (g, d["seg"]))
+            elif cust > v:
+                facts.append("图纸值 > 国标%s(%s) 超 %.0f%%" % (g, d["seg"], (cust - v) / v * 100))
+    over_ref = cust > refv + 1e-9
+    return {"ref_grade": ref, "ref_value": refv,
+            "cust_vs_ref": "大于" if over_ref else ("等于" if abs(cust - refv) < 1e-9 else "小于"),
+            "over_ref_pct": round((cust - refv) / refv * 100, 1) if over_ref else 0.0,
+            "facts": facts, "decision": "PENDING"}
 
 
 def main():
     gb = gb1804()
-    report, skipped = [], []
+    report, skipped, over = [], [], []
     for p in sorted(glob.glob(os.path.join(ROOT, "out", "baseline_20261203", "*", "contract.json"))):
         d = json.load(open(p, encoding="utf-8"))
         name = os.path.basename(os.path.dirname(p))
@@ -143,13 +169,22 @@ def main():
                 for col, cv in vals.items():
                     if cv is None:
                         continue
-                    rows_out.append({"seg": "%.3g~%.3g" % (lo, hi), "col": col,
-                                     "cust_value": cv, "gb1804": cand_detail})
+                    rel = relation(cv, cand_detail)
+                    rec = {"seg": "%.3g~%.3g" % (lo, hi), "col": col,
+                           "cust_value": cv, "gb1804": cand_detail, "relation": rel}
+                    if rel.get("over_ref_pct", 0) > 0:
+                        rec["flag"] = "超出国标%s级参照值（待下游决策）" % rel["ref_grade"]
+                        over.append(rec)
+                    rows_out.append(rec)
             report.append({"contract": name, "table_zone": t["zone"], "rows": rows_out})
 
     json.dump({"std_baseline": "GB/T 1804-2000 表1",
                "scope": "只解析：把需求图纸公差表逐格读出，并列国标同段各级值；不做合规判定",
                "contracts": report,
+               "over_reference": over,
+               "over_reference_note": ("以下是图纸值超出国标 m 级参照的格子。这是数值事实的记录，"
+                                       "不是结论；是否构成图纸问题由下游决策环节判定。"),
+
                "not_adapted": [{"contract": c, "zone": z} for c, z in skipped],
                "not_adapted_note": "表头不是 RANGE|√|A|B 的，格式未适配（实测硬套会读出假值），不做判定"},
               open(OUT, "w", encoding="utf-8"),
@@ -162,8 +197,15 @@ def main():
                              for d in x["gb1804"])
             print("%-26s %-10s %-2s %-7s %s" % (
                 r["contract"][:24], x["seg"], x["col"], x["cust_value"], det))
-    print("\n共 %d 个契约的 %d 格（数值并列，未做合规判定）" % (
-        len(report), sum(len(r["rows"]) for r in report)))
+    print("\n共 %d 个契约的 %d 格" % (len(report), sum(len(r["rows"]) for r in report)))
+    print("\n超出国标 m 级参照值的格子（现象记录，decision=PENDING）：%d 格" % len(over))
+    for r in report:
+        for x in r["rows"]:
+            if x.get("flag"):
+                rel = x["relation"]
+                print("  %-24s %-10s %-2s 图纸 %.2f vs 国标m %.2f（超 %.0f%%）" % (
+                    r["contract"][:22], x["seg"], x["col"], x["cust_value"],
+                    rel["ref_value"], rel["over_ref_pct"]))
 
 
 if __name__ == "__main__":

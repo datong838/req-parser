@@ -146,6 +146,56 @@ class KB:
                         "mm": um / 1000.0, "source": self._it["table"]}
         raise KBError("尺寸 %s 超出表1 范围（0~500mm）" % size)
 
+    # ---------------- ③b 未注公差（GB/T 1804） ----------------
+    def general_tol(self, size, grade="m"):
+        """GB/T 1804-2000 未注公差查表。
+
+        注意：这张表的数值**不在 PDF 文本层里**（矢量轮廓），是从 600dpi 渲染图 OCR 出来的，
+        已逐格与标准值核对。grade 取 f(精密)/m(中等)/c(粗糙)/v(最粗)。
+        """
+        f = os.path.join(self.lib, "tables", "gt1804.json")
+        if not os.path.exists(f):
+            raise KBError("GB/T 1804 表未提取: %s" % f)
+        d = json.load(open(f, encoding="utf-8"))
+        g = {"精密": "f", "中等": "m", "粗糙": "c", "最粗": "v"}.get(grade, grade)
+        g = str(g).lower()[0]
+        if g not in "fmcv":
+            raise KBError("等级只能是 f/m/c/v，收到 %s" % grade)
+        rows = d["table1_linear"]["rows"]
+        segs, data = None, {}
+        for r in rows:
+            label = (r[0] or "").strip()
+            if label.startswith("0.5~3"):
+                segs = [x.strip() for x in r]
+                # 末格常粘连：">1 000~2 000>2 000~4 000" 拆成两段
+                fixed = []
+                for x in segs:
+                    parts = re.findall(r"(?:>)?[\d.\s]+~[\d.\s]+", x)
+                    fixed.extend([q.strip() for q in parts] or [x])
+                segs = fixed
+            elif re.match(r"^(精密|中等|粗糙|最粗)", label):
+                key = {"精密": "f", "中等": "m", "粗糙": "c", "最粗": "v"}[label[:2]]
+                data[key] = [x.strip() for x in r[1:]]
+        if not segs or g not in data:
+            raise KBError("GB/T 1804 表结构解析失败（segs=%s）" % bool(segs))
+        # segs 首列是 "0.5~3"，后 7 个是 ">3~6" 等；值列从 segs[0] 起对齐
+        size = float(size)
+        vals = data[g]
+        for i, sgm in enumerate(segs):
+            m = re.match(r"^(?:>)?([\d.\s]+)~([\d.\s]+)$", sgm)
+            if not m:
+                continue
+            lo = float(m.group(1).replace(" ", "") or 0)
+            hi = float(m.group(2).replace(" ", ""))
+            if lo < size <= hi or (i == 0 and size <= hi):
+                v = vals[i] if i < len(vals) else ""
+                if not v or v in ("—", "-"):
+                    return {"size": size, "grade": g, "segment": sgm,
+                            "deviation": None, "note": "该段无规定值（标准为「—」）"}
+                return {"size": size, "grade": g, "segment": sgm,
+                        "deviation": v, "source": "GB/T 1804-2000 表1"}
+        raise KBError("尺寸 %s 超出 GB/T 1804 表1 范围（0.5~4000mm）" % size)
+
     # ---------------- ④ 条款 / 规约 / 页级 ----------------
     def convention(self, code):
         e = self._con.get(code) or next(

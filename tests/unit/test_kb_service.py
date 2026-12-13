@@ -64,6 +64,21 @@ def main():
         ok = True
     check("it_bad_grade", ok, None)
 
+    # ---- 未注公差 GB/T 1804 ----
+    print("[未注公差]")
+    # 逐格对照标准值（4 个等级 × 关键尺寸段）
+    check("gt1804_20m", kb.general_tol(20, "m")["deviation"] == "±0.2",
+          kb.general_tol(20, "m"))
+    check("gt1804_20f", kb.general_tol(20, "f")["deviation"] == "±0.1", None)
+    check("gt1804_2m", kb.general_tol(2, "m")["deviation"] == "±0.1", None)
+    check("gt1804_500c", kb.general_tol(500, "c")["deviation"] == "±2", None)
+    check("gt1804_1500m", kb.general_tol(1500, "m")["deviation"] == "±1.2", None)
+    check("gt1804_3500m", kb.general_tol(3500, "m")["deviation"] == "±2", None)
+    # 2000~4000 段 f/v 标准是「—」，必须返回 None 而不是编一个数
+    check("gt1804_dash", kb.general_tol(3000, "v")["deviation"] is None, None)
+    # 中文等级名也认
+    check("gt1804_cn", kb.general_tol(20, "中等")["deviation"] == "±0.2", None)
+
     # ---- 规约 ----
     print("[规约]")
     check("conv_n01", kb.convention("N01")["pages"] == [7, 8, 9, 10],
@@ -99,7 +114,7 @@ def main():
            and "1800.1" in h["id"]]
     check("se_skip_void", not bad, bad[:2])
 
-    print("\nKB TEST %d/%d" % (25 - len(FAILS), 25))
+    print("\nKB TEST %d/%d" % (33 - len(FAILS), 33))
     return 1 if FAILS else 0
 
 

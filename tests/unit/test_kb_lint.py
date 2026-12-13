@@ -146,8 +146,8 @@ check("真实仓库：KB-001 让 THREAD_SWEEP_MIN/MAX 至少到 partial",
       all(r["state"] != "none" for r in rep["rows"]
           if r["key"] in ("THREAD_SWEEP_MIN", "THREAD_SWEEP_MAX")),
       [r for r in rep["rows"] if r["key"].startswith("THREAD")])
-check("真实仓库：目前 0 条 anchored（连国标那两条也只有标准号）",
-      rep["counts"]["anchored"] == 0, rep["counts"])
+check("真实仓库：anchored ≥ 3（KB-001/002 已落原文）",
+      rep["counts"]["anchored"] >= 3, rep["counts"])
 check("none 的判据被点名（不许静默当有依据）",
       all(r["cards"] == [] for r in rep["rows"] if r["state"] == "none")
       and rep["counts"]["none"] > 0, rep["counts"])

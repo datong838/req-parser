@@ -114,6 +114,15 @@ def run_dwg(demand, dwg, out_dir):
         "fallback": "无" if not outlined else (
             "L0 矢量无文本（文字已转曲线）；本通道不渲染 OCR，"
             "由同图号 PDF 走完整链路覆盖（A28 是 PDF 侧 L0_RENDER_ONLY 的职责）"),
+        # 2026-12-14：把"读到了多少"和"为什么没进契约"分开说。
+        # 8 557 实测 118 个 DIMENSION、100% 有位置锚、71% 带公差，
+        # 但 bbox 是 DWG **模型空间坐标**（5142.6 量级），coord.py 只有 dpi/pt/归一化
+        # 三种空间、没有模型空间转换 → 接不进契约。不说清楚就会被当成"这份没料"。
+        "dim_entities": (r.get("stats") or {}).get("DIMENSION", 0),
+        "contract_blocked_by": (
+            None if (r.get("stats") or {}).get("DIMENSION", 0) == 0 else
+            "DWG 模型空间坐标未映射到图纸坐标系（coord.py 无该空间），"
+            "尺寸实体停在 dwg_l0.json，未进契约；需同图号 PDF 覆盖或补坐标转换"),
         "outdir": os.path.relpath(out_dir, DEMAND_ROOT).replace("\\", "/"),
         "sample_tokens": [t.get("text") for t in toks[:15]],
     }

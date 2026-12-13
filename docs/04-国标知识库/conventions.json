@@ -211,7 +211,7 @@
       "code": "N01",
       "std": "GB/T 15754-2025",
       "title": "圆锥的尺寸与公差标注",
-      "clause": "§3 §4",
+      "clause": "§5 §6",
       "table_or_figure": null,
       "pages": [
         7,
@@ -228,7 +228,8 @@
         4,
         5
       ],
-      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）",
+      "clause_auto": "§3 §4"
     },
     "1800_1_g01": {
       "code": "G01",
@@ -307,7 +308,7 @@
       "code": "I01",
       "std": "GB/T 24739-2009",
       "title": "斜面与斜视图的表示法",
-      "clause": "§4 §5",
+      "clause": "§5 §6",
       "table_or_figure": null,
       "pages": [
         5,
@@ -324,7 +325,8 @@
         7,
         8
       ],
-      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）",
+      "clause_auto": "§4 §5"
     },
     "24739_i02": {
       "code": "I02",
@@ -351,7 +353,7 @@
       "code": "L01",
       "std": "GB/T 4457.2-2003",
       "title": "指引线的基本规定",
-      "clause": "§3 §4",
+      "clause": "§4",
       "table_or_figure": null,
       "pages": [
         4,
@@ -366,7 +368,8 @@
         3,
         4
       ],
-      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）",
+      "clause_auto": "§3 §4"
     },
     "4457_2_l02": {
       "code": "L02",
@@ -412,7 +415,7 @@
       "code": "P01",
       "std": "GB/T 4457.5-2013",
       "title": "剖面区域的表示法",
-      "clause": "§3 §4",
+      "clause": "§4",
       "table_or_figure": null,
       "pages": [
         3,
@@ -427,7 +430,8 @@
         3,
         4
       ],
-      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）",
+      "clause_auto": "§3 §4"
     },
     "4458_1_v01": {
       "code": "V01",
@@ -546,7 +550,7 @@
       "code": "K01",
       "std": "GB/T 4458.6-2002",
       "title": "剖视图的画法",
-      "clause": "§4 §5",
+      "clause": "§5",
       "table_or_figure": null,
       "pages": [
         4,
@@ -563,13 +567,14 @@
         6,
         7
       ],
-      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）",
+      "clause_auto": "§4 §5"
     },
     "4458_6_k02": {
       "code": "K02",
       "std": "GB/T 4458.6-2002",
       "title": "断面图的画法",
-      "clause": "§6",
+      "clause": "§7",
       "table_or_figure": null,
       "pages": [
         14,
@@ -587,7 +592,8 @@
         9,
         10
       ],
-      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）",
+      "clause_auto": "§6"
     },
     "4459_1_t01": {
       "code": "T01",
@@ -670,7 +676,7 @@
       "code": "E02",
       "std": "GB/T 4459.2-2003",
       "title": "齿轮的标记与参数表",
-      "clause": "§4",
+      "clause": "附录A",
       "table_or_figure": null,
       "pages": [
         10,
@@ -688,13 +694,14 @@
         7,
         8
       ],
-      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）",
+      "clause_auto": "§4"
     },
     "4459_3_h01": {
       "code": "H01",
       "std": "GB/T 4459.3-2000",
       "title": "花键的表示法",
-      "clause": "§3",
+      "clause": "§4",
       "table_or_figure": null,
       "pages": [
         4,
@@ -709,13 +716,14 @@
         3,
         4
       ],
-      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）",
+      "clause_auto": "§3"
     },
     "4459_3_h02": {
       "code": "H02",
       "std": "GB/T 4459.3-2000",
       "title": "花键的标记",
-      "clause": "§4",
+      "clause": "§6",
       "table_or_figure": null,
       "pages": [
         6,
@@ -729,13 +737,14 @@
         5,
         6
       ],
-      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）",
+      "clause_auto": "§4"
     },
     "4459_4_r01": {
       "code": "R01",
       "std": "GB/T 4459.4-2003",
       "title": "弹簧的表示法",
-      "clause": "§3",
+      "clause": "§4",
       "table_or_figure": null,
       "pages": [
         4,
@@ -753,7 +762,8 @@
         4,
         5
       ],
-      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）",
+      "clause_auto": "§3"
     },
     "4459_5_c01": {
       "code": "C01",
@@ -779,7 +789,7 @@
       "code": "B01",
       "std": "GB/T 4459.7-2017",
       "title": "滚动轴承的表示法",
-      "clause": "§3",
+      "clause": "§5 §6",
       "table_or_figure": null,
       "pages": [
         5,
@@ -795,7 +805,8 @@
         3,
         4
       ],
-      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）",
+      "clause_auto": "§3"
     },
     "4459_7_b02": {
       "code": "B02",
@@ -872,7 +883,7 @@
       "code": "M02",
       "std": "GB/T 4460-2013",
       "title": "表3 构件及其连接的简图图形符号",
-      "clause": "表3",
+      "clause": "§6",
       "table_or_figure": null,
       "pages": [
         8
@@ -885,13 +896,14 @@
         7,
         8
       ],
-      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）",
+      "clause_auto": "表3"
     },
     "4460_m03": {
       "code": "M03",
       "std": "GB/T 4460-2013",
       "title": "表4 机构运动简图图形符号（续）",
-      "clause": "表4",
+      "clause": "§7",
       "table_or_figure": null,
       "pages": [
         8,
@@ -907,13 +919,14 @@
         10,
         11
       ],
-      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）",
+      "clause_auto": "表4"
     },
     "4460_m04": {
       "code": "M04",
       "std": "GB/T 4460-2013",
       "title": "表5 摩擦机构与齿轮机构",
-      "clause": "表5",
+      "clause": "§8",
       "table_or_figure": null,
       "pages": [
         11,
@@ -934,7 +947,8 @@
         15,
         16
       ],
-      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）"
+      "pages_source": "人工复核 2026-12-13（抽查 7 条全对）",
+      "clause_auto": "表5"
     },
     "4460_m05": {
       "code": "M05",

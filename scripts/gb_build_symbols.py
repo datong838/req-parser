@@ -39,14 +39,15 @@ GT_META = {
                 same_shape_as="gt_profile_line_form"),
     "G11": dict(key="gt_profile_surface_orientation", char="⌓", aliases=[], group_id="orientation",
                 same_shape_as="gt_profile_surface_form"),
-    "G12": dict(key="gt_position",                char="⌖", aliases=["⊕"], group_id="location",
-                ambiguity="图纸上的 ⊕ 既可能是位置度、也可能是同轴度（旧标写法）。消歧判据："
-                          "形位框第二格带 ∅ 直径符号 → 位置度；仅一个 ⊕ 后直接跟数值 → 需人工核。"),
+    "G12": dict(key="gt_position",                char="⊕", aliases=["⌖"], group_id="location",
+                ambiguity="位置度印为 ⊕（圆内十字，十字端点不超出圆周）；⌖ 是十字穿出圆周的变体，"
+                          "扫描件上两者极难分辨，需放大确认十字是否出圈。"
+                          "另：形位框第二格带 ∅ 直径符号也是位置度的强特征。"),
     "G13": dict(key="gt_concentricity",           char="◎", aliases=["⊙"], group_id="location"),
-    "G14": dict(key="gt_coaxiality",              char="⌖", aliases=[], group_id="location",
-                ambiguity="与位置度同形（都是圆 + 十字准星 ⌖），且与同心度 ◎ 也易混。"
-                          "2018 版靠「标注对象」区分：点/中心线 → 同轴度，尺寸要素的定位 → 位置度。"
-                          "字面上无法分辨，必须结合框内是否有 ∅ 与标注对象判定。"),
+    "G14": dict(key="gt_coaxiality",              char="◎", aliases=[], group_id="location",
+                ambiguity="与同心度同形（都是两个同心圆 ◎），标准表1 里两者符号相同。"
+                          "靠「标注对象」区分：中心点 → 同心度；中心线（轴线）→ 同轴度。"
+                          "图上无法从字形分辨，只能看它对着的是点还是轴线。"),
     "G15": dict(key="gt_symmetry",                char="⌯", aliases=[], group_id="location"),
     "G16": dict(key="gt_profile_line_location",   char="⌒", aliases=[], group_id="location",
                 same_shape_as="gt_profile_line_form"),
@@ -54,6 +55,12 @@ GT_META = {
                 same_shape_as="gt_profile_surface_form"),
     "G18": dict(key="gt_circular_runout",         char="↗", aliases=[], group_id="runout"),
     "G19": dict(key="gt_total_runout",            char="⌰", aliases=[], group_id="runout"),
+}
+
+# 档案里机器草案的几何描述有误 → 按用户核对的标准表1 原图覆盖（2026-12-13）
+GEO_OVERRIDE = {
+    "G12": "圆内十字，十字端点不超出圆周（⊕）；⌖ 为十字穿出圆周的变体",
+    "G14": "两个同心圆（◎），与同心度同形",
 }
 
 GROUP_CN = {
@@ -157,7 +164,7 @@ def build_1182():
             "binds": GT_BINDS[gid],
             "group": gid,
             "group_cn": GROUP_CN[gid],
-            "geometry": _draft_geometry(text) or "",
+            "geometry": GEO_OVERRIDE.get(code) or _draft_geometry(text) or "",
             "figure": "figures/" + fig_name,
             "source": {
                 "std": "GB/T 1182-2018",

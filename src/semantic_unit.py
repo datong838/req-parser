@@ -144,12 +144,52 @@ def _dedupe_tokens(toks):
     return keep
 
 
-def explain_unit(unit, kb):
+def explain_unit(unit, kb, read_text=None):
     """对一个语义单元给出完整解释。**不判合格，只说清这是什么。**
 
-    返回 {kind, explain, dims, frame, target, members, complete, n_fragments}
+    read_text: 语义单元**整体截图**喂 VLM 后得到的读数。给了就用它解释 ——
+    这才是「按完整上下文理解」：整体读出来的 `8.2±0.1x6.2±0.1 0.2M C A 安装孔…`
+    比拿契约里三条碎片（8.2±0.1 / 2±0.1 / 6.2±0.1）去拼准确得多。
+
+    返回 {kind, explain, dims, frame, target, members, complete, n_fragments, source}
     """
     mem = unit["members"]
+
+    # ---- 优先：用整体读数解释 ----
+    if read_text and not re.search(r"没有文字|无文字|没写|无任何", read_text):
+        rt = read_text.strip()
+        r = kb.explain(rt, item=None)
+        # 从读数里抽尺寸（连着公差/符号的数值段）与中文说明
+        dims_rt = re.findall(
+            r"[⌀∅φΦØR]?\s*\d+(?:\.\d+)?(?:\s*[±]\s*\d+(?:\.\d+)?|"
+            r"\s*\+\s*\d+(?:\.\d+)?\s*[/^]?\s*-?\s*\d+(?:\.\d+)?)?", rt)
+        dims_rt = [d.strip() for d in dims_rt if re.search(r"\d", d)]
+        frame_rt = r.get("frame")
+        txt_rt = re.search(r"([\u4e00-\u9fff][\u4e00-\u9fff，,、'’\w]{3,30})", rt)
+        parts = []
+        if dims_rt:
+            parts.append("尺寸 " + " × ".join(dict.fromkeys(dims_rt[:4])))
+        if frame_rt and frame_rt.get("value"):
+            ds = []
+            for d in frame_rt.get("datums") or []:
+                ds.append(d["letter"] + ("@" + {"M": "最大实体", "L": "最小实体",
+                                                "R": "可逆要求"}[d["mod"]] if d["mod"] else ""))
+            parts.append("形位公差 %s%s%s" % (
+                "Ø" if frame_rt.get("cylindrical") else "", frame_rt["value"],
+                "，基准 " + "、".join(ds) if ds else ""))
+        if txt_rt:
+            parts.append("作用/说明「%s」" % txt_rt.group(1)[:30])
+        return {
+            "kind": "整体读出" + ("（含形位框）" if frame_rt else ""),
+            "explain": "；".join(parts) if parts else r.get("explain"),
+            "dims": dims_rt, "frame": frame_rt,
+            "target": txt_rt.group(1)[:30] if txt_rt else None,
+            "members": [it.get("id") for it in mem],
+            "complete": bool(dims_rt or frame_rt),
+            "n_fragments": max(0, len(mem) - len(dims_rt)),
+            "source": "unit_read",
+        }
+
     dims, forms, texts, others = [], [], [], []
     for it in mem:
         tok = (it.get("token") or "").strip()
@@ -200,7 +240,7 @@ def explain_unit(unit, kb):
         return {"kind": sem.get("kind"), "explain": sem.get("explain"),
                 "dims": dims, "frame": frame, "target": None,
                 "members": [it.get("id") for it in mem], "complete": False,
-                "n_fragments": 0}
+                "n_fragments": 0, "source": "item"}
 
     parts = []
     if dims:
@@ -240,4 +280,5 @@ def explain_unit(unit, kb):
         "members": [it.get("id") for it in mem],
         "complete": bool(dims or frame),
         "n_fragments": max(0, n_frag),
+        "source": "members",
     }

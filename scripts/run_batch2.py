@@ -512,10 +512,11 @@ def _write_summary_md(demand, parse_dir, inv):
 
     用户 2026-12-08："你的解析里要出一个 markdown 来汇总解析结果，出个表格，
     可能是 json 里提取，否则我怎么帮你看整体数据。"
-    golden 存在时附带逐条对账段，口径与 golden_check 完全一致。
+    （golden 对账段已于 2026-12-14 移除。）
     """
-    gp = os.path.join(ROOT, "golden", "%s.json" % demand)
-    golden = gp if os.path.exists(gp) else None
+    # 2026-12-14：golden（「金标」）已删除。它是 AI 读图自造的 32 条，
+    # 既不具权威性、覆盖度也只有 1%（32/3132），用它算「正确率」会误导。
+    # 交付链路本身从未依赖它，删掉不影响解析。
     # 一次传入**所有** PDF 的 run：report_md.py 合并成一张总表。
     # 旧实现逐个 PDF 覆盖写同一文件，多 PDF 需求（如 3 G68）只剩最后一份（2026-12-08 修）。
     run_dirs = []
@@ -535,8 +536,6 @@ def _write_summary_md(demand, parse_dir, inv):
     cmd = [sys.executable, os.path.join(ROOT, "scripts", "report_md.py"),
            "--run"] + run_dirs + ["--req", demand,
            "--out", os.path.join(parse_dir, "汇总_%s.md" % demand)]
-    if golden:
-        cmd += ["--golden", golden]
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True,
                        encoding="utf-8", errors="replace")
     if p.returncode == 0:

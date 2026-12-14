@@ -4,13 +4,12 @@
 用户 2026-12-08 指令："你的解析里要出一个 markdown 来汇总解析结果，出个表格，
 可能是 json 里提取，否则我怎么帮你看整体数据。"
 
-所以：不手写结论、不重新读图，全部字段从 contract.json / summary.json / golden.json 提取。
+所以：不手写结论、不重新读图，全部字段从 contract.json / summary.json 提取。
 按域分节列**全量条目**，位置换算成 mm，方便人拿着原图逐条核。
-golden 段复用 golden_check.check_one，口径与裁决完全一致（同一套判定，不另造）。
+（golden 段已于 2026-12-14 移除：那份「金标」是 AI 读图自造的，不具权威性，见 commit）
 
 用法：
   python scripts/report_md.py --run out/m50_refill --req "2 M50" \
-      --golden "golden/2 M50.json" \
       --out ".../需求客户图纸/2 M50/解析/汇总_2 M50.md"
 """
 import argparse
@@ -23,8 +22,6 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
-
-import golden_check as GC         # noqa: E402
 
 ST_SHORT = {
     "ACCEPT": "A", "AUTO_PASS": "P", "SINGLE": "S", "CONFLICT": "C",
@@ -156,7 +153,6 @@ def main():
     ap.add_argument("--run", required=True, nargs="+",
                     help="一个或多个 run 目录（多 PDF 需求按文件合并成一张总表）")
     ap.add_argument("--req", default=None)
-    ap.add_argument("--golden", default=None)
     ap.add_argument("--radius", type=int, default=120)
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
@@ -212,10 +208,10 @@ def main():
     L = []
     L.append("# %s · 解析汇总" % req)
     L.append("")
-    L.append("> 自动生成 %s ｜ 数据源：`contract.json` / `summary.json` / golden（若给）"
+    L.append("> 自动生成 %s ｜ 数据源：`contract.json` / `summary.json`"
              % datetime.datetime.now().strftime("%Y-%m-%d %H:%M"))
     L.append("> 生成脚本：`scripts/report_md.py`（**表内全部字段从 JSON 提取，不手写结论**）")
-    L.append("> 口径：100% = 客户图上每一条标注，我方收录且数值正确；交付图 DXF 只作旁证。")
+    L.append("> 口径：本表**不含「正确率」**——未经用户核对的真值不存在，任何百分比都不能当验收结论。")
     L.append("")
 
     L.append("## 0. 一眼结论")
@@ -388,31 +384,6 @@ def main():
         L.append("> 明细见 `contract.json` 的 `aux_queue`，不占标注人工队列。")
         L.append("")
 
-    if a.golden and os.path.exists(a.golden):
-        g = _j(a.golden, {}) or {}
-        gitems = []
-        for _rd in runs:
-            gitems += GC._load_items(_rd)
-        L.append("## 5. golden 逐条对账")
-        L.append("")
-        L.append("| 页 | # | 图上原文 | 我方契约交付 | 判定 | 说明 |")
-        L.append("|---|---|---|---|---|---|")
-        ok = collections.Counter()
-        for pg, lst in (g.get("pages") or {}).items():
-            for e in lst:
-                r = GC.check_one(dict(e, page=pg), gitems, a.radius)
-                ok[r["verdict"]] = ok[r["verdict"]] + 1
-                got = " / ".join(x["token"] for x in (r.get("near") or [])[:3])
-                L.append("| %s | %s | `%s` | %s | %s | %s |"
-                         % (pg, e["no"], _esc(e["text"]), _esc(got) or "—",
-                            V_CN.get(r["verdict"], r["verdict"]),
-                            _esc(r.get("detail"))[:50]))
-        n_all = sum(ok.values())
-        L.append("")
-        L.append("**合计 %d/%d = %.1f%%**（判定口径复用 `golden_check.check_one`）"
-                 % (ok.get("OK", 0), n_all,
-                    100.0 * ok.get("OK", 0) / max(n_all, 1)))
-        L.append("")
 
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     open(out, "w", encoding="utf-8").write("\n".join(L) + "\n")

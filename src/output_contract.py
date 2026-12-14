@@ -377,10 +377,13 @@ def _semantics_of(it):
         from kb import get_kb
         _kb = get_kb()
         r = _kb.explain(tok, item=it)
+        _tgt = it.get("target")
+        _dtok = it.get("manual_read") or tok
         out = {
             "kind": r.get("kind"),
             "explain": r.get("explain"),
-            "desc": _kb.describe(tok),
+            "desc": _kb.describe(_dtok, target=_tgt),
+            "target": _tgt,
             "frame": r.get("frame"),
             "parts": r.get("parts"),
             "unknown": r.get("unknown") or [],

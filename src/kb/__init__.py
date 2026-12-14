@@ -92,10 +92,11 @@ class KB:
         from . import semantic
         return semantic.explain(self, token, item, items)
 
-    def describe(self, token):
-        """中文语义描述：这条读数在图上是什么意思（⌖→位置度、Ⓜ→最大实体要求、▽N→表面结构）。"""
+    def describe(self, token, target=None):
+        """中文语义描述：这条读数在图上是什么意思（⌖→位置度、Ⓜ→最大实体要求、▽N→表面结构）。
+        target: 这条标注作用的实体（如「下方圆孔」）→ 结尾输出「作用于：…」。"""
         from . import semantic
-        return semantic.describe(token, self)
+        return semantic.describe(token, self, target=target)
 
     def frame(self, token):
         """单独拆形位公差框（不解释、只给结构）。"""

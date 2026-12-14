@@ -204,6 +204,10 @@ def main():
     check("describe 空串", k.describe("") == "" and k.describe(None) == "", k.describe(None))
     # 裸数字不乱描述（可能是序号）
     check("describe 裸数字不描述", k.describe("10") == "", k.describe("10"))
+    # 关系：作用于（2026-12-14 用户：「你描述了一段信息是对那个实体做的描述」）
+    _dt = k.describe("▽3 8-∅5.8±0.2 ⌖0.6Ⓜ A BⓂ CⓂ", target="下方圆孔")
+    check("describe 带 target → 作用于", _dt.endswith("作用于：下方圆孔"), _dt)
+    check("describe 无 target 不写作用于", "作用于" not in k.describe("8-∅5.8±0.2"))
 
     print("KB_SEMANTIC TEST %d/%d" % (PASS, PASS + FAIL))
     return 0 if FAIL == 0 else 1

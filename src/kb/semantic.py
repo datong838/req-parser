@@ -695,7 +695,7 @@ _RE_DESC_DIM = re.compile(
 _RE_DESC_THREAD = re.compile(r"(?<![A-Za-z])M\s*\d+(?:\.\d+)?")
 
 
-def describe(text, kb=None):
+def describe(text, kb=None, target=None):
     """中文语义描述：把一条读数讲成「它在图上是什么意思」。
 
     返回一句/多句中文，用「；」分隔。例（I0013 的真实语义）：
@@ -769,4 +769,7 @@ def describe(text, kb=None):
             seen.add(ph)
             out.append(ph)
 
-    return "；".join(dict.fromkeys(out))
+    d = "；".join(dict.fromkeys(out))
+    if target:
+        d = (d + "；" if d else "") + "作用于：%s" % target
+    return d

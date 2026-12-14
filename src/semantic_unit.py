@@ -159,11 +159,29 @@ def explain_unit(unit, kb, read_text=None):
     if read_text and not re.search(r"没有文字|无文字|没写|无任何", read_text):
         rt = read_text.strip()
         r = kb.explain(rt, item=None)
+        # 图形符号常没被读成字符（`0.2M C A` 里的 ⊞ 丢了），所以再跑一次宽松解析
+        try:
+            from kb.semantic import parse_frame_loose
+            loose = parse_frame_loose(rt)
+        except Exception:
+            loose = None
+        if loose and not (r.get("frame") or {}).get("value"):
+            r = dict(r)
+            r["frame"] = loose
+        # 抽尺寸前先剥掉「共 N 处 / 标记为 x / 数量」这类不是尺寸的片段，
+        # 否则 `共7处` 里的 7 会被当成尺寸（实测用户那张图就多出一个 × 7）
+        rt_clean = re.sub(r"共\s*\d+\s*[处个件]", " ", rt)
+        rt_clean = re.sub(r"标记为\s*[‘'\"”]?\w[’'\"”]?", " ", rt_clean)
+        rt_clean = re.sub(r"[\u4e00-\u9fff]{2,}", " ", rt_clean)
         # 从读数里抽尺寸（连着公差/符号的数值段）与中文说明
         dims_rt = re.findall(
             r"[⌀∅φΦØR]?\s*\d+(?:\.\d+)?(?:\s*[±]\s*\d+(?:\.\d+)?|"
-            r"\s*\+\s*\d+(?:\.\d+)?\s*[/^]?\s*-?\s*\d+(?:\.\d+)?)?", rt)
+            r"\s*\+\s*\d+(?:\.\d+)?\s*[/^]?\s*-?\s*\d+(?:\.\d+)?)?", rt_clean)
         dims_rt = [d.strip() for d in dims_rt if re.search(r"\d", d)]
+        # 排掉「共N处/标记…共7处」里的数量、以及形位框的公差值
+        fv = ((r.get("frame") or {}).get("value") or "").strip()
+        dims_rt = [d for d in dims_rt
+                   if not re.search(r"[\u4e00-\u9fff]", d) and d.strip() != fv]
         frame_rt = r.get("frame")
         txt_rt = re.search(r"([\u4e00-\u9fff][\u4e00-\u9fff，,、'’\w]{3,30})", rt)
         parts = []

@@ -66,6 +66,31 @@ def load_review():
     return rev
 
 
+def auto_zoom_pad(bbox):
+    """按 bbox 尺寸自适应放大与留白。
+
+    ## 为什么
+
+    实测 `2 M50 I0086` 的 bbox 只有 **15×12 px**（一个数字），pad 40 之后
+    画面 190×184 里 92% 是空白，字缩成中间一个小点 —— VLM 直接答"没有文字"。
+    这不是定位错（截图里非白 10%，确实有墨迹），是**喂图方式不对**：
+    小字要放大，大块要上下文，一套参数不能通吃。
+
+    规则（300dpi 基准）：
+      高 < 30px  → zoom 6，pad = bbox 的 3 倍（小字特写）
+      高 < 60px  → zoom 4，pad = bbox 的 2 倍
+      其它       → zoom 2，pad 40（标注块整体）
+    """
+    w = max(1, bbox[2] - bbox[0])
+    h = max(1, bbox[3] - bbox[1])
+    # pad 必须有上限：`max(w,h)*2` 对大 bbox 会炸成 3720×3172（实测 761 I0026）
+    if h < 30:
+        return min(max(w, h) * 3, 100), 6.0
+    if h < 60:
+        return min(max(w, h) * 2, 80), 4.0
+    return 40, 2.0
+
+
 def render_unit(src, page_no, bbox, out_path, page_size=(3507, 2480), pad=40, zoom=2.0):
     """按语义单元联合 bbox 截图（300dpi × zoom）。"""
     import pymupdf
@@ -99,8 +124,8 @@ def find_src(req, ctr):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--engine", default="qwen_l2b")
-    ap.add_argument("--pad", type=int, default=40)
-    ap.add_argument("--zoom", type=float, default=2.0)
+    ap.add_argument("--pad", type=int, default=0, help="0=按 bbox 自适应")
+    ap.add_argument("--zoom", type=float, default=0, help="0=按 bbox 自适应")
     a = ap.parse_args()
 
     rev = load_review()
@@ -137,8 +162,13 @@ def main():
     jobs = []
     for i, u in enumerate(units):
         p = os.path.join(OUT, "u%03d.png" % i)
+        if a.pad and a.zoom:      # 显式给了就照给的
+            pad, zoom = a.pad, a.zoom
+        else:
+            pad, zoom = auto_zoom_pad(u["unit"]["bbox"])
+        u["pad"], u["zoom"] = pad, zoom
         if render_unit(u["src"], u["page"], u["unit"]["bbox"], p,
-                       u["page_size"], pad=a.pad, zoom=a.zoom):
+                       u["page_size"], pad=pad, zoom=zoom):
             jobs.append((i, p))
     print("生成单元截图 %d 张" % len(jobs))
 

@@ -128,6 +128,61 @@ def parse_frame(t):
             "datums": datums, "raw": t}
 
 
+def parse_frame_loose(text):
+    """不依赖符号，从「数值 + 字母串」里认出形位公差框的内容。
+
+    ## 为什么需要
+
+    VLM 整体读出来的往往是 `8.2 ±0.1x6.2±0.1 0.2M C A 安装孔…` ——
+    形位框的 `⊞` 图形符号根本没被读成字符（符号是矢量的，不是文字）。
+    `parse_frame()` 靠符号认框，于是这条完整语义里的形位公差整个丢了。
+    实测 86 条里有 13 个单元是这种情况。
+
+    ## 语法（GB/T 1182-2018 表2「公差框格」+ 表3「基准相关」）
+
+        [公差值] [(M|L)?] [基准1[(M|L)]] [基准2[(M|L)]] ...
+
+    字母的含义靠**位置**定：紧跟数值的第一个 M/L 是公差值的材料条件，
+    之后的「字母 + 可选 M/L」每组是一个基准。
+
+    ## 纪律
+
+    没有符号时这是**推断**，返回 `inferred=True`，下游可以据此降低采信度。
+    拆不出来就返回 None，不硬凑。
+    """
+    s = (text or "").strip()
+    if not s:
+        return None
+    # 数值 + 一串大写字母（字母之间可有空格）
+    m = re.search(
+        r"(\d+(?:\.\d+)?)\s*([MLR]?)\s*"
+        r"((?:[A-Z]\s*(?:\(\s*[ML]\s*\)|[ML])?\s*){1,6})", s)
+    if not m:
+        return None
+    value, mod0, seq = m.group(1), m.group(2), m.group(3)
+    letters = re.findall(r"[A-Z]\s*(?:\(\s*[ML]\s*\)|[ML])?", seq)
+    if not letters:
+        return None
+    datums = []
+    for chunk in letters:
+        chunk = chunk.replace(" ", "")
+        letter = chunk[0]
+        rest = chunk[1:].strip("()")
+        mod = (rest[:1] or None)
+        if letter in "MLR" and not datums:
+            continue          # 孤立的 M/L 是公差值的材料条件，不是基准
+        datums.append({"letter": letter, "mod": mod})
+    if not datums:
+        return None
+    # 至少要像形位框：2 个基准，或 1 个基准带材料条件
+    if len(datums) < 2 and not (datums and datums[0].get("mod")):
+        return None
+    return {"symbol": None, "cylindrical": False, "value": value,
+            "datums": datums, "raw": m.group(0).strip(),
+            "inferred": True,
+            "note": "图形符号未被读成字符，按「数值+字母串」结构推断（GB/T 1182 表2/表3）"}
+
+
 def explain(kb, token, item=None, items=None):
     """把一条 token 拆成成分并解释。返回 dict，**不含任何合格性判断**。
 

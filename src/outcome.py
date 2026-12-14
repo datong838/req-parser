@@ -67,6 +67,7 @@ CODE_OUTCOME: Dict[str, str] = {
     "C025_NON_DIMENSION_TEXT": AUX,           # domain 重判 text
     "C026_META_LABEL": AUX,                   # domain 重判 aux
     "C027_ORPHAN_TOL_FRAGMENT": AUX,          # domain 重判 aux
+    "C028_UNIT_READ_CONFIRM": EXTRACTED,      # 整体读确认（加票 ACCEPT）
 }
 
 # 无 reason_code 时按 status 兜底（仅用于 L4 未参与的条目）

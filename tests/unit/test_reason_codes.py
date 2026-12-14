@@ -53,9 +53,9 @@ check("1.1 注册表校验无问题", probs, [], extra=str(probs))
 reg = rc.load()
 total = sum(len(v) for v in reg["by_segment"].values())
 check("1.2 段齐全 A/B/C/D", sorted(reg["by_segment"].keys()), ["A", "B", "C", "D"])
-check("1.3 总条数 57（建档次冻结，新增需同步改此断言）", total, 57)
-check("1.4 每段 13/12/27/5（2026-12-07 C013~C016；2026-12-08 C018~C022；2026-12-09 C023；2026-12-10 C024 + C025~C027 形态判据）",
-      [len(reg["by_segment"][s]) for s in "ABCD"], [13, 12, 27, 5])
+check("1.3 总条数 58（建档次冻结，新增需同步改此断言；+C028 2026-12-14）", total, 58)
+check("1.4 每段 13/12/28/5（2026-12-07 C013~C016；2026-12-08 C018~C022；2026-12-09 C023；2026-12-10 C024~C027；2026-12-14 C028 整体读确认）",
+      [len(reg["by_segment"][s]) for s in "ABCD"], [13, 12, 28, 5])
 
 # 方案里明文点名的 6 个码必须存在且拼写一字不差
 for must in ("TEXT_LAYER_PSEUDO", "OOM_BATCH_REDUCE", "OOM_HARD",

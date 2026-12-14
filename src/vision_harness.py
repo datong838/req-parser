@@ -38,6 +38,26 @@ READ_PROMPT = (
     "逐项列出；不要推测含义，不要补图上没有的东西。"
 )
 
+# 每引擎一套 prompt（2026-12-14 实测）：
+#   qwen_l2b 吃「描述式」（600dpi）；hunyuan_l2 吃「OCR 式」（逐行/照抄）——
+#   把描述式喂 hunyuan 会 loop（「图形符号：三角、方框…」无限重复）。
+READ_PROMPT_BY_ENGINE = {
+    "qwen_l2b": READ_PROMPT,
+    "hunyuan_l2": "逐行输出图中全部文字和符号（每个符号/数字/字母各占一行）。",
+}
+
+# 形位框特写（把框裁出来、旋转后问「第1格是什么符号」——不预设 ⌖ 这个名字）：
+#   实测 600dpi 框特写 + 旋 70°：hunyuan 读出 `⊕`（KB: 位置度）；qwen 600dpi 说「圆圈内有中心线」。
+FRAME_PROMPT = ("这是一个机械图纸上的标注框格（形位公差框）。请从左到右逐格读出："
+                "第1格是什么图形符号（描述它的形状），第2格是什么数值，后面几格是什么字母。"
+                "只写看到的，不要推测。")
+
+
+def read_prompt_for(engine):
+    """按引擎取读图 prompt（qwen=描述式 / hunyuan=OCR 式）。"""
+    return READ_PROMPT_BY_ENGINE.get(engine, READ_PROMPT)
+
+
 _WITH_CARD_NOTE = (
     "\n\n（下面是国标符号速查表，只供你理解，**不要复述这张表**）\n"
 )
@@ -110,7 +130,7 @@ def run_harness(engine, image_path, call=None, kb=None, max_rounds=2,
     # 知识卡走 **system role**（引擎级常驻），不拼进 user prompt
     #   —— 实测：拼 user 时 qwen 复读、hunyuan loop；放 system 后 qwen 正常
     card = kb_card(kb) if use_card else None
-    prompt = READ_PROMPT
+    prompt = read_prompt_for(engine)
 
     trace = []
     read = call(engine, image_path, prompt, max_tokens, system=card)

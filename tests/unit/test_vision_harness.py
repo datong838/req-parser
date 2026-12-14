@@ -71,6 +71,13 @@ def main():
                         call=lambda *a, **kw: "38-∅5.8±0.2 0.6M ABCM", max_rounds=2)
     check("一直红 → unresolved, rounds=2", r2["status"] == "unresolved" and r2["rounds"] == 2, r2)
 
+    # 每引擎 prompt（hunyuan 不吃描述式 → 单独 OCR 式）
+    check("qwen 用描述式", "实事求" in VH.read_prompt_for("qwen_l2b"))
+    check("hunyuan 用 OCR 式且不同", VH.read_prompt_for("hunyuan_l2") != VH.read_prompt_for("qwen_l2b")
+          and "逐行" in VH.read_prompt_for("hunyuan_l2"))
+    check("框特写 prompt 不预设「位置度」/「⌖」",
+          ("位置度" not in VH.FRAME_PROMPT) and ("⌖" not in VH.FRAME_PROMPT))
+
     print("VISION_HARNESS TEST %d/%d" % (PASS, PASS + FAIL))
     return 0 if FAIL == 0 else 1
 

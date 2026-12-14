@@ -1,0 +1,243 @@
+# -*- coding: utf-8 -*-
+"""语义单元：把「一个标注块」的多条碎片聚成一个完整语义，整体解释。
+
+## 为什么必须这样做（用户 2026-12-14，给了一张实图）
+
+> 「你在解析的时候一定要按完整上下文来看，不要拆得七零八落，否则构不成完整语义。
+>  例如这张图真的是个完整语义模块，你可整体看清和语义理解。我担心你拆成非常多的符号后
+>  乱了，具体到某个符号时没了上下文就不理解了。只有当看不清的时候才临时截一下识别符号，
+>  整体的语义理解必须是完整上下文。」
+
+图上那一个模块：
+
+    8.2 ±0.1x6.2 ±0.1        两个尺寸连写
+    ⊞ 0.2Ⓜ CⓂ A              位置度 0.2 最大实体，基准 C@MMC、A
+    安装孔，标记为'e'，共7处    作用对象
+
+契约里被拆成 **6 条**（实测 7 H66A三排 I0123/I0123s2/I0124/I0299/I0131/I0138），
+而且三条尺寸的 bbox **完全相同**（同一个框被读成三条），两条形位框几乎重合。
+
+逐条看时每条都"上下文不足"→ 全进待人工；整体看时语义清清楚楚。
+
+## 三类碎片（实测）
+
+1. **同框多读**：bbox 完全相同或高度重叠（IoU≥0.5）→ 同一处被读了多次
+2. **行内碎片**：`8.2±0.1` 与 `2±0.1`（前者的尾巴被单独切出来）
+3. **跨行配套**：尺寸行 + 形位框行（紧贴其下）+ 中文说明行
+
+## 纪律
+
+- **只聚合、只解释，不决策**（不改 status / review_required）
+- 单元尺寸有上限：语义单元是「垂直 2~3 行、水平一位」，不是半张图
+  （实测纯传递闭包会把 M50 的 66 条连成 1791×338 px 的一大块）
+"""
+import re
+
+# 单元尺寸上限（px @300dpi）：约 39×22 mm，够装「尺寸+形位框+说明」三行
+MAX_W = 460
+MAX_H = 260
+V_GAP = 15      # 垂直间隙：标注块内行距通常 < 1 行高
+H_GAP = 120     # 水平间隙
+
+
+def _iou(a, b):
+    if not a or not b or a == [0, 0, 0, 0] or b == [0, 0, 0, 0]:
+        return 0.0
+    ix0, iy0 = max(a[0], b[0]), max(a[1], b[1])
+    ix1, iy1 = min(a[2], b[2]), min(a[3], b[3])
+    if ix1 <= ix0 or iy1 <= iy0:
+        return 0.0
+    inter = (ix1 - ix0) * (iy1 - iy0)
+    ua = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / ua if ua > 0 else 0.0
+
+
+def _gap(a0, a1, b0, b1):
+    if not (a1 < b0 or b1 < a0):
+        return 0
+    return min(abs(a0 - b1), abs(b0 - a1))
+
+
+def union_bbox(items):
+    bs = [it.get("bbox") for it in items]
+    bs = [b for b in bs if b and b != [0, 0, 0, 0]]
+    if not bs:
+        return [0, 0, 0, 0]
+    return [min(b[0] for b in bs), min(b[1] for b in bs),
+            max(b[2] for b in bs), max(b[3] for b in bs)]
+
+
+def build_units(items, v_gap=V_GAP, h_gap=H_GAP, max_w=MAX_W, max_h=MAX_H):
+    """把条目聚成语义单元。返回 [{"members": [...], "bbox": [...], "review_ids": [...]}]。
+
+    判据：
+      ① bbox 高度重叠（IoU ≥ 0.5）→ 同一处被读成多条，必合并
+      ② 垂直间隙 ≤ v_gap 且水平有交集/近邻 → 同一标注块
+      ③ **集合级**尺寸上限（两两判断拦不住链式扩张）
+    """
+    n = len(items)
+    parent = list(range(n))
+    box = {}
+    for i, it in enumerate(items):
+        box[i] = list(it.get("bbox") or [0, 0, 0, 0])
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra == rb:
+            return
+        ba, bb = box[ra], box[rb]
+        u = [min(ba[0], bb[0]), min(ba[1], bb[1]),
+             max(ba[2], bb[2]), max(ba[3], bb[3])]
+        if (u[2] - u[0]) > max_w or (u[3] - u[1]) > max_h:
+            return
+        parent[rb] = ra
+        box[ra] = u
+
+    for i in range(n):
+        bi = box[i]
+        if bi == [0, 0, 0, 0]:
+            continue
+        for j in range(i + 1, n):
+            bj = box[j]
+            if bj == [0, 0, 0, 0]:
+                continue
+            if (items[i].get("page") or 1) != (items[j].get("page") or 1):
+                continue
+            if _iou(bi, bj) >= 0.5:
+                union(i, j)
+                continue
+            if _gap(bi[1], bi[3], bj[1], bj[3]) <= v_gap and \
+               _gap(bi[0], bi[2], bj[0], bj[2]) <= h_gap:
+                union(i, j)
+
+    groups = {}
+    for i in range(n):
+        groups.setdefault(find(i), []).append(items[i])
+    out = []
+    for g in groups.values():
+        # 无效框（全零）不单独成单元，避免噪声
+        g2 = [it for it in g if (it.get("bbox") or [0, 0, 0, 0]) != [0, 0, 0, 0]]
+        if not g2:
+            continue
+        out.append({
+            "members": g2,
+            "bbox": union_bbox(g2),
+            "review_ids": [it.get("id") for it in g2 if it.get("review_required")],
+        })
+    return out
+
+
+def _dedupe_tokens(toks):
+    """去掉被别的 token 包含的碎片：`2±0.1` 是 `8.2±0.1` 的尾巴，丢弃。"""
+    toks = [t for t in dict.fromkeys(toks) if t]
+    keep = []
+    for t in toks:
+        if any(t != o and t in o for o in toks):
+            continue
+        keep.append(t)
+    return keep
+
+
+def explain_unit(unit, kb):
+    """对一个语义单元给出完整解释。**不判合格，只说清这是什么。**
+
+    返回 {kind, explain, dims, frame, target, members, complete, n_fragments}
+    """
+    mem = unit["members"]
+    dims, forms, texts, others = [], [], [], []
+    for it in mem:
+        tok = (it.get("token") or "").strip()
+        dom = it.get("domain") or ""
+        sem = kb.explain(tok, item=it) if tok else {}
+        k = sem.get("kind") or ""
+        # 记 x 起点，用于按图上从左到右排序
+        x0 = (it.get("bbox") or [0, 0, 0, 0])[0]
+        if k in ("带公差的尺寸", "带数量前缀的尺寸", "孤立数字", "倒角标注", "半径标注"):
+            dims.append((x0, tok))
+        elif k.startswith("形位公差"):
+            forms.append({"token": tok, "frame": sem.get("frame")})
+        elif dom == "text" or re.search(r"[\u4e00-\u9fff]{2,}", tok):
+            texts.append(tok)
+        else:
+            others.append(tok)
+
+    dims = [t for _x, t in sorted(dims, key=lambda z: z[0])]     # 图上从左到右
+    dims = _dedupe_tokens(dims)
+
+    # 形位框：同一框常有多条读法（`⊕0.2 A` 与 `0.2MCMA`）。
+    # 取公差值最全的一条，**基准从所有读法里并集补全**（缺 M 标注的用带 M 的那份）。
+    frame = None
+    base = None
+    all_d = {}
+    for f in forms:
+        fr = f.get("frame") or {}
+        if not fr:
+            continue
+        if fr.get("value") and (base is None or len(fr.get("datums") or []) >
+                                len(base.get("datums") or [])):
+            base = fr
+        for d in fr.get("datums") or []:
+            key = d["letter"]
+            if key not in all_d or (d.get("mod") and not all_d[key].get("mod")):
+                all_d[key] = d
+    if base:
+        frame = dict(base)
+        if all_d:
+            # 保持原有顺序，用并集里的 mod 补全
+            frame["datums"] = [all_d.get(d["letter"], d) for d in (base.get("datums") or [])] \
+                or list(all_d.values())
+
+    n_frag = len(mem) - (len(dims) + (1 if frame else 0) + len(texts))
+
+    if len(mem) == 1:
+        sem = kb.explain((mem[0].get("token") or ""), item=mem[0])
+        return {"kind": sem.get("kind"), "explain": sem.get("explain"),
+                "dims": dims, "frame": frame, "target": None,
+                "members": [it.get("id") for it in mem], "complete": False,
+                "n_fragments": 0}
+
+    parts = []
+    if dims:
+        parts.append("尺寸 " + " × ".join(dims) if len(dims) > 1 else "尺寸 " + dims[0])
+    if frame and frame.get("value"):
+        ds = []
+        for d in frame.get("datums") or []:
+            ds.append(d["letter"] + ("@" + {"M": "最大实体", "L": "最小实体",
+                                            "R": "可逆要求"}[d["mod"]] if d["mod"] else ""))
+        s = "位置/形位公差 %s%s" % ("Ø" if frame.get("cylindrical") else "", frame["value"])
+        if ds:
+            s += "，基准 " + "、".join(ds)
+        parts.append(s)
+    if others:
+        # 同框的其他读法/残片：不硬解析，原样列出（拼错不如不拼）
+        seen_o = [o for o in dict.fromkeys(others) if o and len(o) <= 16]
+        if seen_o:
+            parts.append("同处另有「%s」" % "、".join(seen_o[:3]))
+    if texts:
+        parts.append("作用于「%s」" % texts[0][:40])
+
+    kind = "标注块"
+    if dims and frame:
+        kind = "尺寸+形位公差标注块"
+    elif frame:
+        kind = "形位公差标注块"
+    elif dims:
+        kind = "尺寸标注块"
+    elif texts:
+        kind = "文字块"
+
+    return {
+        "kind": kind,
+        "explain": "；".join(parts) if parts else "（未从成员中拼出语义）",
+        "dims": dims, "frame": frame,
+        "target": texts[0] if texts else None,
+        "members": [it.get("id") for it in mem],
+        "complete": bool(dims or frame),
+        "n_fragments": max(0, n_frag),
+    }

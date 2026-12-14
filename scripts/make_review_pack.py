@@ -1,0 +1,509 @@
+# -*- coding: utf-8 -*-
+"""生成「待人工核查包」：自包含、可直接对着图核的独立目录。
+
+## 为什么
+
+用户 2026-12-14：「你发我整理好文档，告诉我目录位置，我去核对，细致点。
+例如 SINGLE 和 CONFLICT：你把原始文件（我要看实际是什么）、各家引擎读的结果
+和截图（我会去比对看是实际问题出在哪里）……要单独出一个目录，自包含全部要让我看的文件。」
+
+所以每一条要能独立回答四个问题：
+  1. 它在图纸哪个位置？        → 00_位置.jpg（整页 + 红框）
+  2. 那一小块原样是什么？      → 01_裁剪.png（300dpi 原像素）
+  3. 具体到字长什么样？        → 02_放大.png（900dpi，3 倍）
+  4. 周围有没有配合的标注？    → 03_上下文.png（bbox ±150px）
+  5. 各家引擎各读了什么？      → 说明.md 的读数表（从 votes 原样取）
+
+## 纪律
+
+**不读图、不下判定**（D-01）。看图提示只写可计算的事实：
+bbox 尺寸、是否落在表格内、token 长度、附近有无同域条目。
+「这里可能是 10」这种话一句都不写。
+
+用法：
+  python scripts/make_review_pack.py [--out DIR] [--limit N]
+"""
+import argparse
+import csv
+import glob
+import json
+import os
+import re
+import shutil
+import sys
+
+ROOT = r"D:/work/projects/req-parser"
+DEMAND_ROOT = r"D:/work/projects/工程实例/测试例子批次2/需求客户图纸"
+DEFAULT_OUT = os.path.join(ROOT, "docs", "03-核查", "待人工86_2026-12-14")
+
+# 状态 → 分组目录（与契约 status 字段一一对应）
+GROUPS = [
+    ("SINGLE", "01_SINGLE", "仅 1 家引擎读到（另一家没读到或读数不同）"),
+    ("CONFLICT", "02_CONFLICT", "多家读数不一致，无多数可采信"),
+    ("ASYM_TOLERANCE", "03_ASYM_TOLERANCE", "只读到上偏差，下偏差没读到"),
+    ("ACCEPT", "04_ACCEPT", "已过 L4 裁决但仍保守留痕"),
+    ("OCR_NOISE", "05_OCR_NOISE", "形态不可信，疑似 OCR 碎片"),
+]
+
+# 需求短名（目录名过长，做前缀用）
+SHORT = {"10 L97": "L97", "2 M50": "M50", "3 G68": "G68", "4 Blanc": "Blanc",
+         "5 H67A": "H67A", "6 H66A二排": "H66A2", "7 H66A三排": "H66A3",
+         "8 557": "S557", "9 761外管": "WG761"}
+
+
+def load_contracts():
+    """扫全部契约，返回 [(需求名, 契约目录, contract_dict)]。"""
+    out = []
+    for p in sorted(glob.glob(os.path.join(DEMAND_ROOT, "*", "解析", "*", "contract.json"))):
+        try:
+            d = json.load(open(p, encoding="utf-8"))
+        except Exception:
+            continue
+        req = os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(p))))
+        out.append((req, os.path.dirname(p), d))
+    return out
+
+
+def find_source(req, contract_dir):
+    """找该契约对应的原始图（PDF 优先，其次 DWG）。"""
+    stem = os.path.basename(contract_dir)
+    base = os.path.join(DEMAND_ROOT, req)
+    for ext in (".pdf", ".PDF"):
+        p = os.path.join(base, stem + ext)
+        if os.path.exists(p):
+            return p
+    # 兜底：目录里第一个同前缀文件
+    for f in sorted(os.listdir(base)):
+        if f.lower().startswith(stem.lower()[:18]) and f.lower().endswith((".pdf", ".dwg")):
+            return os.path.join(base, f)
+    return None
+
+
+def render(src, page_no, bbox_px, out_path, pad_px=0, dpi=300, page_size=(3507, 2480),
+           draw_box=None, jpeg=False):
+    """按 **page_px@300** 坐标裁剪并渲染。bbox_px 与契约 coord.space 一致。
+
+    page_size 用于把像素换算回 pt（契约里 page_w/page_h 就是它）。
+    """
+    import pymupdf
+    doc = pymupdf.open(src)
+    if page_no - 1 >= doc.page_count:
+        return False
+    page = doc[page_no - 1]
+    scale = dpi / 72.0
+    # 契约坐标是 300dpi 像素；先归一到"页面比例"，再乘目标 dpi
+    pw, ph = page_size
+    x0, y0, x1, y1 = bbox_px
+    # 加 pad（像素，按 300dpi 计）
+    x0, y0, x1, y1 = x0 - pad_px, y0 - pad_px, x1 + pad_px, y1 + pad_px
+    # 像素 → pt（pt = px * 72 / 300），再按目标 dpi 的 page rect 取
+    k = 72.0 / 300.0
+    rect = pymupdf.Rect(x0 * k, y0 * k, x1 * k, y1 * k)
+    # 限制在页面内
+    rect = rect & page.rect
+    if rect.is_empty:
+        return False
+    pix = page.get_pixmap(clip=rect, dpi=dpi)
+    if jpeg:
+        pix.save(out_path, jpg_quality=78)
+    else:
+        pix.save(out_path)
+    return True
+
+
+def render_page_with_box(src, page_no, bbox_px, out_path, page_size=(3507, 2480), dpi=140):
+    """整页渲染 + 红框标出该条位置（让用户先知道"在图纸哪儿"）。"""
+    import pymupdf
+    doc = pymupdf.open(src)
+    if page_no - 1 >= doc.page_count:
+        return False
+    page = doc[page_no - 1]
+    pix = page.get_pixmap(dpi=dpi)
+    pix.save(out_path)
+    # 用 PIL 画框
+    try:
+        from PIL import Image, ImageDraw
+        im = Image.open(out_path).convert("RGB")
+        W, H = im.size
+        pw, ph = page_size
+        sx, sy = W / float(pw), H / float(ph)
+        x0, y0, x1, y1 = bbox_px
+        box = [x0 * sx, y0 * sy, x1 * sx, y1 * sy]
+        # 框太小时放大到至少 12px 可见
+        # 小框在整页图上只有几个像素，不放大就"看不见框"（实测 G68 有几条 bbox 仅 36×41px，
+        # 缩到整页后不足 10px，JPEG 一压就糊）。保底 24px，线宽 3。
+        MIN = 24
+        if box[2] - box[0] < MIN:
+            cx = (box[0] + box[2]) / 2
+            box[0], box[2] = cx - MIN / 2, cx + MIN / 2
+        if box[3] - box[1] < MIN:
+            cy = (box[1] + box[3]) / 2
+            box[1], box[3] = cy - MIN / 2, cy + MIN / 2
+        dr = ImageDraw.Draw(im)
+        dr.rectangle(box, outline=(220, 30, 30), width=3)
+        im.save(out_path, quality=80)
+    except Exception:
+        pass
+    return True
+
+
+def fmt_mm(bbox, page_size=(3507, 2480)):
+    """像素 → mm（A4 300dpi：1mm = 11.811px）。只给大概位置，不做量测依据。"""
+    if not bbox or len(bbox) != 4:
+        return "—"
+    k = 25.4 / 300.0
+    return "x %.1f~%.1f  y %.1f~%.1f mm" % (bbox[0] * k, bbox[2] * k, bbox[1] * k, bbox[3] * k)
+
+
+def neighbors(all_items, bbox, radius=250, exclude_id=None):
+    """找 bbox 附近的其它条目（150 与 250 px 两档），用于"附近有没有配合标注"。"""
+    if not bbox or bbox == [0, 0, 0, 0]:
+        return []
+    cx, cy = (bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2
+    out = []
+    for it in all_items:
+        if it.get("id") == exclude_id:
+            continue
+        b = it.get("bbox") or [0, 0, 0, 0]
+        if b == [0, 0, 0, 0]:
+            continue
+        dx = abs((b[0] + b[2]) / 2 - cx)
+        dy = abs((b[1] + b[3]) / 2 - cy)
+        if dx <= radius and dy <= radius * 0.6:
+            out.append((round(dx), round(dy), it))
+    out.sort(key=lambda x: (x[0] + x[1]))
+    return out[:8]
+
+
+def votes_table(item):
+    """各家引擎读数表（原样，不加工）。"""
+    v = item.get("votes") or {}
+    src = item.get("sources") or []
+    tok = item.get("token") or ""
+    lines = ["| 引擎 | 读数 | 与契约的一致? |", "|---|---|---|"]
+    if not v:
+        lines.append("| — | （无 votes 记录） | — |")
+    for eng, read in v.items():
+        same = "一致" if str(read).strip() == tok.strip() else "**不同**"
+        lines.append("| `%s` | `%s` | %s |" % (eng, str(read).replace("|", "\\|"), same))
+    # 哪些引擎完全没读到
+    all_eng = ["pdf_text", "paddle_l1", "hunyuan_l2", "teleocr_l3", "qwen_l2b", "p2_vector", "dxf"]
+    absent = [e for e in all_eng if e not in v and e not in src]
+    if absent:
+        lines.append("| %s | （未读到 / 未参与） | — |" % "、".join("`%s`" % e for e in absent))
+    return lines
+
+
+def hints(item):
+    """看图提示 —— **只写可计算的事实**，不写"这里是什么"。"""
+    out = []
+    b = item.get("bbox") or [0, 0, 0, 0]
+    w, h = max(0, b[2] - b[0]), max(0, b[3] - b[1])
+    tok = (item.get("token") or "").strip()
+    if b == [0, 0, 0, 0]:
+        out.append("**无位置锚**：这条的 bbox 是零框，图上定位不了（可能来自表格/文本块而非图形标注）。")
+    else:
+        out.append("标注框 %.0f × %.0f px（300dpi 下约 %.1f × %.1f mm）" % (
+            w, h, w * 25.4 / 300, h * 25.4 / 300))
+        if h > 0 and h <= 22:
+            out.append("**字很小**（高 ≤22px ≈ 1.9mm）：`10`/`1O`、`8`/`B`、`0`/`O`、`1`/`l` 在这个尺度下极易混。")
+        # 方向要分开说，别把横条写成竖条（第一版写反过：216×52 的横条被写成"竖长条"）。
+        if h > 0 and w / h >= 3:
+            out.append("**横向长条**（宽 %.0f / 高 %.0f = %.1f）：可能是「数量前缀 + 尺寸 + 公差」"
+                       "连在一起的一个标注，注意前缀（如 `4-`/`6-`）是不是数量。" % (w, h, w / h))
+        if w > 0 and h / w >= 3:
+            out.append("**竖向长条**（高 %.0f / 宽 %.0f = %.1f）：可能是竖排文字，"
+                       "读数顺序（从上到下/从左到右）要核对。" % (h, w, h / w))
+    if item.get("cell"):
+        out.append("**落在表格单元格内**（cell=%s）：表格里的数字可能是序号/数量，不是零件尺寸。" % (
+            str(item.get("cell"))[:40]))
+    if len(tok) <= 2 and tok.replace(".", "").isdigit():
+        out.append("token 只有 %d 个字符的纯数字：图纸上一个孤立数字有多重可能（尺寸/序号/数量）。" % len(tok))
+    if item.get("tol_src") and "paired" in str(item.get("tol_src")):
+        out.append("**公差是配对来的**（tol_src=%s），不是这个 token 自带的。" % item.get("tol_src"))
+    if item.get("superseded_token"):
+        out.append("契约取值改过：原文 `%s` → 现 `%s`。" % (item.get("superseded_token"), tok))
+    if not out:
+        out.append("无特殊形态提示。")
+    return out
+
+
+def write_item_md(path, req, item, ctr, src_path, src_rel, nb):
+    tok = item.get("token") or ""
+    st = item.get("status")
+    dom = item.get("domain")
+    b = item.get("bbox") or [0, 0, 0, 0]
+    L = []
+    L.append("# %s · %s · `%s`" % (req, item.get("id"), tok))
+    L.append("")
+    L.append("> 需求 `%s` ｜ 契约 `%s` ｜ 状态 **%s** ｜ 域 `%s`" % (
+        req, os.path.basename(ctr), st, dom))
+    L.append("")
+    L.append("## 1. 看图")
+    L.append("")
+    L.append("| 文件 | 看什么 |")
+    L.append("|---|---|")
+    L.append("| `00_位置.jpg` | 整页缩略图，**红框**标出这条在哪 |")
+    L.append("| `01_裁剪.png` | 该位置原样（300dpi，四周留 20px） |")
+    L.append("| `02_放大.png` | 3 倍放大（900dpi，四周留 10px），看清笔画 |")
+    L.append("| `03_上下文.png` | 四周 ±150px，看有没有配套的尺寸线/公差/符号 |")
+    L.append("")
+    L.append("位置（第 %d 页）：%s" % (item.get("page") or 1, fmt_mm(b)))
+    L.append("原始像素框：`%s`" % b)
+    L.append("原始文件：`%s`" % src_rel)
+    L.append("")
+    L.append("## 2. 各家引擎读的结果")
+    L.append("")
+    L += votes_table(item)
+    L.append("")
+    L.append("`sources`（参与这条的引擎）：%s" % (
+        "、".join("`%s`" % s for s in (item.get("sources") or [])) or "（空）"))
+    L.append("")
+    # 聚焦重读 / 符号补齐时的原始输出：这是最直接的"另一家读了什么"的证据，
+    # 比 note 里那串拼接字符串更好用，所以单独列。
+    srs = item.get("symbol_refill_single") or item.get("symbol_refill")
+    if srs:
+        L.append("## 2b. 聚焦重读（补符号时的两家原始输出）")
+        L.append("")
+        L.append("触发原因：`%s` ｜ 补齐的符号：`%s`" % (
+            srs.get("reason_code") or srs.get("why") or "—",
+            "、".join(srs.get("shapes") or []) or "—"))
+        L.append("")
+        vv = srs.get("votes") or {}
+        if vv:
+            L.append("| 引擎 | 原始输出（照抄，未加工） | 读到符号? | 数值一致? |")
+            L.append("|---|---|---|---|")
+            for eng, r in vv.items():
+                if isinstance(r, dict):
+                    L.append("| `%s` | %s | %s | %s |" % (
+                        eng, str(r.get("text") or "").replace("|", "\\|")[:80],
+                        r.get("shape") or "—", "是" if r.get("nom_ok") else "否"))
+                else:
+                    L.append("| `%s` | %s | — | — |" % (eng, str(r)[:80]))
+            L.append("")
+        L.append("> 这一栏是**聚焦裁剪后重读**的结果（裁剪方式与主链路不同），"
+                 "两边都读到同一个符号才补；单票只留痕不改值。")
+        L.append("")
+    rep = item.get("repeats") or []
+    if rep:
+        L.append("## 2c. 同引擎复读（同一处被读了多次）")
+        L.append("")
+        L.append("| 引擎 | 复读文本 |")
+        L.append("|---|---|")
+        for r in rep[:6]:
+            L.append("| `%s` | `%s` |" % (r.get("engine"), str(r.get("text"))[:60]))
+        L.append("")
+    L.append("## 3. 契约最终取值")
+    L.append("")
+    dm = item.get("dimension") or {}
+    if dm:
+        L.append("```json")
+        L.append(json.dumps(dm, ensure_ascii=False, indent=1))
+        L.append("```")
+    else:
+        L.append("（无 dimension 字段）")
+    L.append("")
+    L.append("## 4. 为什么进待人工")
+    L.append("")
+    L.append("> %s" % (item.get("note") or "（note 空）").replace("\n", " "))
+    L.append("")
+    if item.get("l4"):
+        L.append("L4 预裁决：")
+        L.append("")
+        L.append("```json")
+        L.append(json.dumps(item["l4"], ensure_ascii=False, indent=1))
+        L.append("```")
+        L.append("")
+    L.append("## 5. 看图时注意（只列可计算的事实，不下结论）")
+    L.append("")
+    for h in hints(item):
+        L.append("- %s" % h)
+    L.append("")
+    if nb:
+        L.append("## 6. 附近还有这些条目（同一契约，%d px 内）" % 250)
+        L.append("")
+        L.append("| ID | 读数 | 状态 | 域 | 距中心 dx/dy |")
+        L.append("|---|---|---|---|---|")
+        for dx, dy, o in nb:
+            L.append("| %s | `%s` | %s | %s | %s / %s |" % (
+                o.get("id"), (o.get("token") or "")[:24], o.get("status"),
+                o.get("domain"), dx, dy))
+        L.append("")
+        L.append("> 核对时留意：这些条目在图上彼此靠近，容易互相干扰（一个数字被拆成两条、"
+                 "或公差标到了隔壁）。")
+        L.append("")
+    open(path, "w", encoding="utf-8").write("\n".join(L) + "\n")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=DEFAULT_OUT)
+    ap.add_argument("--limit", type=int, default=0, help="只生成前 N 条（调试用）")
+    a = ap.parse_args()
+
+    contracts = load_contracts()
+    # 同需求多契约（3 G68 有 L-1/L-2）时，两个契约的条目 ID 各自从 I0001 起，
+    # 目录名只用 `<需求短名>_<ID>` 会**互相覆盖**（实测 L-1 的 I0037 被 L-2 的同名条目冲掉，
+    # 26 条只剩 16 条）。所以按需求统计契约数，多于一个就加契约 tag。
+    from collections import Counter as _C
+    _cnt = _C(r for r, _, _ in contracts)
+    def ctr_tag(req, ctr):
+        if _cnt[req] <= 1:
+            return ""
+        base = os.path.basename(ctr)
+        m = re.search(r"-L-(\d+)$", base)
+        if m:
+            return "L%s" % m.group(1)
+        m2 = re.search(r"页_(\d+)$|_(\d+)$", base)
+        if m2:
+            return "P%s" % (m2.group(1) or m2.group(2))
+        return base[-3:].strip("-_") or "x"
+    total = sum(len(d.get("review_queue") or []) for _, _, d in contracts)
+    print("待人工合计 %d 条，来自 %d 个契约" % (total, len(contracts)))
+
+    out_root = a.out
+    if os.path.isdir(out_root):
+        shutil.rmtree(out_root)
+    os.makedirs(out_root, exist_ok=True)
+    for _, gdir, _ in GROUPS:
+        os.makedirs(os.path.join(out_root, gdir), exist_ok=True)
+    src_root = os.path.join(out_root, "源文件")
+    os.makedirs(src_root, exist_ok=True)
+
+    rows = []
+    n = 0
+    src_copied = {}
+    for req, ctr, doc in contracts:
+        rq = doc.get("review_queue") or []
+        if not rq:
+            continue
+        items = doc.get("items") or []
+        src = find_source(req, ctr)
+        src_rel = "（无原始图）"
+        if src:
+            # 复制原始文件（自包含）
+            dst_dir = os.path.join(src_root, req)
+            os.makedirs(dst_dir, exist_ok=True)
+            dst = os.path.join(dst_dir, os.path.basename(src))
+            if dst not in src_copied:
+                shutil.copy2(src, dst)
+                src_copied[dst] = True
+            src_rel = os.path.relpath(dst, out_root).replace("\\", "/")
+
+        # 用契约自带的 page_w/page_h（G68 实测 3509，写死 3507 会让红框偏 ~2px）
+        _c0 = ((doc.get("items") or [{}])[0].get("coord") or {})
+        page_size = (int(_c0.get("page_w") or 3507), int(_c0.get("page_h") or 2480))
+        for it in rq:
+            st = it.get("status") or "SINGLE"
+            gdir = next((g for s, g, _ in GROUPS if s == st), "09_OTHER")
+            os.makedirs(os.path.join(out_root, gdir), exist_ok=True)
+            _tg = ctr_tag(req, ctr)
+            name = "%s_%s%s" % (SHORT.get(req, req.replace(" ", "")),
+                                (_tg + "_") if _tg else "", it.get("id"))
+            idir = os.path.join(out_root, gdir, name)
+            os.makedirs(idir, exist_ok=True)
+            b = it.get("bbox") or [0, 0, 0, 0]
+            ok = False
+            if src and b != [0, 0, 0, 0]:
+                ok |= render_page_with_box(src, it.get("page") or 1, b,
+                                           os.path.join(idir, "00_位置.jpg"), page_size)
+                ok |= render(src, it.get("page") or 1, b, os.path.join(idir, "01_裁剪.png"),
+                             pad_px=20, dpi=300, page_size=page_size)
+                ok |= render(src, it.get("page") or 1, b, os.path.join(idir, "02_放大.png"),
+                             pad_px=10, dpi=900, page_size=page_size)
+                ok |= render(src, it.get("page") or 1, b, os.path.join(idir, "03_上下文.png"),
+                             pad_px=150, dpi=300, page_size=page_size)
+            nb = neighbors(items, b, exclude_id=it.get("id"))
+            write_item_md(os.path.join(idir, "说明.md"), req, it, ctr, src, src_rel, nb)
+
+            rows.append({
+                "需求": req, "契约": os.path.basename(ctr), "ID": it.get("id"),
+                "token": it.get("token"), "状态": st, "域": it.get("domain"),
+                "bbox": json.dumps(b), "页": it.get("page") or 1,
+                "位置mm": fmt_mm(b), "分组": gdir, "子目录": "%s/%s" % (gdir, name),
+                "note": (it.get("note") or "")[:120],
+                "截图": "有" if ok else "无（缺原始图或零框）",
+            })
+            n += 1
+            if a.limit and n >= a.limit:
+                break
+        if a.limit and n >= a.limit:
+            break
+
+    # 总览 CSV
+    csv_path = os.path.join(out_root, "总览.csv")
+    with open(csv_path, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+
+    # README
+    L = []
+    L.append("# 待人工核查包 · %d 条" % len(rows))
+    L.append("")
+    L.append("> 生成时间 2026-12-14 ｜ 数据源：各需求的 `contract.json` 的 `review_queue`")
+    L.append("> **自包含**：原始 PDF/DWG 已复制到 `源文件/`，截图与说明都在各条子目录里。")
+    L.append("")
+    L.append("## 怎么用")
+    L.append("")
+    L.append("1. 打开 `总览.csv`（Excel）—— 86 行，可按下拉筛选「状态」「需求」。")
+    L.append("2. 挑一条，进它的 `子目录`，按顺序看四张图：")
+    L.append("   `00_位置.jpg`（在哪）→ `01_裁剪.png`（原样）→ `02_放大.png`（笔画）→ `03_上下文.png`（周围）")
+    L.append("3. 对照 `说明.md` 第 2 节「各家引擎读的结果」，看是哪家读错、错在哪个字符。")
+    L.append("4. 判定写在 `说明.md` 最后或另录表格，**你的判定就是真值**。")
+    L.append("")
+    L.append("## 分组")
+    L.append("")
+    L.append("| 目录 | 状态 | 条数 | 含义 |")
+    L.append("|---|---|---:|---|")
+    for st, gdir, desc in GROUPS:
+        c = sum(1 for r in rows if r["状态"] == st)
+        L.append("| `%s/` | %s | %d | %s |" % (gdir, st, c, desc))
+    L.append("")
+    L.append("## 按需求分布")
+    L.append("")
+    L.append("| 需求 | 条数 |")
+    L.append("|---|---:|")
+    from collections import Counter
+    for k, v in sorted(Counter(r["需求"] for r in rows).items()):
+        L.append("| %s | %d |" % (k, v))
+    L.append("")
+    # 形态统计：让核对的人先知道这批东西长什么样，好排优先级
+    L.append("## 这 %d 条长什么样（数据统计，非结论）" % len(rows))
+    L.append("")
+    _short = sum(1 for r in rows if len((r["token"] or "").strip()) <= 3)
+    _pure = sum(1 for r in rows if (r["token"] or "").strip().replace(".", "").isdigit())
+    _nobox = sum(1 for r in rows if r["bbox"] == "[0.0, 0.0, 0.0, 0.0]")
+    L.append("| 形态 | 条数 | 说明 |")
+    L.append("|---|---:|---|")
+    L.append("| token ≤ 3 字符 | %d | 短 token：一个数字既可能是尺寸、也可能是序号/数量 |" % _short)
+    L.append("| token 是纯数字（无符号无公差） | %d | 这类图上通常只有孤零零一个数，最需要看上下文判断 |" % _pure)
+    L.append("| 无位置锚（bbox 全零） | %d | 定位不了，说明这条来自文本块/表格而非图形标注 |" % _nobox)
+    L.append("| 有位置锚 | %d | 可按 00~03 四张图核对 |" % (len(rows) - _nobox))
+    L.append("")
+    # 形态统计：让核对的人先知道这批东西长什么样，好排优先级
+    L.append("## 口径说明（重要）")
+    L.append("")
+    L.append("- bbox 是 **300dpi 页面像素**（A4 = 3507×2480），换算 mm 用 1mm ≈ 11.81px。")
+    L.append("- 截图是**按契约里的 bbox 裁的**，不是人工挑的；bbox 若本身偏了，截图就会偏。")
+    L.append("  这种情况本身也是信息（说明位置锚有问题）。")
+    L.append("- 本包**不含任何判定结论**。`说明.md` 的「看图时注意」只列可计算的事实")
+    L.append("  （框多高、是否在表格内、token 几个字符），不猜图里写的是什么。")
+    L.append("- 「各家引擎读的结果」原样取自 `votes` 字段；`未读到` 表示该引擎没给出这条的读数。")
+    L.append("")
+    L.append("## 核完之后")
+    L.append("")
+    L.append("这个目录是**过程产物**（约 30MB，含原始图副本 + 86×4 张截图），")
+    L.append("整改完成后可整体归档或删除；契约里的 `review_queue` 才是长期数据。")
+    L.append("")
+    open(os.path.join(out_root, "README.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
+
+    print("已生成 %d 条 → %s" % (len(rows), out_root))
+    print("总览: %s" % csv_path)
+    sizes = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(out_root) for f in fs)
+    print("总体积: %.1f MB" % (sizes / 1e6))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

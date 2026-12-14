@@ -38,6 +38,11 @@ class KB:
         self._con = self._load("conventions.json")["entries"]
         self._tm = self._load(os.path.join("tables", "thread_marks.json"))
         self._it = self._load(os.path.join("tables", "it_tolerance.json"))
+        # 储备条目（正文条款底账）：可能尚未生成，缺了不影响符号/画法查询
+        try:
+            self._reserve = self._load("reserve.json").get("entries") or {}
+        except KBError:
+            self._reserve = {}
         self._cl_idx = self._load("clauses_index.json")
         self._pg_idx = self._load(os.path.join("pages", "_index.json"))
         # 符号反查表：canonical / alias / cn_name / key → key
@@ -76,6 +81,32 @@ class KB:
     def symbols(self, domain=None):
         return [v | {"key": k} for k, v in self._sym.items()
                 if not domain or v.get("domain") == domain]
+
+    # ---------------- ①b 语义解释（看懂层） ----------------
+    def explain(self, token, item=None, items=None):
+        """把读到的字符翻译成「这是什么」。**只解释，不决策。**
+
+        依据 symbols.json（64 条）+ 内置补充记号；形位框按 GB/T 1182 表2/表3 语法拆。
+        查不到就标 unknown，不编。
+        """
+        from . import semantic
+        return semantic.explain(self, token, item, items)
+
+    def frame(self, token):
+        """单独拆形位公差框（不解释、只给结构）。"""
+        from . import semantic
+        return semantic.parse_frame(token)
+
+    def stats(self):
+        """知识库规模（给探针/健康检查用）。"""
+        return {
+            "symbols": len(self._sym),
+            "conventions": len(self._con),
+            "reserve": len(self._reserve),
+            "thread_marks": len((self._tm or {}).get("marks") or {}),
+            "clauses": len(self._cl_idx or {}),
+            "total": len(self._sym) + len(self._con) + len(self._reserve),
+        }
 
     # ---------------- ② 螺纹标记 ----------------
     def thread(self, text):
@@ -282,3 +313,15 @@ class KB:
                         if len(out) >= limit:
                             return out
         return out[:limit]
+
+
+# ---------------- 单例（链路里反复调用 must_have 零 IO） ----------------
+_KB_INSTANCE = None
+
+
+def get_kb(lib=None):
+    """进程内单例。首次调用加载（实测 1.7ms / 209 条），之后零 IO。"""
+    global _KB_INSTANCE
+    if _KB_INSTANCE is None or (lib and lib != _KB_INSTANCE.lib):
+        _KB_INSTANCE = KB(lib)
+    return _KB_INSTANCE

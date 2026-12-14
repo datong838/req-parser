@@ -346,6 +346,45 @@ def classify_role(bbox, zones):
 SCHEMA_VERSION = "1.0"
 
 
+_SEM_CACHE = {}
+
+
+def _semantics_of(it):
+    """把 token 交给知识库「看懂」：这是什么、各成分是什么、依据哪条国标。
+
+    用户 2026-12-14：「VLM 只管看清，他看不懂意思的。知识库有但没接进链路的后果，
+    就是没有看懂的语义往往会导致看错。看清 + 看懂 结合起来就是看准确。」
+
+    · 结果按 token 缓存（同一 token 在契约里反复出现，0.04ms/次 × 3000 条不必重复算）
+    · **失败不影响契约生成**：知识库缺文件/语法异常都只记 error，
+      绝不让整份契约生不出来（宁可少一个解释字段，也不能交付中断）
+    """
+    tok = (it.get("token") or "").strip()
+    if not tok:
+        return None
+    if tok in _SEM_CACHE:
+        return _SEM_CACHE[tok]
+    try:
+        import sys as _sys
+        _src = os.path.dirname(os.path.abspath(__file__))
+        if _src not in _sys.path:
+            _sys.path.insert(0, _src)
+        from kb import get_kb
+        r = get_kb().explain(tok, item=it)
+        out = {
+            "kind": r.get("kind"),
+            "explain": r.get("explain"),
+            "frame": r.get("frame"),
+            "parts": r.get("parts"),
+            "unknown": r.get("unknown") or [],
+            "basis": r.get("basis"),
+        }
+    except Exception as ex:
+        out = {"error": "%s: %s" % (type(ex).__name__, ex)}
+    _SEM_CACHE[tok] = out
+    return out
+
+
 def _item_out(it, index, zones=None, img_size=None):
     # `dimension_override` 供通道在**明确知道解析会错**时直接给出正确解析。
     # 目前唯一使用者是 DWG 通道：`4-<>` 的 `<>` 按测量值填成 `4-3.5` 后，
@@ -417,6 +456,9 @@ def _item_out(it, index, zones=None, img_size=None):
         # note 里只有"连续单数字带"一句，查不到"哪个轴、哪些值、多长"。
         # 这份结构证据是 seq_mark 唯一可回查的依据，不投影就等于没有。
         "seq_run": it.get("seq_run"),
+        # 语义解释（看懂层）：这条到底是什么、各成分是什么、依据哪条国标。
+        # 只解释不决策 —— 采信与否仍看 status / review_required。
+        "semantics": _semantics_of(it),
     }
 
 

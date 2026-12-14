@@ -71,6 +71,18 @@ check("payload 默认 prompt 来自官方任务表",
 check("TeleOCR 默认任务是 OTSL 表格（不是自造指令）",
       "OTSL" in pl2["messages"][0]["content"][1]["text"])
 
+# ===== system role：引擎级知识卡（2026-12-14）=====
+# 知识卡放 system（引擎出厂设置），不是每次请求拼 user prompt。
+# 实测（I0013）：拼 user 时 qwen 复读、hunyuan loop；放 system 后 qwen 正常。
+pls = engines.request_payload(engines.get("qwen_l2b"), "AAAA", prompt="X", system="SYS")
+check("system 入 messages[0] 且 role=system",
+      pls["messages"][0] == {"role": "system", "content": "SYS"}, pls["messages"][0])
+check("user 仍是最后一条",
+      pls["messages"][-1]["role"] == "user", [m["role"] for m in pls["messages"]])
+pl_nosys = engines.request_payload(engines.get("qwen_l2b"), "AAAA", prompt="X")
+check("不传 system 时没有 system 消息（不误伤）",
+      [m["role"] for m in pl_nosys["messages"]] == ["user"])
+
 # ===== 归一化 =====
 check("φ48 == Ø48", normalize.same_dimension("φ48", "Ø48"))
 check("φ48 == Φ48", normalize.same_dimension("φ48", "Φ48"))

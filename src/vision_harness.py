@@ -99,27 +99,28 @@ def run_harness(engine, image_path, call=None, kb=None, max_rounds=2,
     """
     from read_checks import check_reading
     if call is None:
-        def call(eng, img, prompt, mt):
+        def call(eng, img, prompt, mt, system=None):
             import gpu_lease
-            r = gpu_lease.run_lease(eng, img, prompt=prompt, max_tokens=mt)
+            r = gpu_lease.run_lease(eng, img, prompt=prompt, max_tokens=mt, system=system)
             return (r.get("text") or "").strip()
 
-    card = kb_card(kb) if use_card else ""
+    # 知识卡走 **system role**（引擎级常驻），不拼进 user prompt
+    #   —— 实测：拼 user 时 qwen 复读、hunyuan loop；放 system 后 qwen 正常
+    card = kb_card(kb) if use_card else None
     prompt = READ_PROMPT
-    if card:
-        prompt = READ_PROMPT + _WITH_CARD_NOTE + card
 
     trace = []
-    read = call(engine, image_path, prompt, max_tokens)
-    trace.append({"round": 0, "stage": "READ", "prompt": prompt, "out": read})
+    read = call(engine, image_path, prompt, max_tokens, system=card)
+    trace.append({"round": 0, "stage": "READ", "prompt": prompt, "system": card, "out": read})
     fails = check_reading(read)
 
     rnd = 0
     while fails and rnd < max_rounds:
         rnd += 1
-        prompt = build_rethink_prompt(read, fails, card)
-        read = call(engine, image_path, prompt, max_tokens)
-        trace.append({"round": rnd, "stage": "RETHINK", "prompt": prompt, "out": read})
+        prompt = build_rethink_prompt(read, fails)
+        read = call(engine, image_path, prompt, max_tokens, system=card)
+        trace.append({"round": rnd, "stage": "RETHINK", "prompt": prompt, "system": card,
+                      "out": read})
         fails = check_reading(read)
 
     return {"engine": engine, "read": read, "rounds": rnd,

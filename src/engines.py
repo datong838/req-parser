@@ -166,16 +166,26 @@ _API_KEYS = frozenset({"temperature", "top_k", "top_p", "repeat_penalty",
                        "presence_penalty", "seed", "max_tokens", "stop", "grammar"})
 
 
-def request_payload(cfg, image_b64, prompt=None, max_tokens=None):
-    """由引擎配置生成请求体（decode 参数强制注入，只发 API 认识的字段）。"""
+def request_payload(cfg, image_b64, prompt=None, max_tokens=None, system=None):
+    """由引擎配置生成请求体（decode 参数强制注入，只发 API 认识的字段）。
+
+    system: 引擎级系统提示（常驻知识卡）。默认取 cfg["system"] —— 属于**引擎出厂配置**，
+    不是每次请求现写的「面授锦囊」。llama-server 的 prompt cache 会复用相同前缀，
+    同一会话里 system 只在第一次算一次。
+    """
     decode = {k: v for k, v in cfg["decode"].items() if k in _API_KEYS}
     decode["max_tokens"] = max_tokens or cfg["max_tokens"]
+    msgs = []
+    _sys = system if system is not None else cfg.get("system")
+    if _sys:
+        msgs.append({"role": "system", "content": _sys})
+    msgs.append({"role": "user", "content": [
+        {"type": "image_url",
+         "image_url": {"url": "data:image/png;base64," + image_b64}},
+        {"type": "text", "text": prompt or cfg["prompt"]}]})
     return {
         "model": cfg["api_model"],
-        "messages": [{"role": "user", "content": [
-            {"type": "image_url",
-             "image_url": {"url": "data:image/png;base64," + image_b64}},
-            {"type": "text", "text": prompt or cfg["prompt"]}]}],
+        "messages": msgs,
         **decode,
     }
 

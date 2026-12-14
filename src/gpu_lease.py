@@ -141,7 +141,8 @@ def run_batch(engine, requests, keep=False, escalate_to=None, escalate_guard=Non
             decode_lock.assert_capacity_by_path(req["image"], mt)
             img_b64 = base64.b64encode(open(req["image"], "rb").read()).decode()
             ch, usage, dt = _call(engines.request_payload(
-                cfg, img_b64, prompt=req.get("prompt"), max_tokens=req.get("max_tokens")))
+                cfg, img_b64, prompt=req.get("prompt"), max_tokens=req.get("max_tokens"),
+                system=req.get("system")))
             # 长度升级重试（分区场景专用）：单区被上限砍断，就在**同一会话内**
             # 抬到 escalate_to 重发一次。分区图很小，抬高只影响本次请求的
             # 输出预算，不动全局 max_tokens / ctx 账。
@@ -181,7 +182,7 @@ def run_batch(engine, requests, keep=False, escalate_to=None, escalate_guard=Non
 
 
 def run_lease(engine, image_path, keep=False, max_tokens=None, prompt=None,
-              return_payload=False, escalate_to=None):
+              return_payload=False, escalate_to=None, system=None):
     """完整跑一次"起服务→识别→退显存"。返回 dict 或抛异常。
 
     escalate_to：`finish=length` 时同会话抬到该上限重发一次（密集整图专用）。
@@ -215,7 +216,8 @@ def run_lease(engine, image_path, keep=False, max_tokens=None, prompt=None,
         last_payload = {}
 
         def _call(mt):
-            payload = engines.request_payload(cfg, img_b64, prompt=prompt, max_tokens=mt)
+            payload = engines.request_payload(cfg, img_b64, prompt=prompt, max_tokens=mt,
+                                              system=system)
             req = urllib.request.Request(base + "/v1/chat/completions",
                                          data=json.dumps(payload).encode(),
                                          headers={"Content-Type": "application/json"})

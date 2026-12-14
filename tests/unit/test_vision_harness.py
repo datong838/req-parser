@@ -54,7 +54,7 @@ def main():
     seq = iter(["38-∅5.8±0.2 0.6M ABCM", "▽3 8-∅5.8±0.2 ⌖0.6Ⓜ A BⓂ CⓂ"])
     calls = []
 
-    def fake(eng, img, prompt, mt):
+    def fake(eng, img, prompt, mt, system=None):
         calls.append(prompt)
         return next(seq)
 
@@ -65,7 +65,7 @@ def main():
 
     # 一直坏 → unresolved，轮数封顶
     r2 = VH.run_harness("qwen_l2b", "img.png",
-                        call=lambda *a: "38-∅5.8±0.2 0.6M ABCM", max_rounds=2)
+                        call=lambda *a, **kw: "38-∅5.8±0.2 0.6M ABCM", max_rounds=2)
     check("一直红 → unresolved, rounds=2", r2["status"] == "unresolved" and r2["rounds"] == 2, r2)
 
     print("VISION_HARNESS TEST %d/%d" % (PASS, PASS + FAIL))

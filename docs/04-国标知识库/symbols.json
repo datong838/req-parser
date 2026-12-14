@@ -447,8 +447,9 @@
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G02_Flatness.md",
       "confirmed": true,
-      "ambiguity": "`▱`（平行四边形）**国标定义为平面度**（GB/T 1182-2018 表1 第 2 条，条款 17.3；清点档案 G02_Flatness 的符号截图是平行四边形）。但存在已知例外：`golden/2 M50.json` 的两条记录（p1 no.18 `▽▱0.5`、p2 no.2 `▱0.5`）标注为「面轮廓度」，其 note 写明「2026-12-08 人眼改」——属 AI 读图判定，按 D-01 不能作为真值。两种说法的**值都是 0.5、kind 都是 form**，仅中文名有分歧，不影响域判定。待用户裁决该客户图纸的实际含义。",
-      "ambiguity_source": "2026-12-14 用户提供清点档案截图（G02 平面度 / G06 面轮廓度）+ golden/2 M50.json 对照"
+      "ambiguity": "`▱`（平行四边形）**国标定义为平面度**（GB/T 1182-2018 表1 第2条，条款17.3；清点档案 G02_Flatness 的符号截图即平行四边形）。**2026-12-14 已裁决**：用户核对该客户图纸（M50）截图与国标档案后确认是平面度，golden/2 M50.json 的两条 note 已从「面轮廓度」更正为「平面度」。此前那条误记源于 2026-12-08 的 AI 裁图判读（D-01 不计入真值）。",
+      "ambiguity_source": "2026-12-14 用户提供清点档案截图（G02 平面度 / G06 面轮廓度）+ golden/2 M50.json 对照",
+      "ambiguity_status": "resolved_2026-12-14"
     },
     "gt_roundness": {
       "domain": "geometric_tolerance",

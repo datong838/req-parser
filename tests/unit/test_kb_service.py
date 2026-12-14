@@ -35,7 +35,11 @@ def main():
     check("sym_total", len(_all) == 64, len(_all))
     check("sym_basic", len(_basic) == 40, len(_basic))
     check("sym_ext", len(_ext) == 24, len(_ext))
-    check("sym_domain", len(kb.symbols("geometric_tolerance")) == 43,
+    # 2026-12-14 修正：我补的 24 条（表2/表3）domain 全写成 geometric_tolerance 是错的 ——
+    # 基准字母 A/B/C/D、修饰符 M/L/R、标识符 UF/ACS 都不是「形位公差种类」，
+    # 混进去会让 annot_grammar 把 `A`/`C`/`R` 认成形位符号（单测抓到）。
+    # 现在按 group 分回 element_id / modifier / reference，形位公差只剩国标表1 的 19 条。
+    check("sym_domain", len(kb.symbols("geometric_tolerance")) == 19,
           len(kb.symbols("geometric_tolerance")))
     check("sym_miss", kb.symbol("不存在的东西") == [], None)
 

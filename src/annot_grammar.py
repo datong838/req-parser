@@ -60,14 +60,47 @@ _WELD = "▽▼∇∨√"          # 图形上是倒三角，OCR 常读成 W/V/�
 # （`▽F` 表示全焊透/现场焊，M50 p2 实测 `▽F▽20 9.5+0.3/-0.1`）。
 # 约束：只有后面紧跟数字/空格+数字时才算锚点，否则 `F` 可能是基准字母。
 _WELD_OCR = "WVYF"
-_FORM_SYMBOLS = {
+# 形位公差符号 → 中文名。
+# **单一数据源是国标知识库**（docs/04-国标知识库/symbols.json 的 19 条 gt_*），
+# 本模块不再自己维护一份 —— 之前这里只列了 13 个，比知识库少 6 个，
+# 两边各改各的必然会漂（用户 2026-12-14：「知识库做成原子化服务，应用在链路各层」）。
+# 内置表只作**兜底**（知识库文件缺失时不让链路停摆）。
+_FORM_SYMBOLS_FALLBACK = {
     "⊕": "位置度", "⌖": "位置度", "◎": "同轴/同心", "⊥": "垂直度",
     "∥": "平行度", "∠": "倾斜度", "⌓": "面轮廓", "◠": "线轮廓",
     "⏥": "平面度", "○": "圆度", "⌭": "圆柱度", "↗": "圆跳动",
-    # 平行四边形：日系/台系图纸用它表示"面轮廓度"（M50 p1 实测出现，
-    # 2026-12-08 人眼确认：`▽▱0.5`，框里只有 0.5）
-    "▱": "面轮廓", "◊": "面轮廓",
+    # ⚠ 2026-12-14 更正：`▱`（平行四边形）在 GB/T 1182-2018 表1 第 2 条就是**平面度**
+    # （清点档案 G02_Flatness，条款 17.3，符号截图是平行四边形）。
+    # 本模块曾写「▱=面轮廓」，依据是 2026-12-08 M50 p1「人眼确认」的一条注释 ——
+    # 那是**用经验推翻国标**，错了。面轮廓度的符号是半圆弧（G06_Surface_profile，17.8）。
+    # 所以这里不再覆盖，一切以知识库（= 国标清点档案）为准。
 }
+
+
+def _load_form_symbols():
+    """从知识库取形位符号；失败则回退内置表。"""
+    syms = {}
+    try:
+        import os
+        import sys
+        _src = os.path.dirname(os.path.abspath(__file__))
+        if _src not in sys.path:
+            sys.path.insert(0, _src)
+        from kb import get_kb
+        for s in get_kb().symbols("geometric_tolerance"):
+            cn = s.get("cn_name")
+            for k in [s.get("canonical")] + list(s.get("aliases") or []):
+                if k and cn:
+                    syms.setdefault(k, cn)
+    except Exception:
+        pass
+    # 图纸习惯符号（国标无）补上
+    for k, v in _FORM_SYMBOLS_FALLBACK.items():
+        syms.setdefault(k, v)
+    return syms or dict(_FORM_SYMBOLS_FALLBACK)
+
+
+_FORM_SYMBOLS = _load_form_symbols()
 # 几何要素前缀
 _SHAPE_TOKENS = [
     ("SØ", "sphere_dia"), ("SR", "sphere_rad"), ("Ø", "dia"), ("φ", "dia"),

@@ -446,7 +446,9 @@
         "clause": "17.3"
       },
       "evidence": "D:/work/projects/国标/符号清点_待确认/GB_T_1182-2018_产品几何技术规范（GPS）_几何公差/G02_Flatness.md",
-      "confirmed": true
+      "confirmed": true,
+      "ambiguity": "`▱`（平行四边形）**国标定义为平面度**（GB/T 1182-2018 表1 第 2 条，条款 17.3；清点档案 G02_Flatness 的符号截图是平行四边形）。但存在已知例外：`golden/2 M50.json` 的两条记录（p1 no.18 `▽▱0.5`、p2 no.2 `▱0.5`）标注为「面轮廓度」，其 note 写明「2026-12-08 人眼改」——属 AI 读图判定，按 D-01 不能作为真值。两种说法的**值都是 0.5、kind 都是 form**，仅中文名有分歧，不影响域判定。待用户裁决该客户图纸的实际含义。",
+      "ambiguity_source": "2026-12-14 用户提供清点档案截图（G02 平面度 / G06 面轮廓度）+ golden/2 M50.json 对照"
     },
     "gt_roundness": {
       "domain": "geometric_tolerance",
@@ -1010,7 +1012,7 @@
       "confirmed": true
     },
     "el_uf": {
-      "domain": "geometric_tolerance",
+      "domain": "element_id",
       "cn_name": "联合要素",
       "en_name": "United feature",
       "has_char": true,
@@ -1038,7 +1040,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "el_ld": {
-      "domain": "geometric_tolerance",
+      "domain": "element_id",
       "cn_name": "小径",
       "en_name": "Minor diameter",
       "has_char": true,
@@ -1066,7 +1068,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "el_md": {
-      "domain": "geometric_tolerance",
+      "domain": "element_id",
       "cn_name": "大径",
       "en_name": "Major diameter",
       "has_char": true,
@@ -1094,7 +1096,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "el_pd": {
-      "domain": "geometric_tolerance",
+      "domain": "element_id",
       "cn_name": "中径/节径",
       "en_name": "Pitch diameter",
       "has_char": true,
@@ -1122,7 +1124,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "el_allaround": {
-      "domain": "geometric_tolerance",
+      "domain": "element_id",
       "cn_name": "全周（轮廓）",
       "en_name": "All around",
       "has_char": false,
@@ -1150,7 +1152,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "el_allsurface": {
-      "domain": "geometric_tolerance",
+      "domain": "element_id",
       "cn_name": "全表面（轮廓）",
       "en_name": "All over",
       "has_char": false,
@@ -1178,7 +1180,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "el_frame": {
-      "domain": "geometric_tolerance",
+      "domain": "element_id",
       "cn_name": "公差框格",
       "en_name": "Tolerance frame",
       "has_char": false,
@@ -1206,7 +1208,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "el_nodatum": {
-      "domain": "geometric_tolerance",
+      "domain": "element_id",
       "cn_name": "无基准的几何规范标注",
       "en_name": "Without datum",
       "has_char": false,
@@ -1234,7 +1236,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "el_withdatum": {
-      "domain": "geometric_tolerance",
+      "domain": "element_id",
       "cn_name": "有基准的几何规范标注",
       "en_name": "With datum",
       "has_char": false,
@@ -1262,7 +1264,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "el_acs": {
-      "domain": "geometric_tolerance",
+      "domain": "element_id",
       "cn_name": "任意横截面",
       "en_name": "Any cross-section",
       "has_char": true,
@@ -1290,7 +1292,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "el_ib": {
-      "domain": "geometric_tolerance",
+      "domain": "element_id",
       "cn_name": "相交平面框格",
       "en_name": "Intersection plane",
       "has_char": true,
@@ -1318,7 +1320,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "el_dirplane": {
-      "domain": "geometric_tolerance",
+      "domain": "element_id",
       "cn_name": "定向平面框格",
       "en_name": "Orientation plane",
       "has_char": false,
@@ -1346,7 +1348,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "el_direlement": {
-      "domain": "geometric_tolerance",
+      "domain": "element_id",
       "cn_name": "方向要素框格",
       "en_name": "Direction feature",
       "has_char": false,
@@ -1374,7 +1376,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "el_compplane": {
-      "domain": "geometric_tolerance",
+      "domain": "element_id",
       "cn_name": "组合平面框格",
       "en_name": "Collection plane",
       "has_char": false,
@@ -1402,7 +1404,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "el_ted": {
-      "domain": "geometric_tolerance",
+      "domain": "element_id",
       "cn_name": "理论正确尺寸",
       "en_name": "Theoretically exact dimension (TED)",
       "has_char": true,
@@ -1430,7 +1432,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "mod_mmc": {
-      "domain": "geometric_tolerance",
+      "domain": "modifier",
       "cn_name": "最大实体要求",
       "en_name": "Maximum material requirement (MMR)",
       "has_char": true,
@@ -1461,7 +1463,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "mod_lmc": {
-      "domain": "geometric_tolerance",
+      "domain": "modifier",
       "cn_name": "最小实体要求",
       "en_name": "Least material requirement (LMR)",
       "has_char": true,
@@ -1492,7 +1494,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "mod_rfs": {
-      "domain": "geometric_tolerance",
+      "domain": "modifier",
       "cn_name": "可逆要求",
       "en_name": "Reciprocity requirement",
       "has_char": true,
@@ -1523,7 +1525,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "el_free_state": {
-      "domain": "geometric_tolerance",
+      "domain": "modifier",
       "cn_name": "自由状态（非刚性零件）",
       "en_name": "Free state",
       "has_char": false,
@@ -1551,7 +1553,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "ref_datum_feature": {
-      "domain": "geometric_tolerance",
+      "domain": "reference",
       "cn_name": "基准要素标识",
       "en_name": "Datum feature identifier",
       "has_char": false,
@@ -1584,7 +1586,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "ref_datum_target": {
-      "domain": "geometric_tolerance",
+      "domain": "reference",
       "cn_name": "基准目标标识",
       "en_name": "Datum target",
       "has_char": false,
@@ -1612,7 +1614,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "ref_cf": {
-      "domain": "geometric_tolerance",
+      "domain": "reference",
       "cn_name": "接触要素",
       "en_name": "Contacting feature",
       "has_char": true,
@@ -1640,7 +1642,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "ref_orientation_only": {
-      "domain": "geometric_tolerance",
+      "domain": "reference",
       "cn_name": "仅方向",
       "en_name": "Orientation only",
       "has_char": false,
@@ -1668,7 +1670,7 @@
       "added_why": "清点档案只做了表1（19 个形位公差种类），表2/表3 未做；客户图 42 条形位框需要 (M) 与基准字母的语义"
     },
     "mod_envelope": {
-      "domain": "geometric_tolerance",
+      "domain": "modifier",
       "cn_name": "包容要求",
       "en_name": "Envelope requirement",
       "has_char": false,

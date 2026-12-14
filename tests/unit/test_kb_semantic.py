@@ -185,6 +185,26 @@ def main():
           _f3 and [(d["letter"], d["mod"]) for d in _f3["datums"]]
           == [("A", None), ("B", "M"), ("C", "M")], _f3)
 
+    # ---------- ⑩ 中文语义描述 describe（2026-12-14 用户要求）----------
+    # 「有些图标是没法用文字符号表达的，所以必须有中文描述」
+    _d = k.describe("▽3 8-∅5.8±0.2 ⌖0.6Ⓜ A BⓂ CⓂ")
+    check("describe 讲出表面结构", "表面结构" in _d and "3" in _d, _d)
+    check("describe 讲出 8 处/直径/公差",
+          "8 处" in _d and "5.8" in _d and "±0.2" in _d, _d)
+    check("describe 讲出位置度", "位置度" in _d, _d)
+    check("describe 讲出最大实体要求", "最大实体要求" in _d, _d)
+    check("describe 讲出基准链", "基准" in _d and "B" in _d and "C" in _d, _d)
+    # Ⓜ 圈字母 & 值的材料条件
+    _fr = k.frame("⌖0.6Ⓜ A BⓂ CⓂ")
+    check("parse_frame 认出 0.6Ⓜ 的材料条件",
+          _fr and _fr.get("value_mod") == "M"
+          and [(x["letter"], x["mod"]) for x in _fr["datums"]]
+          == [("A", None), ("B", "M"), ("C", "M")], _fr)
+    check("describe 螺纹", "螺纹" in k.describe("M6"), k.describe("M6"))
+    check("describe 空串", k.describe("") == "" and k.describe(None) == "", k.describe(None))
+    # 裸数字不乱描述（可能是序号）
+    check("describe 裸数字不描述", k.describe("10") == "", k.describe("10"))
+
     print("KB_SEMANTIC TEST %d/%d" % (PASS, PASS + FAIL))
     return 0 if FAIL == 0 else 1
 

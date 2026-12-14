@@ -203,6 +203,7 @@ def explain_unit(unit, kb, read_text=None):
         return {
             "kind": "整体读出" + ("（含形位框）" if frame_rt else ""),
             "explain": "；".join(parts) if parts else (r.get("explain") or rt[:50]),
+            "desc": kb.describe(rt) if hasattr(kb, "describe") else "",
             "dims": dims_rt, "frame": frame_rt,
             "target": txt_rt.group(1)[:30] if txt_rt else None,
             "members": [it.get("id") for it in mem],

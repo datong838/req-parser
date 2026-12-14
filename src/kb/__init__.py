@@ -92,6 +92,11 @@ class KB:
         from . import semantic
         return semantic.explain(self, token, item, items)
 
+    def describe(self, token):
+        """中文语义描述：这条读数在图上是什么意思（⌖→位置度、Ⓜ→最大实体要求、▽N→表面结构）。"""
+        from . import semantic
+        return semantic.describe(token, self)
+
     def frame(self, token):
         """单独拆形位公差框（不解释、只给结构）。"""
         from . import semantic

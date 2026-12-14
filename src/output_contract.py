@@ -375,10 +375,12 @@ def _semantics_of(it):
         if _src not in _sys.path:
             _sys.path.insert(0, _src)
         from kb import get_kb
-        r = get_kb().explain(tok, item=it)
+        _kb = get_kb()
+        r = _kb.explain(tok, item=it)
         out = {
             "kind": r.get("kind"),
             "explain": r.get("explain"),
+            "desc": _kb.describe(tok),
             "frame": r.get("frame"),
             "parts": r.get("parts"),
             "unknown": r.get("unknown") or [],

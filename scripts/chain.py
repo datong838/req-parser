@@ -1032,6 +1032,7 @@ def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
             try:
                 _s = _K.explain(_tk, item=_it)
                 _it["semantics"] = {"kind": _s.get("kind"), "explain": _s.get("explain"),
+                                    "desc": _K.describe(_tk),
                                     "frame": _s.get("frame"), "parts": _s.get("parts"),
                                     "basis": _s.get("basis")}
                 _sem_n += 1

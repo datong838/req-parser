@@ -195,6 +195,8 @@ def parse_frame(t):
     Ø 可选（公差带为圆柱形）；(M)/(L) 是材料条件。
     """
     t = _to_str(t).strip()
+    # 圈字母（Ⓜ Ⓛ Ⓡ → (M)(L)(R)）：图上印的是"圈 M"，OCR 有时读成圈字符
+    t = t.replace("Ⓜ", "(M)").replace("Ⓛ", "(L)").replace("Ⓡ", "(R)")
     sym = next((c for c in _frame_symbols() if c in t), None)
     if not sym:
         return None
@@ -206,6 +208,12 @@ def parse_frame(t):
     if not m:
         return {"symbol": sym, "cylindrical": cyl, "value": None, "datums": [], "raw": t}
     tail = rest[m.end():]
+    # 公差值本身也可能带材料条件：`0.6Ⓜ` / `0.6(M)` / `0.6M`
+    vmod = None
+    _vm = re.match(r"\s*[（(]?\s*([MLR])\s*[)）]?", tail)
+    if _vm:
+        vmod = _vm.group(1)
+        tail = tail[_vm.end():]
     datums = []
     for dm in re.finditer(r"([A-Z]{1,2})\s*(?:\(\s*([MLRml])\s*\))?", tail):
         letter, mod = dm.group(1), (dm.group(2) or "").upper() or None
@@ -213,7 +221,7 @@ def parse_frame(t):
             continue
         datums.append({"letter": letter, "mod": mod})
     return {"symbol": sym, "cylindrical": cyl, "value": m.group(1),
-            "datums": datums, "raw": t}
+            "value_mod": vmod, "datums": datums, "raw": t}
 
 
 def parse_frame_loose(text):
@@ -580,3 +588,185 @@ def _explain_text(t, kind, parts, kb=None):
     if kind == "形位公差标注":
         return "形位公差符号（未拆出公差值与基准，可能是裸符号）"
     return "、".join("%s=%s" % (p["role"], p["raw"]) for p in parts) or "未识别"
+
+
+# ====================================================================
+# describe —— 中文语义描述（给人看；2026-12-14 用户要求）
+# ====================================================================
+# 与 explain 的区别：
+#   explain  = 成分拆解（给程序用：symbol=Ø nominal=5.8 ...）
+#   describe = 「这句话在图上是什么意思」—— 把图形符号翻译成中文
+#              （⌖→位置度、Ⓜ→最大实体要求、▽N→表面结构）
+# 用户原话：「有些图标是没法用文字符号表达的，所以必须有中文描述」。
+
+_MOD_CN = {"M": "最大实体要求", "L": "最小实体要求", "R": "可逆要求"}
+_SHAPE_CN = {"dia": "直径", "rad": "半径", "sphere_dia": "球直径",
+             "sphere_rad": "球半径", "sq": "方形", "thr": "螺纹"}
+
+
+def _symbol_cn(kb, ch):
+    if not ch:
+        return None
+    try:
+        for x in kb.symbol(ch) or []:
+            if x.get("cn_name"):
+                return x["cn_name"]
+    except Exception:
+        pass
+    return None
+
+
+def _frame_phrase(fr, kb):
+    """形位公差框 → 一句中文。"""
+    bits = []
+    sym = fr.get("symbol")
+    nm = _symbol_cn(kb, sym) if sym else None
+    if nm:
+        bits.append("%s（%s）" % (nm, sym))
+    elif sym:
+        bits.append("形位符号 %s" % sym)
+    else:
+        bits.append("形位公差（图形符号未被读出）")
+    if fr.get("cylindrical"):
+        bits.append("公差带为圆柱 ⌀")
+    bits.append("公差值 %s" % fr.get("value"))
+    vm = fr.get("value_mod")
+    if vm:
+        bits.append("%s（%s）" % (vm, _MOD_CN.get(vm, vm)))
+    ds = []
+    for d in (fr.get("datums") or []):
+        x = d.get("letter") or "?"
+        if d.get("mod"):
+            x += "（%s）" % _MOD_CN.get(d["mod"], d["mod"])
+        ds.append(x)
+    if ds:
+        bits.append("基准 " + "、".join(ds))
+    return "，".join(bits)
+
+
+def _fmt(v):
+    try:
+        return ("%g" % float(v))
+    except Exception:
+        return str(v)
+
+
+def _dim_phrase(tok):
+    """一个尺寸 → 一句中文（处数 + 直径/半径 + 公差）。"""
+    try:
+        import annot_grammar as ag
+        p = ag.parse(tok)
+    except Exception:
+        return None
+    if not p or not p.get("ok"):
+        return None
+    tol = p.get("tol") or {}
+    if not p.get("shape") and not tol.get("mode"):
+        return None                      # 裸数字（可能是序号），不描述
+    bits = []
+    if p.get("count"):
+        bits.append("%d 处" % p["count"])
+    nm = _fmt(p.get("nominal"))
+    sh = p.get("shape")
+    if sh:
+        bits.append("%s %s%s" % (_SHAPE_CN.get(sh, sh),
+                                 "⌀" if sh in ("dia", "sphere_dia") else ("R" if sh in ("rad", "sphere_rad") else ""),
+                                 nm))
+    else:
+        bits.append("%s" % nm)
+    mode = tol.get("mode")
+    if mode == "sym":
+        bits.append("公差 ±%s" % _fmt(tol.get("sym")))
+    elif mode == "asym":
+        bits.append("公差 +%s/-%s" % (_fmt(tol.get("up")), _fmt(tol.get("down"))))
+    elif mode == "one":
+        if tol.get("up") is not None:
+            bits.append("上偏差 +%s" % _fmt(tol.get("up")))
+        if tol.get("down") is not None:
+            bits.append("下偏差 %s" % _fmt(tol.get("down")))
+    return "，".join(bits)
+
+
+_RE_DESC_DIM = re.compile(
+    r"(?:\d+\s*[-xX×]\s*)?"              # 处数前缀 `8-`
+    r"(?:[⌀∅φΦØRS]\s*)?"                  # 直径 / 半径 / 球
+    r"\d+(?:\.\d+)?"
+    r"(?:\s*[±]\s*\d+(?:\.\d+)?|\s*\+\s*\d+(?:\.\d+)?\s*[/^]?\s*-?\s*\d+(?:\.\d+)?)?")
+_RE_DESC_THREAD = re.compile(r"(?<![A-Za-z])M\s*\d+(?:\.\d+)?")
+
+
+def describe(text, kb=None):
+    """中文语义描述：把一条读数讲成「它在图上是什么意思」。
+
+    返回一句/多句中文，用「；」分隔。例（I0013 的真实语义）：
+      `▽3 8-∅5.8±0.2 ⌖0.6Ⓜ A BⓂ CⓂ`
+      → 表面结构（三角内数字 3，旧称表面光洁度，GB/T 131）；
+        8 处，直径 ⌀5.8，公差 ±0.2；
+        位置度（⌖），公差值 0.6，M（最大实体要求），基准 A、B（最大实体要求）、C（最大实体要求）。
+
+    读不到的部分不编（宁缺毋滥）。
+    """
+    s = _to_str(text).strip()
+    if not s:
+        return ""
+    if kb is None:
+        from kb import get_kb
+        kb = get_kb()
+
+    out = []
+    rest = s
+
+    # ① 表面结构（三角 + 数字）
+    for m in re.finditer(r"[▽◁△√]\s*(\d+(?:\.\d+)?)", rest):
+        out.append("表面结构（三角内数字 %s，旧称表面光洁度，GB/T 131）" % m.group(1))
+    rest = re.sub(r"[▽◁△√]\s*\d+(?:\.\d+)?", " ", rest)
+
+    # ② 形位公差框：从**符号所在位置**起解析
+    #    （整串里直接 parse_frame，前面的 `8` 会被当成公差值 —— 实测过）
+    fr = None
+    _i = None
+    _fsyms = [c for c in _frame_symbols() if c in rest]
+    if _fsyms:
+        _i = min(rest.find(c) for c in _fsyms)
+        try:
+            fr = parse_frame(rest[_i:])
+        except Exception:
+            fr = None
+    if not (fr and fr.get("value")):
+        try:
+            fr = parse_frame_loose(rest)
+        except Exception:
+            fr = None
+    if fr and fr.get("value"):
+        out.append(_frame_phrase(fr, kb))
+        # 只截掉**符号起的那一段**（形位框），前面的尺寸/表面结构保留。
+        # 曾写成「删前 4 个数字」—— 把 `8-∅5.8±0.2` 一起删了（实测）。
+        if _i is not None:
+            rest = rest[:_i]
+
+    # ②b 螺纹标记（M6 / M6x1）
+    for m in _RE_DESC_THREAD.finditer(rest):
+        try:
+            ph = kb.thread(m.group(0))
+        except Exception:
+            ph = None
+        if isinstance(ph, dict) and ph.get("size"):
+            out.append("螺纹标记 %s（%s，公称直径 %s mm）"
+                       % (m.group(0), ph.get("cn_name") or "螺纹", ph["size"]))
+        else:
+            out.append("螺纹标记 %s" % m.group(0))
+    rest = _RE_DESC_THREAD.sub(" ", rest)
+
+    # ③ 尺寸（带符号或带公差的）
+    seen = set()
+    for m in _RE_DESC_DIM.finditer(rest):
+        tok = m.group(0).strip()
+        if not tok or tok in seen:
+            continue
+        ph = _dim_phrase(tok)
+        if ph and ph not in seen:
+            seen.add(tok)
+            seen.add(ph)
+            out.append(ph)
+
+    return "；".join(dict.fromkeys(out))

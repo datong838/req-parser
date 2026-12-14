@@ -118,7 +118,7 @@ def main():
     # 都有 I0058 这类 id（L-2 那些不是 review，只是被 rev 误匹配收进单元），
     # 实测导致 I0058 配到错单元的读数（`24 5-6.5+0.3` 而不是 `650.6±0.4`）。
     rev = {}
-    _p = os.path.join(ROOT, "docs", "03-核查", "待人工86_2026-12-14", "总览.csv")
+    _p = os.path.join(ROOT, "docs", "04-国标知识库", "tables", "review_86_index.csv")
     for r in csv.DictReader(open(_p, encoding="utf-8-sig")):
         for iid in r["ID"].split("+"):
             rev[(r["需求"], iid)] = r["类别"]

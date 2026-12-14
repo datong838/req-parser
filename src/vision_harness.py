@@ -1,0 +1,127 @@
+# -*- coding: utf-8 -*-
+"""vision_harness.py — 识图 harness：读 → 测 → 红 → 重看（2026-12-14）。
+
+## 用户的三个想法（方向对）
+
+  ① 「照抄，一行写完」的 prompt 可能有问题 → 应「按实际实事求是地描述看到的」
+  ② VLM 读图前先把国标知识库（内存里那份）喂给它 —— 带着理解看
+  ③ 给 VLM 设计一个识图流程：诊断/测试/读图/理解/不一致→测试变红→重看
+
+## 实测依据（I0013，scripts/exp_i0013*.py）
+
+  照抄 Q0 / 300dpi：qwen `38-∅5.8±0.2 0.6M ABCM`（把 ▽3 和 8- 粘成 38）
+  描述式 Q1 / 600dpi：qwen 读出「三角形内有数字 3 / 方框内有 0.6M / 带圈字母 A B C M」
+  测试变红重看 Q4 / 600dpi：qwen 答「方框第一格是 圆圈内有十字的符号」← ⌖ 的形状（首次）
+  知识卡直接拼进 user prompt（Q2）：qwen 输出重复；hunyuan 在描述式 prompt 上 loop
+    → 卡片要短、要标「只供参考不要复述」、并要有 max_tokens 约束
+
+## 流水线
+
+  0. KB 卡：进程常驻 `kb.get_kb()`（单例），每台引擎启动时给它一张由 KB 生成的
+     「符号速查卡」（kb_card()，~300 字，只念，不要求复述）
+  1. READ：600dpi 语义单元图 + 描述式 prompt
+  2. CHECK：read_checks.check_reading() → failures[]（可执行的断言，能红）
+  3. RETHINK：failures 非空 → 把「哪里不成立」回喂 → 重看（最多 N 轮）
+  4. SETTLE：无 failures → candidate；否则 unresolved（写明哪条测试红）
+  5. TRACE：每轮 prompt / 输出留痕
+
+依赖注入：`call(engine, image_path, prompt, max_tokens) -> str` 默认真调 gpu_lease.run_lease，
+单测传假的即可。
+"""
+import json
+import os
+
+READ_PROMPT = (
+    "这是一张机械图纸的局部。请实事求是地描述你看到的全部信息：\n"
+    "1) 图形符号（三角、方框、带圈字母…；三角形里有没有数字）\n"
+    "2) 数字\n3) 字母\n"
+    "逐项列出；不要推测含义，不要补图上没有的东西。"
+)
+
+_WITH_CARD_NOTE = (
+    "\n\n（下面是国标符号速查表，只供你理解，**不要复述这张表**）\n"
+)
+
+
+def kb_card(kb=None):
+    """从国标知识库生成「符号速查卡」—— KB 是单一数据源，卡不手写。"""
+    if kb is None:
+        from kb import get_kb
+        kb = get_kb()
+    try:
+        gt = []
+        seen = set()
+        for s in kb.symbols("geometric_tolerance"):
+            c, n = s.get("canonical"), s.get("cn_name")
+            if c and n and (c, n) not in seen:
+                seen.add((c, n))
+                gt.append("%s%s" % (c, n))
+        mods = []
+        for s in kb.symbols("modifier"):
+            c, n = s.get("canonical"), s.get("cn_name")
+            if c and n:
+                mods.append("%s%s" % (c, n))
+        dims = []
+        for s in kb.symbols("dimension"):
+            c, n = s.get("canonical"), s.get("cn_name")
+            if c and n and c in ("⌀", "R", "□", "C", "S⌀", "SR"):
+                dims.append("%s%s" % (c, n))
+        return ("【国标符号速查（GB/T）】\n"
+                "形位公差符号：" + " ".join(gt) + "\n"
+                "材料条件：" + " ".join(mods) + "\n"
+                "尺寸符号：" + " ".join(dims) + " ±=对称公差\n"
+                "表面结构：▽ 或 ⌵ 是表面结构符号，三角内/旁的数字是粗糙度(旧称光洁度)代号\n"
+                "形位公差框格：第1格符号 · 第2格公差值(可带Ⓜ) · 之后各格是基准字母(可带Ⓜ)")
+    except Exception:
+        return ""
+
+
+def build_rethink_prompt(read, fails, card=None):
+    """测试变红 → 回喂重看。把「哪里不成立」讲清楚，并问具体问题。"""
+    lines = ["你上一次读到的局部是：`%s`。" % (read or "").strip()]
+    for f in fails or []:
+        lines.append("- 自检不通过 [%s]：%s" % (f.get("test"), f.get("reason")))
+    lines.append("请重新看这张图，具体回答：")
+    lines.append("a) 图里最上面的三角/图形符号里是什么？")
+    lines.append("b) 带公差的数字前面有什么符号？")
+    lines.append("c) 右边的方框第一格是什么图形符号、写着什么？")
+    lines.append("d) 方框后面几格是什么？")
+    if card:
+        lines.append(_WITH_CARD_NOTE + card)
+    return "\n".join(lines)
+
+
+def run_harness(engine, image_path, call=None, kb=None, max_rounds=2,
+                max_tokens=300, use_card=True):
+    """读→测→红→重看。返回 {read, rounds, fails, status, trace}。
+
+    call(engine, image_path, prompt, max_tokens) -> str
+    """
+    from read_checks import check_reading
+    if call is None:
+        def call(eng, img, prompt, mt):
+            import gpu_lease
+            r = gpu_lease.run_lease(eng, img, prompt=prompt, max_tokens=mt)
+            return (r.get("text") or "").strip()
+
+    card = kb_card(kb) if use_card else ""
+    prompt = READ_PROMPT
+    if card:
+        prompt = READ_PROMPT + _WITH_CARD_NOTE + card
+
+    trace = []
+    read = call(engine, image_path, prompt, max_tokens)
+    trace.append({"round": 0, "stage": "READ", "prompt": prompt, "out": read})
+    fails = check_reading(read)
+
+    rnd = 0
+    while fails and rnd < max_rounds:
+        rnd += 1
+        prompt = build_rethink_prompt(read, fails, card)
+        read = call(engine, image_path, prompt, max_tokens)
+        trace.append({"round": rnd, "stage": "RETHINK", "prompt": prompt, "out": read})
+        fails = check_reading(read)
+
+    return {"engine": engine, "read": read, "rounds": rnd,
+            "fails": fails, "status": "ok" if not fails else "unresolved",
+            "trace": trace}

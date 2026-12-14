@@ -1,0 +1,76 @@
+# -*- coding: utf-8 -*-
+"""read_checks + vision_harness 单测（2026-12-14）。
+
+断言：能把 qwen 的 `38-∅5.8±0.2 0.6M ABCM` 判红；能把修复后的读数判绿；
+harness 的「读→测→红→重看」循环（用假 call，不碰 GPU）。
+"""
+import os
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "src"))
+
+import read_checks as RC      # noqa: E402
+import vision_harness as VH   # noqa: E402
+
+PASS = FAIL = 0
+
+
+def check(name, cond, detail=None):
+    global PASS, FAIL
+    if cond:
+        PASS += 1
+    else:
+        FAIL += 1
+        print("  ❌ %-46s %s" % (name, detail if detail is not None else ""))
+
+
+def main():
+    # 读错的 → 必须变红
+    f = RC.check_reading("38-∅5.8±0.2 0.6M ABCM")
+    tests = [x["test"] for x in f]
+    check("38-∅5.8 处数可疑被标红", "T1_count_warn" in tests, tests)
+    check("0.6M ABCM 形位框被标红", "T3_frame_unparsed" in tests, tests)
+
+    # 读对的 → 不红
+    check("8-∅5.8±0.2 不红", RC.check_reading("8-∅5.8±0.2") == [],
+          RC.check_reading("8-∅5.8±0.2"))
+    check("hunyuan 的 3 8 - φ5.8±0.2 ... 不红",
+          RC.check_reading("3 8 - φ5.8±0.2 Φ 0.6ⓂAⓁBⓂCⓁ") == [],
+          RC.check_reading("3 8 - φ5.8±0.2 Φ 0.6ⓂAⓁBⓂCⓁ"))
+
+    # 交叉不一致
+    xs = RC.check_cross("8-∅5.8±0.2", "10-∅5.8±0.2")
+    check("交叉签名不一致 → 红", any(x["test"] == "T4_cross_mismatch" for x in xs), xs)
+
+    # KB 卡从知识库生成（不手写）
+    card = VH.kb_card()
+    check("KB 卡含位置度", "位置度" in card, card[:60])
+    check("KB 卡含最大实体要求", "最大实体要求" in card)
+    check("KB 卡含表面结构", "表面结构" in card)
+    check("KB 卡较短(<600字)", len(card) < 600, len(card))
+
+    # harness 循环：第一次坏、第二次好
+    seq = iter(["38-∅5.8±0.2 0.6M ABCM", "▽3 8-∅5.8±0.2 ⌖0.6Ⓜ A BⓂ CⓂ"])
+    calls = []
+
+    def fake(eng, img, prompt, mt):
+        calls.append(prompt)
+        return next(seq)
+
+    r = VH.run_harness("qwen_l2b", "img.png", call=fake)
+    check("第一次红 → 重看", r["rounds"] == 1 and r["status"] == "ok", r)
+    check("重看 prompt 带失败原因", "自检不通过" in calls[1], calls[1][:60])
+    check("重看 prompt 带具体追问", "第一格" in calls[1])
+
+    # 一直坏 → unresolved，轮数封顶
+    r2 = VH.run_harness("qwen_l2b", "img.png",
+                        call=lambda *a: "38-∅5.8±0.2 0.6M ABCM", max_rounds=2)
+    check("一直红 → unresolved, rounds=2", r2["status"] == "unresolved" and r2["rounds"] == 2, r2)
+
+    print("VISION_HARNESS TEST %d/%d" % (PASS, PASS + FAIL))
+    return 0 if FAIL == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

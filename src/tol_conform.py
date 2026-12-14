@@ -34,7 +34,26 @@ import range_table
 
 # 角度/形位只在**尺寸公差项**上记录，不进判定；技术要求里的"硬度≥12°"不是角度公差。
 _TOL_DOMAINS = ("dimension", "tolerance")
-_FORM_CHARS = "⊥∥◎⌖▱⌒∠⊚⊕"
+# 形位符号：单一数据源=国标知识库（2026-12-14 起）。
+# 原来这里硬编码 `⊥∥◎⌖▱⌒∠⊚⊕`，和 container_sym 的另一份**不一致**
+# （这份有 ⊚ 没 ⏥○，那份有 ⏥□○ 没 ⊚）。知识库是 GB/T 1182 表1 的登记处。
+_FORM_CHARS_FALLBACK = "⊥∥◎⌖▱⌒∠⊚⊕"
+
+
+def _load_form_chars():
+    chars = set(_FORM_CHARS_FALLBACK)
+    try:
+        from kb import get_kb
+        from kb.semantic import _frame_symbols
+        s = _frame_symbols(get_kb())
+        if s:
+            chars |= set(s)
+    except Exception:
+        pass
+    return "".join(sorted(chars))
+
+
+_FORM_CHARS = _load_form_chars()
 
 
 def pick_table(range_tables, min_entries=3):

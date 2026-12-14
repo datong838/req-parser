@@ -37,7 +37,34 @@ import re
 _WELD_CHARS = "▽▼∇∨√△▵"
 
 # 形位公差符号（框格首格）。⊕ 是同轴度/位置度的常见 OCR 落点，真值可能是 ⌖◎⊥∥∠⏥ 等。
-_FORM_CHARS = "⊕⌖◎⊥∥∠⏥□○"
+#
+# 2026-12-14：改从**国标知识库**取（GB/T 1182-2018 表1）。原来这里写死 9 个字符，
+# tol_conform 那边写死另一组 9 个（含 ⊚ 不含 ⏥○），**两份还不一致**。
+# 知识库是单一数据源，新增/改符号时各层自动跟着变。
+# 兜底表保留：知识库缺失时链路不停摆。
+_FORM_CHARS_FALLBACK = "⊕⌖◎⊥∥∠⏥□○"
+
+
+def _load_form_chars():
+    """知识库形位符号 ∪ 本层 OCR 落点。
+
+    兜底表里的 `□` / `⊚` 不在国标（是 OCR 误读时常见的写法），
+    但本层是用来判「框格首格是不是形位符号」的，这些误读形态必须能认。
+    所以是**并集**，不是替换。
+    """
+    chars = set(_FORM_CHARS_FALLBACK)
+    try:
+        from kb import get_kb
+        from kb.semantic import _frame_symbols
+        s = _frame_symbols(get_kb())
+        if s:
+            chars |= set(s)
+    except Exception:
+        pass
+    return "".join(sorted(chars))
+
+
+_FORM_CHARS = _load_form_chars()
 
 # 上述两类合流 —— repair 层判「前导是不是容器」只准查这张表，不许再另写字面量。
 CONTAINER_CHARS = _WELD_CHARS + _FORM_CHARS

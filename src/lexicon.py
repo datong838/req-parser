@@ -30,6 +30,29 @@ RA_RE = re.compile(LEX.get("surface_mark_pattern") or r"Ra\s*\d", re.I)
 
 GT_SYMBOLS = "".join(LEX.get("gt_symbols") or [])
 
+
+def _with_kb_symbols(s):
+    """config/lexicon.json 的 gt_symbols ∪ 国标知识库的形位符号。
+
+    2026-12-14：词表也有一份形位符号（14 个，GB/T 1182 表1 十四类）。
+    知识库那份含别名（▱ ⊙ ◯ …）。`cov_check` 拿它判「图上有几处」，
+    只认 14 个会漏掉 OCR 写成 ▱/⊚/◯ 的那些。**并集**而不是替换 ——
+    配置是用户可改的保留项。
+    """
+    chars = set(s or "")
+    try:
+        from kb import get_kb
+        from kb.semantic import _frame_symbols
+        k = _frame_symbols(get_kb())
+        if k:
+            chars |= set(k)
+    except Exception:
+        pass
+    return "".join(sorted(chars))
+
+
+GT_SYMBOLS = _with_kb_symbols(GT_SYMBOLS)
+
 TYPO_MAP = dict(LEX.get("heat_typo_map") or {})
 
 # 材料牌号前缀（AL6063-T6 的 AL、SUS304 的 SUS、Q235B 的 Q……）。

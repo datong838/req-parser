@@ -87,18 +87,24 @@ _FRAME_SYMS_CACHE = None
 
 
 def _frame_symbols(kb=None):
-    """形位符号串（含知识库全部 canonical + aliases，单字符）。"""
+    """形位符号串（含知识库全部 canonical + aliases，单字符）。
+
+    排除 `—`(U+2014) / `－`(U+FF0D) 这类**连接符近似** —— 知识库把它们登记为
+    直线度 `⏤` 的 aliases，但收到字符集里会把 `5—0.2` 的减号当符号。
+    （symbol_channel 那边是同一套判据，两边口径必须一致。）
+    """
     global _FRAME_SYMS_CACHE
     if _FRAME_SYMS_CACHE is not None:
         return _FRAME_SYMS_CACHE
     chars = set("⏤⏥○⌭⌒⌓∥⊥∠⌖◎⌯↗⌰⊕▱◊⏥")
+    _conn = set("—–－~～_/\\|ー−")
     try:
         if kb is None:
             from kb import get_kb
             kb = get_kb()
         for s in kb.symbols("geometric_tolerance"):
             for k in [s.get("canonical")] + list(s.get("aliases") or []):
-                if k and len(k) == 1 and not k.isascii():
+                if k and len(k) == 1 and not k.isascii() and k not in _conn:
                     chars.add(k)
     except Exception:
         pass
@@ -344,7 +350,7 @@ def explain(kb, token, item=None, items=None):
     t = (token or "").strip()
     guard = _outside_boundary(t)
     if guard:
-        _why = ("中文文字/说明" if guard == "文字/说明" else "其他")
+        _why = ("文字/说明" if guard == "文字/说明" else "其他")
         return {"token": t, "kind": guard,
                 "explain": "%s（不在国标制图符号职责范围，知识库不解释）" % _why,
                 "parts": [], "frame": None,

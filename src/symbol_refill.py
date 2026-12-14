@@ -53,10 +53,30 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 PROMPT = "图中写了什么字和符号？照抄，一行写完。"
 
 # 形状符号 → 归一码。注意 ± 不是形状符号，不参与。
-SHAPE_MAP = {
+SHAPE_MAP_BASE = {
     "Ø": "Ø", "ø": "Ø", "Φ": "Ø", "φ": "Ø", "∅": "Ø", "⌀": "Ø", "Ø": "Ø",
     "R": "R", "□": "□", "⊕": "⊕", "◎": "◎", "▱": "▱", "⌖": "⌖",
 }
+
+
+def _with_kb_shapes(m):
+    """再加上国标知识库的形位符号（⏥ 平面度、⌭ 圆柱度、⏤ 直线度…）。
+
+    原来只有 7 种形状 —— 丢 `⏥`/`⌭` 这类符号时 `_has_shape` 判不出来，
+    聚焦重读不会触发。知识库是 GB/T 1182 表1 的登记处，补进来。
+    """
+    out = dict(m)
+    try:
+        from kb import get_kb
+        from kb.semantic import _frame_symbols
+        for ch in _frame_symbols(get_kb()):
+            out.setdefault(ch, ch)
+    except Exception:
+        pass
+    return out
+
+
+SHAPE_MAP = _with_kb_shapes(SHAPE_MAP_BASE)
 SHAPE_CHARS = "".join(SHAPE_MAP)
 _RE_SIMPLE = re.compile(r"^\d+(?:\.\d+)?\s*(?:±\s*\d+(?:\.\d+)?)?$")
 _RE_NUM = re.compile(r"\d+(?:\.\d+)?")

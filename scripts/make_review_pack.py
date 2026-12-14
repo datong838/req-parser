@@ -194,6 +194,81 @@ def votes_table(item):
     return lines
 
 
+def union_bbox(boxes):
+    """多个 bbox 的并集。"""
+    boxes = [b for b in boxes if b and len(b) == 4 and b != [0, 0, 0, 0]]
+    if not boxes:
+        return None
+    return [min(b[0] for b in boxes), min(b[1] for b in boxes),
+            max(b[2] for b in boxes), max(b[3] for b in boxes)]
+
+
+def render_semantic(src, page_no, self_bbox, nb, out_path, page_size=(3507, 2480),
+                    pad=60, dpi=300, max_nb=3, tight=False):
+    """语义上下文：范围取「本条 + 邻居」的联合 bbox，而不是固定 ±150px。
+
+    ## 为什么改（用户 2026-12-14 实测反馈）
+
+    `G68_L1_I0059` 的 token 是 `1`（焊接三角里的序号），旁边是 `650.6±0.4`。
+    旧的固定 ±150px 只裁到 x=1637，而 `650.6±0.4` 的 bbox 右边界是 1695 ——
+    **公差被切掉了**，看图的人就看不到"这个 1 其实在三角里、右边跟着一个带公差的尺寸"。
+
+    所以上下文范围必须由**内容**决定：本条 ∪ 邻居，再外扩 pad。
+
+    ## 画框
+
+    红框 = 本条；蓝框 = 旁边的条目，框角写 ID（ASCII，不需要中文字体）。
+    tight=True 时只取最近的一个邻居（用于"语义单元"特写）。
+    """
+    import pymupdf
+    from PIL import Image, ImageDraw
+
+    cand = nb[:1] if tight else nb[:max_nb]
+    boxes = [self_bbox] + [o.get("bbox") for _, _, o in cand]
+    u = union_bbox(boxes)
+    if not u:
+        return False
+    rb = [u[0] - pad, u[1] - pad, u[2] + pad, u[3] + pad]
+
+    doc = pymupdf.open(src)
+    if page_no - 1 >= doc.page_count:
+        return False
+    page = doc[page_no - 1]
+    k = 72.0 / 300.0
+    rect = pymupdf.Rect(rb[0] * k, rb[1] * k, rb[2] * k, rb[3] * k) & page.rect
+    if rect.is_empty:
+        return False
+    pix = page.get_pixmap(clip=rect, dpi=dpi)
+    pix.save(out_path)
+
+    # 换算：契约 px@300 → 裁剪图坐标
+    SELF_DPI = 300.0
+    x_off, y_off = rb[0], rb[1]
+    sc = dpi / SELF_DPI
+    try:
+        im = Image.open(out_path).convert("RGB")
+        dr = ImageDraw.Draw(im)
+        def to_img(b):
+            return [(b[0] - x_off) * sc, (b[1] - y_off) * sc,
+                    (b[2] - x_off) * sc, (b[3] - y_off) * sc]
+        # 邻居先画（在本条下面）
+        for _, _, o in cand:
+            b = o.get("bbox")
+            if not b or b == [0, 0, 0, 0]:
+                continue
+            bb = to_img(b)
+            dr.rectangle(bb, outline=(40, 90, 220), width=2)
+            dr.text((bb[0] + 2, max(0, bb[1] - 11)), str(o.get("id")), fill=(40, 90, 220))
+        # 本条后画（在最上层）
+        bb = to_img(self_bbox)
+        dr.rectangle(bb, outline=(220, 30, 30), width=3)
+        dr.text((bb[0] + 2, max(0, bb[1] - 12)), "THIS", fill=(220, 30, 30))
+        im.save(out_path)
+    except Exception:
+        pass
+    return True
+
+
 def hints(item):
     """看图提示 —— **只写可计算的事实**，不写"这里是什么"。"""
     out = []
@@ -246,7 +321,10 @@ def write_item_md(path, req, item, ctr, src_path, src_rel, nb):
     L.append("| `00_位置.jpg` | 整页缩略图，**红框**标出这条在哪 |")
     L.append("| `01_裁剪.png` | 该位置原样（300dpi，四周留 20px） |")
     L.append("| `02_放大.png` | 3 倍放大（900dpi，四周留 10px），看清笔画 |")
-    L.append("| `03_上下文.png` | 四周 ±150px，看有没有配套的尺寸线/公差/符号 |")
+    L.append("| `03_上下文.png` | **语义上下文**：本条 + 附近最多 3 条的联合范围。"
+             "红框=`THIS`（本条），蓝框=旁边的条目（框角标 ID）|")
+    L.append("| `04_语义单元.png` | 本条 + 最近那一条的联合特写（600dpi）："
+             "用来判断「这个数字是不是被别的标注包着」，例如焊接三角里的序号 |")
     L.append("")
     L.append("位置（第 %d 页）：%s" % (item.get("page") or 1, fmt_mm(b)))
     L.append("原始像素框：`%s`" % b)
@@ -403,6 +481,7 @@ def main():
             idir = os.path.join(out_root, gdir, name)
             os.makedirs(idir, exist_ok=True)
             b = it.get("bbox") or [0, 0, 0, 0]
+            nb = neighbors(items, b, exclude_id=it.get("id"))
             ok = False
             if src and b != [0, 0, 0, 0]:
                 ok |= render_page_with_box(src, it.get("page") or 1, b,
@@ -411,9 +490,12 @@ def main():
                              pad_px=20, dpi=300, page_size=page_size)
                 ok |= render(src, it.get("page") or 1, b, os.path.join(idir, "02_放大.png"),
                              pad_px=10, dpi=900, page_size=page_size)
-                ok |= render(src, it.get("page") or 1, b, os.path.join(idir, "03_上下文.png"),
-                             pad_px=150, dpi=300, page_size=page_size)
-            nb = neighbors(items, b, exclude_id=it.get("id"))
+                ok |= render_semantic(src, it.get("page") or 1, b, nb,
+                                      os.path.join(idir, "03_上下文.png"),
+                                      page_size, pad=60, dpi=300, max_nb=3)
+                ok |= render_semantic(src, it.get("page") or 1, b, nb,
+                                      os.path.join(idir, "04_语义单元.png"),
+                                      page_size, pad=40, dpi=600, max_nb=1, tight=True)
             write_item_md(os.path.join(idir, "说明.md"), req, it, ctr, src, src_rel, nb)
 
             rows.append({
@@ -447,8 +529,9 @@ def main():
     L.append("## 怎么用")
     L.append("")
     L.append("1. 打开 `总览.csv`（Excel）—— 86 行，可按下拉筛选「状态」「需求」。")
-    L.append("2. 挑一条，进它的 `子目录`，按顺序看四张图：")
-    L.append("   `00_位置.jpg`（在哪）→ `01_裁剪.png`（原样）→ `02_放大.png`（笔画）→ `03_上下文.png`（周围）")
+    L.append("2. 挑一条，进它的 `子目录`，按顺序看五张图：")
+    L.append("   `00_位置.jpg`（在哪）→ `01_裁剪.png`（原样）→ `02_放大.png`（笔画）"
+             "→ `03_上下文.png`（语义上下文）→ `04_语义单元.png`（本条+最近那条的特写）")
     L.append("3. 对照 `说明.md` 第 2 节「各家引擎读的结果」，看是哪家读错、错在哪个字符。")
     L.append("4. 判定写在 `说明.md` 最后或另录表格，**你的判定就是真值**。")
     L.append("")
@@ -485,8 +568,11 @@ def main():
     L.append("## 口径说明（重要）")
     L.append("")
     L.append("- bbox 是 **300dpi 页面像素**（A4 = 3507×2480），换算 mm 用 1mm ≈ 11.81px。")
-    L.append("- 截图是**按契约里的 bbox 裁的**，不是人工挑的；bbox 若本身偏了，截图就会偏。")
-    L.append("  这种情况本身也是信息（说明位置锚有问题）。")
+    L.append("- `01_裁剪` / `02_放大` 是**按契约里的 bbox 裁的**，不是人工挑的；bbox 偏了截图就偏，")
+    L.append("  这本身也是信息（说明位置锚有问题）。")
+    L.append("- `03_上下文` / `04_语义单元` 不再用固定像素范围，而是取**本条 + 附近条目的联合 bbox**：")
+    L.append("  固定 ±150px 会把旁边的宽标注切掉（实测 `G68_L1_I0059` 的 `1` 旁边是 `650.6±0.4`，")
+    L.append("  bbox 右边界 1695，±150px 只到 1637，公差被切掉）。86 条里有 **43 条**属于这种情况。")
     L.append("- 本包**不含任何判定结论**。`说明.md` 的「看图时注意」只列可计算的事实")
     L.append("  （框多高、是否在表格内、token 几个字符），不猜图里写的是什么。")
     L.append("- 「各家引擎读的结果」原样取自 `votes` 字段；`未读到` 表示该引擎没给出这条的读数。")

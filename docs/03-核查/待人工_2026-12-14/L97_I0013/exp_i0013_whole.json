@@ -1,0 +1,14 @@
+{
+ "usage": {
+  "completion_tokens": 126,
+  "prompt_tokens": 32266,
+  "total_tokens": 32392,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "text": "1) 图形符号（三角、方框、带圈字母…；三角形里有数字）\n- 三角形内有数字“3”\n- 方框内有带圈字母“M”\n- 方框内有带圈字母“A”\n- 方框内有带圈字母“B”\n- 方框内有带圈字母“C”\n\n2) 数字\n- 38\n- 5.8\n- 0.2\n- 0.6\n- 0.2\n\n3) 字母\n- M\n- A\n- B\n- C",
+ "finish": "stop",
+ "chars": 37624,
+ "vram_peak": 9588
+}

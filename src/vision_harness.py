@@ -44,34 +44,37 @@ _WITH_CARD_NOTE = (
 
 
 def kb_card(kb=None):
-    """从国标知识库生成「符号速查卡」—— KB 是单一数据源，卡不手写。"""
+    """从国标知识库生成「符号速查卡」—— KB 是单一数据源，卡不手写。
+
+    2026-12-14 用户问「你怎么知道知识卡够用？全给了吗？」→ 之前只给了 253 字的子集
+    （形位符号+材料条件+5 个尺寸符号+1 行表面结构），KB 有 209 条。改为**全量精简卡**：
+      64 个符号（含「形状」描述，如「圆度 ｜ 一个圆」）+ 37 条常用规范（标题+摘要）
+      + 螺纹标记代号 + 表面结构/ 框格规则  ≈ 2960 字符
+    实测（I0013 600dpi qwen，system role）：全量卡把数字读对（3 / 0.6 / 5.8 / 0.2）；
+    小卡（253 字）则冒出「38」。两者都没读出「⌖ 位置度」。
+    """
     if kb is None:
         from kb import get_kb
         kb = get_kb()
     try:
-        gt = []
-        seen = set()
-        for s in kb.symbols("geometric_tolerance"):
-            c, n = s.get("canonical"), s.get("cn_name")
-            if c and n and (c, n) not in seen:
-                seen.add((c, n))
-                gt.append("%s%s" % (c, n))
-        mods = []
-        for s in kb.symbols("modifier"):
-            c, n = s.get("canonical"), s.get("cn_name")
-            if c and n:
-                mods.append("%s%s" % (c, n))
-        dims = []
-        for s in kb.symbols("dimension"):
-            c, n = s.get("canonical"), s.get("cn_name")
-            if c and n and c in ("⌀", "R", "□", "C", "S⌀", "SR"):
-                dims.append("%s%s" % (c, n))
-        return ("【国标符号速查（GB/T）】\n"
-                "形位公差符号：" + " ".join(gt) + "\n"
-                "材料条件：" + " ".join(mods) + "\n"
-                "尺寸符号：" + " ".join(dims) + " ±=对称公差\n"
-                "表面结构：▽ 或 ⌵ 是表面结构符号，三角内/旁的数字是粗糙度(旧称光洁度)代号\n"
-                "形位公差框格：第1格符号 · 第2格公差值(可带Ⓜ) · 之后各格是基准字母(可带Ⓜ)")
+        lines = ["【国标符号全表（符号 中文名 ｜ 形状）】"]
+        for s in kb.symbols():
+            c = s.get("canonical") or "·"
+            n = s.get("cn_name") or ""
+            g = (s.get("geometry") or "").replace("\n", " ")[:30]
+            lines.append("%s %s ｜ %s" % (c, n, g))
+        lines.append("")
+        lines.append("【常用规范】")
+        for v in (kb._con or {}).values():
+            t = (v.get("title") or "").strip()
+            sm = (v.get("summary") or "").strip()
+            if t:
+                lines.append("%s —— %s" % (t, sm[:50]))
+        lines.append("")
+        lines.append("【螺纹标记代号】" + " ".join((kb._tm or {}).get("codes") or []))
+        lines.append("【表面结构】▽/⌵ 是表面结构符号，三角内/旁的数字是粗糙度（旧称光洁度）代号")
+        lines.append("【形位公差框格】第1格符号 · 第2格公差值(可带Ⓜ) · 之后各格基准字母(可带Ⓜ)；Ⓜ=最大实体要求")
+        return "\n".join(lines)
     except Exception:
         return ""
 

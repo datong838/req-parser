@@ -48,7 +48,10 @@ def main():
     check("KB 卡含位置度", "位置度" in card, card[:60])
     check("KB 卡含最大实体要求", "最大实体要求" in card)
     check("KB 卡含表面结构", "表面结构" in card)
-    check("KB 卡较短(<600字)", len(card) < 600, len(card))
+    check("KB 卡为全量精简卡 (<4000 字)", 1000 < len(card) < 4000, len(card))
+    check("KB 卡含 64 符号的形状描述（圆度 ｜ 一个圆）", "圆度 ｜ 一个圆" in card)
+    check("KB 卡含常用规范", "常用规范" in card)
+    check("KB 卡含螺纹代号", "螺纹标记代号" in card)
 
     # harness 循环：第一次坏、第二次好
     seq = iter(["38-∅5.8±0.2 0.6M ABCM", "▽3 8-∅5.8±0.2 ⌖0.6Ⓜ A BⓂ CⓂ"])

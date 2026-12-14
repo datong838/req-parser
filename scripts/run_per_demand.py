@@ -60,12 +60,30 @@ def page_count(pdf):
 
 
 def dwg_dxf_path(demand, stem):
-    """优先用已转换的 demand DXF；按组号定位。返回 (dxf_path, 来源说明)。"""
+    """定位 DWG 对应的 DXF。返回 (dxf_path, 来源说明)。
+
+    查找顺序（2026-12-14 调整，用户要求「链路逻辑维护好」）：
+      ① 需求目录内的 `解析/<stem>/*.dxf` —— 本需求自己的转换产物，最可靠
+      ② `解析/<stem>/` 下的同名 dxf
+      ③ `tests/validate/dxf/g<N>/demand/01.dxf` —— 历史转换产物（8 557 走这条）
+
+    改这里的原因：旧实现**只**看 ③，即按需求组号去测试校验集里取一张固定的
+    `01.dxf`。这意味着交付链路依赖 `tests/` 目录，且换了图也对不上。
+    ① 优先可以避免这层耦合；③ 保留只为兼容已转好的历史产物，并如实标注来源。
+    """
+    p1 = os.path.join(DEMAND_ROOT, demand, OUTDIR_NAME, stem, stem + ".dxf")
+    if os.path.exists(p1):
+        return p1, "需求目录内转换产物：(%s)" % stem + ".dxf"
+    d0 = os.path.join(DEMAND_ROOT, demand, OUTDIR_NAME, stem)
+    if os.path.isdir(d0):
+        for f in sorted(os.listdir(d0)):
+            if f.lower().endswith(".dxf"):
+                return os.path.join(d0, f), "需求目录内转换产物：%s" % f
     g = GROUP_OF.get(demand)
     if g:
         p = os.path.join(DXF_ROOT, "g%s" % g, "demand", "01.dxf")
         if os.path.exists(p):
-            return p, "tests/validate/dxf/g%s/demand/01.dxf（dwg2dxf 已转换）" % g
+            return p, "tests/validate/dxf/g%s/demand/01.dxf（dwg2dxf 已转换，历史产物）" % g
     return None, "无现成 DXF，需 dwg2dxf 现场转换"
 
 
@@ -127,6 +145,35 @@ def run_dwg(demand, dwg, out_dir):
         "sample_tokens": [t.get("text") for t in toks[:15]],
     }
     os.makedirs(out_dir, exist_ok=True)
+    # ---- DWG 有文字 → 直接产出契约（2026-12-14 新增，用户定的规则）----
+    # 用户原话：「如果客户给的是可精确解析的资料岂不更好」。
+    # DWG 的 DIMENSION/TEXT 是 CAD 文件里的原生字符串（`%%c28%%p0.2` → `φ28±0.2`），
+    # 不是 OCR 猜的，所以只要有 token 就该出契约，不该以「没有 PDF」为由停在 l0。
+    contract_path = os.path.join(out_dir, "contract.json")
+    if not outlined:
+        try:
+            sys.path.insert(0, os.path.join(ROOT, "src"))
+            import dwg_contract as DWC
+            doc_c, rep_c = DWC.build(
+                dxf, contract_path, demand,
+                extra_meta={"channel": "dwg", "dxf": src,
+                            "dxf_from": "dwg2dxf 转换产物"})
+            rec["status"] = "l0_contract_ok"
+            rec["contract"] = "contract.json"
+            rec["contract_items"] = len(doc_c.get("items") or [])
+            rec["contract_review"] = len(doc_c.get("review_queue") or [])
+            rec["contract_blocked_by"] = None
+            rec["frame"] = rep_c.get("frame")
+            log("    DWG 契约: %d items / %d 待人工" % (
+                rec["contract_items"], rec["contract_review"]))
+        except Exception as ex:
+            # 失败要说清是什么失败，不许静默产出「看起来正常但没有契约」的结果
+            rec["contract_error"] = "%s: %s" % (type(ex).__name__, ex)
+            rec["contract_blocked_by"] = (
+                "DWG 契约生成失败（%s）；dwg_l0.json 里 %s 个 token 仍在，"
+                "需修 dwg_contract.build 或改用同图号 PDF" % (
+                    type(ex).__name__, len(toks)))
+            log("    DWG 契约失败: %s" % rec["contract_error"])
     payload = dict(rec)
     payload["generated_at"] = datetime.datetime.now().isoformat(timespec="seconds")
     payload["tokens"] = toks

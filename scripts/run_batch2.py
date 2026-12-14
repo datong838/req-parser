@@ -496,13 +496,16 @@ def _write_summary_md(demand, parse_dir, inv):
     # 一次传入**所有** PDF 的 run：report_md.py 合并成一张总表。
     # 旧实现逐个 PDF 覆盖写同一文件，多 PDF 需求（如 3 G68）只剩最后一份（2026-12-08 修）。
     run_dirs = []
-    for f in (inv.get("pdf") or []):
+    # 2026-12-14：DWG 也能产出 contract.json 了（dwg_contract.py），所以汇总表
+    # 的来源从「只有 PDF」扩到「PDF + DWG」。否则 8 557 明明有 536 条契约，
+    # 却只显示 dwg_l0 视角的「尺寸类 342」，两套口径并存会误导。
+    for f in list(inv.get("pdf") or []) + list(inv.get("dwg") or []):
         stem = os.path.splitext(f)[0]
         run_dir = os.path.join(parse_dir, stem)
         if os.path.exists(os.path.join(run_dir, "contract.json")):
             run_dirs.append(run_dir)
     if not run_dirs:
-        # 无 PDF 的需求（如 8 557 只有 DWG）：也要给人眼一张汇总表，
+        # 既无 PDF 也无 DWG 契约（如 DWG 文字已转曲线）：仍给人眼一张表，
         # 字段从 dwg_l0.json 提取，不手写结论（用户 2026-12-08 要求）。
         _write_dwg_only_summary(demand, parse_dir, inv)
         return

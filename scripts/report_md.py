@@ -29,6 +29,9 @@ import golden_check as GC         # noqa: E402
 ST_SHORT = {
     "ACCEPT": "A", "AUTO_PASS": "P", "SINGLE": "S", "CONFLICT": "C",
     "OCR_NOISE": "N", "STRUCT_EVIDENCE": "E", "SYMBOL_SUSPECT": "Y",
+    # 2026-12-14：DWG 矢量直读走 DIRECT（文件里写着的原生文本，不是模型猜的）。
+    # 不登记的话 8 557 的 536 条在「状态 × 域」表里全是 0，看起来像没数据。
+    "DIRECT": "D",
 }
 SRC_SHORT = {
     "pdf_text": "T", "paddle_l1": "P", "hunyuan_l2": "H",
@@ -271,7 +274,7 @@ def main():
     doms = [d for d in DOMAIN_ORDER if by_dom.get(d)]
     L.append("| 状态 | " + " | ".join(doms) + " | 合计 |")
     L.append("|---|" + "---:|" * (len(doms) + 1))
-    for st in ("ACCEPT", "AUTO_PASS", "SINGLE", "CONFLICT",
+    for st in ("DIRECT", "ACCEPT", "AUTO_PASS", "SINGLE", "CONFLICT",
                "SYMBOL_SUSPECT", "OCR_NOISE", "STRUCT_EVIDENCE"):
         row = [by_st.get(st, 0)]
         for d in doms:
@@ -329,8 +332,8 @@ def main():
 
     L.append("## 3. 全量条目（按域分节，位置单位 mm，方便对原图逐条核）")
     L.append("")
-    L.append("> 状态：`A`=ACCEPT `P`=AUTO_PASS `S`=SINGLE `C`=CONFLICT "
-             "`Y`=SYMBOL_SUSPECT `N`=OCR_NOISE `E`=STRUCT_EVIDENCE；"
+    L.append("> 状态：`D`=DIRECT（确定直读，如文本层/DXF 原生）`A`=ACCEPT `P`=AUTO_PASS "
+             "`S`=SINGLE `C`=CONFLICT `Y`=SYMBOL_SUSPECT `N`=OCR_NOISE `E`=STRUCT_EVIDENCE；"
              "来源：`T`=pdf_text `P`=paddle `H`=hunyuan `L`=teleocr `Q`=qwen `B`=符号通道 `F`=聚焦补齐。")
     L.append("")
     for d in DOMAIN_ORDER:

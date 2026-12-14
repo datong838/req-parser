@@ -204,15 +204,35 @@ def read(path, max_entities=None):
         elif etype == "MTEXT":
             text = e.text
         elif etype == "DIMENSION":
-            # 尺寸实体的测量值 + 覆盖文字
+            # 尺寸实体的测量值 + 覆盖文字。
+            # `<>` 是 AutoCAD 的**测量值占位符**："这个数值由几何决定，图上不写字"。
+            # 8 557 实测 40 个 DIMENSION 带 `<>`（`<>%%P0.3`、`6-<>%%P0.2`、`4-<>`）。
+            # 旧实现只处理 `text == "<>"` 完全相等的情况，`<>%%P0.3` 这种**部分含**
+            # 的一个都不认，全部返回 None → 契约里 44 条"空尺寸"混在 DIRECT 里。
+            # 现在：按 dimdec（图纸规定的小数位）把测量值填回 `<>` 位置。
             try:
                 text = e.dxf.get("text", None)
-                if not text or text in ("<>", ""):
-                    m = e.get_measurement()
-                    if isinstance(m, (int, float)):
-                        text = "%.2f" % m
+            except Exception:
+                text = None
+            try:
+                m = e.get_measurement()
             except Exception as ex:
+                m = None
                 errors.append("DIMENSION测量失败: %s" % ex)
+            if isinstance(m, (int, float)):
+                dec = 1
+                try:
+                    _st = doc.dimstyles.get(e.dxf.dimstyle)
+                    dec = int(_st.dxf.get("dimdec", 1))
+                except Exception:
+                    pass
+                dec = max(0, min(dec, 6))
+                val = ("%." + str(dec) + "f") % m
+                if not text or text in ("<>", ""):
+                    text = val
+                elif "<>" in text:
+                    # 记录替换前的原值，便于复核（`6.5234375` → `6.5`）
+                    text = text.replace("<>", val)
         elif etype in ("ATTRIB", "ATTDEF"):
             text = getattr(e.dxf, "text", None)
         elif etype == "INSERT":

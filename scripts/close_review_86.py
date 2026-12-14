@@ -138,6 +138,10 @@ def main():
                 continue
             seq.append((req, os.path.basename(ctr), rv))
 
+    if len(seq) != len(probe["rows"]):
+        print("⚠ probe_unit_best.json 与当前 build_units 单元数不一致（%d vs %d）——"
+              "2026-12-14 修了 IoU 必合并（91→90），probe 是旧数据；"
+              "要按新单元重判需重跑 probe_unit_best。" % (len(seq), len(probe["rows"])))
     by_idx = {}
     for i, r in enumerate(probe["rows"]):
         if i < len(seq):

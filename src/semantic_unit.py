@@ -87,14 +87,17 @@ def build_units(items, v_gap=V_GAP, h_gap=H_GAP, max_w=MAX_W, max_h=MAX_H):
             x = parent[x]
         return x
 
-    def union(a, b):
+    def union(a, b, force=False):
         ra, rb = find(a), find(b)
         if ra == rb:
             return
         ba, bb = box[ra], box[rb]
         u = [min(ba[0], bb[0]), min(ba[1], bb[1]),
              max(ba[2], bb[2]), max(ba[3], bb[3])]
-        if (u[2] - u[0]) > max_w or (u[3] - u[1]) > max_h:
+        # IoU≥0.5 是「同一处被读成多条，**必**合并」——不受尺寸上限约束。
+        # 实测 I0013∪I0015 IoU=0.86，合并框高 266 > MAX_H 260 被拒 →
+        # 同一条标注的两家读数被拆成两个单元（2026-12-14 用户指出）。
+        if not force and ((u[2] - u[0]) > max_w or (u[3] - u[1]) > max_h):
             return
         parent[rb] = ra
         box[ra] = u
@@ -110,7 +113,7 @@ def build_units(items, v_gap=V_GAP, h_gap=H_GAP, max_w=MAX_W, max_h=MAX_H):
             if (items[i].get("page") or 1) != (items[j].get("page") or 1):
                 continue
             if _iou(bi, bj) >= 0.5:
-                union(i, j)
+                union(i, j, force=True)
                 continue
             if _gap(bi[1], bi[3], bj[1], bj[3]) <= v_gap and \
                _gap(bi[0], bi[2], bj[0], bj[2]) <= h_gap:

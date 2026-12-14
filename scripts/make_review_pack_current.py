@@ -80,10 +80,9 @@ def main():
             r = vr.get((req, iid)) or {}
             why = (r.get("why") or "").replace("整体读与契约对不上", "整体读与当前读数对不上")
             read = r.get("best_read") or ""
-            desc = describe(read) if read else ""
+            desc_read = describe(read) if read else ""
             man = manual.get((req, iid)) or {}
-            if man:
-                desc = man.get("semantic") or (describe(man.get("read") or "") or desc)
+            desc = (man.get("semantic") or desc_read) if man else desc_read
             dn = dirname(req, iid, ctrn)
             idir = os.path.join(OUT, dn)
             os.makedirs(idir, exist_ok=True)
@@ -104,16 +103,35 @@ def main():
                 V1.render_semantic(src, page, ub, [], os.path.join(idir, "04_语义单元.png"),
                                    page_size, pad=50, dpi=600, max_nb=0)
 
+            votes = x.get("votes") or {}
             L = []
-            L.append("# %s · %s · 当前读数 `%s`\n" % (req, iid, (x.get("token") or "")))
-            L.append("> **当前读数 = 链路自己读的那一版（可能错）**，不是标准答案；"
-                     "这一条正因为「机器拿不准」才进待人工。\n")
-            L.append("- **状态**：`%s`" % x.get("status"))
-            L.append("- **为什么还待人工**：%s" % why)
-            L.append("- **语义单元整体读（qwen 探参最优）**：`%s`" % read)
+            L.append("# %s · %s\n" % (req, iid))
+            L.append("## 各家读数（谁读的）\n")
+            L.append("| 来源 | 读数 |")
+            L.append("|---|---|")
+            for _ek, _ev in votes.items():
+                L.append("| %s | `%s` |" % (_ek, str(_ev).replace("|", "\\|")[:40]))
+            L.append("")
+            L.append("- 状态 `%s` · conf %s · kind %s" % (
+                x.get("status"), x.get("conf"), x.get("kind") or "-"))
+            L.append("- 为什么还待人工：%s" % why)
+            L.append("")
+            L.append("## 语义单元整体读（qwen）\n")
+            L.append("`%s`\n" % read)
             if man:
-                L.append("- **人工核对读数（%s）**：`%s`" % (man.get("by") or "用户", man.get("read") or ""))
-            L.append("- **中文语义描述**：%s" % (desc or "（整体读未给出可描述的语义）"))
+                L.append("## 人工核对（%s）\n" % (man.get("by") or "用户"))
+                if man.get("read"):
+                    L.append("- 读数：`%s`" % man["read"])
+                if man.get("target"):
+                    L.append("- **这段读数/描述的对象（引线指向）**：%s" % man["target"])
+                if man.get("semantic"):
+                    L.append("- 中文语义描述：%s" % man["semantic"])
+                L.append("")
+            L.append("## 中文语义描述（从整体读）\n")
+            L.append(desc_read or "（整体读未给出可描述的语义）")
+            L.append("")
+            L.append("> 读数 ≠ 真值：这是某一家引擎（上表左列）读到的字，"
+                     "对不上不代表它错、对得上也不代表它对。")
             L.append("")
             L.append("## 看图")
             L.append("")
@@ -133,8 +151,8 @@ def main():
     lines.append("# 当前待人工 · %d 条（2026-12-14）\n" % len(now))
     lines.append("> 这是**当前**待人工的全部。`review_queue` 已从 86 → %d（15 条整体读确认 ACCEPT、"
                  "13 条判为序号 seq_mark）—— **已解决的不在本包内**。\n" % len(now))
-    lines.append("> **「当前读数」是链路自己读的那一版，可能是错的**（如 `8-.80.2` 是 paddle OCR 单源碎片）；"
-                 "它进待人工，正是因为机器拿不准。\n")
+    lines.append("> **表里「当前读数」只是 votes 里某一家引擎的读数**（每条 `说明.md` 的「各家读数」表列了谁读的）；"
+                 "它不是契约值、不是标准答案 —— 这一条正是因为「机器拿不准」才进待人工。\n")
     lines.append("")
     lines.append("| 判定 | 条数 | 含义 |")
     lines.append("|---|---:|---|")

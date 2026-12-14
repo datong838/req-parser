@@ -647,7 +647,7 @@ def parse_vlm_form(text):
     `M` 单列出现时是**前一个基准的最大实体要求**，不是新基准
     （VLM 会把 `B(M)` 拆成 `B` + `M` 两格，图上它们在同一格）。
     """
-    t = (text or "").strip().replace("｜", "|")
+    t = (text if isinstance(text, str) else ("" if text is None else str(text))).strip().replace("｜", "|")
     if not t:
         return None
     t = t.split("\n")[0]

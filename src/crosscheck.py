@@ -652,7 +652,8 @@ def domain_of(text):
     这三类正好是知识库能认的。正则保留作兜底 —— 它不是没用，
     是覆盖面不如知识库（日期/图号/图幅比例这些形态判据知识库不管）。
     """
-    t = (text or "").strip()
+    t = text if isinstance(text, str) else ("" if text is None else str(text))
+    t = t.strip()
     if not t:
         return "other"
     # 先跑形态正则拿"旧域"。

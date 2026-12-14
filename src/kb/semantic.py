@@ -124,7 +124,7 @@ def _is_thread_mark(kb, t):
     依据知识库 `thread_marks.json` 的 codes 表（GB/T 4459.1 等）。
     判据：代号打头 + 直径，且不是单字母基准（`M` 单独出现是基准字母）。
     """
-    s = (t or "").strip()
+    s = _to_str(t).strip()
     if not s or len(s) > 24:
         return False
     try:
@@ -151,6 +151,13 @@ def _is_thread_mark(kb, t):
         if re.match(r"^\s*\d+(?:\.\d+)?", rest):
             return True
     return False
+
+
+def _to_str(x):
+    """把输入归一成字符串。**非字符串不许崩** —— 契约 token 偶尔混进
+    int / None（实测 `explain(123)` 抛 AttributeError，整条链路就断）。
+    """
+    return x if isinstance(x, str) else ("" if x is None else str(x))
 
 
 def _match_symbol(t, ch):
@@ -187,7 +194,7 @@ def parse_frame(t):
 
     Ø 可选（公差带为圆柱形）；(M)/(L) 是材料条件。
     """
-    t = (t or "").strip()
+    t = _to_str(t).strip()
     sym = next((c for c in _frame_symbols() if c in t), None)
     if not sym:
         return None
@@ -231,7 +238,7 @@ def parse_frame_loose(text):
     没有符号时这是**推断**，返回 `inferred=True`，下游可以据此降低采信度。
     拆不出来就返回 None，不硬凑。
     """
-    s = (text or "").strip()
+    s = _to_str(text).strip()
     if not s:
         return None
     # 数值 + 一串**独立的**大写字母（字母前后不能还是字母）。
@@ -307,11 +314,17 @@ def _outside_boundary(t):
     """
     if not t:
         return None
+    # 超长文本（>2000 字符）不是标注 —— 真实 token 最长 934（英文技术要求），
+    # 再长的只可能是异常输入。顺带挡住正则回溯：实测 `"1"*5000` 会在
+    # `_RE_DRAWING_NO` 上回溯 150ms（O(n²)）。
+    if len(t) > 2000:
+        return "文字/说明"
     # 日期（含被 `2026.10.20` 这种点分的）
     if _RE_DATE.match(t):
         return "其他"
-    # 图号/料号：`13201-0137-A` 会被讲成「13201 处 × 0137」—— 离谱
-    if _RE_DRAWING_NO.match(t):
+    # 图号/料号：`13201-0137-A` 会被讲成「13201 处 × 0137」—— 离谱。
+    # 先 `in` 检查连接符：没有 `-` 就跳过正则（纯数字串跑 `[A-Z0-9]*` 会 O(n²) 回溯）。
+    if ("-" in t or "–" in t) and _RE_DRAWING_NO.match(t):
         return "其他"
     # 英文单词串（技术要求正文）：不是标注
     if _RE_EN_WORD.search(t):
@@ -347,7 +360,7 @@ def explain(kb, token, item=None, items=None):
     这些**不是知识库管的事**，chain / crosscheck 那边虽然有兜底过滤，
     但根子上应该由本层自己守住边界 —— 不认识的就不装懂。
     """
-    t = (token or "").strip()
+    t = _to_str(token).strip()
     guard = _outside_boundary(t)
     if guard:
         _why = ("文字/说明" if guard == "文字/说明" else "其他")

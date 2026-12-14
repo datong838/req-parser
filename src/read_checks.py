@@ -86,6 +86,45 @@ def check_reading(text):
         if fr is None:
             out.append({"test": "T3_frame_unparsed", "token": seg,
                         "reason": "形如形位框（值+字母）但 parse_frame_loose 不认"})
+
+    out += check_semantics(t)
+    return out
+
+
+# ---------------- 语义级断言（KB 读懂后判「不对劲」→ 回喂重读）--------------
+# 2026-12-14 用户：VLM 负责看清，KB 负责读懂；KB 读着不对劲就让 VLM 重新读。
+
+# 表面结构/粗糙度代号允许值：旧国标光洁度等级 1~14 + GB/T 1031 的 Ra 取值序列
+_GRADE_OK = set(range(1, 15)) | {0.006, 0.008, 0.010, 0.012, 0.015, 0.018, 0.020,
+                                  0.025, 0.032, 0.040, 0.050, 0.063, 0.080, 0.100,
+                                  0.125, 0.160, 0.200, 0.250, 0.320, 0.400, 0.500,
+                                  0.630, 0.800, 1.0, 1.25, 1.6, 2.0, 2.5, 3.2, 4.0,
+                                  5.0, 6.3, 8.0, 10.0, 12.5, 16.0, 20.0, 25.0, 31.5,
+                                  40.0, 50.0, 63.0, 80.0, 100.0}
+_RE_SURF_NUM = re.compile(r"(?:三角形?|▽|⌵)[^\d]{0,16}?(\d+(?:\.\d+)?)")
+_SHAPE_TOL = ("直线度", "平面度", "圆度", "圆柱度", "线轮廓度", "面轮廓度")
+
+
+def check_semantics(text):
+    """语义级断言（KB 的口径）：读出来的东西「按国标讲不通」→ 红。"""
+    t = text or ""
+    out = []
+    for m in _RE_SURF_NUM.finditer(t):
+        try:
+            n = float(m.group(1))
+        except Exception:
+            continue
+        if n not in _GRADE_OK:
+            out.append({"test": "T5_surface_grade_invalid", "token": m.group(0).strip(),
+                        "reason": "表面结构/粗糙度代号 %g 不在国标取值（旧等级 1~14 / Ra 序列）"
+                                  "—— 疑似把邻近数字读进来了" % n})
+    if "基准" in t:
+        for w in _SHAPE_TOL:
+            if w in t:
+                out.append({"test": "T6_form_tol_with_datum", "token": w,
+                            "reason": "%s 是形状公差，按 GB/T 1182 不得带基准 —— "
+                                      "疑似把别的框/别的条目的基准串进来了" % w})
+                break
     return out
 
 

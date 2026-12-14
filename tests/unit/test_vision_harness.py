@@ -64,7 +64,7 @@ def main():
     r = VH.run_harness("qwen_l2b", "img.png", call=fake)
     check("第一次红 → 重看", r["rounds"] == 1 and r["status"] == "ok", r)
     check("重看 prompt 带失败原因", "自检不通过" in calls[1], calls[1][:60])
-    check("重看 prompt 带具体追问", "第一格" in calls[1])
+    check("重看 prompt 有具体 token", "38-∅5.8" in calls[1] and "不通过" in calls[1], calls[1][:80])
 
     # 一直坏 → unresolved，轮数封顶
     r2 = VH.run_harness("qwen_l2b", "img.png",

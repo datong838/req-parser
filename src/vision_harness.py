@@ -100,15 +100,17 @@ def kb_card(kb=None):
 
 
 def build_rethink_prompt(read, fails, card=None):
-    """测试变红 → 回喂重看。把「哪里不成立」讲清楚，并问具体问题。"""
+    """测试变红 → 回喂重看。**通用**：拿 fail 的 token+reason 去问，不用固定四问。
+
+    2026-12-14 实测：固定四问（「最上面的三角」「方框第一格」）是 I0013 定制的，
+    用在别的 10 条上 → 模型乱答、仍红 10/11。改为按 fail 动态生成。
+    """
     lines = ["你上一次读到的局部是：`%s`。" % (read or "").strip()]
     for f in fails or []:
-        lines.append("- 自检不通过 [%s]：%s" % (f.get("test"), f.get("reason")))
-    lines.append("请重新看这张图，具体回答：")
-    lines.append("a) 图里最上面的三角/图形符号里是什么？")
-    lines.append("b) 带公差的数字前面有什么符号？")
-    lines.append("c) 右边的方框第一格是什么图形符号、写着什么？")
-    lines.append("d) 方框后面几格是什么？")
+        lines.append("- 自检不通过 [%s]：「%s」—— %s"
+                     % (f.get("test"), f.get("token"), f.get("reason")))
+    lines.append("请对照原图，只核对上面被指出的地方，如实重新写：看到什么写什么，"
+                 "看不清就写「看不清」，不要编。")
     if card:
         lines.append(_WITH_CARD_NOTE + card)
     return "\n".join(lines)

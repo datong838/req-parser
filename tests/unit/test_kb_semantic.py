@@ -164,6 +164,27 @@ def main():
         check("职责范围内的照常解释 %r" % _t, k.explain(_t)["kind"] == _want,
               k.explain(_t)["kind"])
 
+    # ---------- ⑨ 宽松形位框解析（整块读出来的语义单元用）----------
+    from kb.semantic import parse_frame_loose as LF
+    # 基准字母必须**独立**：`STANDARD` 曾被拆成 S、T、A、N、D、A 六个基准
+    check("STANDARD 不拆成基准",
+          LF("卡接孔 1:2 STANDARD U") is None, LF("卡接孔 1:2 STANDARD U"))
+    # 正常形态仍要能拆
+    _f = LF("8.2 ±0.1x6.2±0.1 0.2M C A 安装孔")
+    check("整块读数拆出基准 C、A",
+          _f and [(d["letter"], d["mod"]) for d in _f["datums"]] == [("C", None), ("A", None)],
+          _f)
+    # VLM 丢空格的连写形态：`0.2MCMA` = 0.2 最大实体 + 基准 C@M + A
+    _f2 = LF("0.2MCMA")
+    check("连写 0.2MCMA 拆出 C@M、A",
+          _f2 and [(d["letter"], d["mod"]) for d in _f2["datums"]] == [("C", "M"), ("A", None)],
+          _f2)
+    # 带括号的写法
+    _f3 = LF("⊕0.8 A B(M) C(M)")
+    check("⊕0.8 A B(M) C(M) 拆出 A、B@M、C@M",
+          _f3 and [(d["letter"], d["mod"]) for d in _f3["datums"]]
+          == [("A", None), ("B", "M"), ("C", "M")], _f3)
+
     print("KB_SEMANTIC TEST %d/%d" % (PASS, PASS + FAIL))
     return 0 if FAIL == 0 else 1
 

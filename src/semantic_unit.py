@@ -158,16 +158,18 @@ def explain_unit(unit, kb, read_text=None):
     # ---- 优先：用整体读数解释 ----
     if read_text and not re.search(r"没有文字|无文字|没写|无任何", read_text):
         rt = read_text.strip()
-        r = kb.explain(rt, item=None)
-        # 图形符号常没被读成字符（`0.2M C A` 里的 ⊞ 丢了），所以再跑一次宽松解析
+        # 注意：**整块读数不走单 token 的职责边界闸**（那条闸对「含汉字/英文长句」
+        # 返回「文字/说明」，会把这句整块读数直接拒掉）。
+        # 这里的 read 是一句话（如 `8.2 ±0.1x6.2±0.1 0.2M C A 安装孔…`），
+        # 本来就该按整体语义解释。所以 kb.explain(rt) 只取它的 frame（若恰好是
+        # 纯符号串），结构主要靠 parse_frame_loose。
         try:
             from kb.semantic import parse_frame_loose
             loose = parse_frame_loose(rt)
         except Exception:
             loose = None
-        if loose and not (r.get("frame") or {}).get("value"):
-            r = dict(r)
-            r["frame"] = loose
+        r = kb.explain(rt, item=None)
+        frame_rt = (r.get("frame") or None) or loose
         # 抽尺寸前先剥掉「共 N 处 / 标记为 x / 数量」这类不是尺寸的片段，
         # 否则 `共7处` 里的 7 会被当成尺寸（实测用户那张图就多出一个 × 7）
         rt_clean = re.sub(r"共\s*\d+\s*[处个件]", " ", rt)
@@ -179,10 +181,11 @@ def explain_unit(unit, kb, read_text=None):
             r"\s*\+\s*\d+(?:\.\d+)?\s*[/^]?\s*-?\s*\d+(?:\.\d+)?)?", rt_clean)
         dims_rt = [d.strip() for d in dims_rt if re.search(r"\d", d)]
         # 排掉「共N处/标记…共7处」里的数量、以及形位框的公差值
-        fv = ((r.get("frame") or {}).get("value") or "").strip()
+        frame_rt = ((r.get("frame") if (r.get("frame") or {}).get("value") else None)
+                    or loose)
+        fv = ((frame_rt or {}).get("value") or "").strip()
         dims_rt = [d for d in dims_rt
                    if not re.search(r"[\u4e00-\u9fff]", d) and d.strip() != fv]
-        frame_rt = r.get("frame")
         txt_rt = re.search(r"([\u4e00-\u9fff][\u4e00-\u9fff，,、'’\w]{3,30})", rt)
         parts = []
         if dims_rt:
@@ -199,7 +202,7 @@ def explain_unit(unit, kb, read_text=None):
             parts.append("作用/说明「%s」" % txt_rt.group(1)[:30])
         return {
             "kind": "整体读出" + ("（含形位框）" if frame_rt else ""),
-            "explain": "；".join(parts) if parts else r.get("explain"),
+            "explain": "；".join(parts) if parts else (r.get("explain") or rt[:50]),
             "dims": dims_rt, "frame": frame_rt,
             "target": txt_rt.group(1)[:30] if txt_rt else None,
             "members": [it.get("id") for it in mem],

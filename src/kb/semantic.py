@@ -228,14 +228,38 @@ def parse_frame_loose(text):
     s = (text or "").strip()
     if not s:
         return None
-    # 数值 + 一串大写字母（字母之间可有空格）
+    # 数值 + 一串**独立的**大写字母（字母前后不能还是字母）。
+    # 原来写 `[A-Z]\s*`，会把 `STANDARD` 拆成 S、T、A、N、D、A 六个基准 ——
+    # 实测 7 H66A三排 一条整体读数里的 `STANDARD U` 就这样变成了「基准 S、T、A、N、D、A」。
+    _L = r"(?<![A-Za-z])[A-Z](?![A-Za-z])"
     m = re.search(
         r"(\d+(?:\.\d+)?)\s*([MLR]?)\s*"
-        r"((?:[A-Z]\s*(?:\(\s*[ML]\s*\)|[ML])?\s*){1,6})", s)
+        r"((?:" + _L + r"\s*(?:\(\s*[ML]\s*\)|[ML])?\s*){1,6})", s)
     if not m:
-        return None
+        # 连写形态 `0.2MCMA`（VLM 常把空格丢了）：数字后紧跟 2~6 个大写字母。
+        # 上限 6 是为了挡英文单词 —— `STANDARD` 是 8 个字母，拒掉；
+        # `MCMA` 是 4 个（公差值材料条件 + 3 个基准里的一部分），认。
+        m2 = re.search(r"(\d+(?:\.\d+)?)\s*([MLR]?)\s*([A-Z]{2,6})(?![A-Za-z])", s)
+        if not m2:
+            return None
+        value, mod0, seq = m2.group(1), m2.group(2), m2.group(3)
+        letters = list(seq)
+        datums = []
+        for ch in letters:
+            if ch in "MLR":
+                # 连写里的 M/L/R 是材料条件：前面有基准就归它，没有就是公差值的
+                if datums:
+                    datums[-1]["mod"] = ch
+                continue
+            datums.append({"letter": ch, "mod": None})
+        if not datums:
+            return None
+        return {"symbol": None, "cylindrical": False, "value": value,
+                "datums": datums, "raw": m2.group(0).strip(),
+                "inferred": True,
+                "note": "图形符号未被读成字符，按「数值+字母串」结构推断（GB/T 1182 表2/表3）"}
     value, mod0, seq = m.group(1), m.group(2), m.group(3)
-    letters = re.findall(r"[A-Z]\s*(?:\(\s*[ML]\s*\)|[ML])?", seq)
+    letters = re.findall(_L + r"\s*(?:\(\s*[ML]\s*\)|[ML])?", seq)
     if not letters:
         return None
     datums = []
@@ -320,7 +344,10 @@ def explain(kb, token, item=None, items=None):
     t = (token or "").strip()
     guard = _outside_boundary(t)
     if guard:
-        return {"token": t, "kind": guard, "explain": "", "parts": [], "frame": None,
+        _why = ("中文文字/说明" if guard == "文字/说明" else "其他")
+        return {"token": t, "kind": guard,
+                "explain": "%s（不在国标制图符号职责范围，知识库不解释）" % _why,
+                "parts": [], "frame": None,
                 "unknown": [], "context": [],
                 "basis": "不在国标制图符号职责范围内，不解释"}
     parts = []

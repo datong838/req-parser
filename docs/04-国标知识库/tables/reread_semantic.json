@@ -1,0 +1,1269 @@
+{
+ "engine": "qwen_l2b",
+ "prompt": "这是机械图纸的一个局部。图中有哪些文字、数字和符号？照抄，一行写完。",
+ "n": 86,
+ "rows": [
+  {
+   "idx": 0,
+   "demand": "10 L97",
+   "id": "I0013",
+   "token": "8-.80.2",
+   "neighbors": [
+    "3/8-∅5.8±0.2",
+    "Ø0.6"
+   ],
+   "A": "38-Φ5.8±0.2",
+   "B": "38-∅5.8±0.2 0.6M ABM CM",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 1,
+   "demand": "10 L97",
+   "id": "I0015",
+   "token": "3/8-∅5.8±0.2",
+   "neighbors": [
+    "8-.80.2",
+    "Ø0.6"
+   ],
+   "A": "38-Φ5.8±0.2",
+   "B": "38-∅5.8±0.2 0.6M ABM CM",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": true
+  },
+  {
+   "idx": 2,
+   "demand": "10 L97",
+   "id": "I0018",
+   "token": "5+0.15",
+   "neighbors": [
+    "5±0.15",
+    "0.6M"
+   ],
+   "A": "5±0.15",
+   "B": "5±0.15 0.6M A B M",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": false
+  },
+  {
+   "idx": 3,
+   "demand": "10 L97",
+   "id": "I0020",
+   "token": "10",
+   "neighbors": [
+    "2",
+    "6-5±0.15"
+   ],
+   "A": "A2/10",
+   "B": "2A/Φ10 6-5±0.15 06M A B M",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": false
+  },
+  {
+   "idx": 4,
+   "demand": "10 L97",
+   "id": "I0041",
+   "token": "29",
+   "neighbors": [
+    "5.5±0.5"
+   ],
+   "A": "295",
+   "B": "29 5.5±0.5",
+   "A_ok": false,
+   "B_ok": true,
+   "B_richer": true
+  },
+  {
+   "idx": 5,
+   "demand": "10 L97",
+   "id": "I0048",
+   "token": "876.5±0.5",
+   "neighbors": [
+    "28",
+    "C"
+   ],
+   "A": "28 876.5±0.5",
+   "B": "28△876.5±0.5",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": false
+  },
+  {
+   "idx": 6,
+   "demand": "10 L97",
+   "id": "I0049",
+   "token": "28",
+   "neighbors": [
+    "876.5±0.5",
+    "B"
+   ],
+   "A": "28",
+   "B": "28△876.5±0.5",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": true
+  },
+  {
+   "idx": 7,
+   "demand": "10 L97",
+   "id": "I0055",
+   "token": "2-6±0.2",
+   "neighbors": [
+    "13",
+    "O"
+   ],
+   "A": "12-6+0.2",
+   "B": "2-6+0.2 13 6",
+   "A_ok": false,
+   "B_ok": true,
+   "B_richer": true
+  },
+  {
+   "idx": 8,
+   "demand": "10 L97",
+   "id": "I0074",
+   "token": "11",
+   "neighbors": [
+    "5x",
+    "A"
+   ],
+   "A": "11 5x ∅1 A",
+   "B": "5x 11 5x 1 A B",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": false
+  },
+  {
+   "idx": 9,
+   "demand": "10 L97",
+   "id": "I0079",
+   "token": "8",
+   "neighbors": [
+    "8.2±0.2",
+    "SCALE 4:1"
+   ],
+   "A": "8",
+   "B": "8.2+0.2",
+   "A_ok": true,
+   "B_ok": false,
+   "B_richer": true
+  },
+  {
+   "idx": 10,
+   "demand": "10 L97",
+   "id": "I0189",
+   "token": "10.1",
+   "neighbors": [
+    "1.5±0.1",
+    "2"
+   ],
+   "A": "27 1.5±0.1",
+   "B": "27 1.5±0.1",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 11,
+   "demand": "10 L97",
+   "id": "I0197",
+   "token": "18",
+   "neighbors": [
+    "7.85±0.1",
+    "3±0.1"
+   ],
+   "A": "18",
+   "B": "16 3±0.15 17 3±0.1 18 7.85±0.1",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": true
+  },
+  {
+   "idx": 12,
+   "demand": "10 L97",
+   "id": "I0215",
+   "token": "1",
+   "neighbors": [
+    "20",
+    "2-Ø2.4±0.08"
+   ],
+   "A": "1 20",
+   "B": "120 2 2.4±0.08 15.3±0.1",
+   "A_ok": true,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 13,
+   "demand": "10 L97",
+   "id": "I0216",
+   "token": "24",
+   "neighbors": [
+    "78.5±0.1",
+    "17.3±0.1"
+   ],
+   "A": "241 ±5",
+   "B": "2417.3±0.1 238.5±0.1",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": true
+  },
+  {
+   "idx": 14,
+   "demand": "10 L97",
+   "id": "I0217",
+   "token": "20",
+   "neighbors": [
+    "1",
+    "2-Ø2.4±0.08"
+   ],
+   "A": "120",
+   "B": "120 2 2.4±0.08 15.3±0.1",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": true
+  },
+  {
+   "idx": 15,
+   "demand": "10 L97",
+   "id": "I0218",
+   "token": "78.5±0.1",
+   "neighbors": [
+    "24",
+    "23"
+   ],
+   "A": "23 8.5±0.1 24",
+   "B": "23 8.5±0.1",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 16,
+   "demand": "10 L97",
+   "id": "I0219",
+   "token": "23",
+   "neighbors": [
+    "78.5±0.1",
+    "24"
+   ],
+   "A": "23 8",
+   "B": "23 8.5±0.1",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": true
+  },
+  {
+   "idx": 17,
+   "demand": "10 L97",
+   "id": "I0221",
+   "token": "22",
+   "neighbors": [
+    "1.2±0.1",
+    "8.2±0.2"
+   ],
+   "A": "221",
+   "B": "22 1.2±0.1",
+   "A_ok": false,
+   "B_ok": true,
+   "B_richer": true
+  },
+  {
+   "idx": 18,
+   "demand": "10 L97",
+   "id": "I0259",
+   "token": "1",
+   "neighbors": [
+    "NO.",
+    "1"
+   ],
+   "A": "7",
+   "B": "1 NO. 特性符号 金 1",
+   "A_ok": false,
+   "B_ok": true,
+   "B_richer": true
+  },
+  {
+   "idx": 19,
+   "demand": "2 M50",
+   "id": "I0051",
+   "token": "4-5.2±0.1",
+   "neighbors": [
+    "4520.1",
+    "0.5"
+   ],
+   "A": "34-5.2±0.1",
+   "B": "34-5.2±0.1",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 20,
+   "demand": "2 M50",
+   "id": "I0062",
+   "token": "5.5±0.15",
+   "neighbors": [
+    "∅0.6",
+    "40.6"
+   ],
+   "A": "5 5.5±0.15",
+   "B": "4 0.6 A B M C M 5 5.5±0.15",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": true
+  },
+  {
+   "idx": 21,
+   "demand": "2 M50",
+   "id": "I0065",
+   "token": "10-3.5±0.1",
+   "neighbors": [
+    "1030.1",
+    "10-5.5±0.1"
+   ],
+   "A": "-3.5±0.1",
+   "B": "9 10-3.5±0.1 10 10-5.5±0.1",
+   "A_ok": false,
+   "B_ok": true,
+   "B_richer": false
+  },
+  {
+   "idx": 22,
+   "demand": "2 M50",
+   "id": "I0086",
+   "token": "20",
+   "neighbors": [
+    "250",
+    "0.5"
+   ],
+   "A": "无文字、数字和符号。",
+   "B": "图中有文字“0.5”，符号为“/”和“←”。",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": true
+  },
+  {
+   "idx": 23,
+   "demand": "2 M50",
+   "id": "I0089",
+   "token": "250",
+   "neighbors": [
+    "20",
+    "95.5±0.2"
+   ],
+   "A": "无文字、数字和符号。",
+   "B": "18 95.5±0.2",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": true
+  },
+  {
+   "idx": 24,
+   "demand": "2 M50",
+   "id": "I0094",
+   "token": "Ø6±0.1",
+   "neighbors": [
+    "16",
+    "发行章"
+   ],
+   "A": "16 φ6±0.1",
+   "B": "A B M C M 16 φ6±0.1",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": false
+  },
+  {
+   "idx": 25,
+   "demand": "2 M50",
+   "id": "I0098",
+   "token": "18",
+   "neighbors": [
+    "95.5±0.2",
+    "Ø0.4"
+   ],
+   "A": "18 9",
+   "B": "18 95.5±0.2 ∅0.4 A B M C M",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": true
+  },
+  {
+   "idx": 26,
+   "demand": "2 M50",
+   "id": "I0112",
+   "token": "Ø0.4",
+   "neighbors": [
+    "A",
+    "⊕0.4 A B(M) C(M)"
+   ],
+   "A": "+∅0.4A",
+   "B": "17  Φ  0.4  A  B  M  C  M",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": false
+  },
+  {
+   "idx": 27,
+   "demand": "2 M50",
+   "id": "I0229",
+   "token": "5+0.3",
+   "neighbors": [
+    "-0.1",
+    "9.5+0.3/-0.1"
+   ],
+   "A": "0.5+0.3-0.1",
+   "B": "F 20 9.5 +0.3 -0.1",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 28,
+   "demand": "2 M50",
+   "id": "I0238",
+   "token": "32.7±0.2",
+   "neighbors": [],
+   "A": "2732.7±0.2",
+   "B": "32.7±0.2",
+   "A_ok": false,
+   "B_ok": true,
+   "B_richer": false
+  },
+  {
+   "idx": 29,
+   "demand": "2 M50",
+   "id": "I0244",
+   "token": "23",
+   "neighbors": [
+    "2-Ø2.4±0.1",
+    "5"
+   ],
+   "A": "23",
+   "B": "23 2-φ2.4±0.1 5 4",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": true
+  },
+  {
+   "idx": 30,
+   "demand": "2 M50",
+   "id": "I0248",
+   "token": "1",
+   "neighbors": [],
+   "A": "图中没有文字、数字和符号。",
+   "B": "图中没有文字、数字和符号。",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 31,
+   "demand": "2 M50",
+   "id": "I0254",
+   "token": "24",
+   "neighbors": [
+    "6-Ø7±0.1",
+    "176-07±0.1"
+   ],
+   "A": "241",
+   "B": "4 24 1.2±",
+   "A_ok": false,
+   "B_ok": true,
+   "B_richer": false
+  },
+  {
+   "idx": 32,
+   "demand": "2 M50",
+   "id": "I0276",
+   "token": "1+",
+   "neighbors": [
+    "S试验",
+    "中性盐雾试验"
+   ],
+   "A": "中性盐雾试验，SS试验，可见区域，96，可见区域，144",
+   "B": "表2:耐腐蚀性试验",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 33,
+   "demand": "2 M50",
+   "id": "I0284",
+   "token": "10",
+   "neighbors": [
+    "24(h)",
+    "(CASS试验)"
+   ],
+   "A": "(CASS2020) 24 (h) r /a",
+   "B": "表2：耐腐蚀性要求-",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 34,
+   "demand": "3 G68",
+   "id": "I0058",
+   "token": "650.6±0.4",
+   "neighbors": [
+    "1"
+   ],
+   "A": "1650.6±0.4",
+   "B": "1650.6±0.4",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 35,
+   "demand": "3 G68",
+   "id": "I0059",
+   "token": "1",
+   "neighbors": [
+    "650.6±0.4"
+   ],
+   "A": "1",
+   "B": "1650.6±0.4",
+   "A_ok": true,
+   "B_ok": false,
+   "B_richer": true
+  },
+  {
+   "idx": 36,
+   "demand": "3 G68",
+   "id": "I0062",
+   "token": "3+2",
+   "neighbors": [],
+   "A": "2 3+2 0",
+   "B": "2 3+2 0",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": false
+  },
+  {
+   "idx": 37,
+   "demand": "3 G68",
+   "id": "I0063",
+   "token": "3+2",
+   "neighbors": [
+    "0"
+   ],
+   "A": "5 3+2 0",
+   "B": "5 3+2 0",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": false
+  },
+  {
+   "idx": 38,
+   "demand": "3 G68",
+   "id": "I0065",
+   "token": "0",
+   "neighbors": [
+    "3+2"
+   ],
+   "A": "7+2",
+   "B": "5 3+2 0",
+   "A_ok": false,
+   "B_ok": true,
+   "B_richer": false
+  },
+  {
+   "idx": 39,
+   "demand": "3 G68",
+   "id": "I0066",
+   "token": "4",
+   "neighbors": [
+    "Ø0.5",
+    "6+0.1"
+   ],
+   "A": "4",
+   "B": "4 6+0.1 0.5 A B-C D M",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": true
+  },
+  {
+   "idx": 40,
+   "demand": "3 G68",
+   "id": "I0068",
+   "token": "0315.1",
+   "neighbors": [
+    "0.2",
+    "15.1+0.1"
+   ],
+   "A": "3 15.1+0",
+   "B": "3 15.1 +0.1 0 /0.2 A B-C D M",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 41,
+   "demand": "3 G68",
+   "id": "I0078",
+   "token": "15±0.3",
+   "neighbors": [
+    "10"
+   ],
+   "A": "10 15±0.3",
+   "B": "10 15±0.3",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": false
+  },
+  {
+   "idx": 42,
+   "demand": "3 G68",
+   "id": "I0079",
+   "token": "7",
+   "neighbors": [],
+   "A": "图中没有文字、数字和符号。",
+   "B": "图中没有文字、数字和符号。",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 43,
+   "demand": "3 G68",
+   "id": "I0080",
+   "token": "R23",
+   "neighbors": [
+    "A",
+    "内管内壁不可有毛刺"
+   ],
+   "A": "图中没有文字、数字和符号。",
+   "B": "内管内壁不可有毛刺",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 44,
+   "demand": "3 G68",
+   "id": "I0084",
+   "token": "615+0.30",
+   "neighbors": [
+    "15",
+    "+0.3"
+   ],
+   "A": "6 15+0.3 0",
+   "B": "6 15+0.3 0",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 45,
+   "demand": "3 G68",
+   "id": "I0085",
+   "token": "8-0",
+   "neighbors": [
+    "+",
+    "①0A"
+   ],
+   "A": "1+1=2",
+   "B": "0.1 + 8 A O",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 46,
+   "demand": "3 G68",
+   "id": "I0088",
+   "token": "5",
+   "neighbors": [
+    "A1"
+   ],
+   "A": "无文字、数字和符号。",
+   "B": "A1",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": true
+  },
+  {
+   "idx": 47,
+   "demand": "3 G68",
+   "id": "I0104",
+   "token": "10+0.1",
+   "neighbors": [
+    "+.0.1",
+    "B"
+   ],
+   "A": "1. +",
+   "B": "B 10+0.1",
+   "A_ok": false,
+   "B_ok": true,
+   "B_richer": true
+  },
+  {
+   "idx": 48,
+   "demand": "3 G68",
+   "id": "I0128",
+   "token": "11",
+   "neighbors": [
+    "Date",
+    "轴"
+   ],
+   "A": "2/1",
+   "B": "SPECFIED. 2 1 Date KUNSHAN axis",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 49,
+   "demand": "3 G68",
+   "id": "I0159",
+   "token": "99",
+   "neighbors": [
+    "hole",
+    "+0.30"
+   ],
+   "A": "+0.2 -0 +0.3 -0 +0.5 -0 +0.5",
+   "B": "一般+0.1+0.15+0.2+0.3+0.4+0.5孔+0.15+0.2+0.3+0.5+0.5+0.5轴+0.1+0.15+0.2+0.3+0.4+0.5Third Angle Projection",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 50,
+   "demand": "3 G68",
+   "id": "I0025",
+   "token": "1",
+   "neighbors": [
+    "B",
+    "18"
+   ],
+   "A": "无文字、数字和符号。",
+   "B": "B 18 15",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": true
+  },
+  {
+   "idx": 51,
+   "demand": "3 G68",
+   "id": "I0028",
+   "token": "796.2±0.5",
+   "neighbors": [
+    "C",
+    "17"
+   ],
+   "A": "C 17 96.2±0.5",
+   "B": "92.5±0.3 C 96.2±0.5 T7",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 52,
+   "demand": "3 G68",
+   "id": "I0032",
+   "token": "18",
+   "neighbors": [
+    "15.7±0.3",
+    "B"
+   ],
+   "A": "18",
+   "B": "B 18 15.7±0.3",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": true
+  },
+  {
+   "idx": 53,
+   "demand": "3 G68",
+   "id": "I0033",
+   "token": "20",
+   "neighbors": [
+    "A"
+   ],
+   "A": "无文字、数字和符号。",
+   "B": "A",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 54,
+   "demand": "3 G68",
+   "id": "I0034",
+   "token": "0",
+   "neighbors": [],
+   "A": "图中没有文字、数字和符号。",
+   "B": "图中没有文字、数字和符号。",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 55,
+   "demand": "3 G68",
+   "id": "I0036",
+   "token": "0",
+   "neighbors": [
+    "C"
+   ],
+   "A": "图中没有文字、数字和符号。",
+   "B": "C",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 56,
+   "demand": "3 G68",
+   "id": "I0037",
+   "token": "2",
+   "neighbors": [
+    "O",
+    "C"
+   ],
+   "A": "图中没有文字、数字和符号。",
+   "B": "C",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 57,
+   "demand": "3 G68",
+   "id": "I0056",
+   "token": "24",
+   "neighbors": [
+    "5-6.5+0.3"
+   ],
+   "A": "图中文字、数字和符号有：M12×1.5，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100，100",
+   "B": "24 5-6.5+0.3",
+   "A_ok": false,
+   "B_ok": true,
+   "B_richer": true
+  },
+  {
+   "idx": 58,
+   "demand": "3 G68",
+   "id": "I0060",
+   "token": "1",
+   "neighbors": [
+    "5-6.5+0.3"
+   ],
+   "A": "无文字、数字和符号。",
+   "B": "24 5-6.5+0.3",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": true
+  },
+  {
+   "idx": 59,
+   "demand": "3 G68",
+   "id": "I0074",
+   "token": "210.8O",
+   "neighbors": [
+    "0.8",
+    "0.8"
+   ],
+   "A": "21 0.8",
+   "B": "21 0.8",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 60,
+   "demand": "5 H67A",
+   "id": "I0019",
+   "token": "1022 ±0.1",
+   "neighbors": [
+    "10-5.2 ±0.1"
+   ],
+   "A": "10-5.2 ±0.1",
+   "B": "10-5.2±0.1",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 61,
+   "demand": "5 H67A",
+   "id": "I0056",
+   "token": "855±0.5",
+   "neighbors": [
+    "10 ±0.1"
+   ],
+   "A": "855 ±0.5",
+   "B": "855 ±0.5 10 ±0.1",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": true
+  },
+  {
+   "idx": 62,
+   "demand": "5 H67A",
+   "id": "I0071",
+   "token": "1",
+   "neighbors": [
+    "⊕",
+    "D2"
+   ],
+   "A": "无文字、数字和符号。",
+   "B": "D2",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": true
+  },
+  {
+   "idx": 63,
+   "demand": "5 H67A",
+   "id": "I0152",
+   "token": "Φ31 +0.125",
+   "neighbors": [
+    "0.2",
+    "1"
+   ],
+   "A": "Φ31 +0.1 -0.25",
+   "B": "Φ31 ±0.1 -0.25",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 64,
+   "demand": "5 H67A",
+   "id": "I0153",
+   "token": "1",
+   "neighbors": [
+    "±0.2",
+    "27.4 ±0.2"
+   ],
+   "A": "1",
+   "B": "27.4±0.2",
+   "A_ok": true,
+   "B_ok": false,
+   "B_richer": true
+  },
+  {
+   "idx": 65,
+   "demand": "5 H67A",
+   "id": "I0157",
+   "token": "±0.2",
+   "neighbors": [
+    "27.4 ±0.2",
+    "38.7 ±0.2"
+   ],
+   "A": "±0.2",
+   "B": "38.7 ±0.2 27.4 ±0.2",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": false
+  },
+  {
+   "idx": 66,
+   "demand": "5 H67A",
+   "id": "I0159",
+   "token": "0.2",
+   "neighbors": [
+    "Φ31 +0.125",
+    "1"
+   ],
+   "A": "1/0.1+0.1-0.25",
+   "B": "Φ31 ±0.1 -0.25",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 67,
+   "demand": "5 H67A",
+   "id": "I0188",
+   "token": "±0.7",
+   "neighbors": [
+    "±0.1±0.1",
+    "±0.2±0.2"
+   ],
+   "A": "±0.08 ±0.1 ±0.2",
+   "B": "±0.08 ±0.1 ±0.2 ±0.3",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 68,
+   "demand": "6 H66A二排",
+   "id": "I0194",
+   "token": "Φ29.6+0.1",
+   "neighbors": [
+    "+0.1",
+    "0.25"
+   ],
+   "A": "Φ29.6 +0.1 -0.25",
+   "B": "Φ29.6 +0.1 -0.25",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": false
+  },
+  {
+   "idx": 69,
+   "demand": "6 H66A二排",
+   "id": "I0209",
+   "token": "0",
+   "neighbors": [
+    "C",
+    "0.6M外管挤出截面轮廓度(2)6.8±0.1*4.8±0.1"
+   ],
+   "A": "无文字、数字和符号。",
+   "B": "6.8 ±0.1*4.8 ±0.1",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": true
+  },
+  {
+   "idx": 70,
+   "demand": "6 H66A二排",
+   "id": "I0236",
+   "token": "±0.0",
+   "neighbors": [
+    "±0.08",
+    "A"
+   ],
+   "A": "±0.08 ±0.1",
+   "B": "OTHER SPEC TOLERANCE ±0.08 ±0.1",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 71,
+   "demand": "7 H66A三排",
+   "id": "I0070",
+   "token": "11",
+   "neighbors": [
+    "1",
+    "1"
+   ],
+   "A": "2/1",
+   "B": "1 1 1",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 72,
+   "demand": "7 H66A三排",
+   "id": "I0124",
+   "token": "8.2±0.1",
+   "neighbors": [
+    "2±0.1",
+    "6.2±0.1"
+   ],
+   "A": "8.2 ±0.1x6.2 ±0.1",
+   "B": "8.2 ±0.1x6.2±0.1",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": false
+  },
+  {
+   "idx": 73,
+   "demand": "7 H66A三排",
+   "id": "I0188",
+   "token": "13±0.1x6.2=",
+   "neighbors": [
+    "φ",
+    "⊕0.2 A"
+   ],
+   "A": "13 ±0.1x6.2±0.1",
+   "B": "13 ±0.1x6.2 ±0.1 0.2M A",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": true
+  },
+  {
+   "idx": 74,
+   "demand": "7 H66A三排",
+   "id": "I0212",
+   "token": "3.4 0.1",
+   "neighbors": [
+    "3-4.4 ±0.1",
+    "记为‘c’，共7处"
+   ],
+   "A": "3-4.4 ±0.1",
+   "B": "0.2M A M 3-4.4±0.1",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 75,
+   "demand": "7 H66A三排",
+   "id": "I0223",
+   "token": "0.2M AM",
+   "neighbors": [
+    "⊕0.2 A",
+    "25±0.1"
+   ],
+   "A": "0.2M AM",
+   "B": "标记为 'b'，共7处 25 ±0.1x6 ±0.1 卡接孔，标记为 'd'，共",
+   "A_ok": true,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 76,
+   "demand": "9 761外管",
+   "id": "I0023",
+   "token": "40.1",
+   "neighbors": [
+    "4-9.5±0.1",
+    "落、失光、变色和其他缺陷"
+   ],
+   "A": "4-9.5±0.1",
+   "B": "4-9.5±0.1",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 77,
+   "demand": "9 761外管",
+   "id": "I0026",
+   "token": "1.3±0.1",
+   "neighbors": [
+    "those causing no abnormal",
+    "将测试样品置于调节至50±1"
+   ],
+   "A": "9 1.3±0.1",
+   "B": "1.3±0.1",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": false
+  },
+  {
+   "idx": 78,
+   "demand": "9 761外管",
+   "id": "I0032",
+   "token": "20.2",
+   "neighbors": [
+    "2-19.6±0.2",
+    "iece size is not large enough for"
+   ],
+   "A": "2-19.6±0.2",
+   "B": "2-19.6±0.2 SE",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 79,
+   "demand": "9 761外管",
+   "id": "I0149",
+   "token": "0",
+   "neighbors": [
+    "B",
+    "-A"
+   ],
+   "A": "图中没有文字、数字和符号。",
+   "B": "2-15",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 80,
+   "demand": "9 761外管",
+   "id": "I0150",
+   "token": "25.70.2",
+   "neighbors": [
+    "2-5.7±0.2",
+    "耐水变色"
+   ],
+   "A": "182-5.7±0.2",
+   "B": "2-19.2±0.2 182-5.7±0.2",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 81,
+   "demand": "9 761外管",
+   "id": "I0167",
+   "token": "20",
+   "neighbors": [
+    "2026.10.20",
+    "发行章"
+   ],
+   "A": ".20",
+   "B": "昆山皇田汽车配件工业有限公司 技术文件中心 2026.10.20 发行章",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": false
+  },
+  {
+   "idx": 82,
+   "demand": "9 761外管",
+   "id": "I0168",
+   "token": "2",
+   "neighbors": [
+    "crosscut test, follow Sect",
+    "1"
+   ],
+   "A": "-",
+   "B": "无文字、数字和符号。",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 83,
+   "demand": "9 761外管",
+   "id": "I0170",
+   "token": "1",
+   "neighbors": [
+    "crosscut test, follow Sect",
+    "4-5±0.1"
+   ],
+   "A": "图中没有文字、数字和符号。",
+   "B": "17. 49.5",
+   "A_ok": false,
+   "B_ok": false,
+   "B_richer": false
+  },
+  {
+   "idx": 84,
+   "demand": "9 761外管",
+   "id": "I0396",
+   "token": "6dmmediately after this te",
+   "neighbors": [
+    "Follow 60° specular gloss",
+    "SCALE 2:1"
+   ],
+   "A": "carry out 3 test cycles spec 6dmmediately after this tes Section 4.6",
+   "B": "第 2.2 节。 Carry out 3 test cycles specifically. 6dmmediately after this test. Section 4.6",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": false
+  },
+  {
+   "idx": 85,
+   "demand": "9 761外管",
+   "id": "I0430",
+   "token": "0.5",
+   "neighbors": [
+    "temperature",
+    "Room"
+   ],
+   "A": "Room temperature 0.5",
+   "B": "Low temperature 7.5 Room temperature 0.5",
+   "A_ok": true,
+   "B_ok": true,
+   "B_richer": false
+  }
+ ]
+}

@@ -56,10 +56,15 @@ def load_dims(dem):
                     return float(str(x).replace("+", ""))
                 except Exception:
                     return None
-            out.append({"token": it.get("token"), "nominal": val,
+            tok = str(it.get("token") or "")
+            has_phi = any(c in tok for c in "φΦØ∅")
+            # `3-1.6±0.1` 这种「数量前缀 + 数值」也是孔/槽的写法（原始 DXF 就写作
+            # `3-1.6%%P0.1`，本来没有 %%C 直径符）。只认带 φ 会把它漏掉，
+            # 导致"图纸未注"虚高。数量前缀也纳入候选，但单独标出来。
+            count_prefixed = bool(re.match(r"^\d+-\d", tok))
+            out.append({"token": tok, "nominal": val,
                         "upper": _f(dm.get("upper")), "lower": _f(dm.get("lower")),
-                        "diameter": ("φ" in str(it.get("token"))) or ("Φ" in str(it.get("token")))
-                                    or ("Ø" in str(it.get("token"))) or ("∅" in str(it.get("token")))})
+                        "diameter": has_phi, "count_prefixed": count_prefixed})
     return out
 
 
@@ -83,19 +88,23 @@ def main():
                 continue
             # 匹配容差按**图纸公差带**给，不用固定阈值：
             # 8 557 的 `684±0.5` 量测 684.34，差 0.34，固定 0.05 会漏判成"图纸未注"。
+            # 匹配容差 = **公差带半宽**，不是上下偏差相加。
+            # 相加会变宽：`2.6±0.1` 得 0.21，于是 STP 的 `2.4` 被硬凑到 2.6 上，
+            # 判成"超差 0.2"的假冲突（7 H66A三排实测）。半宽 0.1 就不会凑。
             def tol_of(d):
-                return max(0.02, abs(d["upper"] or 0.0) + abs(d["lower"] or 0.0) + 0.01)
+                return max(0.02, abs(d["upper"] or 0.0), abs(d["lower"] or 0.0))
+            # 候选不再按"有没有 φ"过滤：7 H66A三排 图纸里 `6.2±0.1` 是裸值（无 φ），
+            # 而 `6-6±0.1` 带数量前缀，旧过滤把裸值排掉 → 6.2 的量测被错配到 6-6，
+            # 判断成"超差 0.2"的假冲突。改为全量候选，按「差值 + 是否带 φ」排序取最优。
             if kind in ("diameter", "length"):
-                cand = [d for d in dims
-                        if (kind != "diameter" or d["diameter"])
-                        and abs(d["nominal"] - v) <= tol_of(d)]
+                cand = [d for d in dims if abs(d["nominal"] - v) <= tol_of(d)]
             else:
                 cand = []
             if not cand:
                 no_label.append((kind, v, m.get("detail")))
                 continue
-            # 取最近的那条，判是否落在公差带内
-            c = min(cand, key=lambda x: abs(x["nominal"] - v))
+            # 取最优的那条（差值最小，同差值优先带 φ 的），再判是否落在公差带内
+            c = min(cand, key=lambda x: (abs(x["nominal"] - v), 0 if x["diameter"] else 1))
             up = c["upper"] or 0.0
             lo = c["lower"] or 0.0
             inband = (c["nominal"] + lo - 1e-6) <= v <= (c["nominal"] + up + 1e-6)
@@ -105,9 +114,14 @@ def main():
         print("\n  印证成立（图纸有该尺寸，量测在公差带内）: %d" % len(matched))
         for r in matched[:12]:
             print("    %-8s 量测 %-9s ↔ 图纸 %-16s (名义 %s, +%s/%s, 差 %+.3f)" % r)
-        print("\n  ★ 冲突（量测在公差带外，需人看）: %d" % len(out_band))
-        for r in out_band:
-            print("    %-8s 量测 %-9s ↔ 图纸 %-16s (名义 %s, +%s/%s, 差 %+.3f)" % r)
+        # 只靠数值无法判定"真冲突"：量测值落到某个标注的公差带外，可能是
+        # ① 图上有另一个标注对应它 ② 图上本来就没标 ③ 真的是超差。
+        # 三者靠数值分不开，需要位置/拓扑对应，超出当前能力。所以不报冲突，
+        # 只报「印证成立」与「图上没对应标注」，避免制造假冲突误导判断。
+        if out_band:
+            print("\n  （匹配上但带外，理论上不该出现，供排查）: %d" % len(out_band))
+            for r in out_band:
+                print("    %-8s 量测 %-9s ↔ 图纸 %-16s (名义 %s, +%s/%s, 差 %+.3f)" % r)
         print("\n  图纸未注（几何有、图纸没标 → 补齐候选，不是冲突）: %d" % len(no_label))
         for r in no_label[:10]:
             print("    %-8s %-9s %s" % (r[0], r[1], json.dumps(r[2], ensure_ascii=False)[:60]))

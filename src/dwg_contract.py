@@ -284,6 +284,18 @@ def build(dxf_path, out_path, demand, page=(PAGE_W, PAGE_H), extra_meta=None):
             continue
         bbox, _ = map_bbox(t.get("bbox"), frame, page)
         is_dim = t.get("entity") == "DIMENSION"
+        # `N-<>` 形态：`4-<>` 的 `<>` 按测量值填成 `4-3.5` 后，parse_dimension 会按
+        # P2-A6 判成**范围**（4 到 3.5，lower>upper 本身就不成立），真实语义是
+        # 「N 处 X」。这里直接给 dimension_override（不改 token，原文仍是 `4-3.5`）。
+        _ov = None
+        if is_dim and t.get("dim_filled"):
+            _m = re.match(r"^(\d+)-<>$", (t.get("dim_text_raw") or "").strip())
+            _mm = re.match(r"^(\d+)-(\d+(?:\.\d+)?)$", (t.get("text") or "").strip())
+            if _m and _mm:
+                _ov = {"nominal": _mm.group(2), "count": int(_mm.group(1)),
+                       "mode": "plain", "upper": None, "lower": None,
+                       "raw": t.get("text"),
+                       "note": "`%s-` 是数量前缀不是范围下限；数值来自 `<>` 测量值" % _mm.group(1)}
         # 归一化必须落在 **token 上**：`output_contract._item_out` 内部会拿
         # `it["token"]` 重新跑一遍 parse_dimension，item 里自带的 dimension 会被覆盖
         # （实测第一版就是这么失效的 —— 传了 dimension 却仍是 nominal=None）。
@@ -311,6 +323,7 @@ def build(dxf_path, out_path, demand, page=(PAGE_W, PAGE_H), extra_meta=None):
             "review_required": False,
             "domain": dom,
             "superseded_token": sup,
+            "dimension_override": _ov,
             "note": ("DXF 矢量原生文本（非 OCR）"
                      + ("｜原文 %r 已归一为 %r" % (sup, tok_text) if sup else "")
                      + ("；括号为参考尺寸（GB/T 4458.4 不注公差）" if str(text).strip().startswith("(") else "")),

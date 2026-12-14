@@ -347,7 +347,12 @@ SCHEMA_VERSION = "1.0"
 
 
 def _item_out(it, index, zones=None, img_size=None):
-    d = parse_dimension(it.get("token", ""))
+    # `dimension_override` 供通道在**明确知道解析会错**时直接给出正确解析。
+    # 目前唯一使用者是 DWG 通道：`4-<>` 的 `<>` 按测量值填成 `4-3.5` 后，
+    # parse_dimension 会按 P2-A6 判成范围（4 到 3.5），而真实语义是「4 处 3.5」。
+    # 不传这个字段的通道（PDF 全部）行为完全不变。
+    _ov = it.get("dimension_override")
+    d = dict(_ov) if isinstance(_ov, dict) else parse_dimension(it.get("token", ""))
     # 关键：ASYM_TOLERANCE 项的 token 可能已被引擎压平成 ±x，
     # 必须在契约里显式标记"符号不可信"，否则下游会把 ±x 当真。
     if str(it.get("status")) == "ASYM_TOLERANCE":

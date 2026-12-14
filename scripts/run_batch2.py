@@ -484,6 +484,29 @@ def _write_dwg_only_summary(demand, parse_dir, inv):
     log("    ✓ DWG 汇总表 %s" % out)
 
 
+def _contract_counts(parse_dir, inv):
+    """从已落盘 contract.json 统计 items/review（覆盖 PDF 与 DWG 两条来源）。
+
+    旧实现只加 `pdf_rows` 的 `summary` 字段，两个后果（2026-12-14 实测）：
+      · 8 557 只有 DWG → 报 items=0，实际契约里 536 条
+      · review 取 `summary.review` 是链路中间态 → 5 H67A 报 67，契约里是 8
+    索引是给人看的观测表，口径必须与契约一致，所以统一从 contract.json 读。
+    """
+    items = review = 0
+    for f in list(inv.get("pdf") or []) + list(inv.get("dwg") or []):
+        stem = os.path.splitext(f)[0]
+        cp = os.path.join(parse_dir, stem, "contract.json")
+        if not os.path.exists(cp):
+            continue
+        try:
+            cd = json.load(open(cp, encoding="utf-8"))
+        except Exception:
+            continue
+        items += len(cd.get("items") or [])
+        review += len(cd.get("review_queue") or [])
+    return items, review
+
+
 def _write_summary_md(demand, parse_dir, inv):
     """从已落盘 contract.json 生成 `解析/汇总_<需求>.md`（不重跑链路、不重新读图）。
 
@@ -662,8 +685,8 @@ def regen_docs(demands):
             "demand": d,
             "pdf": len(inv["pdf"]), "dwg": len(inv["dwg"]), "stp": len(inv["stp"]),
             "pdf_ok": len(pdf_rows),
-            "items": sum((r["summary"] or {}).get("items") or 0 for r in pdf_rows),
-            "review": sum((r["summary"] or {}).get("review") or 0 for r in pdf_rows),
+            "items": _contract_counts(parse_dir, inv)[0],
+            "review": _contract_counts(parse_dir, inv)[1],
             "sec": round(sum(r["sec"] or 0 for r in pdf_rows), 1),
             "vlm_l2a": round(sum(((r["summary"] or {}).get("vlm") or {}).get("L2-a 读数", {}).get("sec", 0)
                                  for r in pdf_rows), 1),
@@ -782,8 +805,8 @@ def main():
             "demand": d,
             "pdf": len(inv["pdf"]), "dwg": len(inv["dwg"]), "stp": len(inv["stp"]),
             "pdf_ok": sum(1 for r in pdf_rows if r["ok"]),
-            "items": sum((r["summary"] or {}).get("items") or 0 for r in pdf_rows),
-            "review": sum((r["summary"] or {}).get("review") or 0 for r in pdf_rows),
+            "items": _contract_counts(parse_dir, inv)[0],
+            "review": _contract_counts(parse_dir, inv)[1],
             "sec": round(sum(r["sec"] for r in pdf_rows), 1),
             "vlm_l2a": round(sum(((r["summary"] or {}).get("vlm") or {}).get("L2-a 读数", {}).get("sec", 0)
                                  for r in pdf_rows), 1),

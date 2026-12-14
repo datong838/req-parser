@@ -64,14 +64,20 @@ def main():
         v.setdefault("kind", "standard")
 
     # ① 标准 PDF：只补还没做过的（其余沿用已有文本，避免覆盖已验证的 OCR）
+    def cjk_count(t):
+        return len(re.findall(r"[\u4e00-\u9fff]", t))
+
     for p in sorted(glob.glob(os.path.join(STD_DIR, "*.pdf"))):
         base = os.path.basename(p)[:-4]
         if base in idx:
             continue
         doc = pymupdf.open(p)
-        t = sum(len(doc[i].get_text()) for i in range(doc.page_count))
-        if not t:
-            print("[skip] %-50s 无文本层（走 OCR 流程）" % base[:50])
+        raw = "\n".join(doc[i].get_text() for i in range(doc.page_count))
+        # 判定真假文本层：字符数不算数，**汉字数才算**。
+        # 实测 4458.2 / 4458.4 / 4458.5 有 2500~6500 字符，但汉字 0 个 —— 是假文本层
+        # （字体编码错乱，读出 `1 $-’!&’()*+,-./0`）。按字符数会被骗。
+        if cjk_count(raw) < 200:
+            print("[FAKE] %-50s 假文本层（汉字 %d），跳过，等 docx/OCR" % (base[:50], cjk_count(raw)))
             continue
         parts = []
         for i in range(doc.page_count):
@@ -129,7 +135,9 @@ def main():
 
     replaced = []
     for k, v in list(idx.items()):
-        if v.get("kind") != "standard" or v.get("method") != "ocr":
+        if v.get("kind") != "standard":
+            continue
+        if v.get("method") not in ("ocr", "fake_text_layer"):
             continue
         n = std_no(k)
         if not n or n not in docx_by_no:

@@ -129,9 +129,14 @@ def run_dwg(demand, dwg, out_dir):
         # A28 的"转渲染 OCR"是 **PDF 侧** L0_RENDER_ONLY 的职责；同一需求里
         # 同图号的 PDF 会走完整链路覆盖这张 DWG。旧文案"A28 渲染 OCR"误导成
         # "这里会自动补读"，实测目录只有 dwg_l0.json、无任何 OCR 产物。
+        # 2026-12-14 再修一次措辞：旧文案说"文字已转曲线"是**推断**。实测
+        # 5 H67A / 7 H66A三排 的 stats 里 TEXT/MTEXT/DIMENSION/TOLERANCE 全为 0
+        # （只有 LINE/POLYLINE/CIRCLE/ARC），无法区分「本来是文字后被转曲线」
+        # 与「本来就是几何图（展开图/投影）」。事实只说事实。
         "fallback": "无" if not outlined else (
-            "L0 矢量无文本（文字已转曲线）；本通道不渲染 OCR，"
-            "由同图号 PDF 走完整链路覆盖（A28 是 PDF 侧 L0_RENDER_ONLY 的职责）"),
+            "L0 矢量无文本（实测 TEXT/MTEXT/DIMENSION 均为 0，只有几何实体；"
+            "无法区分「文字被转成曲线」与「本来就是几何图」）；"
+            "本通道不渲染 OCR，需同图号 PDF 走完整链路"),
         # 2026-12-14：把"读到了多少"和"为什么没进契约"分开说。
         # 8 557 实测 118 个 DIMENSION、100% 有位置锚、71% 带公差，
         # 但 bbox 是 DWG **模型空间坐标**（5142.6 量级），coord.py 只有 dpi/pt/归一化

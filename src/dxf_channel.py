@@ -199,6 +199,10 @@ def read(path, max_entities=None):
 
         text = None
         attrs = []
+        # DIMENSION 的原始文字与「是否用测量值填过 <>」要一起带出去：
+        # `4-<>` 填成 `4-3.5` 后，下游 `parse_dimension` 会按 P2-A6 判成**范围**
+        # （4 到 3.5），而真实语义是「4 处 3.5」。不带原始标记就无法纠正。
+        _dmeta = {}
         if etype == "TEXT":
             text = e.dxf.text
         elif etype == "MTEXT":
@@ -214,6 +218,7 @@ def read(path, max_entities=None):
                 text = e.dxf.get("text", None)
             except Exception:
                 text = None
+            _dmeta["dim_text_raw"] = str(text) if text else ""
             try:
                 m = e.get_measurement()
             except Exception as ex:
@@ -230,9 +235,11 @@ def read(path, max_entities=None):
                 val = ("%." + str(dec) + "f") % m
                 if not text or text in ("<>", ""):
                     text = val
+                    _dmeta["dim_filled"] = True
                 elif "<>" in text:
                     # 记录替换前的原值，便于复核（`6.5234375` → `6.5`）
                     text = text.replace("<>", val)
+                    _dmeta["dim_filled"] = True
         elif etype in ("ATTRIB", "ATTDEF"):
             text = getattr(e.dxf, "text", None)
         elif etype == "INSERT":
@@ -264,6 +271,8 @@ def read(path, max_entities=None):
                     tok["from_block"] = True
                     tok["block_name"] = bname
                     tok["depth"] = depth
+                if _dmeta:
+                    tok.update(_dmeta)
                 tokens.append(tok)
         for a in attrs:
             at = getattr(a.dxf, "text", None)

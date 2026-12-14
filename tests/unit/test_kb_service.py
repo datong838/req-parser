@@ -27,8 +27,15 @@ def main():
     check("sym_canonical", kb.symbol("⌀") and kb.symbol("⌀")[0]["cn_name"] == "直径", None)
     check("sym_cn", kb.symbol("位置度") and kb.symbol("位置度")[0]["canonical"] == "⌖",
           kb.symbol("位置度")[0]["canonical"] if kb.symbol("位置度") else None)
-    check("sym_total", len(kb.symbols()) == 40, len(kb.symbols()))
-    check("sym_domain", len(kb.symbols("geometric_tolerance")) == 19,
+    # 2026-12-14 知识库扩容：基础批 40（已复核）+ 扩展批 24（1182 表2/表3，待复核）。
+    # 断言按批分组，不是简单放宽容差 —— 扩展批必须带 quote（原文依据），见 test_gb_library。
+    _all = kb.symbols()                       # 返回 list（每项含 key）
+    _basic = [v for v in _all if v.get("confirmed") is True]
+    _ext = [v for v in _all if v.get("confirmed") is not True]
+    check("sym_total", len(_all) == 64, len(_all))
+    check("sym_basic", len(_basic) == 40, len(_basic))
+    check("sym_ext", len(_ext) == 24, len(_ext))
+    check("sym_domain", len(kb.symbols("geometric_tolerance")) == 43,
           len(kb.symbols("geometric_tolerance")))
     check("sym_miss", kb.symbol("不存在的东西") == [], None)
 

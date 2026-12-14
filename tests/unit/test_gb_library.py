@@ -43,30 +43,51 @@ def main():
     E = con["entries"]
 
     # ---------- 总账 ----------
-    check("sym_total", len(S) == 40, len(S))
+    # 2026-12-14 扩容：基础批 40（清点档案已建档、用户已复核）
+    #                 + 扩展批 24（GB/T 1182-2018 表2/表3，清点档案尚未建档）
+    # 断言按批分开：不能因为扩容就把"零丢弃"的口径搅浑。
+    S_basic = {k: v for k, v in S.items() if v.get("confirmed") is True}
+    S_ext = {k: v for k, v in S.items() if v.get("confirmed") is not True}
+    check("sym_total", len(S) == 64, len(S))
+    check("sym_basic", len(S_basic) == 40, len(S_basic))
+    check("sym_ext", len(S_ext) == 24, len(S_ext))
     check("dom_dim", sym["domain_index"]["dimension"] == 16, sym["domain_index"])
     check("dom_gt", sym["domain_index"]["geometric_tolerance"] == 19, sym["domain_index"])
     check("dom_st", sym["domain_index"]["surface_texture"] == 5, sym["domain_index"])
-    # 零丢弃：来源档案 77 条，符号 40 + 规约 37
-    check("no_drop", len(S) + len(E) == 77, (len(S), len(E)))
+    # 零丢弃：来源档案 77 条 = 基础符号 40 + 规约 37（扩展批来自标准正文，不在清点档案里）
+    check("no_drop", len(S_basic) + len(E) == 77, (len(S_basic), len(E)))
+    # 扩展批必须有原文依据（quote）+ 页码，否则就是"没根据的条目"
+    no_quote = [k for k, v in S_ext.items() if not v.get("quote")]
+    no_page = [k for k, v in S_ext.items() if not (v.get("source") or {}).get("page")]
+    check("ext_has_quote", not no_quote, no_quote)
+    check("ext_has_page", not no_page, no_page)
 
     # ---------- 每条符号：图存在 + 描述非空 + 可溯源 ----------
+    # 扩展批没有 figure（清点档案未建档），只查基础批
     missing_fig = [k for k, v in S.items()
-                   if not os.path.exists(os.path.join(LIB, v["figure"]))
-                   or os.path.getsize(os.path.join(LIB, v["figure"])) < 1024]
+                   if v.get("figure")
+                   and (not os.path.exists(os.path.join(LIB, v["figure"]))
+                        or os.path.getsize(os.path.join(LIB, v["figure"])) < 1024)]
     check("fig_all_exist", not missing_fig, missing_fig)
     # 卡片图必须存在且够大（矢量字符渲染，不该是几十字节的空白图）
-    thin = [k for k, v in S.items() if v.get("domain") == "geometric_tolerance"
+    thin = [k for k, v in S.items()
+            if v.get("domain") == "geometric_tolerance" and v.get("figure")
             and os.path.getsize(os.path.join(LIB, v["figure"])) < 3000]
     check("gt_card_size", not thin, thin)
-    no_geo = [k for k, v in S.items() if not v.get("geometry")]
+    no_geo = [k for k, v in S_basic.items() if not v.get("geometry")]
     check("geo_all_present", not no_geo, no_geo)
     no_std = [k for k, v in S.items() if not v.get("source", {}).get("std")]
     check("source_std_all", not no_std, no_std)
-    no_ev = [k for k, v in S.items() if not v.get("evidence")]
-    check("evidence_all", not no_ev, no_ev)
+    # 基础批必须有 evidence（指向清点档案的 md）；
+    # 扩展批来自标准正文、清点档案尚未建档，所以允许 evidence 为空 ——
+    # 但必须带 quote（原文摘录）且标 pending_inventory，否则就是"没根据的条目"。
+    no_ev = [k for k, v in S_basic.items() if not v.get("evidence")]
+    check("evidence_basic", not no_ev, no_ev)
+    bad_ext = [k for k, v in S_ext.items()
+               if not v.get("quote") or not v.get("pending_inventory")]
+    check("evidence_ext_by_quote", not bad_ext, bad_ext)
     # 图片孤儿：figures/ 下的图都应被引用
-    used = {os.path.basename(v["figure"]) for v in S.values()}
+    used = {os.path.basename(v["figure"]) for v in S.values() if v.get("figure")}
 
     on_disk = set(os.listdir(os.path.join(LIB, "figures")))
     check("fig_no_orphan", not (on_disk - used), sorted(on_disk - used))

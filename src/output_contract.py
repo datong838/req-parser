@@ -356,9 +356,14 @@ def _semantics_of(it):
     就是没有看懂的语义往往会导致看错。看清 + 看懂 结合起来就是看准确。」
 
     · 结果按 token 缓存（同一 token 在契约里反复出现，0.04ms/次 × 3000 条不必重复算）
-    · **失败不影响契约生成**：知识库缺文件/语法异常都只记 error，
+    · 失败不影响契约生成** —— 知识库缺文件/语法异常都只记 error，
       绝不让整份契约生不出来（宁可少一个解释字段，也不能交付中断）
+    · **优先复用链路上游挂好的那份**（chain 在 fuse 之后统一挂过一次）：
+      同一条 token 在不同环节必须得到同一个解释，重算会引入不一致。
     """
+    pre = it.get("semantics")
+    if isinstance(pre, dict) and (pre.get("kind") or pre.get("error")):
+        return pre
     tok = (it.get("token") or "").strip()
     if not tok:
         return None

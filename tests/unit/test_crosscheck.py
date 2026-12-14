@@ -362,6 +362,41 @@ check("同引擎同值重复 → 记在 repeats 里可溯源",
       len(_r["items"][0].get("repeats") or []) == 1,
       str(_r["items"][0].get("repeats")))
 
+# ---- 判域：先问知识库，再走形态正则（2026-12-14）----
+# 纯正则漏掉的三类，正好是知识库能认的。下面每条都对应一处实测漏判。
+_DOM_CASES = [
+    ("⊕0.2 A B(M) C(M)", "symbol"),     # 形位框整个没归域（原来 other）
+    ("⊕Ø0.4 A B C", "symbol"),
+    ("▱0.5", "symbol"),                  # 平面度（原来 other）
+    ("▽6.3", "symbol"),                  # 表面结构（原来 other）
+    ("3-∅2.6±0.1", "dimension"),         # 带数量前缀的尺寸（原来 other）
+    ("M6", "symbol"),                    # 螺纹标记
+    ("Ra3.2", "symbol"),                 # 表面粗糙度（不是半径）
+    ("R23", "dimension"),                # 半径
+    ("C1", "dimension"),                 # 倒角
+    # 下面这些必须**保持原样** —— 语义层不许越权改既有口径
+    ("±0.2", "tolerance"),               # 游离公差，不是尺寸
+    ("2026.10.20", "date"),              # 日期不会因语义层变
+    ("10", "dimension"),                 # 孤立数字仍归尺寸
+    ("6.8±0.1*4.8±0.1", "other"),        # 两个尺寸连写，不划入尺寸域
+    ("DP13201-0152-A", "drawing_no"),
+    ("SECTION B-B", "view_mark"),
+    # 语义层 must NOT 覆盖这些（实测都是假阳性，加了闸才拦住）
+    ("2026-08-17", "date"),              # 日期不能被讲成"带公差的尺寸"（-08 像偏差）
+    ("13201-0137-A", "drawing_no"),      # 图号同理
+    ("2025-11-", "other"),               # 切碎的日期片段（以 - 结尾）
+    ("Leave test specimens for 240", "other"),   # 英文技术要求，240 不是尺寸
+    ("ber conditioned to 50±1P and", "other"),
+    ("(L)", "other"),                    # 孤立材料条件 = 表格列值，不是形位框
+    ("B1", "dimension"),                 # B1~B9 是连号，不是 B 型螺纹
+    ("外管(L)", "text"),                 # 中文名里的 (L) 不是最小实体要求
+    ("CM", "label"),                     # 基准+材料条件，原落 label，不许漂到 view_mark
+    ("A", "view_mark"),
+]
+for _t, _want in _DOM_CASES:
+    check("判域 %r → %s" % (_t, _want), cc.domain_of(_t) == _want, cc.domain_of(_t))
+
+
 def main():
     ok = sum(1 for _, c, _ in results if c)
     for name, cond, detail in results:

@@ -208,6 +208,40 @@ def explain_unit(unit, kb, read_text=None):
             "source": "unit_read",
         }
 
+    # 表格/标题栏：成员多（>8）或多数带 cell 标记。
+    # 实测 8 557 的标题栏被聚成 14/20/24 条，解释成「尺寸 ±0.4 × ±0.2 × ±0.5…」——
+    # 那是公差表的各行，不是零件尺寸。表格要按表格说，不能拼成尺寸。
+    n_cell = sum(1 for it in mem if it.get("cell"))
+    if len(mem) > 8 or (n_cell and n_cell >= len(mem) * 0.5):
+        keys = [t for t in ((it.get("token") or "").strip() for it in mem)
+                if t and len(t) <= 14]
+        return {"kind": "表格/标题栏",
+                "explain": "表格块（%d 格）：%s%s" % (
+                    len(mem), "、".join(keys[:6]),
+                    "…" if len(keys) > 6 else ""),
+                "dims": [], "frame": None, "target": None,
+                "members": [it.get("id") for it in mem],
+                "complete": False, "n_fragments": 0, "source": "table"}
+
+    # ---- 文字层碎片拼接：`310.2`（dimension）与 `±0.2`（tolerance）是同一条标注 ----
+    # PDF 文本层把一条标注拆成多个 text object（实测 Blanc：I0002=310.2、I0004=±0.2，
+    # x 相距 149px 紧邻）。这类必须配对，否则会输出 `尺寸 310.2 × ±0.2` 这种错话。
+    _dims = [it for it in mem if (it.get("domain") or "") == "dimension"]
+    _tols = [it for it in mem if (it.get("domain") or "") == "tolerance"]
+    _pairs = {}
+    for t in _tols:
+        tb = t.get("bbox") or [0, 0, 0, 0]
+        best, bd = None, 1e9
+        for dm in _dims:
+            db = dm.get("bbox") or [0, 0, 0, 0]
+            if db == [0, 0, 0, 0] or tb == [0, 0, 0, 0]:
+                continue
+            d = abs(db[0] - tb[2]) + abs(db[1] - tb[1])          # 公差通常在尺寸右侧
+            if d < bd:
+                bd, best = d, dm
+        if best is not None and bd <= 400:
+            _pairs.setdefault(best.get("id"), []).append(t.get("token") or "")
+
     dims, forms, texts, others = [], [], [], []
     for it in mem:
         tok = (it.get("token") or "").strip()
@@ -227,6 +261,19 @@ def explain_unit(unit, kb, read_text=None):
 
     dims = [t for _x, t in sorted(dims, key=lambda z: z[0])]     # 图上从左到右
     dims = _dedupe_tokens(dims)
+    if _pairs:
+        # 有配对的尺寸 → 输出合并后的 `310.2±0.2`，且**不再输出裸的 310.2**
+        merged, consumed = [], set()
+        for dm in _dims:
+            tok_ = (dm.get("token") or "").strip()
+            tl = _pairs.get(dm.get("id")) or []
+            if not tl:
+                continue
+            merged.append(tok_ + "".join(tl))
+            consumed.add(tok_)
+        # 公差 token 本身不该单独出现
+        consumed |= {t.get("token") or "" for t in _tols}
+        dims = merged + [d for d in dims if d not in consumed]
 
     # 形位框：同一框常有多条读法（`⊕0.2 A` 与 `0.2MCMA`）。
     # 取公差值最全的一条，**基准从所有读法里并集补全**（缺 M 标注的用带 M 的那份）。

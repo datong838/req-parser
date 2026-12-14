@@ -36,13 +36,122 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-# 符号 → 名称（与 annot_grammar._FORM_SYMBOLS 对齐）
-SYMBOLS = {
-    "⊕": "位置度", "⌖": "位置度", "◎": "同轴/同心", "⊥": "垂直度",
-    "∥": "平行度", "∠": "倾斜度", "⌓": "面轮廓", "▱": "面轮廓",
+# 符号 → 名称。**单一数据源是国标知识库**（docs/04-国标知识库/symbols.json）。
+# 2026-12-14 之前这里自己维护 12 个，与知识库有 3 处冲突，其中 `▱` 是错的
+# （写成"面轮廓"，国标 GB/T 1182 表1 第2条是平面度）。用户定调：
+# 「知识库做成原子化服务，应用在链路各层；即使是文字和矢量解析出的东西也需要语义理解」。
+#
+# 内置表只作**兜底**（知识库文件缺失时链路不停摆），且必须是知识库的子集。
+_SYMBOLS_FALLBACK = {
+    "⊕": "位置度", "⌖": "位置度", "◎": "同心度", "⊥": "垂直度",
+    "∥": "平行度", "∠": "倾斜度", "⌓": "面轮廓度", "▱": "平面度",
     "○": "圆度", "⌭": "圆柱度", "⏥": "平面度", "↗": "圆跳动",
 }
+
+# 这些"符号"是 OCR 对线型的近似写法，**必须排除**，否则会吞掉真数值：
+#   `—`(U+2014 em dash) / `－`(U+FF0D 全角连字符) 是直线度 `⏤` 的近似，
+#   但 `5—0.2`、`5－0.2` 里的就是减号；`//` 是平行度近似，也可能是路径分隔。
+# 判据：单字符、非 ASCII、且不在连接符集合里。
+_CONNECTOR_LIKE = set("—–－~～_/\\|ー−")
+_MULTICHAR_OK = False      # 多字符别名（`//`）一律不收
+
+
+def _load_symbols():
+    """从知识库取形位符号；失败回退内置表。
+
+    ## 跨域符号要剔除
+
+    `⌒` 在知识库里既属 `arc_length`（弧长，尺寸域）又属 `gt_profile_line_*`
+    （线轮廓度，形位域）；`∠` 既属 `slope`（斜度）又属 `gt_angularity`（倾斜度）。
+    这类字符**单凭字形分不出是形位框还是尺寸标注**，收进来会让
+    `⌒50`（弧长）被当成形位框。所以：只收「不在其他域出现过」的符号。
+
+    （正确做法本应按上下文判 —— 那是 semantic_unit 的事，本层只做字形分类。）
+    """
+    syms = dict(_SYMBOLS_FALLBACK)
+    try:
+        from kb import get_kb
+        K = get_kb()
+        # 其他域用到的字符：这些字符出现时不能光看字形就判形位
+        other_chars = set()
+        for dom in ("dimension", "surface_texture", "element_id", "modifier",
+                    "reference", "thread", "conventional"):
+            for s in K.symbols(dom):
+                for k in [s.get("canonical")] + list(s.get("aliases") or []):
+                    if k and len(k) == 1:
+                        other_chars.add(k)
+        for s in K.symbols("geometric_tolerance"):
+            cn = s.get("cn_name")
+            if not cn:
+                continue
+            for k in [s.get("canonical")] + list(s.get("aliases") or []):
+                if not k or len(k) != 1:
+                    continue
+                if k.isascii() or k in _CONNECTOR_LIKE:
+                    continue
+                if k in other_chars and k not in _SYMBOLS_FALLBACK:
+                    continue          # 跨域符号：本层不认，交给语义层按上下文判
+                syms.setdefault(k, cn)
+    except Exception:
+        pass
+    return syms
+
+
+SYMBOLS = _load_symbols()
 UNKNOWN = "?"
+
+
+# 材料条件（实体要求）的写法 → 单字母代号。
+# 依据 GB/T 1182-2018 表3（实体状态）→ GB/T 16671。图上三种写法都常见：
+#   ① 圈字母 `Ⓜ` ② 括号 `(M)` ③ 裸字母 `M`
+# 2026-12-14 之前这里只认 M（`("(M)" in t) or ("Ⓜ" in t)`），
+# `(L)` 最小实体、`(R)` 可逆要求会被当成基准字母 L/R —— 而 L/R 恰好也是合法基准字母，
+# 所以读出来"看着像对的"，实际把材料条件丢了。现在统一从知识库取。
+def _load_modifiers():
+    """{写法: 'M'|'L'|'R'}，从知识库 modifier 域构建；失败用内置三项。"""
+    out = {"M": "M", "(M)": "M", "Ⓜ": "M",
+           "L": "L", "(L)": "L", "Ⓛ": "L",
+           "R": "R", "(R)": "R", "Ⓡ": "R"}
+    try:
+        from kb import get_kb
+        K = get_kb()
+        code = {"mod_mmc": "M", "mod_lmc": "L", "mod_rfs": "R"}
+        got = {}
+        for s in K.symbols("modifier"):
+            c = code.get(s.get("key"))
+            if not c:
+                continue
+            for k in [s.get("canonical")] + list(s.get("aliases") or []):
+                if k:
+                    got[str(k).strip().upper() if str(k).isascii() else str(k).strip()] = c
+        if got:
+            out.update(got)
+    except Exception:
+        pass
+    return out
+
+
+MODIFIERS = _load_modifiers()
+
+
+def _mod_of(seg):
+    """一格文字里的材料条件代号：'M' / 'L' / 'R' / None。
+
+    兼容 `B(M)`（字母+材料条件连写）、`Ⓜ`（独立一圈）、`(M)`、`M`。
+    """
+    s = (seg or "").strip()
+    if not s:
+        return None
+    if s.upper() in MODIFIERS:
+        return MODIFIERS[s.upper()]
+    # `B(M)` / `BⓂ`：取括号/圈里的
+    m = re.search(r"[（(]\s*([MLRml])\s*[)）]", s)
+    if m:
+        return m.group(1).upper()
+    for ch, code in (("Ⓜ", "M"), ("Ⓛ", "L"), ("Ⓡ", "R")):
+        if ch in s:
+            return code
+    return None
 
 
 # ---------------------------------------------------------------- 几何工具
@@ -555,28 +664,45 @@ def parse_vlm_form(text):
             if m:
                 val = ("Ø" if re.search(r"[ØφΦø∅⌀]", seg) else "") + m.group(1)
                 break
-    # 基准：单字母序列，M 归前一个
-    datums, mmc = [], []
+    # 基准：单字母序列，材料条件归**同一个格子**的字母
+    # 2026-12-14：材料条件判定改走 _mod_of（知识库 modifier 域）。
+    # 一格可能是三种形态，要分开处理：
+    #   ① 纯字母 `B`              → 新基准，无材料条件
+    #   ② 字母+条件 `B(M)` / `BM`  → 新基准 B，材料条件 M
+    #   ③ 纯条件 `M` / `(M)` / `Ⓜ`  → 归到**前一个**基准（VLM 会把 B(M) 拆成两格）
+    datums, mmc, mods = [], [], []
     for seg in re.split(r"[|\s]+", t):
         s2 = seg.strip().upper()
         if not s2:
             continue
-        if s2 in ("(M)", "Ⓜ", "M"):
-            if mmc:
-                mmc[-1] = True
+        code = _mod_of(seg)
+        # 这一格里的基准字母（排除 M/L/R —— 它们是材料条件代号，不是基准字母）
+        letters = [ch for ch in s2 if "A" <= ch <= "Z" and ch not in "MLR"]
+        if letters:
+            for ch in letters:
+                datums.append(ch)
+                mmc.append(code == "M")
+                mods.append(code)
             continue
+        if code:
+            if mods:                     # ③ 归前一个基准
+                mods[-1] = code
+                mmc[-1] = (code == "M")
+            continue                     # 前面没基准：公差值自身的条件，由调用方看 value
         for ch in s2:
-            if "A" <= ch <= "Z" and ch != "M":
+            if "A" <= ch <= "Z":
                 datums.append(ch)
                 mmc.append(False)
+                mods.append(None)
     if sym == UNKNOWN and val is None and not datums:
         return None
     parts = []
     if val:
         parts.append(val)
-    for d, m in zip(datums, mmc):
-        parts.append(d + ("(M)" if m else ""))
+    for d, m, c in zip(datums, mmc, mods):
+        parts.append(d + ("(%s)" % c if c else ""))
     return {"symbol": sym, "value": val, "datums": datums, "mmc": mmc,
+            "mods": mods,          # 每基站的实体要求：'M'/'L'/'R'/None
             "raw": t,
             "text": (sym if sym != UNKNOWN else "") + (parts[0] if parts else "") +
                     (" " + " ".join(parts[1:]) if len(parts) > 1 else "")}

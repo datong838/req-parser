@@ -1006,6 +1006,42 @@ def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
     if _geom_flag:
         _log("[L4] 几何对账：%d 项读数与数模不符（已转人工）" % _geom_flag)
 
+    # ===== 语义挂载：token 一成型就问知识库「这是什么」=====
+    # 用户 2026-12-14 定调：「知识库常驻内存做成原子化服务；应用在链路各层的全部解析上，
+    # 即使是文字和矢量解析出的东西也需要语义理解。」
+    #
+    # 为什么挂在**这里**（fuse 之后、L4 之前）：
+    #   · fuse 之后，token 已经是最终读数（互证完的），挂一次就够；
+    #   · L4 之前，仲裁、域判定、契约输出都能读到同一份 —— 一处计算，全链共用；
+    #   · 不挂在 crosscheck 内部：那层是纯互证逻辑，不该背知识库 IO。
+    #
+    # 失败不影响交付：知识库缺文件时只记 error，链路照常往下走。
+    _sem_n = 0
+    try:
+        import os as _os2
+        import sys as _sys2
+        _src2 = _os2.path.join(_os2.path.dirname(_os2.path.dirname(_os2.path.abspath(__file__))), "src")
+        if _src2 not in _sys2.path:
+            _sys2.path.insert(0, _src2)
+        from kb import get_kb as _get_kb
+        _K = _get_kb()
+        for _it in fused["items"]:
+            _tk = (_it.get("token") or "").strip()
+            if not _tk:
+                continue
+            try:
+                _s = _K.explain(_tk, item=_it)
+                _it["semantics"] = {"kind": _s.get("kind"), "explain": _s.get("explain"),
+                                    "frame": _s.get("frame"), "parts": _s.get("parts"),
+                                    "basis": _s.get("basis")}
+                _sem_n += 1
+            except Exception as _ex:
+                _it["semantics"] = {"error": "%s: %s" % (type(_ex).__name__, _ex)}
+        if _sem_n:
+            _log("[语义] %d 条读数已挂知识库解释（形位框/表面结构/螺纹/倒角等）" % _sem_n)
+    except Exception as _ex:
+        _log("[语义] 知识库不可用（%s），跳过挂载 —— 契约仍生成" % _ex)
+
     l4 = l4_arbitrate.arbitrate_items(fused["items"], geom_by_item=geom_by_item)
     # 裁决结论必须落到条目上：只存 stats 等于把人看的依据丢了。
     # 不改 status（accept 是预裁决，KB 侧可推翻），只附 l4 结论与依据。

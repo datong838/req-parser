@@ -62,6 +62,12 @@ LANG = [
     (r"±\s*(\d+(?:\.\d+)?)", "sym_tolerance", "对称公差", "GB/T 4458.4-2003"),
     (r"\+\s*(\d+(?:\.\d+)?)\s*[/^]\s*(-\s*\d+(?:\.\d+)?)", "asym_tolerance",
      "不对称公差（上/下偏差）", "GB/T 4458.4-2003"),
+    # 单边公差：只有上偏差（`Φ31+0.125`）或只有下偏差（`Φ31-0.05`）。
+    # 必须放在 asym **之后**（先匹配完整的上/下偏差），且下偏差那条要排除
+    # 尺寸范围 `120-300`（那种写法在工程图上表示"120 到 300"）——
+    # 判据：`-` 后面的数字必须小于前面的名义值，且带小数点（范围通常是整数）。
+    (r"(?<![\d.])\d+(?:\.\d+)?\s*\+\s*(\d+(?:\.\d+)?)\s*$",
+     "unilateral_tolerance", "单边公差（仅上偏差）", "GB/T 4458.4-2003 §5.2"),
     (r"^\s*(\d+)\s*[-×xX]\s*(?=[\d⌀∅φΦØRr])", "count_prefix", "数量前缀（N 处）",
      "GB/T 4458.4-2003"),
     (r"\(\s*(\d+(?:\.\d+)?)\s*\)", "reference_dim", "括号参考尺寸（不注公差）",
@@ -69,7 +75,76 @@ LANG = [
     (r"^[A-Z]{1,2}$", "datum_letter", "基准字母", "GB/T 1182-2018"),
 ]
 
-_FRAME_SYMS = "⏤⏥○⌭⌒⌓∥⊥∠⌖◎⌯↗⌰⊕"
+# 形位公差框的符号集。**从知识库取**，不硬编码 —— 2026-12-14 之前这里是
+# 写死的字符串 `"⏤⏥○⌭⌒⌓∥⊥∠⌖◎⌯↗⌰⊕"`，不含 `▱`，于是 `▱0.5`（平面度）
+# 被判成「其他」。知识库一扩充（比如补了表2/表3），这里应立刻受益。
+#
+# 与 symbol_channel 的区别：那一层做**字形分类**（不看上下文），所以必须排除
+# `—`/`－`/`//` 这类会吞数值的近似写法；本层是**语义解释**，调用方已经知道
+# 这是图形符号，可以放宽。但仍有跨域问题（`⌒` 弧长 vs 线轮廓度、`∠` 斜度
+# vs 倾斜度），解释时要靠 frame 结构判断，不能只看字符。
+_FRAME_SYMS_CACHE = None
+
+
+def _frame_symbols(kb=None):
+    """形位符号串（含知识库全部 canonical + aliases，单字符）。"""
+    global _FRAME_SYMS_CACHE
+    if _FRAME_SYMS_CACHE is not None:
+        return _FRAME_SYMS_CACHE
+    chars = set("⏤⏥○⌭⌒⌓∥⊥∠⌖◎⌯↗⌰⊕▱◊⏥")
+    try:
+        if kb is None:
+            from kb import get_kb
+            kb = get_kb()
+        for s in kb.symbols("geometric_tolerance"):
+            for k in [s.get("canonical")] + list(s.get("aliases") or []):
+                if k and len(k) == 1 and not k.isascii():
+                    chars.add(k)
+    except Exception:
+        pass
+    _FRAME_SYMS_CACHE = "".join(sorted(chars))
+    return _FRAME_SYMS_CACHE
+
+
+def _has_frame_sym(kb, t):
+    """token 里有没有形位符号（用知识库的字符集判）。"""
+    syms = _frame_symbols(kb)
+    return any(c in syms for c in t) if t else False
+
+
+def _is_thread_mark(kb, t):
+    """是不是螺纹标记（`M6` / `M6×1` / `Tr20×4-7H`）。
+
+    依据知识库 `thread_marks.json` 的 codes 表（GB/T 4459.1 等）。
+    判据：代号打头 + 直径，且不是单字母基准（`M` 单独出现是基准字母）。
+    """
+    s = (t or "").strip()
+    if not s or len(s) > 24:
+        return False
+    try:
+        tm = getattr(kb, "_tm", None) or {}
+        codes = list(tm.get("codes") or tm.get("marks") or [])
+    except Exception:
+        codes = []
+    if not codes:
+        codes = ["M", "Tr", "B", "S", "ZM", "G", "R", "NPT", "Rp", "Rc"]
+    for c in sorted(codes, key=len, reverse=True):
+        if not c or not s.upper().startswith(str(c).upper()):
+            continue
+        # 单字母代号（B / S）在图上极易与"编号"撞：全批存在 `B1`~`B9`
+        # 连续 9 个，它们不是 B 型螺纹，是序号/标记。只保留 M / G / R
+        # 这种不会撞的代号；`R` 已由下面单独处理（分数才是螺纹）。
+        if len(str(c)) == 1 and str(c).upper() not in ("M", "G", "R"):
+            continue
+        rest = s[len(c):]
+        # `R` 单独一个字母既是**半径**前缀（R23）又是圆锥外螺纹代号（R1/2）。
+        # 判据：分数是螺纹（管螺纹按英寸），整数/小数是半径。
+        if str(c).upper() == "R" and not re.match(r"^\s*\d+\s*/\s*\d+", rest):
+            continue
+        # 代号后必须紧跟公称直径（`M6` / `M6×1` / `Tr20×4`）
+        if re.match(r"^\s*\d+(?:\.\d+)?", rest):
+            return True
+    return False
 
 
 def _match_symbol(t, ch):
@@ -107,7 +182,7 @@ def parse_frame(t):
     Ø 可选（公差带为圆柱形）；(M)/(L) 是材料条件。
     """
     t = (t or "").strip()
-    sym = next((c for c in _FRAME_SYMS if c in t), None)
+    sym = next((c for c in _frame_symbols() if c in t), None)
     if not sym:
         return None
     rest = t.replace(sym, " ", 1).strip()
@@ -183,13 +258,71 @@ def parse_frame_loose(text):
             "note": "图形符号未被读成字符，按「数值+字母串」结构推断（GB/T 1182 表2/表3）"}
 
 
+_RE_DATE = re.compile(r"^\s*\d{4}\s*[-./]\s*\d{1,2}\s*[-./]\s*\d{1,2}\s*$")
+_RE_EN_WORD = re.compile(r"[A-Za-z]{3,}")
+_RE_CN = re.compile(r"[\u4e00-\u9fff]")
+# 图号/料号：`13201-0137-A` / `DP13201-0152-A` / `26111A00265-`
+_RE_DRAWING_NO = re.compile(r"^\s*[A-Z]{0,3}\d{4,}[A-Z0-9]*\s*[-–]\s*\d{2,}")
+
+
+def _outside_boundary(t):
+    """不在「国标制图符号」职责范围内的，返回 kind；范围内的返回 None。
+
+    判据都来自实测的误判（2026-12-14）：
+      · 日期 `2026-08-17` —— `-08` 被当成负偏差
+      · 英文句子 `Leave test specimens for 240` —— 240 被当成尺寸
+      · 中文零件名 `外管(L)` —— `(L)` 被当成最小实体要求
+      · 以连接符结尾的碎片 `2025-11-` —— 被当成带公差尺寸
+    这四个都不是制图符号语义，知识库不该给它们编解释。
+    """
+    if not t:
+        return None
+    # 日期（含被 `2026.10.20` 这种点分的）
+    if _RE_DATE.match(t):
+        return "其他"
+    # 图号/料号：`13201-0137-A` 会被讲成「13201 处 × 0137」—— 离谱
+    if _RE_DRAWING_NO.match(t):
+        return "其他"
+    # 英文单词串（技术要求正文）：不是标注
+    if _RE_EN_WORD.search(t):
+        return "文字/说明"
+    # 含汉字：中文说明/零件名/技术要求，不是制图标注
+    # （`基准 A` 这类混排也走这里 —— 知识库对中文句子不负责）
+    if _RE_CN.search(t):
+        return "文字/说明"
+    # 被切碎的日期/图号（以连接符结尾）
+    if re.search(r"[-–—]\s*$", t):
+        return "其他"
+    return None
+
+
 def explain(kb, token, item=None, items=None):
     """把一条 token 拆成成分并解释。返回 dict，**不含任何合格性判断**。
 
     kb: KB 实例（提供 _sym / _sym_map 等已加载数据）
     item/items: 用于孤立数字的上下文佐证（region / cell / 邻近条目）
+
+    ## 职责边界（2026-12-14 用户定调）
+
+    > 「知识库只对它认识的语义负责。当前是国标知识库，仅仅是制图建模符号相关的。」
+
+    所以入口先过一道闸：**不是制图标注形态的，一律不解释**，直接返回
+    `kind=其他`（或 `文字/说明`）。否则会出现这种乱讲：
+
+      `2026-08-17`              → 「尺寸 2026 带公差 -08」   （日期被讲成带公差尺寸）
+      `Leave test specimens for 240` → 「尺寸 240」          （英文技术要求里的数字被当尺寸）
+      `外管(L)`                  → 「形位公差框，L 是最小实体要求」（零件名里的括号）
+      `13201-0137-A`            → 「尺寸」                   （图号）
+
+    这些**不是知识库管的事**，chain / crosscheck 那边虽然有兜底过滤，
+    但根子上应该由本层自己守住边界 —— 不认识的就不装懂。
     """
     t = (token or "").strip()
+    guard = _outside_boundary(t)
+    if guard:
+        return {"token": t, "kind": guard, "explain": "", "parts": [], "frame": None,
+                "unknown": [], "context": [],
+                "basis": "不在国标制图符号职责范围内，不解释"}
     parts = []
     syms = getattr(kb, "_sym", {}) or {}
 
@@ -235,6 +368,9 @@ def explain(kb, token, item=None, items=None):
     else:
         body = re.sub(r"±\s*\d+(?:\.\d+)?", "", t)
         body = re.sub(r"\+\s*\d+(?:\.\d+)?\s*[/^]\s*-?\s*\d+(?:\.\d+)?", "", body)
+        # 单边公差（`31+0.125`）：`+0.125` 要剥掉，否则名义值会取成 0.125
+        body = re.sub(r"(?<![\d.])\d+(?:\.\d+)?\s*\+\s*\d+(?:\.\d+)?\s*$", 
+                      lambda m: m.group(0).split("+")[0], body)
         ns = re.findall(r"\d+(?:\.\d+)?", body)
         if len(ns) >= 2:
             nom = ns[1]
@@ -251,18 +387,36 @@ def explain(kb, token, item=None, items=None):
         kind = "表面结构标注"
     elif "material_condition" in roles:
         kind = "形位公差框（含材料条件）"
-    elif re.search(r"[⏤⏥○⌭⌒⌓∥⊥∠⌖◎⌯↗⌰⊕]", t):
+    elif _has_frame_sym(kb, t):
         kind = "形位公差标注"
-    elif "sym_tolerance" in roles or "asym_tolerance" in roles:
+    elif "sym_tolerance" in roles or "asym_tolerance" in roles \
+            or "unilateral_tolerance" in roles:
         kind = "带公差的尺寸"
     elif "count_prefix" in roles:
         kind = "带数量前缀的尺寸"
     elif "datum_letter" in roles and re.fullmatch(r"[A-Z]{1,2}", t):
         kind = "基准记号"
+    elif _is_thread_mark(kb, t):
+        # 螺纹标记（`M6` / `M6×1` / `Tr20×4`）：知识库 thread_marks.json 里
+        # 有 10 个代号（M / S / Tr / B / ZM …）。2026-12-14 之前 explain
+        # 完全没查这张表，`M6` 被说成「symbol=M、nominal=6」，等于把螺纹
+        # 当成了尺寸 —— 而 M6 根本不是 6mm 的尺寸。
+        kind = "螺纹标记"
+    elif re.fullmatch(r"\d+(?:\.\d+)?\s*[MLR]", t):
+        # `0.2M` / `0.5L` / `0.2R`：**形位公差值 + 材料条件**，框被拆碎后的残片。
+        # 图上没有符号也没有基准时，这仍是形位框的一部分，不是尺寸 ——
+        # `0.2M` 里的 M 是最大实体要求（GB/T 1182 表3），不是单位也不是字母。
+        # 实测 86 条待人工里有 `0.2MCMA` 这种整条被读散的情况。
+        kind = "形位公差值（含材料条件）"
     elif sids and "chamfer" in sids:
         kind = "倒角标注"
-    elif sids and "rad" in sids:
+    elif sids and "rad" in sids and not re.match(r"^Ra\s*\d", t, re.I):
+        # `Ra3.2` 是**表面粗糙度**的高度参数，不是半径 —— 知识库里
+        # `R` 既是半径(rad)前缀，`Ra` 又是表面结构参数，字形上只差一个 a。
+        # 不排除的话 `Ra3.2` 会被讲成「半径 R3.2」，那是错的。
         kind = "半径标注"
+    elif re.match(r"^Ra\s*\d", t, re.I):
+        kind = "表面结构标注"
     elif re.fullmatch(r"\d+(?:\.\d+)?", t):
         kind = "孤立数字"
     elif re.search(r"[\u4e00-\u9fff]", t):
@@ -271,7 +425,7 @@ def explain(kb, token, item=None, items=None):
         kind = "其他"
 
     # ⑥ 形位框结构
-    frame = parse_frame(t) if re.search(r"[⏤⏥○⌭⌒⌓∥⊥∠⌖◎⌯↗⌰⊕]", t) else None
+    frame = parse_frame(t) if _has_frame_sym(kb, t) else None
     if frame and frame.get("value"):
         ds = []
         for d in frame["datums"]:
@@ -282,7 +436,7 @@ def explain(kb, token, item=None, items=None):
             "，基准 " + "、".join(ds) if ds else "，无基准")
         kind = "形位公差框"
     else:
-        exp = _explain_text(t, kind, parts)
+        exp = _explain_text(t, kind, parts, kb)
 
     # ⑦ 上下文（只给事实）
     ctx = []
@@ -305,18 +459,59 @@ def explain(kb, token, item=None, items=None):
             "basis": "KB(symbols %d 条 + EXTRA %d 条)" % (len(syms), len(EXTRA))}
 
 
-def _explain_text(t, kind, parts):
+def _explain_text(t, kind, parts, kb=None):
     if kind == "表面结构标注":
+        # 两种写法：三角（▽/▼）后跟值，或 `Ra3.2`（高度参数 + 数值）。
+        # GB/T 131-2006 规定 Ra 是轮廓算术平均偏差，写在符号的 a 位置。
         m = re.search(r"[▽▼]\s*([A-Za-z0-9.]{1,6})", t)
-        e = "表面结构符号（三角）"
         if m:
-            e += "，三角旁/内标注 %s（粗糙度或加工要求，写在 GB/T 131 规定的 a~e 位置）" % m.group(1)
-        else:
-            e += "，未读到具体粗糙度值"
-        return e + "。三角是 GB/T 131-2006 的表面结构图形符号，**不是焊接符号**"
+            return ("表面结构标注：三角旁/内标注 %s（写在 GB/T 131-2006 规定的 a~e 位置）。"
+                    "三角是表面结构图形符号，**不是焊接符号**" % m.group(1))
+        m = re.match(r"^Ra\s*(\d+(?:\.\d+)?)$", t, re.I)
+        if m:
+            return ("表面粗糙度 Ra %s μm（GB/T 131-2006，轮廓算术平均偏差）。"
+                    "`Ra` 不是半径 `R`" % m.group(1))
+        return "表面结构标注（三角符号），未读到具体粗糙度值。GB/T 131-2006"
+    if kind == "形位公差值（含材料条件）":
+        num = re.match(r"^\s*(\d+(?:\.\d+)?)", t)
+        mod = re.search(r"([MLR])\s*$", t.strip())
+        cn = {"M": "最大实体要求", "L": "最小实体要求", "R": "可逆要求"}.get(
+            (mod.group(1) if mod else ""), "")
+        return ("形位公差值 %s%s —— 这是形位公差框被拆碎后的残片：%s 是公差值，"
+                "尾部 %s 是%s（GB/T 1182-2018 表3 → GB/T 16671），**不是单位、不是字母**"
+                % (num.group(1) if num else "?", (" %s" % cn) if cn else "",
+                   num.group(1) if num else "?", mod.group(1) if mod else "", cn or "材料条件"))
+    if kind == "螺纹标记":
+        s = t.strip()
+        cc = ""
+        try:
+            tm = getattr(kb, "_tm", None) or {}
+            codes = list(tm.get("codes") or tm.get("marks") or [])
+            cc = next((c for c in sorted(codes, key=len, reverse=True)
+                       if s.upper().startswith(str(c).upper())), "")
+        except Exception:
+            pass
+        dia = re.search(r"^\s*" + re.escape(cc or "") + r"\s*(\d+(?:\.\d+)?)", s, re.I)
+        pitch = re.search(r"[×xX]\s*(\d+(?:\.\d+)?)", s)
+        cn = {"M": "米制普通螺纹", "TR": "梯形螺纹", "B": "B 型螺纹",
+              "S": "S 型螺纹", "G": "管螺纹", "NPT": "美制锥管螺纹",
+              "RC": "圆锥内螺纹", "RP": "圆柱内螺纹"}.get(cc.upper(), "螺纹")
+        out = "%s %s" % (cn, s)
+        # 管螺纹的公称直径是分数（`G1/2` = 1/2 英寸），不能只取分子
+        frac = re.search(r"^\s*" + re.escape(cc or "") + r"\s*(\d+)\s*/\s*(\d+)", s, re.I)
+        if frac:
+            return out + "（公称直径 %s/%s 英寸）。依据 GB/T 7307 管螺纹；**不是一般尺寸**" % (
+                frac.group(1), frac.group(2))
+        if dia:
+            out += "（公称直径 %s mm" % dia.group(1)
+            if pitch:
+                out += "，螺距 %s mm" % pitch.group(1)
+            out += "）"
+        return out + "。依据 GB/T 4459.1 及其引用标准；**不是一般尺寸**"
     if kind == "带公差的尺寸":
         n = next((p["raw"] for p in parts if p["role"] == "nominal"), "?")
-        tol = next((p for p in parts if p["role"] in ("sym_tolerance", "asym_tolerance")), None)
+        tol = next((p for p in parts if p["role"] in
+                    ("sym_tolerance", "asym_tolerance", "unilateral_tolerance")), None)
         return "尺寸 %s 带%s %s" % (n, tol["cn"] if tol else "公差", tol["raw"] if tol else "")
     if kind == "带数量前缀的尺寸":
         n = next((p["raw"] for p in parts if p["role"] == "nominal"), "?")

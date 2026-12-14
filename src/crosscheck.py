@@ -559,18 +559,119 @@ _DOMAIN_PATTERNS = (
 )
 
 
+# 知识库语义 → 本模块的域。**当场看懂**：token 一进来就先问知识库"这是什么"，
+# 明确的直接归域；说不清的再退回形态正则。
+#
+# 为什么不新开域：domain 的取值被 `contract_view` 按域统计，下游（合同/汇总表）
+# 已经依赖这套划分。加新域会改统计口径，收益不抵风险。所以是**映射到已有域**。
+_SEM_DOMAIN = {
+    "形位公差框": "symbol",
+    "形位公差框（含材料条件）": "symbol",
+    "形位公差标注": "symbol",
+    "表面结构标注": "symbol",
+    "螺纹标记": "symbol",
+    "倒角标注": "dimension",
+    "半径标注": "dimension",
+    "带公差的尺寸": "dimension",
+    "带数量前缀的尺寸": "dimension",
+    # 「基准记号」**不映射** —— 实测 M50 有 12 条 `CM`/`BM`（C 基准@最大实体），
+    # 它们原来经正则落 `label`（不占标注队列）。映射成 view_mark 会把这 12 条
+    # 从 label 搬走，属无收益的口径漂移。语义层照样能说清它是基准，
+    # 但域不动 —— 域是统计口径，不归语义层改。
+    # 「孤立数字」「其他」**不映射** —— 语义层说不清，正是该让正则按形态判的
+    # （`10` 可能是尺寸也可能是日期/图号；`2026.10.20` 必须走 date 正则）。
+    # 「形位公差值（含材料条件）」也不映射：`0.2M` 要经 domain_fix 靠
+    # 「邻近有 form_tol」判定，语义层直接判 form_tol 会绕开那条上下文证据。
+}
+
+_KB_DOMAIN_CACHE = {}
+
+
+def _kb_domain(t):
+    """知识库给的域；说不清返回 None（让调用方退回形态正则）。
+
+    失败一律返回 None —— 知识库缺文件不能让互证层停摆。
+    """
+    if t in _KB_DOMAIN_CACHE:
+        return _KB_DOMAIN_CACHE[t]
+    out = None
+    try:
+        import os as _os
+        import sys as _sys
+        _src = _os.path.dirname(_os.path.abspath(__file__))
+        if _src not in _sys.path:
+            _sys.path.insert(0, _src)
+        from kb import get_kb
+        kind = (get_kb().explain(t) or {}).get("kind")
+        out = _SEM_DOMAIN.get(kind or "")
+        # 含汉字的 token 不走符号映射。实测 `外管(L)` 被判成「形位公差框（含材料条件）」——
+        # `(L)` 是零件名的一部分（批次/左右），不是最小实体要求。中文标题里的括号
+        # 和形位框的 `(L)` 字形完全一样，语义层靠字符分不开，只能用「有没有汉字」挡。
+        if out == "symbol" and re.search(r"[\u4e00-\u9fff]", t):
+            out = None
+        # 游离公差（`±0.2` / `+0.1` 单独成条）不是尺寸 —— 它没有名义值。
+        # 语义层把 `±0.2` 的 nominal 取成 0.2、叫「带公差的尺寸」，但工程上
+        # 这是「单独下发的公差」，域应为 tolerance（正则里就是这条）。
+        # 不拦的话 tolerance 域会整个消失，`contract_view` 的按域统计跟着变。
+        if out == "dimension" and re.match(r"^\s*[±+\-]\s*\d", t):
+            out = None
+        # 连写的多个尺寸（`6.8±0.1*4.8±0.1` / `8.2±0.1x6.2±0.1`）不划入尺寸域。
+        # 它们是**两个标注被读成一条**，按域统计时算一条会把分母搞错；
+        # 归 other 让 L4/语义单元去处理（那是"合"的问题，不是"域"的问题）。
+        # 这条口径是既有的（test_dim_mark 也在守），语义层不越权改它。
+        if out == "dimension" and len(re.findall(r"±", t)) >= 2:
+            out = None
+        # 含英文单词的（`Leave test specimens for 240` / `ber conditioned to 50±1P and`）
+        # 是技术要求正文，不是标注 —— 里面的 `240`、`50±1` 会被当成尺寸。
+        # 注：**根子上的闸在 kb.semantic._outside_boundary**（知识库只对制图符号负责，
+        # 不认识的一律不解释）。这里是双保险，防的是语义层将来改回去。
+        if out and re.search(r"[A-Za-z]{3,}", t):
+            out = None
+        # 日期/图号片段：以连接符结尾（`2025-11-`）说明被切断了，不该定域。
+        if out and re.search(r"[-–—]\s*$", t):
+            out = None
+        # 孤立的材料条件（`(L)` / `(M)` / `(R)`）不映射：它要跟基准一起才是形位框，
+        # 单独一个多半是表格里的列值（`最小实体` 那一格）。
+        if out == "symbol" and re.fullmatch(r"\s*[（(]\s*[MLRml]\s*[)）]\s*", t):
+            out = None
+    except Exception:
+        out = None
+    _KB_DOMAIN_CACHE[t] = out
+    return out
+
+
 def domain_of(text):
     """读数所属域：dimension / quantity / symbol / text / other。
 
     只按**形态**分域，不判对错（判对错是 L4 的事）。
+
+    2026-12-14：改成**先问知识库、再走正则**。原来纯正则，实测三类漏判：
+      · `⊕0.2 A B(M) C(M)` → other（形位框整个没归域）
+      · `▱0.5`             → other（平面度）
+      · `3-∅2.6±0.1`       → other（带数量前缀的尺寸）
+    这三类正好是知识库能认的。正则保留作兜底 —— 它不是没用，
+    是覆盖面不如知识库（日期/图号/图幅比例这些形态判据知识库不管）。
     """
     t = (text or "").strip()
     if not t:
         return "other"
+    # 先跑形态正则拿"旧域"。
+    # **强格式不交给语义层覆盖**：日期 `2026-08-17`、图号 `13201-0137-A`、
+    # 比例 `SCALE 1:4` 这些是格式判据，知识库不管（也不该管）。
+    # 实测不加这道闸，`2026-08-17` 会被讲成「带公差的尺寸」（`-08` 像负偏差）→ dimension。
+    _old = None
     for name, pat in _DOMAIN_PATTERNS:
         if pat.match(t):
-            return name
-    return "other"
+            _old = name
+            break
+    if _old is None:
+        _old = "other"
+    if _old not in ("other", "dimension"):
+        return _old
+    d = _kb_domain(t)
+    if d:
+        return d
+    return _old
 
 
 def contract_view(result, abstain_reasons=None):

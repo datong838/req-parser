@@ -1,0 +1,3426 @@
+{
+ "engine": "qwen_l2b",
+ "prompt": "这是机械图纸的一个局部。图中有哪些文字、数字和符号？照抄，一行写完。",
+ "variants": [
+  {
+   "tag": "V1_tight_mid",
+   "mode": "abs",
+   "val": 30,
+   "zoom": 2.0
+  },
+  {
+   "tag": "V2_mid_high",
+   "mode": "abs",
+   "val": 60,
+   "zoom": 3.0
+  },
+  {
+   "tag": "V3_closeup",
+   "mode": "mul",
+   "val": 1.0,
+   "zoom": 5.0
+  },
+  {
+   "tag": "V4_wide_low",
+   "mode": "mul",
+   "val": 2.0,
+   "zoom": 1.5
+  }
+ ],
+ "n_units": 91,
+ "win": {
+  "V4_wide_low": 48,
+  "V3_closeup": 29,
+  "V1_tight_mid": 9,
+  "V2_mid_high": 5
+ },
+ "probed": 88,
+ "fixed": 83,
+ "rows": [
+  {
+   "idx": 0,
+   "req": "10 L97",
+   "ids": [
+    "I0013"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 15.5,
+     "read": "38-∅5.8±0.2 0.6M A B M C M",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 15.4,
+     "read": "38-Φ5.8±0.2 0.6M ABC",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 15.5,
+     "read": "38-∅5.8±0.2 0.6M A B M C M",
+     "pad": 257.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 17.5,
+     "read": "B1 38-∅5.8±0.2 0.6M ABCM",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "B1 38-∅5.8±0.2 0.6M ABCM",
+   "best_explain": "尺寸 1 × 38 × ∅5.8±0.2；形位公差 0.6，基准 A、B、C@最大实体",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 1,
+   "req": "10 L97",
+   "ids": [
+    "I0020"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 22.6,
+     "read": "A2 10 6-5+0.15 1 0.6 M A B M B1",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 21.6,
+     "read": "A2 φ10 16-5±0.15 0.6M ABM B1",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 38.2,
+     "read": "A2 Φ10 1 6-5±0.15 0.6M ABM B1 8x 2 0.8M A BM CM 3 8-Φ5.8+0.2",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 34.3,
+     "read": "φ10 A2 176-5±0.15 0.6M A B M B1 38-φ5.8+0.2 8x 2 0.8M A B M C M",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "A2 Φ10 1 6-5±0.15 0.6M ABM B1 8x 2 0.8M A BM CM 3 8-Φ5.8+0.2",
+   "best_explain": "尺寸 2 × Φ10 × 1 × 6；形位公差 0.6，基准 A、B@最大实体、B",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 2,
+   "req": "10 L97",
+   "ids": [
+    "I0015"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 10.3,
+     "read": "38-∅5.8±0.2 0.6M",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 15.5,
+     "read": "38-∅5.8±0.2 0.6M A B M C M",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 15.4,
+     "read": "38-∅5.8±0.2 0.6M ABCM",
+     "pad": 254.84000000000003,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 17.6,
+     "read": "B1 38-∅5.8±0.2 0.6M A B M C M",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "B1 38-∅5.8±0.2 0.6M A B M C M",
+   "best_explain": "尺寸 1 × 38 × ∅5.8±0.2；形位公差 0.6，基准 A、B@最大实体、C@最大实体",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 3,
+   "req": "10 L97",
+   "ids": [
+    "I0018"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 16.5,
+     "read": "5±0.15, 0.6M, 5, B2, 10, A3",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 14.7,
+     "read": "5±0.15, 0.6, Σ, A, B, M, B2, Φ10, A3",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 26.7,
+     "read": "5±0.15 0.6M A B M B2 5 10 A3 5.5±0.5",
+     "pad": 255.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 26.7,
+     "read": "5±0.15 0.6M ABM B2 5 10 A3 5.5±0.5",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "5±0.15 0.6M A B M B2 5 10 A3 5.5±0.5",
+   "best_explain": "尺寸 5±0.15 × 2 × 5 × 10；形位公差 0.6，基准 A、B@最大实体、B",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 4,
+   "req": "10 L97",
+   "ids": [
+    "I0041"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 8.2,
+     "read": "29 5.5±0.5",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 8.2,
+     "read": "29 5.5±0.5",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 8.2,
+     "read": "29 5.5±0.5",
+     "pad": 187.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 25.7,
+     "read": "7-8 5±0.5 0.6N 5 29 5.5±0.5 10 A3",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "7-8 5±0.5 0.6N 5 29 5.5±0.5 10 A3",
+   "best_explain": "尺寸 7 × 8 × 5±0.5 × 0.6",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 5,
+   "req": "10 L97",
+   "ids": [
+    "I0048",
+    "I0049"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 8.2,
+     "read": "28 876.5±0.5",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 8.2,
+     "read": "28 876.5±0.5",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 8.2,
+     "read": "28 876.5±0.5",
+     "pad": 238.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 6.2,
+     "read": "M 876.5±0.5",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V1_tight_mid",
+   "best_read": "28 876.5±0.5",
+   "best_explain": "尺寸 28 × 876.5±0.5",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 6,
+   "req": "10 L97",
+   "ids": [
+    "I0055"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 7.2,
+     "read": "12-6+0.2",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 7.2,
+     "read": "12-6+0.2",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 11.3,
+     "read": "12-6+0.2 13 6+",
+     "pad": 226.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 22.5,
+     "read": "3 2 1 2 13 6±0.1 12-6+0.2",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "3 2 1 2 13 6±0.1 12-6+0.2",
+   "best_explain": "尺寸 3 × 2 × 1",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 7,
+   "req": "10 L97",
+   "ids": [
+    "I0074"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 14.4,
+     "read": "3x 10 5x 1 A B M C M",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 16.5,
+     "read": "3x 10 3x 5x 1 A B M C M",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 29.0,
+     "read": "3x 10 3x 1 A B M C M 5x 11 5x 1 A B M C M 12-6+0.2",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 24.9,
+     "read": "3x 10 1 A B M C M 5x 11 1 A B M C M 12-6+0.2",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "3x 10 3x 1 A B M C M 5x 11 5x 1 A B M C M 12-6+0.2",
+   "best_explain": "尺寸 3 × 10 × 5；形位公差 1，基准 A、B@最大实体、C@最大实体",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 8,
+   "req": "10 L97",
+   "ids": [
+    "I0079"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 7.3,
+     "read": "8.2 + 2.0 - 8",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 7.2,
+     "read": "2.2 + 2.1 8",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 7.2,
+     "read": "8.2+0.2 -0.1",
+     "pad": 175.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 12.3,
+     "read": "-8±0.1 8.2+0.2-0",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "-8±0.1 8.2+0.2-0",
+   "best_explain": "尺寸 8±0.1 × 8.2+0.2-0",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 9,
+   "req": "10 L97",
+   "ids": [
+    "I0189"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 6.1,
+     "read": "1.5±0.1",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 8.2,
+     "read": "27 1.5±0.1",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 15.4,
+     "read": "27 1.5±0.1 26 19±0.2",
+     "pad": 198.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 15.4,
+     "read": "26 19±0.2 27 1.5±0.1",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "27 1.5±0.1 26 19±0.2",
+   "best_explain": "尺寸 27 × 1.5±0.1 × 26 × 19±0.2",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 10,
+   "req": "10 L97",
+   "ids": [
+    "I0197"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 8.2,
+     "read": "18 7.85±0.1",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 15.4,
+     "read": "17 3±0.1 18 7.85±0.1",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 49.6,
+     "read": "15 7.8+0.3-0.1 16 5±0.15 17 3±0.1 18 7.85±0.1 25 0.8 A B C 两端深度30mm 19 6.3±0.1",
+     "pad": 239.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 49.6,
+     "read": "15 7.8+0.3-0.1 16 5±0.15 17 3±0.1 18 7.85±0.1 25 0.8 A B C 两端深度30mm 19 6.3±0.1",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "15 7.8+0.3-0.1 16 5±0.15 17 3±0.1 18 7.85±0.1 25 0.8 A B C 两端深度30mm 19 6.3±0.1",
+   "best_explain": "尺寸 15 × 7.8+0.3-0.1 × 16 × 5±0.15；形位公差 0.8，基准 A、B、C；作用/说明「两端深度30mm」",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 11,
+   "req": "10 L97",
+   "ids": [
+    "I0216",
+    "I0218",
+    "I0219"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 11.4,
+     "read": "2417.3±0.1 238.5±0.1",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 15.4,
+     "read": "23 8.5±0.1 24 17.3±0.1",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 16.6,
+     "read": "238.5±0.1 2417.3±0.1 221.2±0.1",
+     "pad": 242.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 29.9,
+     "read": "26 19±0.2 24 17.3±0.1 23 8.5±0.1 22 1.2±0.1",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "26 19±0.2 24 17.3±0.1 23 8.5±0.1 22 1.2±0.1",
+   "best_explain": "尺寸 26 × 19±0.2 × 24 × 17.3±0.1",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 12,
+   "req": "10 L97",
+   "ids": [
+    "I0215",
+    "I0217"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 5.1,
+     "read": "1 20",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 7.2,
+     "read": "1 20 2 θ",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 3.1,
+     "read": "120",
+     "pad": 51.10000000000002,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 7.1,
+     "read": "120 2 2",
+     "pad": 102.20000000000005,
+     "zoom": 1.5
+    }
+   },
+   "best": "V2_mid_high",
+   "best_read": "1 20 2 θ",
+   "best_explain": "尺寸 1 × 20 × 2",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 13,
+   "req": "10 L97",
+   "ids": [
+    "I0221"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 8.2,
+     "read": "22 1.2±0.1",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 8.2,
+     "read": "22 1.2±0.1",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 24.6,
+     "read": "23 8.5±0.1 22 1.2±0.1 SCALE 4:1",
+     "pad": 188.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 39.1,
+     "read": "23 8.5±0.1 24 17.3±0.1 22 1.2±0.1 2 2.4±0.05 SCALE 4:1",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "23 8.5±0.1 24 17.3±0.1 22 1.2±0.1 2 2.4±0.05 SCALE 4:1",
+   "best_explain": "尺寸 23 × 8.5±0.1 × 24 × 17.3±0.1；形位公差 0.05，基准 S、C、A@最小实体、E",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 14,
+   "req": "10 L97",
+   "ids": [
+    "I0259"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 3.0,
+     "read": "7",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 3.1,
+     "read": "NO. 7",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 3.0,
+     "read": "7",
+     "pad": 35.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 5.1,
+     "read": "NO.1 1",
+     "pad": 70.0,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "NO.1 1",
+   "best_explain": "尺寸 1",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 15,
+   "req": "2 M50",
+   "ids": [
+    "I0051"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 8.2,
+     "read": "34-5.2±0.1",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 7.2,
+     "read": "34-5.2+0.1",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 24.6,
+     "read": "2 0.4 A B M 34-5.2±0.1 84-7.2±",
+     "pad": 238.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 26.7,
+     "read": "3/4-5.2±0.1 8/4-7.2±0.1 0.4 A B M C M",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "3/4-5.2±0.1 8/4-7.2±0.1 0.4 A B M C M",
+   "best_explain": "尺寸 3 × 4 × 5.2±0.1 × 8；形位公差 0.4，基准 A、B@最大实体、C@最大实体",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 16,
+   "req": "2 M50",
+   "ids": [
+    "I0062"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 8.2,
+     "read": "5 5.5±0.15",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 8.2,
+     "read": "5 5.5±0.15",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 17.5,
+     "read": "4 0.6 A B M C M 5 5.5±0.15",
+     "pad": 216.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 26.8,
+     "read": "4 0.6 A B M C M 5 5.5±0.15 10 10-5.5±0.1",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "4 0.6 A B M C M 5 5.5±0.15 10 10-5.5±0.1",
+   "best_explain": "尺寸 4 × 5 × 5.5±0.15 × 10；形位公差 0.6，基准 A、B@最大实体、C@最大实体",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 17,
+   "req": "2 M50",
+   "ids": [
+    "I0065"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 19.5,
+     "read": "9 10-3.5±0.1 10 10-5.5±0.1",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 17.5,
+     "read": "910-3.5±0.1 10 10-5.5±0.1",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 40.2,
+     "read": "-7.2±0.1 5 5.5±0.15 10 10-5.5±0.1 9 10-3.5±0.1 11 855+0.6-0",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 40.2,
+     "read": "-7.2±0.1 5 5.5±0.15 10 10-5.5±0.1 9 10-3.5±0.1 11 855+0.6-0",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "-7.2±0.1 5 5.5±0.15 10 10-5.5±0.1 9 10-3.5±0.1 11 855+0.6-0",
+   "best_explain": "尺寸 7.2±0.1 × 5 × 5.5±0.15 × 10",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 18,
+   "req": "2 M50",
+   "ids": [
+    "I0086"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 15.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 30.0,
+     "zoom": 1.5
+    }
+   },
+   "best": "V1_tight_mid",
+   "best_read": "图中没有文字、数字和符号。",
+   "best_explain": "孤立数字 20：本身没有符号也没有公差，图上单个数字既可能是尺寸、也可能是序号/数量",
+   "best_kind": "孤立数字"
+  },
+  {
+   "idx": 19,
+   "req": "2 M50",
+   "ids": [
+    "I0089"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 15.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 30.0,
+     "zoom": 1.5
+    }
+   },
+   "best": "V1_tight_mid",
+   "best_read": "图中没有文字、数字和符号。",
+   "best_explain": "孤立数字 250：本身没有符号也没有公差，图上单个数字既可能是尺寸、也可能是序号/数量",
+   "best_kind": "孤立数字"
+  },
+  {
+   "idx": 20,
+   "req": "2 M50",
+   "ids": [
+    "I0094"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 10.4,
+     "read": "A B M C M 16 φ6±0.1 17",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 10.4,
+     "read": "A B M C M 16 φ6±0.1 17",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 34.6,
+     "read": "15 0.6 A B M C M 16 0.1 17 0.4 A B M C 18 95.5 0.2 3 2 1 Date Revisions KUNSHAN MACAUTO AUTOMOBILE P Name 外管组(L) 外管+贴布(加架桥剂) 955D",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 38.7,
+     "read": "15 16 17 18 95.5±0.2 φ6±0.1 φ0.6 A B M C M φ0.4 A B M C 3 2 1 Date Revisions KUNSHAN MACAUTO AUTOMOBILE PART Name:外管组(L) 外管+贴布(加架桥剂) 955D",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "15 16 17 18 95.5±0.2 φ6±0.1 φ0.6 A B M C M φ0.4 A B M C 3 2 1 Date Revisions KUNSHAN MACAUTO AUTOMOBILE PART Name:外管组(L) 外管+贴布(加架桥剂) 955D",
+   "best_explain": "尺寸 15 × 16 × 17 × 18；形位公差 0.6，基准 A、B@最大实体、C@最大实体；作用/说明「加架桥剂」",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 21,
+   "req": "2 M50",
+   "ids": [
+    "I0098"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 8.2,
+     "read": "18 95.5±0.2",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 8.2,
+     "read": "18 95.5±0.2",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 17.6,
+     "read": "18 95.5±0.2 17 φ0.4 A B M C M",
+     "pad": 232.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 20.7,
+     "read": "φ6±0.1 17 95.5±0.2 φ0.4 A B(M) C(M)",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "φ6±0.1 17 95.5±0.2 φ0.4 A B(M) C(M)",
+   "best_explain": "尺寸 φ6±0.1 × 17 × 95.5±0.2 × φ0.4；形位公差 0.4，基准 A、B@最大实体、C@最大实体",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 22,
+   "req": "2 M50",
+   "ids": [
+    "I0112"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 10.3,
+     "read": "17∅0.4A B M C M",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 11.4,
+     "read": "17  ±  0.4  A  B  C",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 25.7,
+     "read": "16 φ6±0.1 17 18 95.5±0.2 φ0.4 A B M C M NSHAN MACAUTO AUTOMOBILE PARTS INDUSTRY CO.,LTD",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 26.2,
+     "read": "16 φ6±0.1 17 18 95.5±0.2 φ0.4 A B M C M Date Revisions page Sign NSHAN MACAUTO AUTOMOBILE PARTS INDUSTRY CO.,LTD",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "16 φ6±0.1 17 18 95.5±0.2 φ0.4 A B M C M Date Revisions page Sign NSHAN MACAUTO AUTOMOBILE PARTS INDUSTRY CO.,LTD",
+   "best_explain": "尺寸 16 × φ6±0.1 × 17 × 18；形位公差 0.4，基准 A、B@最大实体、C@最大实体、D",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 23,
+   "req": "2 M50",
+   "ids": [
+    "I0229"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 9.4,
+     "read": "F 20 9.5 +0.3 -0.1",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 9.3,
+     "read": "F 20 9.5+0.3-0.1",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 13.4,
+     "read": "F 20 9.5+0.3-0.1 2 6",
+     "pad": 219.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 17.5,
+     "read": "F 20 9.5+0.3-0.1 2 21 3 6",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "F 20 9.5+0.3-0.1 2 21 3 6",
+   "best_explain": "尺寸 20 × 9.5+0.3-0.1 × 2 × 21",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 24,
+   "req": "2 M50",
+   "ids": [
+    "I0238"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 6.2,
+     "read": "2732.7±0.2",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 8.2,
+     "read": "27 32.7±0.2",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 11.4,
+     "read": "2732.7±0.2 2610.1±0.2",
+     "pad": 227.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 11.4,
+     "read": "2732.7±0.2 2610.1±0.2",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "2732.7±0.2 2610.1±0.2",
+   "best_explain": "尺寸 2732.7±0.2 × 2610.1±0.2",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 25,
+   "req": "2 M50",
+   "ids": [
+    "I0244"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 10.3,
+     "read": "23 2-φ2.4±0.1",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 10.3,
+     "read": "23 2-φ2.4±0.1",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 33.1,
+     "read": "F22 0.6 两端深度30mm 23 2-φ2.4±0.1 26 10.1± 24 1.2±0.1 5 4",
+     "pad": 280.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 35.1,
+     "read": "F22 0.6 两端深度30mm 23 2-φ2.4±0.1 26 10.1±0.1 24 1.2±0.1 5 4",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "F22 0.6 两端深度30mm 23 2-φ2.4±0.1 26 10.1±0.1 24 1.2±0.1 5 4",
+   "best_explain": "尺寸 22 × 0.6 × 30 × 23；作用/说明「两端深度30mm」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 26,
+   "req": "2 M50",
+   "ids": [
+    "I0248"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 18.6,
+     "read": "232-φ 5 24 S 2 ☆ 禁用物质 按QJ/GAC 1510.008-2024进行试验。 1 耐腐蚀 按GB/T 10125的中性盐雾试验方法（NS",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 18.6,
+     "read": "232-φ 5 24 S 2 ☆ 禁用物质 按QJ/GAC 1510.008-2024进行试验。 1 耐腐蚀 按GB/T 10125的中性盐雾试验方法(NS",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "232-φ 5 24 S 2 ☆ 禁用物质 按QJ/GAC 1510.008-2024进行试验。 1 耐腐蚀 按GB/T 10125的中性盐雾试验方法（NS",
+   "best_explain": "尺寸 232 × φ 5 × 24 × 2；作用/说明「禁用物质」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 27,
+   "req": "2 M50",
+   "ids": [
+    "I0254"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 12.3,
+     "read": "5 4 24 1.2±0.1",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 12.3,
+     "read": "5 4 24 1.2±0.1 A",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 34.9,
+     "read": "23 2-φ2.4±0.1 24 1.2±0.1 26 10 5 4 A SCALE 4:1",
+     "pad": 220.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 38.0,
+     "read": "23 2-φ2.4±0.1 26 0.1±0.1 5 4 24 1.2±0.1 A SCALE 4:1",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "23 2-φ2.4±0.1 26 0.1±0.1 5 4 24 1.2±0.1 A SCALE 4:1",
+   "best_explain": "尺寸 23 × 2 × φ2.4±0.1 × 26；形位公差 0.1，基准 A、S、C、A@最小实体、E",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 28,
+   "req": "2 M50",
+   "ids": [
+    "I0276",
+    "I0284"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 18.7,
+     "read": "表面处理-基材-中性盐雾试验-（NSS试验）-硝酸乙酸盐雾试验-（CASS试验）-要求-电镀-塑料-/-24（h）-按技术要求内容执行-电镀-金属-非可见区域-96（h）-/-不反出现硝晶腐蚀，塑基材露出，硝酸气泡，膨胀，母体金属没有腐蚀现象。外观上也见不到阴性损伤（外观的观察距离为60 cm，观察时间为5 s/400 mm2）等缺陷。-可见区域-144（h）-/",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 1.1,
+     "read": "判定基准",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 5.6,
+     "read": "QJ/GAC 1110.025-2024的规定。 判定基准",
+     "pad": 277.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 5.6,
+     "read": "合QJ/GAC 1110.025-2024的规定。 判定基准",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V1_tight_mid",
+   "best_read": "表面处理-基材-中性盐雾试验-（NSS试验）-硝酸乙酸盐雾试验-（CASS试验）-要求-电镀-塑料-/-24（h）-按技术要求内容执行-电镀-金属-非可见区域-96（h）-/-不反出现硝晶腐蚀，塑基材露出，硝酸气泡，膨胀，母体金属没有腐蚀现象。外观上也见不到阴性损伤（外观的观察距离为60 cm，观察时间为5 s/400 mm2）等缺陷。-可见区域-144（h）-/",
+   "best_explain": "尺寸 24 × 96 × 60 × 5；作用/说明「表面处理」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 29,
+   "req": "3 G68",
+   "ids": [
+    "I0032",
+    "I0036"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 7.4,
+     "read": "料号 26111A00260- 数量 1",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 13.7,
+     "read": "料号 数量 26111A00260- 1 23192A01657- 1",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 39.7,
+     "read": "材质 063-T5 26111A00260- 1 布+3M9080胶 23192A01657- 1 布+3M9080胶 23192A01658- 2 1 650.6±0.4",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 37.8,
+     "read": "材质063-T5料号26111A00260-数量1 布+3M9080胶料号23192A01657-数量1 布+3M9080胶料号23192A01658-数量2 1650.6±0.4",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "材质 063-T5 26111A00260- 1 布+3M9080胶 23192A01657- 1 布+3M9080胶 23192A01658- 2 1 650.6±0.4",
+   "best_explain": "尺寸 063 × 5 × 26111 × 00260",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 30,
+   "req": "3 G68",
+   "ids": [
+    "I0025",
+    "I0033",
+    "I0034"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 7.5,
+     "read": "NO. 名称 1 外管（L） 2 贴布 3 贴布",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 7.5,
+     "read": "NO. 名称 1 外管（L） 2 贴布 3 贴布",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 20.1,
+     "read": "NO. 名称 材 1 外管（L） AL6063-T5 2 贴布 贴布+3M908 3 贴布 贴布+3M908",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 20.1,
+     "read": "NO. 名称 材 1 外管（L） AL6063-T5 2 贴布 贴布+3M908 3 贴布 贴布+3M908",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "NO. 名称 材 1 外管（L） AL6063-T5 2 贴布 贴布+3M908 3 贴布 贴布+3M908",
+   "best_explain": "尺寸 1 × 6063 × 5 × 2",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 31,
+   "req": "3 G68",
+   "ids": [
+    "I0028"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 8.2,
+     "read": "材质 L6068 TF",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 5.3,
+     "read": "材 质 AL6063-T5",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 25.3,
+     "read": "称 L) 材质 AL6063-T5 贴布+3M9080胶 贴布+3M9080胶 料 26111AC 23192AC 23192AC",
+     "pad": 230.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 26.6,
+     "read": "名称 管（L） 材质 AL6063-T5 料 26111A0026 布 贴布+3M9080胶 23192A0165 布 贴布+3M9080胶 23192A0165",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "名称 管（L） 材质 AL6063-T5 料 26111A0026 布 贴布+3M9080胶 23192A0165 布 贴布+3M9080胶 23192A0165",
+   "best_explain": "尺寸 6063 × 5 × 26111 × 0026",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 32,
+   "req": "3 G68",
+   "ids": [
+    "I0037"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 5.2,
+     "read": "AL6063-T5",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 9.5,
+     "read": "材 质 AL6063-T5 贴布+3M9080胶",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 19.8,
+     "read": "称(L) AL6063-T5 2 贴布+3M9080胶 2 贴布+3M9080胶 2",
+     "pad": 199.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 20.4,
+     "read": "名称 外管(L) 贴布 贴布 材质 AL6063-T5 贴布+3M9080胶 贴布+3M9080胶 料 26111A 23192A 23192A",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "名称 外管(L) 贴布 贴布 材质 AL6063-T5 贴布+3M9080胶 贴布+3M9080胶 料 26111A 23192A 23192A",
+   "best_explain": "尺寸 6063 × 5 × 3 × 9080",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 33,
+   "req": "3 G68",
+   "ids": [
+    "I0060"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 1.5,
+     "read": "尺寸检验：□ 材质报告：□ 测试报告：□ 限度样品：□",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 1.8,
+     "read": "ISIR专用章 检 附 报告 尺寸检验： 材质报告： 测试报告： 限度样品：",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 10.2,
+     "read": "ISIR专用章 检附报告 尺寸检验：三次元量测 材质报告：原料证明 物性证明 测试报告： 限度样品： 5 3+2 0",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 10.2,
+     "read": "ISIR专用章 检附报告 尺寸检验：三次元量测 材质报告：原料证明 物性证明 测试报告： 限度样品： 5 3+2 0",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "ISIR专用章 检附报告 尺寸检验：三次元量测 材质报告：原料证明 物性证明 测试报告： 限度样品： 5 3+2 0",
+   "best_explain": "尺寸 5 × 3+2 0；作用/说明「检附报告」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 34,
+   "req": "3 G68",
+   "ids": [
+    "I0056"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 1.3,
+     "read": "性证明□禁用物质(ROHS)",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 1.6,
+     "read": "□——测量（全尺寸点检） 物性证明□禁用物质（ROHS）",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 8.4,
+     "read": "用章 日期：2026/08/19 检：□三次元量测 □一般量测(全尺寸点检) 告：□原料证明□物性证明□禁用物质(RoHS) 告： 品：",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 8.4,
+     "read": "用章 日期：2026/08/19 检：□三次元量测 □一般量测(全尺寸点检) 告：□原料证明□物性证明□禁用物质(RoHS) 告： 品：",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "用章 日期：2026/08/19 检：□三次元量测 □一般量测(全尺寸点检) 告：□原料证明□物性证明□禁用物质(RoHS) 告： 品：",
+   "best_explain": "尺寸 2026 × 08 × 19；作用/说明「三次元量测」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 35,
+   "req": "3 G68",
+   "ids": [
+    "I0058",
+    "I0059"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 8.2,
+     "read": "1 650.6±0.4",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 8.2,
+     "read": "1 650.6±0.4",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 16.5,
+     "read": "657- 1 658- 2 1 650.6±0.4",
+     "pad": 240.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 27.0,
+     "read": "A00260- 1 A01657- 1 A01658- 2 1 650.6±0.4 4 6+0.1",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "A00260- 1 A01657- 1 A01658- 2 1 650.6±0.4 4 6+0.1",
+   "best_explain": "尺寸 00260 × 1 × 01657",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 36,
+   "req": "3 G68",
+   "ids": [
+    "I0062"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 9.1,
+     "read": "2 3+2 0",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 9.1,
+     "read": "2 3+2 0",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 9.1,
+     "read": "2 3+2 0",
+     "pad": 136.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 9.1,
+     "read": "2 3+2 0",
+     "pad": 272.0,
+     "zoom": 1.5
+    }
+   },
+   "best": "V1_tight_mid",
+   "best_read": "2 3+2 0",
+   "best_explain": "尺寸 2 × 3+2 0",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 37,
+   "req": "3 G68",
+   "ids": [
+    "I0063",
+    "I0065"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 9.1,
+     "read": "5 3+2 0",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 9.2,
+     "read": "5 3 +2 0",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 9.1,
+     "read": "5 3+2 0",
+     "pad": 128.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 9.1,
+     "read": "5 3+2 0",
+     "pad": 256.0,
+     "zoom": 1.5
+    }
+   },
+   "best": "V2_mid_high",
+   "best_read": "5 3 +2 0",
+   "best_explain": "尺寸 5 × 3 +2 0",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 38,
+   "req": "3 G68",
+   "ids": [
+    "I0066"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 16.5,
+     "read": "4 6+0.1 0 /0.5 A B-C D M",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 16.5,
+     "read": "4 6+0.1 0 /0.5 A B-C D M",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 21.7,
+     "read": "50.6±0.4 4 6+0.1 0 φ0.5 A B-C D M",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 21.6,
+     "read": "50.6±0.4 4 6+0.1 0 0.5 A B-C D M",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "50.6±0.4 4 6+0.1 0 φ0.5 A B-C D M",
+   "best_explain": "尺寸 50.6±0.4 × 4 × 6+0.1 0 × φ0.5；形位公差 0.5，基准 A、B",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 39,
+   "req": "3 G68",
+   "ids": [
+    "I0068",
+    "I0074"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 16.6,
+     "read": "3 15.1 +0.1 0 /0.2 A B-C D M",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 16.6,
+     "read": "3 15.1 +0.1 0 /0.2 A B-C D M",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 16.6,
+     "read": "3 15.1 +0.1 0 φ0.2 A B-C D M",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 16.6,
+     "read": "3 15.1 +0.1 0 φ0.2 A B-C D M",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V1_tight_mid",
+   "best_read": "3 15.1 +0.1 0 /0.2 A B-C D M",
+   "best_explain": "尺寸 3 × 15.1 +0.1 0；形位公差 0.2，基准 A、B",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 40,
+   "req": "3 G68",
+   "ids": [
+    "I0078"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 8.2,
+     "read": "10 15±0.3",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 8.2,
+     "read": "10 15±0.3",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 15.3,
+     "read": "10 15±0.3 A C2",
+     "pad": 179.82999999999993,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 18.4,
+     "read": "5 3+2 0 10 15±0.3 C2",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "5 3+2 0 10 15±0.3 C2",
+   "best_explain": "尺寸 5 × 3+2 0 × 10 × 15±0.3",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 41,
+   "req": "3 G68",
+   "ids": [
+    "I0079"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 3.0,
+     "read": "4",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 24.75,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 49.5,
+     "zoom": 1.5
+    }
+   },
+   "best": "V1_tight_mid",
+   "best_read": "4",
+   "best_explain": "尺寸 4",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 42,
+   "req": "3 G68",
+   "ids": [
+    "I0080"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 1.0,
+     "read": "刺",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 1.1,
+     "read": "毛刺 A",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 1.4,
+     "read": "内管内壁不可有毛刺 A 不可起翘 剂",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 1.4,
+     "read": "内管内壁不可有毛刺 不可起翘 剂 A",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "内管内壁不可有毛刺 A 不可起翘 剂",
+   "best_explain": "作用/说明「内管内壁不可有毛刺」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 43,
+   "req": "3 G68",
+   "ids": [
+    "I0085"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 7.4,
+     "read": "A, O, C2, +, -, 1, 2",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 9.3,
+     "read": "1. + 2. A 3. C2",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 15.4,
+     "read": "10 15±0.3 A C2 内管内壁不可",
+     "pad": 229.44999999999982,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 17.6,
+     "read": "10 15±0.3 A O C2 A1 内管内壁不可有毛",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "10 15±0.3 A O C2 A1 内管内壁不可有毛",
+   "best_explain": "尺寸 10 × 15±0.3 × 2 × 1；形位公差 0.3，基准 A、O、C；作用/说明「内管内壁不可有毛」",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 44,
+   "req": "3 G68",
+   "ids": [
+    "I0084"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 9.2,
+     "read": "6 15+0.3 0",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 7.2,
+     "read": "6 15+0.3",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 9.2,
+     "read": "6 15+0.3 0",
+     "pad": 168.08000000000004,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 21.6,
+     "read": "6 15+0.3 0 7 φ6+0.2 -0 A5 B +0.1",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "6 15+0.3 0 7 φ6+0.2 -0 A5 B +0.1",
+   "best_explain": "尺寸 6 × 15+0.3 0 × 7 × φ6+0.2 -0",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 45,
+   "req": "3 G68",
+   "ids": [
+    "I0088"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 3.0,
+     "read": "A1",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 3.0,
+     "read": "A1",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 14.5,
+     "read": "A2 A1 NOTE: 1. 不可漏 2. 贴布需",
+     "pad": 223.5,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 30.5,
+     "read": "15±0.5 A A1 A2 C2 +0.1 +1 -8 III O A O + NOTE: 1. 不可漏贴贴 2. 贴布需平整 3. 贴布需涂架",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "15±0.5 A A1 A2 C2 +0.1 +1 -8 III O A O + NOTE: 1. 不可漏贴贴 2. 贴布需平整 3. 贴布需涂架",
+   "best_explain": "尺寸 15±0.5 × 1 × 2；形位公差 0.5，基准 A、A；作用/说明「不可漏贴贴」",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 46,
+   "req": "3 G68",
+   "ids": [
+    "I0104"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 7.4,
+     "read": "B, A, 1, 10, +, 8,",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 5.2,
+     "read": "B 1 + 8 A",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 14.4,
+     "read": "A5 DM B + - 1 80 C1",
+     "pad": 225.92000000000007,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 24.7,
+     "read": "715+0.3 0 A5 A4 B B-C D M 10+0.1 8 3",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "715+0.3 0 A5 A4 B B-C D M 10+0.1 8 3",
+   "best_explain": "尺寸 715+0.3 0 × 5 × 4 × 10+0.1 8",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 47,
+   "req": "3 G68",
+   "ids": [
+    "I0128"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 5.3,
+     "read": "2 1 Date KUNCLAN",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 7.5,
+     "read": "ED. 3 2 1 Date KUNSHAN M",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 20.0,
+     "read": "3. 贴布需涂架 E SPECIFIED. Date 轴 axis +0 -0.2 +0 -0.25 KUNSHAN MACAU Name: 外管组 (L) 外 Item Code: DP36111A",
+     "pad": 151.32999999999993,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 16.4,
+     "read": "1. 不可漏贴贴布 2. 贴布需平整，不可起 3. 贴布需涂架桥剂 LESS OTHERWISE SPECIFIED. Date KUNSHAN MACAUTO AUTO Name: 外管组（L）外管+贴布+ Item Code: DP36111A00935-010 Material: ASSY Drawn By: 倪莉 Design By:",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "3. 贴布需涂架 E SPECIFIED. Date 轴 axis +0 -0.2 +0 -0.25 KUNSHAN MACAU Name: 外管组 (L) 外 Item Code: DP36111A",
+   "best_explain": "尺寸 3 × 0 × 0.2 +0 -0.25 × 36111；形位公差 0.25，基准 K、U、N、S、H、A；作用/说明「贴布需涂架」",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 48,
+   "req": "3 G68",
+   "ids": [
+    "I0159"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 80.0,
+     "read": "STANDARD TOLERANCE UNLESS OTHERWISE SPECIFIED. Plastic RANGE 一般 general 孔 hole 轴 axis 10> ±0.1 +0.15 -0 +0 -0.2 11~30 ±0.15 +0.2 -0 +0 -0.25 31~50 ±0.2 +0.3 -0 +0 -0.3 51~80 ±0.3 +0.5 -0 +0 -0.5 81~120 ±0.4 +0.5 -0 +0 -0.5",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 71.0,
+     "read": "STANDARD TOLERANCE UNLESS OTHERWISE SPECIFIED. Plastic RANGE 一般 general 孔 hole 轴 axis 10> ±0.1 +0.15 +0 11~30 ±0.15 +0.2 +0 31~50 ±0.2 +0.3 +0 51~80 ±0.3 +0.5 +0 81~120 ±0.4 +0.5 +0 120< ±0.5 +0.5 +0",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 95.0,
+     "read": "STANDARD TOLERANCE UNLESS OTHERWISE SPECIFIED. Plastic RANGE 一般 general 孔 hole 轴 axis 10> ±0.1 +0.15 -0 +0 -0.2 11~30 ±0.15 +0.2 -0 +0 -0.25 31~50 ±0.2 +0.3 -0 +0 -0.3 51~80 ±0.3 +0.5 -0 +0 -0.5 81~120 ±0.4 +0.5 -0 +0 -0.5 120< ±0.5 +0.5 -0 +0 -0.5 Third Angle Projection KUNSHAN MA Name: 外管组(L) Item Code",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 92.0,
+     "read": "STANDARD TOLERANCE UNLESS OTHERWISE SPECIFIED. Plastic RANGE 一般 general 孔 hole 轴 axis 10> ±0.1 +0.15 +0 -0.2 11~30 ±0.15 +0.2 +0 -0.25 31~50 ±0.2 +0.3 +0 -0.3 51~80 ±0.3 +0.5 +0 -0.5 81~120 ±0.4 +0.5 +0 -0.5 120< ±0.5 +0.5 +0 -0.5 Third Angle Projection 特殊符号 Special symbol 数量 Q ty 重要特性 Critical characteristic 法规要求 Regulation requirements 0 1 KUNSHAN MA Name:",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "STANDARD TOLERANCE UNLESS OTHERWISE SPECIFIED. Plastic RANGE 一般 general 孔 hole 轴 axis 10> ±0.1 +0.15 -0 +0 -0.2 11~30 ±0.15 +0.2 -0 +0 -0.25 31~50 ±0.2 +0.3 -0 +0 -0.3 51~80 ±0.3 +0.5 -0 +0 -0.5 81~120 ±0.4 +0.5 -0 +0 -0.5 120< ±0.5 +0.5 -0 +0 -0.5 Third Angle Projection KUNSHAN MA Name: 外管组(L) Item Code",
+   "best_explain": "尺寸 10 × 0.1 +0.15 -0 × 0 × 0.2",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 49,
+   "req": "3 G68",
+   "ids": [
+    "I0025",
+    "I0028",
+    "I0032"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 17.6,
+     "read": "92.5±0.5 C 96.2±0.5 B 17 18 15",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 17.6,
+     "read": "192.5±0.3 C 96.2±0.5 B 17 18 15.",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 35.2,
+     "read": "35±0.3 15 289±0.3 16 192.5±0.3 C 17 96.2±0.5 B 18 15.7±0.3",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 26.8,
+     "read": "35±0.3 289±0.3 192.5±0.3 96.2±0.5 15.7±0.3",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "35±0.3 15 289±0.3 16 192.5±0.3 C 17 96.2±0.5 B 18 15.7±0.3",
+   "best_explain": "尺寸 35±0.3 × 15 × 289±0.3 × 16",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 50,
+   "req": "3 G68",
+   "ids": [
+    "I0033"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 1.0,
+     "read": "A",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 1.0,
+     "read": "A",
+     "pad": 126.75,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 1.0,
+     "read": "A",
+     "pad": 253.5,
+     "zoom": 1.5
+    }
+   },
+   "best": "V2_mid_high",
+   "best_read": "A",
+   "best_explain": "基准字母（基准要素标识，GB/T 1182-2018 表3 → GB/T 17851）",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 51,
+   "req": "3 G68",
+   "ids": [
+    "I0034"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 120.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 3.0,
+     "read": "19",
+     "pad": 240.0,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "19",
+   "best_explain": "尺寸 19",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 52,
+   "req": "3 G68",
+   "ids": [
+    "I0036"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 120.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 1.0,
+     "read": "C",
+     "pad": 240.0,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "C",
+   "best_explain": "基准字母（基准要素标识，GB/T 1182-2018 表3 → GB/T 17851）",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 53,
+   "req": "3 G68",
+   "ids": [
+    "I0037"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 1.0,
+     "read": "-C",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 1.0,
+     "read": "C",
+     "pad": 120.75,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 1.1,
+     "read": "C B",
+     "pad": 241.5,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "C B",
+   "best_explain": "未识别",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 54,
+   "req": "3 G68",
+   "ids": [
+    "I0056",
+    "I0059",
+    "I0060"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 9.2,
+     "read": "24 5-6.5+0.3",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 9.2,
+     "read": "24 5-6.5+0.3",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 9.2,
+     "read": "24 5-6.5+0.3",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 9.2,
+     "read": "24 5-6.5+0.3",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V1_tight_mid",
+   "best_read": "24 5-6.5+0.3",
+   "best_explain": "尺寸 24 × 5 × 6.5 × 0.3",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 55,
+   "req": "3 G68",
+   "ids": [
+    "I0058"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 17.1,
+     "read": "24 5-6.5+0.3 NOTE: 未标公 未标尺 实物需 毛边<0 不可有 每条刮 韦柏硬 全长扭 真直度",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 12.0,
+     "read": "24 5-6.5+0.3 未标公 未标尺 实物需 毛边<0 不可有 每条刮 韦柏硬 全长扭 真直度",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "24 5-6.5+0.3 NOTE: 未标公 未标尺 实物需 毛边<0 不可有 每条刮 韦柏硬 全长扭 真直度",
+   "best_explain": "尺寸 24 × 5 × 6.5 × 0；形位公差 0.3，基准 N、O、T、E",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 56,
+   "req": "3 G68",
+   "ids": [
+    "I0065"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 1.1,
+     "read": "仿对手件",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 1.1,
+     "read": "仿对手件",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 8.4,
+     "read": "无贴布状态 仿对手件 0.4 A B-C M",
+     "pad": 143.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 10.5,
+     "read": "22 0.4 A B-C DM 无贴布状态 仿对手件",
+     "pad": 286.0,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "22 0.4 A B-C DM 无贴布状态 仿对手件",
+   "best_explain": "尺寸 22；形位公差 0.4，基准 A、B；作用/说明「无贴布状态」",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 57,
+   "req": "3 G68",
+   "ids": [
+    "I0062"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 3.0,
+     "read": "D1",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 1.1,
+     "read": "防对手件",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 1.1,
+     "read": "方对手件",
+     "pad": 57.00000000000006,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 3.1,
+     "read": "D1 仿对手件",
+     "pad": 114.00000000000011,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "D1 仿对手件",
+   "best_explain": "尺寸 1；作用/说明「仿对手件」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 58,
+   "req": "3 G68",
+   "ids": [
+    "I0063"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 3.2,
+     "read": "NOTE: 1.",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 3.2,
+     "read": "NOTE: 1. 未标",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 5.4,
+     "read": "NOTE: 1. 未标公 2. 未标尺",
+     "pad": 112.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 3.7,
+     "read": "NOTE: 未标公差请参 未标尺寸请依 实物需与图面 毛边<0.1mm。",
+     "pad": 224.0,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "NOTE: 1. 未标公 2. 未标尺",
+   "best_explain": "尺寸 1 × 2",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 59,
+   "req": "3 G68",
+   "ids": [
+    "I0066"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 1.1,
+     "read": "仿对手件",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 1.1,
+     "read": "仿对手件",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 1.1,
+     "read": "仿对手件",
+     "pad": 144.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 7.3,
+     "read": "20 仿对手件 21 0.8",
+     "pad": 288.0,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "20 仿对手件 21 0.8",
+   "best_explain": "尺寸 20 × 21 × 0.8；作用/说明「仿对手件」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 60,
+   "req": "3 G68",
+   "ids": [
+    "I0068"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 1.2,
+     "read": "差请参考一般公差表。",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 10.6,
+     "read": "公差请参考一般公差表。 尺寸请依3D/2D CAD为主。",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 30.1,
+     "read": "NOTE: 1. 未标公差请参考一般公差表。 2. 未标尺寸请依3D/2D CAD为主。 3. 实物需与图面相符。 4. 毛边<0.1mm。 5. 不可有油污。 6. 每条刮伤长度<50mm, 宽度<1mm。",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 17.6,
+     "read": "NOTE: 未标公差请参考一般公差表。未标尺寸请依3D/2D CAD为主。实物需与图面相符。毛边<0.1mm。不可有油污。每条刮伤长度<50mm, 宽度<1mm。",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "NOTE: 1. 未标公差请参考一般公差表。 2. 未标尺寸请依3D/2D CAD为主。 3. 实物需与图面相符。 4. 毛边<0.1mm。 5. 不可有油污。 6. 每条刮伤长度<50mm, 宽度<1mm。",
+   "best_explain": "尺寸 1 × 2 × 3；作用/说明「未标公差请参考一般公差表」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 61,
+   "req": "3 G68",
+   "ids": [
+    "I0074"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 3.0,
+     "read": "21",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 5.1,
+     "read": "21 0.8",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 5.2,
+     "read": "21 0.8 A",
+     "pad": 223.50000000000006,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 10.5,
+     "read": "仿对手件 21 0.8 A SECTION A-",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "仿对手件 21 0.8 A SECTION A-",
+   "best_explain": "尺寸 21；形位公差 0.8，基准 A、S、E、C、T、I；作用/说明「仿对手件」",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 62,
+   "req": "3 G68",
+   "ids": [
+    "I0078"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 13.9,
+     "read": "5. 不可有油污。 6. 每条刮伤长度<50mm, 宽度<1mm。 7. 表面硬度11°以上。",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 14.0,
+     "read": "5. 不可有油污。 6. 每条刮伤长度<50mm, 宽度<1mm。 7. 韦柏硬度 11° 以上。",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 42.9,
+     "read": "1. 未标公差请参考一般公差表。 2. 未标尺寸请依3D/2D CAD为主。 3. 实物需与图面相符。 4. 毛边<0.1mm。 5. 不可有油污。 6. 每条刮伤长度<50mm, 宽度<1mm。 7. 韦柏硬度 11° 以上。 8. 全长扭曲变形量0.5mm以下。 9. 真直度:1mm内。",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 42.9,
+     "read": "1. 未标公差请参考一般公差表。 2. 未标尺寸请依3D/2D CAD为主。 3. 实物需与图面相符。 4. 毛边<0.1mm。 5. 不可有油污。 6. 每条刮伤长度<50mm, 宽度<1mm。 7. 韦柏硬度 11° 以上。 8. 全长扭曲变形量0.5mm以下。 9. 真直度: 1mm内。",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "1. 未标公差请参考一般公差表。 2. 未标尺寸请依3D/2D CAD为主。 3. 实物需与图面相符。 4. 毛边<0.1mm。 5. 不可有油污。 6. 每条刮伤长度<50mm, 宽度<1mm。 7. 韦柏硬度 11° 以上。 8. 全长扭曲变形量0.5mm以下。 9. 真直度: 1mm内。",
+   "best_explain": "尺寸 1 × 2 × 3；作用/说明「未标公差请参考一般公差表」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 63,
+   "req": "3 G68",
+   "ids": [
+    "I0079",
+    "I0080"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 14.0,
+     "read": "6. 母条剖仿长度<50mm, 宽 7. 韦柏硬度 11° 以上。 8. 全长切曲变形量0.5mm",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 13.9,
+     "read": "6.每条刮伤长度<50mm,宽度 7.韦柏硬度11°以上。 8.全长扭曲变形量0.5mm以",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 24.3,
+     "read": "未标公差请参考一般公差表。 未标尺寸请依3D/2D CAD为主。 实物需与图面相符。 毛边<0.1mm。 不可有油污。 每条刮伤长度<50mm,宽度<1mm。 韦柏硬度11°以上。 全长扭曲变形量0.5mm以下。 真直度:1mm内。",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 28.5,
+     "read": "未标公差请参考一般公差表。 未标尺寸请依3D/2D CAD为主。 实物需与图面相符。 毛边<0.1mm。 不可有油污。 每条刮伤长度<50mm,宽度<1mm。 韦柏硬度11°以上。 全长扭曲变形量0.5mm以下。 真直度:1mm内。 N C-C 2:1",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "未标公差请参考一般公差表。 未标尺寸请依3D/2D CAD为主。 实物需与图面相符。 毛边<0.1mm。 不可有油污。 每条刮伤长度<50mm,宽度<1mm。 韦柏硬度11°以上。 全长扭曲变形量0.5mm以下。 真直度:1mm内。 N C-C 2:1",
+   "best_explain": "尺寸 3 × 2 × 0.1 × 50；作用/说明「未标公差请参考一般公差表」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 64,
+   "req": "3 G68",
+   "ids": [
+    "I0084"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 7.5,
+     "read": "8. 全长扭曲变形量≤ 9. 真直度：1mm内。",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 9.5,
+     "read": "8. 全长扭曲变形量0. 9. 真直度：1mm内。",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 29.2,
+     "read": "3. 实物而与图面相符。 4. 毛边<0.1mm。 5. 不可有油污。 6. 每条刮伤长度<50mm, 宽度<1mm。 7. 韦柏硬度 11° 以上。 8. 全长扭曲变形量0.5mm以下。 9. 真直度: 1mm内。",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 33.3,
+     "read": "3. 实物需与图面相符。 4. 毛边<0.1mm。 5. 不可有油污。 6. 每条刮伤长度<50mm，宽度<1mm。 7. 韦柏硬度11°以上。 8. 全长扭曲变形量0.5mm以下。 9. 真直度：1mm内。 N C-C C 2:1",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "3. 实物需与图面相符。 4. 毛边<0.1mm。 5. 不可有油污。 6. 每条刮伤长度<50mm，宽度<1mm。 7. 韦柏硬度11°以上。 8. 全长扭曲变形量0.5mm以下。 9. 真直度：1mm内。 N C-C C 2:1",
+   "best_explain": "尺寸 3 × 4 × 0.1 × 5；作用/说明「实物需与图面相符」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 65,
+   "req": "3 G68",
+   "ids": [
+    "I0085"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 5.4,
+     "read": "SECTION A-A SCALE 2:1",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 5.4,
+     "read": "SECTION A-A SCALE 2:1",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 14.6,
+     "read": "21 0.8 SECTION A-A SCALE 2:1",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 14.6,
+     "read": "21 0.8 A SECTION A-A SCALE 2:1",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "21 0.8 A SECTION A-A SCALE 2:1",
+   "best_explain": "尺寸 21 × 2 × 1；形位公差 0.8，基准 A、S、E、C、T、I",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 66,
+   "req": "3 G68",
+   "ids": [
+    "I0088"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 5.4,
+     "read": "SECTION C-C SCALE 2:1",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 5.4,
+     "read": "SECTION C-C SCALE 2:1",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 7.8,
+     "read": "SECTION C-C SCALE 2:1 Item Code:DP36111A",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 12.8,
+     "read": "SECTION C-C SCALE 2:1 Item Code:DP36111AC",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "SECTION C-C SCALE 2:1 Item Code:DP36111AC",
+   "best_explain": "尺寸 2 × 1 × 36111",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 67,
+   "req": "5 H67A",
+   "ids": [
+    "I0019"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 8.2,
+     "read": "10-5.2 ±0.1",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 8.2,
+     "read": "10-5.2±0.1",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 14.5,
+     "read": "文件编号 版 本 10-5.2+0.1 +0M A",
+     "pad": 193.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 20.0,
+     "read": "7.2 ±0.1 10-5.2 ±0.1 详图A 缩放： 1:1 文件编号 FM-RD 版本 1.0 B",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "7.2 ±0.1 10-5.2 ±0.1 详图A 缩放： 1:1 文件编号 FM-RD 版本 1.0 B",
+   "best_explain": "尺寸 7.2 ±0.1 × 10 × 5.2 ±0.1 × 1；作用/说明「文件编号」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 68,
+   "req": "5 H67A",
+   "ids": [
+    "I0056"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 6.2,
+     "read": "855 ±0.5",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 6.2,
+     "read": "855 ±0.5",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 6.2,
+     "read": "855 ±0.5",
+     "pad": 133.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 27.7,
+     "read": "B 2 A C4 C5 855 ±0.5 12 ±0.1 10 ±0.1",
+     "pad": 266.0,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "B 2 A C4 C5 855 ±0.5 12 ±0.1 10 ±0.1",
+   "best_explain": "尺寸 4 × 5 × 855 ±0.5 × 12 ±0.1；形位公差 2，基准 A、C",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 69,
+   "req": "5 H67A",
+   "ids": [
+    "I0071"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 6.2,
+     "read": "175.7 ±0.3",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 6.2,
+     "read": "175.7 ±0.3",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 48.8,
+     "read": "全周 0.4 17.7 ±0.1 12 ±0.1 175.7 ±0.3 156.1 ±0.3 309.3 ±0.3 855 ±0.5 D2 D3 D4 8 +0.3 8 -0.1",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 48.8,
+     "read": "全周 0.4 17.7 ±0.1 12 ±0.1 175.7 ±0.3 156.1 ±0.3 309.3 ±0.3 D2 D3 D4 855 ±0.5 +0.3 -0.1 8 -0.1",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "全周 0.4 17.7 ±0.1 12 ±0.1 175.7 ±0.3 156.1 ±0.3 309.3 ±0.3 D2 D3 D4 855 ±0.5 +0.3 -0.1 8 -0.1",
+   "best_explain": "尺寸 0.4 × 17.7 ±0.1 × 12 ±0.1 × 175.7 ±0.3",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 70,
+   "req": "5 H67A",
+   "ids": [
+    "I0152",
+    "I0159"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 7.2,
+     "read": "Φ31×0.1/0.25",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 8.3,
+     "read": "Φ31 ±0.1 -0.25",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 6.2,
+     "read": "Φ31 ±0.1",
+     "pad": 175.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 23.4,
+     "read": "27.4 ±0.2 1.2 2-Φ2.6 ±0.1 Φ31 ±0.1 96H后，底座无白锈，其他钢制零件红锈（扭簧、弹簧、等内部组件免测）",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "27.4 ±0.2 1.2 2-Φ2.6 ±0.1 Φ31 ±0.1 96H后，底座无白锈，其他钢制零件红锈（扭簧、弹簧、等内部组件免测）",
+   "best_explain": "尺寸 27.4 ±0.2 × 1.2 × 2 × Φ2.6 ±0.1；作用/说明「后，底座无白锈，其他钢制零件红锈」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 71,
+   "req": "5 H67A",
+   "ids": [
+    "I0153",
+    "I0157"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 11.4,
+     "read": "38.7 ±0.2 27.4 ±0.2",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 11.4,
+     "read": "38.7 ±0.2 27.4 ±0.2",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 19.1,
+     "read": "38.7 ±0.2 27.4 ±0.2 Φ31 ±0.25 铝挤截面 96H后，底座无白红锈（扭簧、弹簧）",
+     "pad": 229.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 30.5,
+     "read": "6.8 ±0.2 38.7 ±0.2 27.4 ±0.2 2-∅2.6 1.2 ∅31 ±0.1 96H后，底座无白锈，红锈（扭簧、弹簧、判定基准",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "6.8 ±0.2 38.7 ±0.2 27.4 ±0.2 2-∅2.6 1.2 ∅31 ±0.1 96H后，底座无白锈，红锈（扭簧、弹簧、判定基准",
+   "best_explain": "尺寸 6.8 ±0.2 × 38.7 ±0.2 × 27.4 ±0.2 × 2；作用/说明「后，底座无白锈，红锈」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 72,
+   "req": "5 H67A",
+   "ids": [
+    "I0188"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 76.3,
+     "read": "STANDARD TOLERANCE LIMITS UNLESS OTHER SPECIFIED. > 0~6 ±0.08 ±0.14 > 6~30 ±0.1 ±0.2 > 30~120 ±0.2 ±0.3 > 120~300 ±0.3 ±0.4 > 300~600 ±0.4 ±0.5 > 600~1200 ±0.5 ±0.6",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 76.7,
+     "read": "STANDARD TOLERANCE LIMITS UNLESS OTHER SPECIFIED. RANGE TOLERANCE(mm) > 0~6 ±0.08 ±0.14 > 6~30 ±0.1 ±0.2 > 30~120 ±0.2 ±0.3 > 120~300 ±0.3 ±0.4 > 300~600 ±0.4 ±0.5 > 600~1200 ±0.5 ±0.6",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 103.0,
+     "read": "8.2 ±0.1 3.1 9、颜色：黑色；膜厚≥ 10、表面处理：黑色电 11、切面垂直度0.1mm 12、测试要求：如附表 详图C 缩放：1:1 STANDARD TOLERANCE LIMITS UNLESS OTHER SPECIFIED. RANGE TOLERANCE(mm) A B >0~6 ±0.08 ±0.14 >6~30 ±0.1 ±0.2 >30~120 ±0.2 ±0.3 >120~300 ±0.3 ±0.4 >300~600 ±0.4 ±0.5 >600~1200 ±0.5 ±0.6 ANGLE PROJECTION YU",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 94.0,
+     "read": "详图C 缩放：1:1 STANDARD TOLERANCE LIMITS UNLESS OTHER SPECIFIED. RANGE > 0~6 > 6~30 > 30~120 > 120~300 > 300~600 > 600~1200 TOLERANCE(mm) ±0.08 ±0.14 ±0.1 ±0.2 ±0.2 ±0.3 ±0.3 ±0.4 ±0.4 ±0.5 ±0.5 ±0.6 ANGLE PROJECTION YUQIU MOULD P Name: 外管-L 855*79.5*6 Item Code: DP 132",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "8.2 ±0.1 3.1 9、颜色：黑色；膜厚≥ 10、表面处理：黑色电 11、切面垂直度0.1mm 12、测试要求：如附表 详图C 缩放：1:1 STANDARD TOLERANCE LIMITS UNLESS OTHER SPECIFIED. RANGE TOLERANCE(mm) A B >0~6 ±0.08 ±0.14 >6~30 ±0.1 ±0.2 >30~120 ±0.2 ±0.3 >120~300 ±0.3 ±0.4 >300~600 ±0.4 ±0.5 >600~1200 ±0.5 ±0.6 ANGLE PROJECTION YU",
+   "best_explain": "尺寸 8.2 ±0.1 × 3.1 × 9 × 10；形位公差 1，基准 S、T、A、N、D、A；作用/说明「表面处理」",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 73,
+   "req": "6 H66A二排",
+   "ids": [
+    "I0194"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 9.5,
+     "read": "Φ29.6 +0.1 -0.25 (74.2)",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 9.5,
+     "read": "Φ29.6 +0.1 -0.25 (74.2)",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 20.2,
+     "read": "0.2 0.1 口尺寸 Φ29.6 +0.1 -0.25 0.6 外管挤出截面轮廓度 (74.2) (2) (46.8)",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 20.2,
+     "read": "0.2 0.1 口尺寸 Φ29.6 +0.1 -0.25 外管挤出截面轮廓度 0.6 (74.2) (2) (46.8)",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "0.2 0.1 口尺寸 Φ29.6 +0.1 -0.25 0.6 外管挤出截面轮廓度 (74.2) (2) (46.8)",
+   "best_explain": "尺寸 0.2 × 0.1 × Φ29.6 +0.1 -0.25 × 0.6；作用/说明「外管挤出截面轮廓度」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 74,
+   "req": "6 H66A二排",
+   "ids": [
+    "I0209"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 20.9,
+     "read": "6.8 ±0.1*4.8 ±0.1 0.2 M A C M 安装孔，标记为'd'，共6处",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 21.0,
+     "read": "6.8 ±0.1 * 4.8 ±0.1 0.2 M A C M 安装孔，标记为'd'，共6处 详图 B",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 65.8,
+     "read": "轮廓C0.1-0.3 8.6 ±0.1 定位孔，标记为 'c'，共3处 8.6 ±0.1 6.8 ±0.1 * 4.8 ±0.1 安装孔，标记为 'd'，共6处 详图 B 缩放： 1:2 STANDARD TO UNLESS OTHER RANGE > 0~6 > 6~30 > 30~120 > 120~300 > 300~600 > 600~1200 ANGLE PROJECT",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 65.7,
+     "read": "轮廓C0.1-0.3 8.6 ±0.1 定位孔，标记为'c'，共3处 8.6 ±0.1 6.8 ±0.1*4.8 ±0.1 安装孔，标记为'd'，共6处 详图B 缩放：1:2 STANDARD TO UNLESS OTHER RANGE > 0~6 > 6~30 > 30~120 > 120~300 > 300~600 > 600~1200 ANGLE PROJECT",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "轮廓C0.1-0.3 8.6 ±0.1 定位孔，标记为 'c'，共3处 8.6 ±0.1 6.8 ±0.1 * 4.8 ±0.1 安装孔，标记为 'd'，共6处 详图 B 缩放： 1:2 STANDARD TO UNLESS OTHER RANGE > 0~6 > 6~30 > 30~120 > 120~300 > 300~600 > 600~1200 ANGLE PROJECT",
+   "best_explain": "尺寸 0.1 × 0.3 × 8.6 ±0.1；形位公差 2，基准 S、T、A、N、D、A；作用/说明「轮廓C0」",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 75,
+   "req": "6 H66A二排",
+   "ids": [
+    "I0236"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 76.3,
+     "read": "STANDARD TOLERANCE LIMITS UNLESS OTHER SPECIFIED. > 0~6 ±0.08 ±0.14 > 6~30 ±0.1 ±0.2 > 30~120 ±0.2 ±0.3 > 120~300 ±0.3 ±0.4 > 300~600 ±0.4 ±0.5 > 600~1200 ±0.5 ±0.6",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 76.3,
+     "read": "STANDARD TOLERANCE LIMITS UNLESS OTHER SPECIFIED. > 0~6 ±0.08 ±0.14 > 6~30 ±0.1 ±0.2 > 30~120 ±0.2 ±0.3 > 120~300 ±0.3 ±0.4 > 300~600 ±0.4 ±0.5 > 600~1200 ±0.5 ±0.6",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 88.0,
+     "read": "STANDARD TOLERANCE LIMITS UNLESS OTHER SPECIFIED. RANGE TOLERANCE(mm) A B > 0~6 ±0.08 ±0.14 > 6~30 ±0.1 ±0.2 > 30~120 ±0.2 ±0.3 > 120~300 ±0.3 ±0.4 > 300~600 ±0.4 ±0.5 > 600~1200 ±0.5 ±0.6 ANGLE PROJECTION YUQIU MOULD PL Name: 外管-L 791.7*74.2 Item Code: DP 1320",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 90.0,
+     "read": "STANDARD TOLERANCE LIMITS UNLESS OTHER SPECIFIED. RANGE TOLERANCE (mm) > 0~6 ±0.08 ±0.14 > 6~30 ±0.1 ±0.2 > 30~120 ±0.2 ±0.3 > 120~300 ±0.3 ±0.4 > 300~600 ±0.4 ±0.5 > 600~1200 ±0.5 ±0.6 ANGLE PROJECTION YUQIU MOULD P Name: 外管-L 791.7*74.2 Item Code: DP 13201-0",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "STANDARD TOLERANCE LIMITS UNLESS OTHER SPECIFIED. RANGE TOLERANCE (mm) > 0~6 ±0.08 ±0.14 > 6~30 ±0.1 ±0.2 > 30~120 ±0.2 ±0.3 > 120~300 ±0.3 ±0.4 > 300~600 ±0.4 ±0.5 > 600~1200 ±0.5 ±0.6 ANGLE PROJECTION YUQIU MOULD P Name: 外管-L 791.7*74.2 Item Code: DP 13201-0",
+   "best_explain": "尺寸 0 × 6 ±0.08 × 0.14 × 6；形位公差 0.6，基准 A、N、G@最小实体、E、P、R",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 76,
+   "req": "7 H66A三排",
+   "ids": [
+    "I0070"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 17.9,
+     "read": "基准 页码 描述 A 1 方孔 B 1 腰孔B1-B7 C 1 方孔 D 1 腰孔D1-D7",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 20.2,
+     "read": "基准 页码 描述 方 A 1 方孔 X、 B 1 腰孔B1-B7 C 1 方孔 X、 D 1 腰孔D1-D7 (52)",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 35.0,
+     "read": "文件编号 FM-RD-049 版本 1.1 基准 基准 页码 描述 方向 A 1 方孔 X、Y B 1 腰孔B1-B7 Z C 1 方孔 X、Z D 1 腰孔D1-D7 Y (52) 22.6 ±0.1",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 35.0,
+     "read": "文件编号 FM-RD-049 版本 1.1 基准 基准 页码 描述 方向 A 1 方孔 X、Y B 1 腰孔B1-B7 Z C 1 方孔 X、Z D 1 腰孔D1-D7 Y (52) 22.6 ±0.1",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "文件编号 FM-RD-049 版本 1.1 基准 基准 页码 描述 方向 A 1 方孔 X、Y B 1 腰孔B1-B7 Z C 1 方孔 X、Z D 1 腰孔D1-D7 Y (52) 22.6 ±0.1",
+   "best_explain": "尺寸 049 × 1.1 × 1；形位公差 7，基准 Z、C；作用/说明「文件编号」",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 77,
+   "req": "7 H66A三排",
+   "ids": [
+    "I0124"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 15.9,
+     "read": "8.2 ±0.1x6.2 ±0.1 0.2(M) CM A 安装孔，标记为'e'，共7处",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 20.8,
+     "read": "8.2 ±0.1x6.2±0.1 0.2M CM A 安装孔，标记为'e'，共7处",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 45.9,
+     "read": "正视图缩放：1:3 两侧内轮廓C0.1-0.3 倒角区域 8.2 ±0.1x6.2 ±0.1 安装孔，标记为'e'，共7处 8.1 ±0.1x13 ±0.1 定位孔，标记为'f'，共1处 1、A为关键特性或是客户 2、B为重要特性要求； 3、未标示尺寸请参考3D数 4、未标示公差请参考一般",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 45.9,
+     "read": "正视图 缩放： 1:3 两侧内轮廓C0.1-0.3 倒角区域 8.2 ±0.1x6.2 ±0.1 安装孔，标记为'e'，共7处 8.1 ±0.1x13 ±0.1 定位孔，标记为'f'，共1处 1、A为关键特性或是客户 2、B为重要特性要求； 3、未标示尺寸请参考3D数 4、未标示公差请参考一般",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "正视图 缩放： 1:3 两侧内轮廓C0.1-0.3 倒角区域 8.2 ±0.1x6.2 ±0.1 安装孔，标记为'e'，共7处 8.1 ±0.1x13 ±0.1 定位孔，标记为'f'，共1处 1、A为关键特性或是客户 2、B为重要特性要求； 3、未标示尺寸请参考3D数 4、未标示公差请参考一般",
+   "best_explain": "尺寸 1 × 3 × 0.1 × 0.3；作用/说明「两侧内轮廓C0」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 78,
+   "req": "7 H66A三排",
+   "ids": [
+    "I0188"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 13.6,
+     "read": "13 ±0.1x6.2 ±0.1 卡接孔，标记为‘c’，共7处",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 20.8,
+     "read": "13 ±0.1x6.2 ±0.1 卡接孔，标记为‘c’，共7处 0.2M A M",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 37.7,
+     "read": "Z = 1424.07 D3 D4 D5 D6 13 ±0.1x6.2 ±0.1 卡接孔，标记为‘c’，共7处 Φ30.5 +0.1 -0.25 3-4.4 ±0.1",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 37.7,
+     "read": "Z = 1424.07 D3 D4 D5 D6 13 ±0.1x6.2 ±0.1 卡接孔，标记为‘c’，共7处 Φ30.5 +0.1 -0.25 3-4.4 ±0.1",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "Z = 1424.07 D3 D4 D5 D6 13 ±0.1x6.2 ±0.1 卡接孔，标记为‘c’，共7处 Φ30.5 +0.1 -0.25 3-4.4 ±0.1",
+   "best_explain": "尺寸 1424.07 × 3 × 4 × 5；作用/说明「卡接孔，标记为」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 79,
+   "req": "7 H66A三排",
+   "ids": [
+    "I0223"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 33.5,
+     "read": "8.2 ±0.1x6.2±0.1 0.2M A 安装孔，标记为‘b’，共7处 25 ±0.1x6 ±0.1 0.2M A 卡接孔，标记为‘d’，共",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 35.5,
+     "read": "8.2 ±0.1x6.2±0.1 0.2M A 安装孔，标记为'b'，共7处 25 ±0.1x6 ±0.1 0.2M A 卡接孔，标记为'd'，共5处",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 50.6,
+     "read": "8.1 ±0.1x 8.2 ±0.1x6.2 ±0.1 25 ±0.1x6 ±0.1 6.2 ±0.1x6.2 ±0.1 定位孔，标记为‘f’，共1处 安装孔，标记为‘b’，共7处 卡接孔，标记为‘d’，共5处 定位孔，标记为‘a’，共3处 详图B 缩放： 1:2",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 62.2,
+     "read": "8.1 ±0.1x 8.2 ±0.1x6.2 ±0.1 25 ±0.1x6 ±0.1 6.2 ±0.1x6.2 ±0.1 安装孔，标记为‘b’，共7处 卡接孔，标记为‘d’，共5处 定位孔，标记为‘a’，共3处 详图B 缩放：1:2 STANDARD TO UNLESS OTHER RANGE > 0~6 > 6~30",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "8.1 ±0.1x 8.2 ±0.1x6.2 ±0.1 25 ±0.1x6 ±0.1 6.2 ±0.1x6.2 ±0.1 安装孔，标记为‘b’，共7处 卡接孔，标记为‘d’，共5处 定位孔，标记为‘a’，共3处 详图B 缩放：1:2 STANDARD TO UNLESS OTHER RANGE > 0~6 > 6~30",
+   "best_explain": "尺寸 8.1 ±0.1 × 8.2 ±0.1 × 6.2 ±0.1 × 25 ±0.1；形位公差 2，基准 S、T、A、N、D、A；作用/说明「安装孔，标记为」",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 80,
+   "req": "7 H66A三排",
+   "ids": [
+    "I0212"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 8.2,
+     "read": "3-4.4 ±0.1",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 10.3,
+     "read": "'c'，共7处 3-4.4±0.1",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 20.8,
+     "read": "13 ±0.1x6.2 ±0.1 孔，标记为‘c’，共7处 3-4.4 ±0.1",
+     "pad": 209.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 28.0,
+     "read": "13 ±0.1x6.2 ±0.1 卡接孔，标记为‘c’，共7处 0.2M A M 3-4.4 ±0.1",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "13 ±0.1x6.2 ±0.1 卡接孔，标记为‘c’，共7处 0.2M A M 3-4.4 ±0.1",
+   "best_explain": "尺寸 13 ±0.1 × 6.2 ±0.1 × 3 × 4.4 ±0.1；形位公差 0.2，基准 A@最大实体；作用/说明「卡接孔，标记为」",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 81,
+   "req": "9 761外管",
+   "ids": [
+    "I0023"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 8.2,
+     "read": "4-9.5±0.1",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 8.2,
+     "read": "4-9.5±0.1",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 13.3,
+     "read": "6.4±0.5 4-9.5±0.1",
+     "pad": 269.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 13.4,
+     "read": "86.4±0.5 4-9.5±0.1",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "86.4±0.5 4-9.5±0.1",
+   "best_explain": "尺寸 86.4±0.5 × 4 × 9.5±0.1",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 82,
+   "req": "9 761外管",
+   "ids": [
+    "I0026"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 6.1,
+     "read": "1.3±0.1",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 8.2,
+     "read": "9 1.3±0.1",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 6.1,
+     "read": "1.3±0.1",
+     "pad": 186.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 6.1,
+     "read": "1.3±0.1",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V2_mid_high",
+   "best_read": "9 1.3±0.1",
+   "best_explain": "尺寸 9 × 1.3±0.1",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 83,
+   "req": "9 761外管",
+   "ids": [
+    "I0032"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 8.2,
+     "read": "2-19.6±0.2",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 8.2,
+     "read": "2-19.6±0.2",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 13.5,
+     "read": "2-19.6±0.2 SECTION SCALE",
+     "pad": 283.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 15.5,
+     "read": "2-19.6±0.2 SECTION SCALE 2",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "2-19.6±0.2 SECTION SCALE 2",
+   "best_explain": "尺寸 2 × 19.6±0.2；形位公差 0.2，基准 S、E、C、T、I、O",
+   "best_kind": "整体读出（含形位框）"
+  },
+  {
+   "idx": 84,
+   "req": "9 761外管",
+   "ids": [
+    "I0149"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 5.1,
+     "read": "2-15",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 5.1,
+     "read": "2-15",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 5.1,
+     "read": "C 2-15",
+     "pad": 258.5,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 5.1,
+     "read": "2-15 C",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "C 2-15",
+   "best_explain": "尺寸 2 × 15",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 85,
+   "req": "9 761外管",
+   "ids": [
+    "I0150"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 13.4,
+     "read": "-19.2±0.2 182-5.7±0.2",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 15.5,
+     "read": "V2-19.2±0.2 △82-5.7±0.2",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 22.6,
+     "read": "V2-5±0.2 V2-19.2±0.2 V2-5.7±0.2",
+     "pad": 251.0,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 22.6,
+     "read": "△2-5±0.2 △2-19.2±0.2 △2-5.7±0.2",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "V2-5±0.2 V2-19.2±0.2 V2-5.7±0.2",
+   "best_explain": "尺寸 2 × 5±0.2 × 19.2±0.2",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 86,
+   "req": "9 761外管",
+   "ids": [
+    "I0167"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 5.6,
+     "read": "机械配件工业有限公司 技术文件中心 2026.10.20",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 5.9,
+     "read": "图中文字、数字和符号有：广州本田汽车配件工业有限公司 技术文件中心 2026.10.20",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 5.7,
+     "read": "昆山皇田汽车配件工业有限公司 技术文件中心 2026.10.20 发行章",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 5.7,
+     "read": "昆山皇田汽车配件工业有限公司 技术文件中心 2026.10.20 发行章",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V2_mid_high",
+   "best_read": "图中文字、数字和符号有：广州本田汽车配件工业有限公司 技术文件中心 2026.10.20",
+   "best_explain": "尺寸 2026.10 × 20；作用/说明「图中文字、数字和符号有」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 87,
+   "req": "9 761外管",
+   "ids": [
+    "I0168"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 0.0,
+     "read": "无文字、数字和符号。",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 31.5,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 63.0,
+     "zoom": 1.5
+    }
+   },
+   "best": "V1_tight_mid",
+   "best_read": "无文字、数字和符号。",
+   "best_explain": "孤立数字 2：本身没有符号也没有公差，图上单个数字既可能是尺寸、也可能是序号/数量",
+   "best_kind": "孤立数字"
+  },
+  {
+   "idx": 88,
+   "req": "9 761外管",
+   "ids": [
+    "I0170"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 0.0,
+     "read": "图中没有文字、数字和符号。",
+     "pad": 63.5,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 5.1,
+     "read": "49.5 17",
+     "pad": 127.0,
+     "zoom": 1.5
+    }
+   },
+   "best": "V4_wide_low",
+   "best_read": "49.5 17",
+   "best_explain": "尺寸 49.5 × 17",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 89,
+   "req": "9 761外管",
+   "ids": [
+    "I0396"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 5.7,
+     "read": "Carry out 3 test cycles Section 4.6",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 15.3,
+     "read": "第 2.2 页 Carry out 3 test cycles specified 6dmmediately after this test (V Section 4.6 4.6 Adhesion Follow Section 2",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 47.0,
+     "read": "500次测试，砂轮也应再进行一次打磨处理。S-11砂纸 在表6所示条件下，执行表6中规定的3个测试循环照第4.6节的规定进行附着力测试。 4.6附着力：遵循TSH1504G第2.1节。如果试件尺寸第2.2节。 Carry out 3 test cycles specified in Table 6 undf 6dmmediately after this test (Within 10 min)，con Section 4.6 4.6 Adhesion Follow Section 2.1 of TSH1504G. If t enough for crosscut test，follow Section 2.2 of BSDH1503. 牛油法 Beef tallow method. Follow Section 3.1 of TSH",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 41.0,
+     "read": "500次测试，砂轮也应再进行一次打磨处理。S-11砂纸 高温、高湿 istance to Temperature Humidity 4.6附着力：遵循TSH1504G第2.1节。如果试件尺寸 第2.2节。 Carry out 3 test cycles specified in Table 6 undf 6dmmediately after this test (Within 10 min), con Section 4.6 4.6 Adhesion Follow Section 2.1 of TSH1504G. If t enough for crosscut test, follow Section 2.2 of BSDH1503. 牛油法 Beef tallow method. Follow Section 3.1 of TSH1562 试验项目 试验标准",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "500次测试，砂轮也应再进行一次打磨处理。S-11砂纸 在表6所示条件下，执行表6中规定的3个测试循环照第4.6节的规定进行附着力测试。 4.6附着力：遵循TSH1504G第2.1节。如果试件尺寸第2.2节。 Carry out 3 test cycles specified in Table 6 undf 6dmmediately after this test (Within 10 min)，con Section 4.6 4.6 Adhesion Follow Section 2.1 of TSH1504G. If t enough for crosscut test，follow Section 2.2 of BSDH1503. 牛油法 Beef tallow method. Follow Section 3.1 of TSH",
+   "best_explain": "尺寸 500 × 11 × 6；作用/说明「次测试，砂轮也应再进行一次打磨处理」",
+   "best_kind": "整体读出"
+  },
+  {
+   "idx": 90,
+   "req": "9 761外管",
+   "ids": [
+    "I0430"
+   ],
+   "variants": {
+    "V1_tight_mid": {
+     "score": 11.6,
+     "read": "图中文字、数字和符号有：系统、Table 6 Test Cycle、Step、High temperature、Room temperature、Low temperature、Humidity and heat、Time(h)、15.5、0.5、7.5。",
+     "pad": 30,
+     "zoom": 2.0
+    },
+    "V2_mid_high": {
+     "score": 23.0,
+     "read": "漆面异常 Table 6 Test Cycle Step High temperature Room temperature Low temperature Room temperature Humidity and heat Room temperature Low temperature Room temperature Time(h) 15.5 0.5 7.5 0.5 15.5 0.5 7.5 0.5",
+     "pad": 60,
+     "zoom": 3.0
+    },
+    "V3_closeup": {
+     "score": 37.0,
+     "read": "即（10分钟内），按 验，则遵循BSDH1503 0/100或最低8级（1） 目视检查：不允许有开裂、剥落、粉化和其他漆面异常 Table 6 Test Cycle Step High temperature Room temperature Low temperature Room temperature Humidity and heat Room temperature Low temperature Room temperature Time(h) 15.5 0.5 7.5 0.5 15.5 0.5 7.5 0.5 耐磨测试：不允许露出基材 划格法附着力：最小8级 判定基准 供应商 责任方 备注 It",
+     "pad": 300,
+     "zoom": 5.0
+    },
+    "V4_wide_low": {
+     "score": 37.0,
+     "read": "即（10分钟内），按 验，则遵循BSDH1503 ns shown in Table st specified in ze is not large 0/100或最低8级（1） 目视检查：不允许有开裂、剥落、粉化和其他 漆面异常 Table 6 Test Cycle Step High temperature Room temperature Low temperature Room temperature Humidity and heat Room temperature Low temperature Room temperature Time(h) 15.5 0.5 7.5 0.5 15.5 0.5 7.5 0.5 耐磨测试：不允许露出基材 划格法附着力：最小8级 判定基准 供应商 供应商 责任方 备注 It",
+     "pad": 300,
+     "zoom": 1.5
+    }
+   },
+   "best": "V3_closeup",
+   "best_read": "即（10分钟内），按 验，则遵循BSDH1503 0/100或最低8级（1） 目视检查：不允许有开裂、剥落、粉化和其他漆面异常 Table 6 Test Cycle Step High temperature Room temperature Low temperature Room temperature Humidity and heat Room temperature Low temperature Room temperature Time(h) 15.5 0.5 7.5 0.5 15.5 0.5 7.5 0.5 耐磨测试：不允许露出基材 划格法附着力：最小8级 判定基准 供应商 责任方 备注 It",
+   "best_explain": "尺寸 10 × 1503 × 0 × 100；作用/说明「验，则遵循BSDH1503」",
+   "best_kind": "整体读出"
+  }
+ ]
+}

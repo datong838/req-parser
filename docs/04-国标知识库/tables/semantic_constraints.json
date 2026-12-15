@@ -1,0 +1,155 @@
+{
+  "schema": "SemanticConstraints/1",
+  "note": "2026-12-15 用户：把类似「误差是上下成对出的」这些约束做成规则校验——把全部国标语义里的约束拉出来显性化。executable=true 的已在 src/semantic_rules.py 实现（tests/unit/test_semantic_rules.py）。",
+  "constraints": [
+    {
+      "id": "C01_tol_pair",
+      "executable": true,
+      "rule": "极限偏差上下成对：非对称公差必须同时有上、下偏差（只写一个=缺上偏差/下偏差）",
+      "src": "GB/T 4458.5-2003 §4.1.2",
+      "impl": "semantic_rules.check_tolerance_text"
+    },
+    {
+      "id": "C02_tol_sym",
+      "executable": true,
+      "rule": "上下偏差绝对值相等时可只注一次，写成 ±x（对称公差）",
+      "src": "GB/T 4458.5-2003 §4.1.6",
+      "impl": "semantic_rules.parse_deviations"
+    },
+    {
+      "id": "C03_tol_order",
+      "executable": true,
+      "rule": "上偏差 ≥ 下偏差（上大下小）",
+      "src": "GB/T 4458.5-2003 §4.1.2",
+      "impl": "semantic_rules.check_tolerance_text"
+    },
+    {
+      "id": "C04_tol_zero",
+      "executable": false,
+      "rule": "零偏差写数字「0」，不省略",
+      "src": "GB/T 4458.5-2003 §4.1.5"
+    },
+    {
+      "id": "C05_tol_decimal_align",
+      "executable": false,
+      "rule": "上下偏差小数点对齐；位数不同用 0 补齐",
+      "src": "GB/T 4458.5-2003 §4.1.4",
+      "why_not": "版式约束，OCR 文本无排版信息"
+    },
+    {
+      "id": "C06_tol_font_smaller",
+      "executable": false,
+      "rule": "偏差数字字号比基本尺寸小一号",
+      "src": "GB/T 4458.5-2003 §4.1.2",
+      "why_not": "版式约束"
+    },
+    {
+      "id": "C07_prefix_value",
+      "executable": true,
+      "rule": "⌀ / R / S⌀ / SR / □ 前缀后必须跟数值（⌀无值=不完整）",
+      "src": "GB/T 4458.4-2003",
+      "impl": "semantic_rules.check_prefix_value"
+    },
+    {
+      "id": "C08_frame_min",
+      "executable": false,
+      "rule": "形位公差框至少 2 格（第1格符号 + 第2格公差值）",
+      "src": "GB/T 1182-2018"
+    },
+    {
+      "id": "C09_shape_no_datum",
+      "executable": true,
+      "rule": "形状公差（直线度/平面度/圆度/圆柱度/线轮廓度/面轮廓度）不得带基准",
+      "src": "GB/T 1182-2018",
+      "impl": "read_checks.check_semantics(T6)"
+    },
+    {
+      "id": "C10_datum_letter_set",
+      "executable": true,
+      "rule": "基准字母大写，且不用 E、I、J、M、O、P、L、R、F",
+      "src": "GB/T 1182-2018（基准字母不应采用 E I J M O P L R F）",
+      "impl": "semantic_rules.check_constraints"
+    },
+    {
+      "id": "C11_datum_no_dup",
+      "executable": true,
+      "rule": "同一框内基准字母不得重复；多基准用「基准体系」次序写（A|B|C）",
+      "src": "GB/T 1182-2018",
+      "impl": "semantic_rules.check_constraints"
+    },
+    {
+      "id": "C12_mmc_place",
+      "executable": false,
+      "rule": "Ⓜ(最大实体要求) / Ⓛ(最小实体要求) 只能跟在公差值或基准字母后",
+      "src": "GB/T 1182-2018"
+    },
+    {
+      "id": "C13_count_prefix",
+      "executable": true,
+      "rule": "数量前缀 n- / n× 的 n 为正整数（n 处），n 不可是 0 或小数",
+      "src": "GB/T 4458.4-2003",
+      "impl": "semantic_rules.check_constraints"
+    },
+    {
+      "id": "C14_grade_range",
+      "executable": true,
+      "rule": "表面光洁度等级 1~14（∇14 封顶）；越界（如 ▽18）→ 该组数字不是等级（R2 同源证伪）",
+      "src": "GB/T 1031-2009 / 旧 GB 1031-68",
+      "impl": "read_checks.check_semantics(T5)"
+    },
+    {
+      "id": "C15_bare_triangle",
+      "executable": true,
+      "rule": "裸数字倒三角（▽14）不是 GB/T 131/ISO 1302 规范新标写法（新标要 Ra 1.6）→ 不能直接当粗糙度等级",
+      "src": "GB/T 131-2006 / ISO 1302",
+      "impl": "read_checks.surface_grade_verdict"
+    },
+    {
+      "id": "C16_tol_conflict",
+      "executable": true,
+      "rule": "同一名义尺寸出现两个不同偏差 = 互斥（不能互补）",
+      "src": "逻辑一致性",
+      "impl": "semantic_rules.check_tolerance_text"
+    },
+    {
+      "id": "C17_chamfer_C",
+      "executable": false,
+      "rule": "倒角 C 后数值=宽度（C1 = 1×45°）",
+      "src": "GB/T 4458.4-2003",
+      "why_not": "已知语义映射，非校验项"
+    },
+    {
+      "id": "C18_thread_begin",
+      "executable": false,
+      "rule": "螺纹标记以 M/Tr/B/ZM/G/R/Rc/Rp/NPT 开头，后跟规格",
+      "src": "GB/T 4459.1-1995（KB thread_marks 10 个代号）"
+    },
+    {
+      "id": "C19_fit_case",
+      "executable": false,
+      "rule": "配合代号大写=孔、小写=轴（H7 孔 / g6 轴）；H 的下偏差为 0",
+      "src": "GB/T 1800.1-2020",
+      "why_not": "需要配合语义解析，暂未做"
+    },
+    {
+      "id": "C20_angle_degree",
+      "executable": false,
+      "rule": "角度用 °；斜度/锥度用 1:n 比例",
+      "src": "GB/T 4458.4-2003",
+      "why_not": "形态规则，文本侧难判"
+    },
+    {
+      "id": "C21_multiplicity_match",
+      "executable": false,
+      "rule": "「n 处」的数量 n 与后面的尺寸规格必须一对（n 处 ⌀d）",
+      "src": "GB/T 4458.4-2003"
+    },
+    {
+      "id": "C22_two_tol_definitions",
+      "executable": false,
+      "rule": "同一标注不可既给公差带代号又给上下偏差（二选一）",
+      "src": "GB/T 4458.5-2003 §4.1",
+      "why_not": "需语义解析"
+    }
+  ]
+}

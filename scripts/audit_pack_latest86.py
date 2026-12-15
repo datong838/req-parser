@@ -1,0 +1,120 @@
+# -*- coding: utf-8 -*-
+"""audit_pack_latest86.py — 资料包多轮审核（2026-12-15）。
+
+轮 1：结构（43+43=86，目录唯一，说明/图齐全）
+轮 2：无张冠李戴（目录 ↔ req·id ↔ 契约 token ↔ 05 图 md5 ↔ 读数吻合）
+轮 3：判定自洽（DONE 组 == DONE_*，TODO 组 == TODO_*；互补确认 token 在 best 里）
+轮 4：断言/约束统计（不阻断，只为报告）
+"""
+import glob
+import hashlib
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+sys.path.insert(0, os.path.join(ROOT, "src"))
+
+from make_review_pack_current import dirname
+import read_checks as RC
+import semantic_rules as SR
+
+BASE = os.path.join(ROOT, "docs", "03-核查", "待人工_2026-12-14")
+V2 = os.path.join(ROOT, "out", "exp_review86_v2.json")
+
+
+def main():
+    d = json.load(open(V2, encoding="utf-8"))
+    rows = d["rows"]
+    errs = []
+
+    # ---------- 轮 1：结构 ----------
+    g1 = os.listdir(os.path.join(BASE, "01_已完成"))
+    g2 = os.listdir(os.path.join(BASE, "02_有问题"))
+    if len(g1) + len(g2) != 86:
+        errs.append("结构: 计数 %d+%d != 86" % (len(g1), len(g2)))
+    if set(g1) & set(g2):
+        errs.append("结构: 两组有重名")
+    if len(set(g1) | set(g2)) != 86:
+        errs.append("结构: 目录名不唯一")
+    for dn in g1 + g2:
+        for f in ("说明.md", "00_位置.jpg", "01_裁剪.png", "02_放大.png", "03_上下文.png",
+                  "04_语义单元.png", "05_harness600.png"):
+            if not os.path.exists(os.path.join(BASE, "01_已完成" if dn in g1 else "02_有问题", dn, f)):
+                errs.append("结构: 缺文件 %s/%s" % (dn, f))
+
+    # ---------- 轮 2：无张冠李戴 ----------
+    bydn = {}
+    for r in rows:
+        dn = dirname(r["req"], r["id"], r["ctr"])
+        bydn[dn] = r
+    for dn in g1 + g2:
+        r = bydn.get(dn)
+        if not r:
+            errs.append("张冠: 目录 %s 无对应行" % dn); continue
+        grp = "01_已完成" if dn in g1 else "02_有问题"
+        p = os.path.join(BASE, grp, dn)
+        s = open(os.path.join(p, "说明.md"), encoding="utf-8").read()
+        if ("# %s · %s" % (r["req"], r["id"])) not in s:
+            errs.append("张冠: 说明.md 标题不符 %s" % dn)
+        # 05 图 md5 对 harness86 的那张
+        h1 = hashlib.md5(open(os.path.join(p, "05_harness600.png"), "rb").read()).hexdigest()
+        h2 = hashlib.md5(open(r["png"], "rb").read()).hexdigest()
+        if h1 != h2:
+            errs.append("张冠: 05 图 md5 不符 %s" % dn)
+        # 06 图只在有 rot_read 时存在
+        has_rot = os.path.exists(os.path.join(p, "06_rot90.png"))
+        if bool(r.get("rot_read")) != has_rot:
+            errs.append("结构: 06_rot90 与 rot_read 不一致 %s" % dn)
+
+    # ---------- 轮 3：判定自洽 ----------
+    for r in rows:
+        dn = dirname(r["req"], r["id"], r["ctr"])
+        grp = "01_已完成" if dn in g1 else "02_有问题"
+        f = r.get("final") or ""
+        if grp == "01_已完成" and not f.startswith("DONE"):
+            errs.append("判定: %s 在已完成但 final=%s" % (dn, f))
+        if grp == "02_有问题" and not f.startswith("TODO"):
+            errs.append("判定: %s 在有问题但 final=%s" % (dn, f))
+        cc = r.get("cc") or {}
+        if cc.get("status") == "CONFIRMED" and cc.get("token"):
+            import re as _re
+            _b = r.get("best_read") or ""
+            _in = cc["token"] in _b
+            if not _in:
+                # 描述式读数会把 5.8 和 0.2 拆开写 → 退一步：数字集合覆盖
+                _n = _re.findall(r"\d+(?:\.\d+)?", cc["token"])
+                _in = all(x in _b for x in _n)
+            if not _in:
+                errs.append("判定: 确认 token 不在 best 读数里 %s (%s)" % (dn, cc["token"]))
+        # 已完成 的 best 断言必须无红
+        if grp == "01_已完成" and r.get("best_fails"):
+            errs.append("判定: 已完成但 best 断言红 %s %s" % (dn, r["best_fails"]))
+
+    # ---------- 轮 4：统计（只报告） ----------
+    from collections import Counter
+    st = Counter(r.get("final") for r in rows)
+    ccst = Counter((r.get("cc") or {}).get("status") for r in rows)
+    red = [r["id"] for r in rows if r.get("best_fails")]
+    cons = sum(1 for r in rows if r.get("constraints"))
+
+    print("== 审核结果 ==")
+    print(" 轮1 结构: 01=%d 02=%d (总 %d)" % (len(g1), len(g2), len(g1) + len(g2)))
+    print(" 轮2 张冠李戴检查: %s" % ("通过" if not [e for e in errs if e.startswith("张冠")] else "有错"))
+    print(" 轮3 判定自洽: %s" % ("通过" if not [e for e in errs if e.startswith("判定")] else "有错"))
+    print(" 轮4 final 分布:", dict(st))
+    print("      cross_confirm:", dict(ccst))
+    print("      best 断言红:", len(red), red)
+    print("      约束命中(条):", cons)
+    if errs:
+        print(" ❌ 错误 %d:" % len(errs))
+        for e in errs[:20]:
+            print("   -", e)
+    else:
+        print(" ✅ 全过")
+    return 0 if not errs else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

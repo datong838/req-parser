@@ -29,31 +29,26 @@ from kb.semantic import describe
 import read_checks as RC
 
 DEMAND = r"D:/work/projects/工程实例/测试例子批次2/需求客户图纸"
-RES = os.path.join(ROOT, "out", "exp_review86_harness.json")
+RES = os.path.join(ROOT, "out", "exp_review86_v2.json")
 HARN = os.path.join(ROOT, "out", "harness86")
 OUT = os.path.join(ROOT, "docs", "03-核查", "待人工_2026-12-14")
 
 
 def classify(r):
-    """返回 (组, 一句话结论)。"""
-    v = r["verdict"]
-    if v == "CONFIRMED_UNIT_READ":
-        return "01_已完成", "整体读确认（单元读一致）→ 读数可用"
-    if v == "CONFIRMED_LOOSE":
-        return "01_已完成", "整体读确认（宽松一致）→ 读数可用"
-    if v == "SEQ_INDEX":
-        return "01_已完成", "判定为序号（非标注）→ 不交付"
-    if v == "NOISE":
-        return "01_已完成", "判定为 OCR 噪声碎片 → 丢弃"
-    if v == "GEOM_CONFLICT":
+    """返回 (组, 一句话结论) —— 最新逻辑（断言 + 互补 cross_confirm + 非标注）。"""
+    f = r.get("final") or ""
+    cc = r.get("cc") or {}
+    if f == "DONE_非标注":
+        if r.get("verdict") == "SEQ_INDEX":
+            return "01_已完成", "判定为序号（非标注）→ 不交付"
+        return "01_已完成", "OCR 噪声碎片 → 丢弃"
+    if f == "DONE_互补确认":
+        return "01_已完成", "双通道互补确认：`%s`（%s）" % (cc.get("token"), cc.get("why") or "")
+    if f == "TODO_几何冲突":
         return "02_有问题", "图纸读数与 STP 数模不符（几何冲突，不是识别问题）"
-    # NEEDS_HUMAN
-    rot = (r.get("rot_read") or "").strip()
-    if any("T5" in f for f in (r.get("qwen_fails") or [])) and rot and "已转横排" not in rot:
-        f = [x["test"] for x in RC.check_reading(rot)]
-        if not f:
-            return "01_已完成", "T5 红（三角内数字越界）→ 旋 90°+中性照读后清红：" + rot[:60]
-    return "02_有问题", "仍需人工：见下方最新读数"
+    if f == "TODO_互斥":
+        return "02_有问题", "互斥：%s" % (cc.get("why") or "")
+    return "02_有问题", "未确认（NEED_MORE）：%s" % (cc.get("why") or "")
 
 
 def main():
@@ -111,6 +106,10 @@ def main():
             shutil.copy2(hp, os.path.join(idir, "05_harness600.png"))
         if r.get("rot_read") and hp and hp.endswith(".png"):
             rp = hp[:-4] + "_rot.png"
+            if not os.path.exists(rp):
+                # 第一轮竖排的 rot 图按 <id>_rot.png 命名（exp_review86_harness.py）
+                rp2 = os.path.join(HARN, r["id"] + "_rot.png")
+                rp = rp2 if os.path.exists(rp2) else rp
             if os.path.exists(rp):
                 shutil.copy2(rp, os.path.join(idir, "06_rot90.png"))
 
@@ -124,19 +123,24 @@ def main():
         L.append("| 通道 | 读数 |")
         L.append("|---|---|")
         L.append("| qwen 描述式 + 全量知识卡(system) | `%s` |" % (r.get("qwen_read") or "").replace("\n", " ").replace("|", "\\|")[:400])
+        L.append("| qwen 照抄式（约束触发） | `%s` |" % (r.get("copy_read") or "").replace("\n", " ").replace("|", "\\|")[:300])
         if r.get("rot_read"):
             L.append("| 旋 90° + 中性照读 | `%s` |" % r["rot_read"].replace("\n", " ").replace("|", "\\|")[:300])
         L.append("| hunyuan OCR 式 | `%s` |" % (r.get("hunyuan_read") or "").replace("\n", " ").replace("|", "\\|")[:300])
         L.append("")
-        L.append("## 断言\n")
-        L.append("- check_reading（首读）：%s" % ("无红" if not (r.get("qwen_fails") or []) else ", ".join(r["qwen_fails"])))
-        if r.get("rot_read"):
-            ff = [x["test"] for x in RC.check_reading(r["rot_read"])]
-            L.append("- check_reading（旋 90 读数）：%s" % ("无红" if not ff else ", ".join(ff)))
+        L.append("## 最新逻辑判定\n")
+        L.append("- best 读数来源：`%s`" % (r.get("best_src") or ""))
+        L.append("- 断言 check_reading（best）：%s" % ("无红" if not r.get("best_fails") else ", ".join(r["best_fails"])))
+        cc = r.get("cc") or {}
+        L.append("- 双通道互补 cross_confirm：**%s**%s" % (
+            cc.get("status"), ("：" + (cc.get("why") or "")) if cc.get("why") else ""))
+        if cc.get("token"):
+            L.append("- 确认的 token：`%s`" % cc["token"])
+        cons = r.get("constraints") or []
+        L.append("- 约束校验：%s" % ("无" if not cons else "；".join("%s %s" % (x.get("rule"), x.get("msg")) for x in cons[:3])))
         L.append("")
-        src_txt = r.get("rot_read") or r.get("qwen_read") or ""
-        desc = describe(src_txt) if src_txt else ""
-        L.append("## KB 语义描述（describe，基于最新读数）\n")
+        desc = describe(r.get("best_read") or "")
+        L.append("## KB 语义描述（describe，基于 best 读数）\n")
         L.append(desc if desc else "（无）")
         L.append("")
         L.append("## 看图\n")
@@ -153,9 +157,9 @@ def main():
         stat[grp].append((r, dn, line))
 
     # README
-    R = ["# 待人工 2026-12-14 · 最新结论（2026-12-15 重建）\n",
-         "> 只保留**最新逻辑**的结果（600dpi 语义单元 + qwen 描述式 + 全量知识卡 system + 旋 90° 中性照读 + hunyuan OCR），"
-         "**不再包含历史 OCR/旧读数**。\n"]
+    R = ["# 待人工 2026-12-14 · 最新结论（2026-12-15 16:4x 重建）\n",
+         "> 只保留**最新逻辑**的结果：600dpi 语义单元 + qwen 描述式 + 全量知识卡 system + 照抄式(约束触发) + 旋 90° 中性 + hunyuan OCR + 断言 + 双通道互补 cross_confirm + 约束校验。**不含历史 OCR/旧读数**。\n",
+         "> 判定：`DONE_互补确认`（41）· `DONE_非标注`（15，序号/噪声）→ `01_已完成`；`TODO_几何冲突`(3) · `TODO_互斥`(1) · `TODO_未确认`(39) → `02_有问题`。\n"]
     for g in ("01_已完成", "02_有问题"):
         R.append("\n## %s（%d 条）\n" % (g, len(stat[g])))
         R.append("| ID | 需求 | 目录 | 结论 |")

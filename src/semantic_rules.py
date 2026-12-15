@@ -35,13 +35,20 @@ def parse_deviations(text):
         out.append({"nominal": m.group(1), "upper": float(m.group(2)), "lower": -float(m.group(3)),
                     "raw": m.group(0), "complete": True, "symmetric": False})
 
-    # ③ 只有单侧：`1.3 -0.1`（缺上偏差）—— 前提：不是 ② 的尾巴
+    # ③ 只有单侧：`1.3 -0.1`（缺上偏差）—— 排除 ② 的尾巴 / 紧跟 ± 的「数量前缀+尺寸」如 16-5±0.15
+    _spans = []
+    for d in out:
+        i = t.find(d["raw"])
+        if i >= 0:
+            _spans.append((i, i + len(d["raw"])))
     for m in re.finditer(r"(?<![\d.])(" + _NUM + r")(\s*" + _MINUS + r"\s*" + _NUM + r")(?!\s*[+\-]?\s*\d)", t):
         tail = t[m.end(): m.end() + 4]
-        if re.match(r"\s*\+", tail):
+        if re.match(r"\s*\+", tail) or tail.lstrip().startswith("±"):
+            continue
+        if any(a <= m.start() < b for a, b in _spans):
             continue
         raw = m.group(0)
-        if any(d["raw"] in raw or raw in d["raw"] for d in out):
+        if raw.endswith("±") or any(d["raw"] in raw or raw in d["raw"] for d in out):
             continue
         out.append({"nominal": m.group(1), "upper": None,
                     "lower": -float(m.group(2).strip().replace(" ", "").replace("\u2212", "-")),
@@ -159,7 +166,7 @@ def check_constraints(text):
             probs.append({"rule": "C11_datum_no_dup", "token": m.group(0)[:20],
                           "msg": "同一框内基准字母重复"})
     # C13：数量前缀 n- 的 n 须为正整数
-    for m in re.finditer(r"(?<![\d.])(0(?:\.\d+)?)\s*-\s*\d", t):
+    for m in re.finditer(r"(?:^|[\s;])(0(?:\.\d+)?)\s*-\s*\d", t):
         probs.append({"rule": "C13_count_prefix", "token": m.group(0),
                       "msg": "数量前缀 %s 不是正整数" % m.group(0)})
     return probs

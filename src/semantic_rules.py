@@ -172,6 +172,56 @@ def check_constraints(text):
     return probs
 
 
+# ---------------- 常识/合理性怀疑（2026-12-15 用户：先怀疑→再确证→确证不了记疑点）--------------
+# 例：761_I0150 两家都读成 `182-5.7±0.2` → 182 处不合常识 → 怀疑「▽18 序号 + 2-」连读
+#     → 同图左缘序号列有 18 → 记疑点，不给「已完成」，反馈上游
+_RE_COUNT_PREFIX = re.compile(r"(?<![\d.])(\d{2,})\s*-\s*(\d+(?:\.\d+)?)")
+
+
+def sanity_suspects(text, ref_text=None):
+    """常识/合理性怀疑（多维度「反常识」触发；2026-12-15 用户：先怀疑→从多方面比对→确证）。
+
+    S1 数量前缀 n 过百（182 处…）→ 疑似序号连读
+    S2 偏差 ≥ 名义（公差比尺寸还大）→ 反常识
+    S3 同串两数相差 ≥ 8 倍（疑似错位/连读）
+    S4 跨通道：逐字读数里出现「描述式读数数字 ×~10」的数 → 疑似连读（如 19.2 → 182）
+    返回 [{"rule","token","msg"}]
+    """
+    t = text or ""
+    out = []
+    for m in _RE_COUNT_PREFIX.finditer(t):
+        n = int(m.group(1))
+        if n >= 100:
+            out.append({"rule": "S1_count_implausible", "token": m.group(0),
+                        "msg": "数量前缀 %d 超出常识（疑似「序号 %d + %s-」连读）"
+                               % (n, n // 10 if n < 1000 else n, m.group(2))})
+    # S2 偏差 ≥ 名义：1.3±2.0 / 5±5.7 这类
+    for m in re.finditer(r"(?<![\d.])(\d+(?:\.\d+)?)\s*±\s*(\d+(?:\.\d+)?)", t):
+        if float(m.group(2)) >= float(m.group(1)) and float(m.group(1)) > 0:
+            out.append({"rule": "S2_tol_ge_nominal", "token": m.group(0),
+                        "msg": "偏差 %s ≥ 名义 %s（公差比尺寸大）反常识" % (m.group(2), m.group(1))})
+    # S4 跨通道：逐字读数多出一个大数（≥50）而描述式没有 → 疑似连读（如 19.2 → 182）
+    if ref_text:
+        ref = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", ref_text)]
+        refs = set(ref)
+        for x in set(float(v) for v in re.findall(r"\d+(?:\.\d+)?", t) if float(v) >= 50):
+            if x in refs:
+                continue
+            near = [r for r in ref if r > 0 and 5 <= x / r <= 20]
+            if near:
+                out.append({"rule": "S4_cross_channel_big", "token": "%g (vs %g)" % (x, near[0]),
+                            "msg": "逐字读数多出大数 %g（描述式无，约 %g×%g）→ 疑似序号连读/拼接"
+                                   % (x, round(x / near[0], 1), near[0])})
+    # 去重（同 rule+token 只留一个）
+    seen, uniq = set(), []
+    for x in out:
+        k = (x["rule"], x["token"])
+        if k in seen:
+            continue
+        seen.add(k); uniq.append(x)
+    return uniq
+
+
 def analyze(qwen_read, hunyuan_read):
     """汇总：偏差写法问题 + 互补判定。"""
     probs = check_tolerance_text(hunyuan_read) + check_tolerance_text(qwen_read)

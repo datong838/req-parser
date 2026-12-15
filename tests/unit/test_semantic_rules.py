@@ -79,6 +79,12 @@ def main():
     p = SR.check_constraints("0-5")
     check("数量前缀 0- → C13", any(x["rule"] == "C13_count_prefix" for x in p), p)
 
+    # ---------- 合理性怀疑 sanity（2026-12-15 用户：先怀疑→确证不了记疑点）----------
+    sp = SR.sanity_suspects("2-19.2±0.2 182-5.7±0.2")
+    check("182 处 不合常识 → S1 疑点", any(x["rule"] == "S1_count_implausible" for x in sp), sp)
+    check("正常 2 处 19.2 / 2 处 5.7 无疑点", SR.sanity_suspects("2-19.2±0.2 2-5.7±0.2") == [])
+    check("182 疑似序号 18 + 5.7 连读", "18" in sp[0]["msg"], sp)
+
     # 规则表完整性
     import json
     fp = os.path.join(ROOT, "docs", "04-国标知识库", "tables", "semantic_constraints.json")

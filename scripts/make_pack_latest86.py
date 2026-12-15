@@ -33,6 +33,12 @@ RES = os.path.join(ROOT, "out", "exp_review86_v2.json")
 HARN = os.path.join(ROOT, "out", "harness86")
 OUT = os.path.join(ROOT, "docs", "03-核查", "待人工_2026-12-14")
 
+# 用户指出并给出真值的条目（2026-12-15）
+USER_NOTES = {
+    "I0150": "18 是倒三角里的序号（▽18）；实际是 上面 2 处 19.2±0.2、下面 2 处 5.7±0.2。"
+             "`182` = 两家 VLM 同时看错（序号 18 与 2- 连读）→ 记疑点反馈上游，不能当已完成。",
+}
+
 
 def classify(r):
     """返回 (组, 一句话结论) —— 最新逻辑（断言 + 互补 cross_confirm + 非标注）。"""
@@ -48,6 +54,9 @@ def classify(r):
         return "02_有问题", "图纸读数与 STP 数模不符（几何冲突，不是识别问题）"
     if f == "TODO_互斥":
         return "02_有问题", "互斥：%s" % (cc.get("why") or "")
+    if f == "TODO_疑点":
+        sus = r.get("suspects") or []
+        return "02_有问题", "疑点（先怀疑→确证不了）：%s" % (sus[0]["msg"] if sus else "")
     return "02_有问题", "未确认（NEED_MORE）：%s" % (cc.get("why") or "")
 
 
@@ -138,10 +147,21 @@ def main():
             L.append("- 确认的 token：`%s`" % cc["token"])
         cons = r.get("constraints") or []
         L.append("- 约束校验：%s" % ("无" if not cons else "；".join("%s %s" % (x.get("rule"), x.get("msg")) for x in cons[:3])))
+        sus = r.get("suspects") or []
+        if sus:
+            L.append("- **疑点（先怀疑→确证不了，不能当场已完成）**：%s" % "；".join(
+                "%s %s" % (x.get("rule"), x.get("msg")) for x in sus[:2]))
+            un = USER_NOTES.get("%s_%s" % (r["req"], r["id"])) or USER_NOTES.get(r["id"])
+            if un:
+                L.append("- **用户指出（2026-12-15）**：%s" % un)
         L.append("")
-        desc = describe(r.get("copy_read") or r.get("rot_read") or r.get("best_read") or "")
-        L.append("## KB 语义描述（describe，基于 best 读数）\n")
-        L.append(desc if desc else "（无）")
+        if r.get("suspects"):
+            L.append("## KB 语义描述（describe）\n")
+            L.append("（读数有疑点 → describe 不采信，见上方疑点）")
+        else:
+            desc = describe(r.get("copy_read") or r.get("rot_read") or r.get("best_read") or "")
+            L.append("## KB 语义描述（describe，基于 best 读数）\n")
+            L.append(desc if desc else "（无）")
         L.append("")
         L.append("## 看图\n")
         L.append("| 文件 | 看什么 |")

@@ -57,6 +57,17 @@ def main():
         r["best_fails"] = [f["test"] for f in RC.check_reading(best)]
         cc = SR.cross_confirm(best, r.get("hunyuan_read") or "")
         r["cc"] = cc
+        # 常识/合理性怀疑（先怀疑→确证；只在逐字读数上跑：照抄/旋90/hunyuan）
+        sus, _seen = [], set()
+        for _f in ("copy_read", "rot_read", "hunyuan_read"):
+            # 只取稳定规则：S1 数量过百 / S2 公差≥名义（S4 跨通道在真实数据上被 hunyuan 行号误报 → 暂不启用）
+            for _x in SR.sanity_suspects(r.get(_f) or ""):
+                if _x.get("rule") not in ("S1_count_implausible", "S2_tol_ge_nominal"):
+                    continue
+                _k = (_x.get("rule"), _x.get("msg"))
+                if _k not in _seen:
+                    _seen.add(_k); sus.append(_x)
+        r["suspects"] = sus
         # 约束只在「照抄式/旋90」这种逐字读数上跑；描述式是分点列表（"- " 会被当负号）→ 不跑
         _raw = r.get("copy_read") or r.get("rot_read") or ""
         r["constraints"] = SR.check_constraints(_raw)
@@ -68,6 +79,8 @@ def main():
             r["final"] = "DONE_非标注"
         elif v == "GEOM_CONFLICT":
             r["final"] = "TODO_几何冲突"
+        elif sus:
+            r["final"] = "TODO_疑点"
         elif cc["status"] == "CONFIRMED":
             r["final"] = "DONE_互补确认"
         elif cc["status"] == "CONFLICT":

@@ -717,13 +717,23 @@ def describe(text, kb=None, target=None):
     rest = s
 
     # ① 表面结构（三角 + 数字）：等级语义（∇N → Ra/特征/工艺）
+    #   2026-12-15 用户裁决（R1~R4）：
+    #     · GB/T 131 / ISO 1302 要求写「参数代号+数值」(Ra 1.6)；【裸数字倒三角】▽14 不是规范新标写法
+    #     · 同图同块有越界(>14)的 ▽18 → 整组证伪，不能因个别 ≤14 单独翻案 → 大概率是序号
+    #     · 需同页 Ra/Rz 语境互证；松公差+镜面工艺别扭 → 倾向不是真光洁度
+    #   ⇒ 无 Ra 语境时：只描述「三角内数字 N」+ 警示，**不**下「表面粗糙度」结论
     _surf = []
+    _has_ra = bool(re.search(r"Ra\s*\d|Rz\s*\d", s))
     for m in re.finditer(r"[▽◁△√]\s*(\d+(?:\.\d+)?)", rest):
         n = m.group(1)
         g = kb.surface_grade(n) if hasattr(kb, "surface_grade") else None
-        if g:
+        if g and _has_ra:
             _surf.append("表面粗糙度 ∇%s（旧国标光洁度 %s 级，Ra %s，%s；数字越大越光滑）"
                          % (n, n, g.get("ra"), g.get("feature")))
+        elif g:
+            _surf.append("表面结构符号▽ 三角内数字 %s（⚠️ 裸数字倒三角、无 Ra 参数代号 → 按 GB/T 131/ISO 1302 "
+                         "不是规范新标写法，不能直接当粗糙度等级，可能是序号/块属性；若确为旧标光洁度则 %s 级=Ra %s %s，"
+                         "须同图/同页 Ra 语境互证，越界>14 即证伪）" % (n, n, g.get("ra"), g.get("feature")))
         else:
             _surf.append("表面结构（三角内数字 %s，旧称表面光洁度，GB/T 131）" % n)
     rest = re.sub(r"[▽◁△√]\s*\d+(?:\.\d+)?", " ", rest)
@@ -776,29 +786,26 @@ def describe(text, kb=None, target=None):
             seen.add(ph)
             out.append(ph)
 
-    # 表面结构 ∇ 与尺寸同引线 → 双重控制（尺寸卡公差带 + 表面须达等级）
-    if _surf and any("，公差" in x or "公差 ±" in x for x in out):
-        out += _surf
-        d = "；".join(dict.fromkeys(out))
-        # 公差带展开：±x → [nom-x, nom+x]
-        # 只对尺寸行（直径 ⌀N / 半径 RN / 名义 N）展开；形位公差「公差值 0.6」不展开。
-        try:
-            for m in re.finditer(r"([\d.]+)，公差 ±([\d.]+)", d):
-                pre = d[max(0, m.start() - 12):m.start()]
-                if "公差值" in pre:
-                    continue
-                lo = round(float(m.group(1)) - float(m.group(2)), 6)
-                hi = round(float(m.group(1)) + float(m.group(2)), 6)
-                d = d.replace(m.group(0),
-                              "%s，公差 ±%s（尺寸须卡在 %s~%s）"
-                              % (m.group(1), m.group(2), _fmt(lo), _fmt(hi)), 1)
-                break
-        except Exception:
-            pass
+    out += _surf
+    d = "；".join(dict.fromkeys(out))
+    # 公差带展开：±x → [nom-x, nom+x]
+    # 只对尺寸行（直径 ⌀N / 半径 RN / 名义 N）展开；形位公差「公差值 0.6」不展开。
+    try:
+        for m in re.finditer(r"([\d.]+)，公差 ±([\d.]+)", d):
+            pre = d[max(0, m.start() - 12):m.start()]
+            if "公差值" in pre:
+                continue
+            lo = round(float(m.group(1)) - float(m.group(2)), 6)
+            hi = round(float(m.group(1)) + float(m.group(2)), 6)
+            d = d.replace(m.group(0),
+                          "%s，公差 ±%s（尺寸须卡在 %s~%s）"
+                          % (m.group(1), m.group(2), _fmt(lo), _fmt(hi)), 1)
+            break
+    except Exception:
+        pass
+    # 双重控制：仅当表面粗糙度已认定（有 Ra 语境）才成立；裸数字倒三角不算
+    if _surf and _has_ra and any("，公差" in x or "公差 ±" in x for x in out):
         d += "；该组尺寸与粗糙度标注同引线 = 双重控制：尺寸卡公差带，表面须达 ∇ 等级（含精修工序，可建议工艺）"
-    else:
-        out += _surf
-        d = "；".join(dict.fromkeys(out))
     if target:
         d = (d + "；" if d else "") + "作用于：%s" % target
     return d

@@ -88,6 +88,15 @@ def main():
     VH.rotate_image_90(_im, "out/_vh_rot_test_r.png")
     check("rotate_image_90 尺寸互换", Image.open("out/_vh_rot_test_r.png").size == (10, 40))
 
+    # 表面结构数字判据（2026-12-15 用户四条判据 R1~R4）
+    v1 = RC.surface_grade_verdict("▽14 4-9.5±0.1")
+    check("裸数字倒三角 → 不能直接当光洁度等级(R1/R3)", v1["is_grade"] is False and "裸数字" in " ".join(v1["reasons"]), v1)
+    v2 = RC.surface_grade_verdict("▽14 4-9.5±0.1", ["▽18 3.2±0.1"])
+    check("同图有越界▽18 → 整组证伪(当序号) R2", v2["is_grade"] is False and v2["suspect"] == "序号", v2)
+    v3 = RC.surface_grade_verdict("▽14 4-9.5±0.1", ["Ra 1.6 粗糙度"])
+    check("有 Ra 语境互证 → 可认作旧标光洁度 R3", v3["is_grade"] is True, v3)
+    check("无倒三角 → 无结论", RC.surface_grade_verdict("4-9.5±0.1")["is_grade"] is False)
+
     print("VISION_HARNESS TEST %d/%d" % (PASS, PASS + FAIL))
     return 0 if FAIL == 0 else 1
 

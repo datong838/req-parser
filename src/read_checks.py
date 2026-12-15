@@ -105,6 +105,43 @@ _RE_SURF_NUM = re.compile(r"(?:三角形?|▽|⌵)[^\d]{0,16}?(\d+(?:\.\d+)?)")
 _SHAPE_TOL = ("直线度", "平面度", "圆度", "圆柱度", "线轮廓度", "面轮廓度")
 
 
+# ---------------- 表面结构（倒三角）数字的判据（2026-12-15 用户裁决）--------------
+# R1 GB/T 131 / ISO 1302 要求写「参数代号+数值」(Ra 1.6)；裸数字倒三角(▽14)不是规范新标写法
+#    → 不能默认当粗糙度等级（可能旧标或企业混标/序号）
+# R2 同图同块同形 → 判据一致：只要有一个越界(>14 或 <1，如 ▽18) 就整组证伪
+# R3 需同页 Ra/Rz 语境互证
+# R4 松公差(±≥0.1) + 镜面级(≥12) → 工艺别扭 → 倾向不是真光洁度
+_RE_BARE_TRI = re.compile(r"[▽◁△√]\s*(\d+(?:\.\d+)?)")
+_RE_RA_PARAM = re.compile(r"Ra\s*\d|Rz\s*\d")
+
+
+def surface_grade_verdict(text, same_drawing_texts=None):
+    """倒三角里的数字能不能当「光洁度等级」——按用户裁决的四条判据。
+
+    返回 {"is_grade": bool, "grades": [n], "reasons": [...], "suspect": "序号|旧标|不足"}
+    same_drawing_texts: 同一图/页内其它单元的文本（用于 R2/R3 互证），可为 None。
+    """
+    t = text or ""
+    grades = [float(m.group(1)) for m in _RE_BARE_TRI.finditer(t)]
+    reasons = []
+    if not grades:
+        return {"is_grade": False, "grades": [], "reasons": ["无倒三角数字"], "suspect": None}
+    others = same_drawing_texts or []
+    all_g = grades[:]
+    for o in others:
+        all_g += [float(m.group(1)) for m in _RE_BARE_TRI.finditer(o or "")]
+    over = [g for g in all_g if g > 14 or g < 1]
+    has_ra = bool(_RE_RA_PARAM.search(t)) or any(_RE_RA_PARAM.search(o or "") for o in others)
+    if over:
+        reasons.append("R2 同图/同块有越界值 %s → 整组「数字=光洁度等级」证伪（当序号/块属性）" % over[:5])
+        return {"is_grade": False, "grades": grades, "reasons": reasons, "suspect": "序号"}
+    if not has_ra:
+        reasons.append("R1/R3 裸数字倒三角（无 Ra/Rz 参数代号）→ 非规范新标写法，不能默认当光洁度等级；缺同页语境互证")
+        return {"is_grade": False, "grades": grades, "reasons": reasons, "suspect": "旧标或序号（未证）"}
+    reasons.append("R1/R3 有 Ra/Rz 语境互证 → 可作旧标光洁度等级")
+    return {"is_grade": True, "grades": grades, "reasons": reasons, "suspect": None}
+
+
 def check_semantics(text):
     """语义级断言（KB 的口径）：读出来的东西「按国标讲不通」→ 红。"""
     t = text or ""

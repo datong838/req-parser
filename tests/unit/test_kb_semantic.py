@@ -202,22 +202,24 @@ def main():
           == [("A", None), ("B", "M"), ("C", "M")], _fr)
     check("describe 螺纹", "螺纹" in k.describe("M6"), k.describe("M6"))
     check("describe 空串", k.describe("") == "" and k.describe(None) == "", k.describe(None))
-    # ---------- ⑪ 光洁度等级 + 双重控制 + 公差带（2026-12-15 用户提供 14 级表）----------
+    # ---------- ⑪ 光洁度等级 + 双重控制 + 公差带（2026-12-15 用户 4 条判据）----------
     g14 = k.surface_grade(14)
     check("KB 有 14 级光洁度表", g14 and g14.get("ra") == "≤0.012 μm"
           and "镜面" in (g14.get("feature") or ""), g14)
     check("KB surface_grade(99) 查无返回 None", k.surface_grade(99) is None)
     _d14 = k.describe("▽14 4-9.5±0.1")
-    check("∇14 输出等级语义(Ra/镜面/越大越光滑)",
-          "∇14" in _d14 and "≤0.012 μm" in _d14 and "镜面" in _d14, _d14)
+    # 用户裁决 R1/R3：裸数字倒三角（无 Ra 代号）不得直接认定是光洁度等级
+    check("▽14 裸数字 → 出警示、不直接认定光洁度",
+          "裸数字" in _d14 and "不能直接当粗糙度等级" in _d14, _d14)
+    check("▽14 仍带旧标等级参照(Ra/镜面)",
+          "≤0.012 μm" in _d14 and "镜面" in _d14, _d14)
+    check("裸 ▽ 不出双重控制", "双重控制" not in _d14, _d14)
     check("公差带展开 9.4~9.6", "9.4~9.6" in _d14, _d14)
-    check("双重控制语义", "双重控制" in _d14, _d14)
     _d13 = k.describe("▽3 8-∅5.8±0.2 ⌖0.6Ⓜ A BⓂ CⓂ")
     check("I0013 公差带只对尺寸(⌀5.8±0.2→5.6~6)且不误抓形位公差值",
           "5.6~6" in _d13 and "0.6，公差 ±" not in _d13, _d13)
-    check("∇3 等级语义", "∇3" in _d13 and "12.5~25 μm" in _d13, _d13)
+    check("▽3 裸数字 → 警示 + 参照", "裸数字" in _d13 and "12.5~25 μm" in _d13, _d13)
     check("无 ▽ 时不出双重控制", "双重控制" not in k.describe("8-∅5.8±0.2"))
-    check("裸 ▽6 不报双重控制", k.describe("▽6").startswith("表面粗糙度 ∇6"), k.describe("▽6"))
     # 裸数字不乱描述（可能是序号）
     check("describe 裸数字不描述", k.describe("10") == "", k.describe("10"))
     # 关系：作用于（2026-12-14 用户：「你描述了一段信息是对那个实体做的描述」）

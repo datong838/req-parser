@@ -50,13 +50,19 @@ def classify(r):
         return "01_已完成", "OCR 噪声碎片 → 丢弃"
     if f == "DONE_互补确认":
         return "01_已完成", "双通道互补确认：`%s`（%s）" % (cc.get("token"), cc.get("why") or "")
+    if f == "DONE_确证修正":
+        ms = r.get("merges") or []
+        note = (ms[0].get("note") if ms else "") or ""
+        return "01_已完成", "确证（序号连读修正）：`%s` — %s" % (r.get("fixed_read") or r.get("best_read") or "", note)
     if f == "TODO_几何冲突":
         return "02_有问题", "图纸读数与 STP 数模不符（几何冲突，不是识别问题）"
     if f == "TODO_互斥":
         return "02_有问题", "互斥：%s" % (cc.get("why") or "")
     if f == "TODO_疑点":
-        sus = r.get("suspects") or []
-        return "02_有问题", "疑点（先怀疑→确证不了）：%s" % (sus[0]["msg"] if sus else "")
+        sus = [s for s in (r.get("suspects") or []) if s.get("status") == "UNRESOLVED"] or (r.get("suspects") or [])
+        side = (sus[0].get("side_evidence") or []) if sus else []
+        tail = ("；旁证：" + side[0]) if side else ""
+        return "02_有问题", "疑点（先怀疑→确证不了）：%s%s" % (sus[0]["msg"] if sus else "", tail)
     return "02_有问题", "未确认（NEED_MORE）：%s" % (cc.get("why") or "")
 
 
@@ -148,18 +154,36 @@ def main():
         cons = r.get("constraints") or []
         L.append("- 约束校验：%s" % ("无" if not cons else "；".join("%s %s" % (x.get("rule"), x.get("msg")) for x in cons[:3])))
         sus = r.get("suspects") or []
-        if sus:
-            L.append("- **疑点（先怀疑→确证不了，不能当场已完成）**：%s" % "；".join(
-                "%s %s" % (x.get("rule"), x.get("msg")) for x in sus[:2]))
+        unresolved = [s for s in sus if s.get("status") == "UNRESOLVED"]
+        merges = [s for s in sus if s.get("status") == "CONFIRMED_MERGE"]
+        refuted = [s for s in sus if s.get("status") == "REFUTED_TABLE"]
+        for s in unresolved:
+            L.append("- **疑点（先怀疑→确证不了，不能当场已完成）**：%s %s"
+                     % (s.get("rule"), s.get("msg")))
+            for e in (s.get("side_evidence") or []):
+                L.append("  - 旁证：%s" % e)
             un = USER_NOTES.get("%s_%s" % (r["req"], r["id"])) or USER_NOTES.get(r["id"])
             if un:
                 L.append("- **用户指出（2026-12-15）**：%s" % un)
+        for s in merges:
+            L.append("- **确证（先怀疑→多方面比对→序号连读修正）**：%s" % (s.get("note") or ""))
+            for e in (s.get("evidence") or []):
+                L.append("  - 依据：%s" % e)
+            if r.get("fixed_read"):
+                L.append("  - 修正后读数：`%s`" % r["fixed_read"])
+        for s in refuted:
+            L.append("- **疑点已证伪（先怀疑→多方面比对）**：%s" % (s.get("note") or ""))
+            for e in (s.get("evidence") or []):
+                L.append("  - 依据：%s" % e)
         L.append("")
-        if r.get("suspects"):
+        if unresolved:
             L.append("## KB 语义描述（describe）\n")
-            L.append("（读数有疑点 → describe 不采信，见上方疑点）")
+            L.append("（读数有未决疑点 → describe 不采信，见上方疑点）")
+        elif refuted:
+            L.append("## KB 语义描述（describe）\n")
+            L.append("（确证为未注公差表 → 非尺寸标注，describe 不采信）")
         else:
-            desc = describe(r.get("copy_read") or r.get("rot_read") or r.get("best_read") or "")
+            desc = describe(r.get("fixed_read") or r.get("copy_read") or r.get("rot_read") or r.get("best_read") or "")
             L.append("## KB 语义描述（describe，基于 best 读数）\n")
             L.append(desc if desc else "（无）")
         L.append("")
@@ -176,11 +200,18 @@ def main():
         open(os.path.join(idir, "说明.md"), "w", encoding="utf-8").write("\n".join(L))
         stat[grp].append((r, dn, line))
 
-    # README
-    R = ["# 待人工 2026-12-14 · 最新结论（2026-12-15 16:4x 重建）\n",
-         "> 只保留**最新逻辑**的结果：600dpi 语义单元 + qwen 描述式 + 全量知识卡 system + 照抄式(约束触发) + 旋 90° 中性 + hunyuan OCR + 断言 + 双通道互补 cross_confirm + 约束校验。**不含历史 OCR/旧读数**。\n",
-         "> 判定：`01_已完成`（43）= `DONE_互补确认` 28 + `DONE_非标注` 15（序号 13 + 噪声 2）；`02_有问题`（43）= `TODO_未确认` 39 + `TODO_几何冲突` 3 + `TODO_互斥` 1。\n",
-         "> （cross_confirm 全量 CONFIRMED=41：含序号 10 条 + 几何冲突 3 条）\n"]
+    # README（计数从数据取，不手写）
+    from collections import Counter
+
+    def _part(g):
+        c = Counter(x[0].get("final") for x in stat[g])
+        return " + ".join("`%s` %d" % (k, v) for k, v in c.most_common())
+    R = ["# 待人工 2026-12-14 · 最新结论（2026-12-15 17:3x 重建，含「确证」步）\n",
+         "> 只保留**最新逻辑**的结果：600dpi 语义单元 + qwen 描述式 + 全量知识卡 system + 照抄式(约束触发) + 旋 90° 中性 + hunyuan OCR + 断言 + 双通道互补 cross_confirm + 约束校验 + **先怀疑→多方面比对→确证**（跨通道分离 / 图形符号内数字 / 同图旁证 / 未注公差表）。**不含历史 OCR/旧读数**。\n",
+         "> 判定：`01_已完成`（%d）= %s；`02_有问题`（%d）= %s。\n" % (
+             len(stat["01_已完成"]), _part("01_已完成"),
+             len(stat["02_有问题"]), _part("02_有问题")),
+         "> 疑点只留确证不了的（反馈上游 L5）；已确证的序号连读按修正后读数重判，已证伪（未注公差表）按正常逻辑重判。\n"]
     for g in ("01_已完成", "02_有问题"):
         R.append("\n## %s（%d 条）\n" % (g, len(stat[g])))
         R.append("| ID | 需求 | 目录 | 结论 |")

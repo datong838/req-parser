@@ -41,7 +41,7 @@ def parse_deviations(text):
         i = t.find(d["raw"])
         if i >= 0:
             _spans.append((i, i + len(d["raw"])))
-    for m in re.finditer(r"(?<![\d.])(" + _NUM + r")(\s*" + _MINUS + r"\s*" + _NUM + r")(?!\s*[+\-]?\s*\d)", t):
+    for m in re.finditer(r"(?<![\d.])(" + _NUM + r")(\s*" + _MINUS + r"\s*" + _NUM + r")(?![\d.])(?!\s*[+\-]?\s*\d)", t):
         tail = t[m.end(): m.end() + 4]
         if re.match(r"\s*\+", tail) or tail.lstrip().startswith("±"):
             continue
@@ -220,6 +220,171 @@ def sanity_suspects(text, ref_text=None):
             continue
         seen.add(k); uniq.append(x)
     return uniq
+
+
+# ---------------- 确证（2026-12-15 用户：先怀疑→多方面比对→确证 / 证伪 / 确证不了记疑点）--------------
+# 怀疑只表示「不合常识」，不能直接定罪，也不能直接放行 —— 必须再比对：
+#   ① 跨通道分离：别的通道把连读的大数拆开读到（hunyuan `24 5 - 6.5` / `9 10-3.5`）
+#   ② 图形符号：描述式读到 三角形/方框/带圈 内的数字 = 疑似序号（且不是"没有数字"）
+#   ③ 同图条目（旁证）：同图其它条目有拆开后的标注（`5-6.5+0.3` / `10-3.5±0.1`）或该序号
+#   ④ 公差表：读数落在「未注公差表」里 → S2 是跨行/跨单元格误拼（证伪）
+# 结论三档：CONFIRMED_MERGE（确证序号连读，给出修正 fix）/ REFUTED_TABLE（证伪）/
+#          UNRESOLVED（确证不了 → 记疑点，反馈上游 L5）
+_TOL_TABLE_MARK = re.compile(
+    r"STANDARD\s+TOLERANCE|TOLERANCE\s+LIMITS|UNLESS\s+OTHER(?:WISE)?\s+SPECIFIED", re.I)
+
+
+def _snip(txt, needle, width=18):
+    i = (txt or "").find(needle)
+    if i < 0:
+        return (txt or "")[:width * 2]
+    return txt[max(0, i - width // 2): i + len(needle) + width].replace("\n", " / ")
+
+
+def _split_count(digits):
+    """把连读的大数（182/245/910）拆成 (序号 P, 数量 C) 候选；C 须 1..99 正整数。"""
+    out = []
+    for i in range(1, len(digits)):
+        p, c = digits[:i], digits[i:]
+        if not p or not c or p.startswith("0") or c.startswith("0"):
+            continue
+        if 1 <= int(c) <= 99 and 1 <= int(p) <= 999:
+            out.append((p, c))
+    return out
+
+
+def _sym_has_number(text, p):
+    """描述式里「三角形/方框/带圈…内有数字 P」→ 返回该行（排除「没有数字」句）。"""
+    for seg in re.split(r"[\n；;。]", text or ""):
+        if not re.search(r"三角形|方框|带圈|圆圈|圆框|椭圆|六边形", seg):
+            continue
+        if re.search(r"没有数字|无数字|内部没有|：没有|没有$", seg):
+            continue
+        if re.search(r"(?<!\d)%s(?!\d)" % re.escape(p), seg):
+            return seg.strip()
+    return None
+
+
+def _confirm_s1(sus, readings, orig_token=None, same_drawing=None):
+    """S1（数量前缀 ≥100）确证。返回 dict(sus, status, fix, evidence, side_evidence, note)。"""
+    r = dict(sus)
+    tok = sus.get("token") or ""
+    m = re.match(r"(\d{3,})\s*-\s*", tok)
+    if not m:
+        r.update(status="UNRESOLVED", evidence=[], side_evidence=[], fix=None,
+                 note="无法拆分数前缀")
+        return r
+    digits, rest = m.group(1), tok[m.end(1):]          # 245 | "-6.5"
+    ev, side = [], []
+    picked = None                                     # (p, c, fix_token)
+    for p, c in _split_count(digits):
+        fixed = c + rest                              # "5-6.5" / "10-3.5" / "2-5.7"
+        cur = []
+        # ① 跨通道分离（该通道自己若就是连读原文，不算分离）
+        for ch, txt in (readings or {}).items():
+            if not txt or tok in (txt or ""):
+                continue
+            if re.search(r"(?<!\d)%s\s+%s\s*-" % (re.escape(p), re.escape(c)), txt):
+                cur.append("跨通道分离：%s 读到 `%s` 与 `%s-` 分开（`%s`）"
+                           % (ch, p, c, _snip(txt, "%s %s" % (p, c))))
+        # ② 图形符号内数字 = 疑似序号
+        for ch, txt in (readings or {}).items():
+            seg = _sym_has_number(txt, p)
+            if seg:
+                cur.append("图形符号：%s 读到 `%s`" % (ch, seg[:40]))
+                break
+        if cur and picked is None:
+            picked = (p, c, fixed, list(dict.fromkeys(cur)))
+    # ③ 同图条目 + 原记录（只作旁证，不单独定案）
+    side = []
+    if same_drawing:
+        for p0, c0 in _split_count(digits):
+            fixed0 = c0 + rest
+            if len(fixed0) < 4:
+                continue
+            hits = []
+            for it in same_drawing:
+                t = (it.get("token") or "").replace(" ", "")
+                if not t:
+                    continue
+                if fixed0 in t and t != fixed0:
+                    hits.append("同图条目 %s 读到 `%s`（拆开后的标注：`%s`）" % (it.get("id"), t, fixed0))
+                elif t == p0:
+                    hits.append("同图条目 %s token=`%s`（序号 %s 有该号）" % (it.get("id"), t, p0))
+            if any("拆开后的标注" in h for h in hits):
+                side.extend(hits)
+    if picked:
+        p, c, fixed, cur = picked
+        if orig_token and orig_token.replace(" ", "").startswith(fixed):
+            side.append("原记录 token `%s` 与修正后 `%s` 一致" % (orig_token, fixed))
+        side = list(dict.fromkeys(side))
+        r.update(status="CONFIRMED_MERGE", fix={"from": tok, "to": fixed, "seq": p, "count": c},
+                 evidence=list(dict.fromkeys(cur + side)), side_evidence=side,
+                 note="确证：`%s` = 序号 %s + `%s`（连读）" % (tok, p, c + rest))
+    else:
+        side = list(dict.fromkeys(side))
+        note = "确证不了：各通道均连读，图形符号未读到序号"
+        r.update(status="UNRESOLVED", fix=None, evidence=[], side_evidence=side,
+                 note=note + ("；旁证：" + "；".join(side[:2]) if side else ""))
+    return r
+
+
+def _confirm_s2(sus, readings, orig_token=None, same_drawing=None):
+    """S2（公差 ≥ 名义）确证：先看是不是落在「未注公差表」里（跨行误拼 → 证伪）。"""
+    r = dict(sus)
+    ev = []
+    for ch, txt in (readings or {}).items():
+        if not txt:
+            continue
+        m = _TOL_TABLE_MARK.search(txt)
+        if m:
+            ev.append("公差表语境：%s 读到「%s」" % (ch, m.group(0)))
+    hy = (readings or {}).get("hunyuan") or ""
+    nums = re.findall(r"\d+(?:\.\d+)?", sus.get("token") or "")
+    if hy and len(nums) >= 2:
+        a, b = nums[0], nums[1]
+        pa = [mm.start() for mm in re.finditer(r"±\s*%s(?!\d)" % re.escape(a), hy)]
+        pb = [mm.start() for mm in re.finditer(r"±\s*%s(?!\d)" % re.escape(b), hy)]
+        for ia in pa:
+            for ib in pb:
+                seg = hy[min(ia, ib):max(ia, ib)]
+                if ("\n" in seg or "|" in seg) and abs(ia - ib) > 0:
+                    ev.append("表格分格：hunyuan 里 `±%s` 与 `±%s` 隔着行/单元格" % (a, b))
+                    break
+            else:
+                continue
+            break
+    cp = (readings or {}).get("copy") or ""
+    if re.search(r"^\s*\d+\s*>\s*±", cp.strip()) or re.search(r"\d+\s*>\s*±", cp):
+        ev.append("照抄式串含范围前缀（`%s`）" % _snip(cp, ">", 20))
+    ev = list(dict.fromkeys(ev))
+    if ev:
+        r.update(status="REFUTED_TABLE", fix=None, evidence=ev, side_evidence=[],
+                 note="证伪：S2 命中「未注公差表」跨行/跨单元格，不是同一尺寸的公差对")
+    else:
+        r.update(status="UNRESOLVED", fix=None, evidence=[], side_evidence=[],
+                 note="确证不了：无法证明是表格跨行或真实尺寸公差")
+    return r
+
+
+def confirm_suspects(suspects, readings, orig_token=None, same_drawing=None):
+    """对 sanity_suspects 的每条怀疑做「确证」（多方面比对）。
+
+    readings: {"describe":…, "copy":…, "rot":…, "hunyuan":…}
+    same_drawing: [{"id","token","status"}, …]（同图其它条目，旁证）
+    返回新列表，每条带 status = CONFIRMED_MERGE | REFUTED_TABLE | UNRESOLVED。
+    """
+    out = []
+    for s in suspects or []:
+        if s.get("rule", "").startswith("S1"):
+            out.append(_confirm_s1(s, readings, orig_token, same_drawing))
+        elif s.get("rule", "").startswith("S2"):
+            out.append(_confirm_s2(s, readings, orig_token, same_drawing))
+        else:
+            x = dict(s); x.update(status="UNRESOLVED", fix=None, evidence=[],
+                                  side_evidence=[], note="无确证规则")
+            out.append(x)
+    return out
 
 
 def analyze(qwen_read, hunyuan_read):

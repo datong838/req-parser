@@ -91,6 +91,18 @@ def main():
         # 已完成 的 best 断言必须无红
         if grp == "01_已完成" and r.get("best_fails"):
             errs.append("判定: 已完成但 best 断言红 %s %s" % (dn, r["best_fails"]))
+        # 确证自洽：DONE_确证修正 必须有 CONFIRMED_MERGE；TODO_疑点 必须还有未决疑点
+        if f == "DONE_确证修正" and not (r.get("merges") or []):
+            errs.append("判定: DONE_确证修正 但无 CONFIRMED_MERGE 疑点 %s" % dn)
+        if f == "TODO_疑点" and not (r.get("unresolved") or []):
+            errs.append("判定: TODO_疑点 但无 UNRESOLVED 疑点 %s" % dn)
+        for s in (r.get("suspects") or []):
+            if s.get("status") not in ("CONFIRMED_MERGE", "REFUTED_TABLE", "UNRESOLVED"):
+                errs.append("判定: 疑点 status 非法 %s %s" % (dn, s.get("status")))
+            if s.get("status") == "CONFIRMED_MERGE":
+                fx = s.get("fix") or {}
+                if not fx.get("from") or not fx.get("to"):
+                    errs.append("判定: CONFIRMED_MERGE 缺 fix %s" % dn)
 
     # ---------- 轮 4：统计（只报告） ----------
     from collections import Counter

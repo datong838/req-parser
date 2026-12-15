@@ -85,6 +85,67 @@ def main():
     check("正常 2 处 19.2 / 2 处 5.7 无疑点", SR.sanity_suspects("2-19.2±0.2 2-5.7±0.2") == [])
     check("182 疑似序号 18 + 5.7 连读", "18" in sp[0]["msg"], sp)
 
+    # ---------- 确证（2026-12-15 用户：先怀疑→多方面比对→确证/证伪/确证不了）----------
+    # S1 序号连读：跨通道分离 + 图形符号内数字 → CONFIRMED_MERGE，给出修正
+    sus = SR.sanity_suspects("245-6.5+0.3")
+    one = [x for x in sus if x["rule"] == "S1_count_implausible"]
+    assert one, sus
+    res = SR.confirm_suspects(
+        one,
+        readings={"copy": "245-6.5+0.3", "hunyuan": "24 5 - 6.5 + 0.3",
+                  "describe": '- 三角形符号：包含数字 "24"。'},
+        same_drawing=[{"id": "I0059", "token": "5-6.5+0.3"}])
+    r0 = res[0]
+    check("S1 确证：245 = 序号24 + 5-6.5（跨通道/三角内数字）",
+          r0["status"] == "CONFIRMED_MERGE" and r0["fix"] == {
+              "from": "245-6.5", "to": "5-6.5", "seq": "24", "count": "5"}, r0)
+    check("S1 确证：依据含跨通道分离/图形符号/同图条目",
+          any("跨通道分离" in e for e in r0["evidence"])
+          and any("图形符号" in e for e in r0["evidence"])
+          and any("I0059" in e for e in r0["evidence"]), r0.get("evidence"))
+
+    # 只有图形符号（对方通道也连读）→ 仍可确证
+    res = SR.confirm_suspects(
+        one,
+        readings={"copy": "245-6.5+0.3", "hunyuan": "245-6.5+0.3",
+                  "describe": '- 三角形：一个三角形符号，内部有数字 "24"。'})
+    check("S1 确证：仅图形符号内数字 24 → CONFIRMED_MERGE",
+          res[0]["status"] == "CONFIRMED_MERGE" and res[0]["fix"]["to"] == "5-6.5", res[0])
+
+    # 各通道都连读、图形符号"没有数字" → 确证不了（记疑点，旁证另列）
+    res = SR.confirm_suspects(SR.sanity_suspects("182-5.7±0.2"), readings={
+        "copy": "182-5.7±0.2", "hunyuan": "2 - 19.2±0.2 182 - 5.7±0.2",
+        "rot": "2-19.2±0.2 182-5.7±0.2",
+        "describe": "- 三角形符号：一个三角形符号，内部没有数字。"},
+        same_drawing=[{"id": "I0151", "token": "2-5.7±0.2"},
+                      {"id": "I0373", "token": "18"}])
+    r1 = res[0]
+    check("S1 确证不了（182 各家都连读、三角内没有数字）→ UNRESOLVED",
+          r1["status"] == "UNRESOLVED" and r1["fix"] is None, r1)
+    check("S1 疑点带同图旁证（I0151 / I0373）",
+          any("I0151" in e for e in r1["side_evidence"])
+          and any("I0373" in e for e in r1["side_evidence"]), r1.get("side_evidence"))
+
+    # S2 公差≥名义：落在未注公差表（表头 + 表格分格）→ 证伪
+    s2 = [x for x in SR.sanity_suspects("10> ±0.1 ±0.15 +0.15 -0 +0 -0.2")
+          if x["rule"] == "S2_tol_ge_nominal"]
+    assert s2, SR.sanity_suspects("10> ±0.1 ±0.15 +0.15 -0 +0 -0.2")
+    res = SR.confirm_suspects(s2, readings={
+        "copy": "10> ±0.1 ±0.15 +0.15 -0 +0 -0.2",
+        "hunyuan": "|STANDARD TOLERANCE UNLESS OTHERWISE SPECIFIED.|\n"
+                   "|10>|±0.1| |+0.15|-0|\n|11~30|±0.15| |+0.2|-0|"})
+    check("S2 未注公差表跨行 → REFUTED_TABLE（证伪）",
+          res[0]["status"] == "REFUTED_TABLE", res[0])
+
+    # S2 无表格语境 → 确证不了
+    s2b = [x for x in SR.sanity_suspects("0.1±0.15") if x["rule"] == "S2_tol_ge_nominal"]
+    res = SR.confirm_suspects(s2b, readings={"copy": "0.1±0.15", "hunyuan": "0.1±0.15"})
+    check("S2 无表格语境 → UNRESOLVED", res[0]["status"] == "UNRESOLVED", res[0])
+
+    # 数量前缀 n- 后接尺寸+上偏差（5-6.5+0.3）不应当被当成缺上偏差
+    check("「5-6.5+0.3」不误报 C01（数量前缀+尺寸）",
+          SR.check_constraints("5-6.5+0.3") == [], SR.check_constraints("5-6.5+0.3"))
+
     # 规则表完整性
     import json
     fp = os.path.join(ROOT, "docs", "04-国标知识库", "tables", "semantic_constraints.json")

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""build_review86_v2.py — 把 86 条的读数合并成「最新逻辑」结果文件（2026-12-15 16:4x）。
+"""build_review86_v2.py — 把 86 条的读数合并成「最新逻辑」结果文件（2026-12-15 16:4x，17:3x 加确证）。
 
 输入: out/exp_review86_harness.json（v1: 描述式/旋90/hunyuan）
       out/exp_review86_v2_raw.json（v2: + 照抄式 copy_read）
@@ -10,8 +10,15 @@
       cc = cross_confirm(best, hunyuan)  {status, token, why}
       constraints = check_constraints(best)
       grade = surface_grade_verdict(best, [hunyuan])
+      suspects = confirm_suspects(...) 每条带 status: CONFIRMED_MERGE / REFUTED_TABLE / UNRESOLVED
       final = 最新逻辑的最终状态 (DONE_* / TODO_*)
+
+2026-12-15 17:3x 新增「确证」步（用户：先怀疑→多方面比对→确证/证伪/确证不了记疑点）：
+  · CONFIRMED_MERGE（序号连读，如 `245-6.5`=序号24+`5-6.5`）→ 修正读数后在修正读数上重判
+  · REFUTED_TABLE（未注公差表跨行/跨单元格误拼）→ 疑点排除，按正常逻辑重判
+  · UNRESOLVED → `TODO_疑点`（反馈上游 L5，不当场已完成）
 """
+import glob
 import json
 import os
 import sys
@@ -25,12 +32,38 @@ import semantic_rules as SR
 V1 = os.path.join(ROOT, "out", "exp_review86_harness.json")
 V2 = os.path.join(ROOT, "out", "exp_review86_v2_raw.json")
 OUT = os.path.join(ROOT, "out", "exp_review86_v2.json")
+DEMAND = r"D:/work/projects/工程实例/测试例子批次2/需求客户图纸"
+
+
+def load_same_drawing():
+    """ctr → 同图全部条目 [{id, token, status}]（确证时做同图比对，旁证用）。"""
+    out = {}
+    for cp in glob.glob(os.path.join(DEMAND, "*", "解析", "*", "contract.json")):
+        ctr = os.path.basename(os.path.dirname(cp))
+        try:
+            d = json.load(open(cp, encoding="utf-8"))
+        except Exception:
+            continue
+        out[ctr] = [{"id": it.get("id"), "token": it.get("token"),
+                     "status": it.get("status")} for it in (d.get("items") or [])]
+    return out
+
+
+def apply_fix(text, fix):
+    """把读数里的连读原串换成拆开后的串（如 `245-6.5` → `5-6.5`）。"""
+    if not text or not fix:
+        return text
+    frm, to = fix.get("from"), fix.get("to")
+    if frm and frm in text:
+        return text.replace(frm, to)
+    return text
 
 
 def main():
     v1 = json.load(open(V1, encoding="utf-8"))["rows"]
     v2 = json.load(open(V2, encoding="utf-8"))
     v2k = {(r["req"], r["id"], r["ctr"]): r for r in v2}
+    same_map = load_same_drawing()
     rows = []
     for r in v1:
         r = dict(r)
@@ -67,11 +100,36 @@ def main():
                 _k = (_x.get("rule"), _x.get("msg"))
                 if _k not in _seen:
                     _seen.add(_k); sus.append(_x)
-        r["suspects"] = sus
+        # 确证（多方面比对）：跨通道分离 / 图形符号内数字 / 同图旁证 / 未注公差表
+        readings = {"describe": r.get("qwen_read") or "", "copy": r.get("copy_read") or "",
+                    "rot": r.get("rot_read") or "", "hunyuan": r.get("hunyuan_read") or ""}
+        r["suspects"] = SR.confirm_suspects(sus, readings, orig_token=r.get("token"),
+                                            same_drawing=same_map.get(r["ctr"]))
+        unresolved = [s for s in r["suspects"] if s.get("status") == "UNRESOLVED"]
+        merges = [s for s in r["suspects"] if s.get("status") == "CONFIRMED_MERGE"]
+        r["merges"] = merges
+        r["unresolved"] = unresolved
+
+        # 确证为序号连读 → 修正读数后在修正读数上重跑断言/互补/约束
+        fixed = None
+        if merges:
+            fix = merges[0].get("fix") or {}
+            base_src = r.get("copy_read") or ""
+            if fix.get("from") and fix["from"] in base_src:
+                fixed = apply_fix(base_src, fix)
+            elif fix.get("from") and fix["from"] in (r.get("rot_read") or ""):
+                fixed = apply_fix(r.get("rot_read"), fix)
+            if fixed and not RC.check_reading(fixed):
+                r["best_read"] = fixed
+                r["best_src"] = (r.get("best_src") or "") + "+确证修正"
+                r["best_fails"] = []
+                cc = SR.cross_confirm(fixed, r.get("hunyuan_read") or "")
+                r["cc"] = cc
+                r["fixed_read"] = fixed
         # 约束只在「照抄式/旋90」这种逐字读数上跑；描述式是分点列表（"- " 会被当负号）→ 不跑
-        _raw = r.get("copy_read") or r.get("rot_read") or ""
+        _raw = r.get("fixed_read") or r.get("copy_read") or r.get("rot_read") or ""
         r["constraints"] = SR.check_constraints(_raw)
-        r["grade"] = RC.surface_grade_verdict(best, [r.get("hunyuan_read") or ""])
+        r["grade"] = RC.surface_grade_verdict(r["best_read"], [r.get("hunyuan_read") or ""])
 
         # 最新逻辑最终状态
         v = r["verdict"]
@@ -79,12 +137,14 @@ def main():
             r["final"] = "DONE_非标注"
         elif v == "GEOM_CONFLICT":
             r["final"] = "TODO_几何冲突"
-        elif sus:
+        elif unresolved:
             r["final"] = "TODO_疑点"
         elif cc["status"] == "CONFIRMED":
             r["final"] = "DONE_互补确认"
         elif cc["status"] == "CONFLICT":
             r["final"] = "TODO_互斥"
+        elif merges and fixed:
+            r["final"] = "DONE_确证修正"
         else:
             r["final"] = "TODO_未确认"
         stat[r["final"]] += 1

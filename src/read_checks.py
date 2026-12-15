@@ -23,7 +23,12 @@ MAX_COUNT_HARD = 50      # annot_grammar 的上限（超过 → 一定不是处�
 MAX_COUNT_SOFT = 30      # 批次2 实测最大处数（30 以上 → 可疑，warn）
 
 _RE_COUNT_PREFIX = re.compile(r"(?<!\d)(\d+)\s*[-xX×]\s*[⌀∅φΦØ]\s*\d")
-_RE_FRAMEISH = re.compile(r"(?<!\d)(\d+(?:\.\d+)?)\s*([MLR]?)\s*([A-Z](?:\s*[MLR])?(?:\s+[A-Z](?:\s*[MLR])?)*)")
+# 形位框片段：数值 + 可选材料条件 + 基准字母串
+#   分开写 `A B C`、`A BⓂ CⓂ`、连写 `ABCM`、带圈 `AⓁBⓂCⓁ` 均可
+_LETSP = r"[A-ZⓂⓁⓇ](?:\s*[MLⓂⓁⓇ])?"
+_RE_FRAMEISH = re.compile(
+    r"(?<![\d.])(\d+(?:\.\d+)?)\s*([MLRⓂⓁⓇ]?)\s*("
+    + _LETSP + r"(?:\s*" + _LETSP + r"){0,5})(?![A-Za-zⓂⓁⓇ])")
 _RE_DIMISH = re.compile(
     r"[⌀∅φΦØ]?\s*\d+(?:\.\d+)?(?:\s*[±]\s*\d+(?:\.\d+)?|\s*\+\s*\d+(?:\.\d+)?\s*[/^]?\s*-?\s*\d+(?:\.\d+)?)?")
 
@@ -73,11 +78,21 @@ def check_reading(text):
                         "reason": "带公差的片段 annot_grammar 解析失败"})
 
     # T3 形位框片段必须能被 loose 解析
-    #   只在「像形位框」时查（数字+可选M+字母串，且不是普通说明文本）
+    #   只在「像形位框」时查：要么 ≥2 个基准字母，要么有基准级材料条件（去空格后 M/L/R 跟在基准后）；
+    #   只有 1 个孤立字母的 `10 A`、`0.5 C` 是普通「值+字母」片段，不是形位框，不查
     for m in _RE_FRAMEISH.finditer(t):
         seg = m.group(0)
-        letters = re.findall(r"[A-Z]", m.group(3) or "")
-        if len(letters) < 1:
+        # 去空格后扫一遍：字母是基准，后随的 M/L/R 是上一基准的材料条件
+        _flat = "".join((m.group(3) or "").split())
+        _nd = 0
+        _has_datum_mod = False
+        for _ch in _flat:
+            if _ch in "MLRⓂⓁⓇ":
+                if _nd:
+                    _has_datum_mod = True
+                continue
+            _nd += 1
+        if _nd < 2 and not (_nd >= 1 and _has_datum_mod):
             continue
         try:
             fr = parse_frame_loose(seg)

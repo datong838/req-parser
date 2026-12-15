@@ -45,9 +45,18 @@ def classify(r):
     f = r.get("final") or ""
     cc = r.get("cc") or {}
     if f == "DONE_非标注":
+        nd = r.get("non_dim")
+        if nd:
+            return "01_已完成", "非尺寸标注（%s）：%s" % (nd.get("kind"), nd.get("reason"))
         if r.get("verdict") == "SEQ_INDEX":
             return "01_已完成", "判定为序号（非标注）→ 不交付"
         return "01_已完成", "OCR 噪声碎片 → 丢弃"
+    if f == "DONE_形位框":
+        fr = r.get("frame") or {}
+        dat = "、".join("%s%s" % (l, {"M": "Ⓜ", "L": "Ⓛ"}.get(m, ""))
+                       for l, m in (fr.get("datums") or []))
+        return "01_已完成", "形位框确认：值 `%s`；基准 %s（%s 读到 `%s`）" % (
+            fr.get("value"), dat, fr.get("src"), fr.get("raw"))
     if f == "DONE_互补确认":
         return "01_已完成", "双通道互补确认：`%s`（%s）" % (cc.get("token"), cc.get("why") or "")
     if f == "DONE_确证修正":
@@ -151,6 +160,18 @@ def main():
             cc.get("status"), ("：" + (cc.get("why") or "")) if cc.get("why") else ""))
         if cc.get("token"):
             L.append("- 确认的 token：`%s`" % cc["token"])
+        if cc.get("why"):
+            L.append("- 互补判定依据：%s" % cc["why"])
+        nd = r.get("non_dim")
+        if nd:
+            L.append("- 非标注核验（放大图/探针）：**%s** — %s" % (nd.get("kind"), nd.get("reason")))
+        fr = r.get("frame")
+        if fr:
+            dat = "、".join("%s%s" % (l, {"M": "Ⓜ", "L": "Ⓛ"}.get(m, "")) for l, m in (fr.get("datums") or []))
+            L.append("- 形位框确认（解析器）：值 %s；基准 %s；%s 读到 `%s`" % (
+                fr.get("value"), dat, fr.get("src"), fr.get("raw")))
+        if r.get("hunyuan_zoom"):
+            L.append("- hunyuan 900dpi 放大复读（探针）：`%s`" % (r["hunyuan_zoom"].replace("\n", " ")[:160]))
         cons = r.get("constraints") or []
         L.append("- 约束校验：%s" % ("无" if not cons else "；".join("%s %s" % (x.get("rule"), x.get("msg")) for x in cons[:3])))
         sus = r.get("suspects") or []
@@ -182,6 +203,18 @@ def main():
         elif refuted:
             L.append("## KB 语义描述（describe）\n")
             L.append("（确证为未注公差表 → 非尺寸标注，describe 不采信）")
+        elif r.get("final") == "DONE_非标注" and (r.get("non_dim") or not r.get("verdict") == "SEQ_INDEX"):
+            nd = r.get("non_dim") or {}
+            L.append("## KB 语义描述（describe）\n")
+            L.append("（非尺寸标注（%s）→ 不做尺寸/公差语义描述，见上方核验）" % nd.get("kind", "序号/噪声"))
+        elif r.get("frame"):
+            desc = describe(r.get("hunyuan_read") or r.get("rot_read") or r.get("copy_read") or r.get("best_read") or "")
+            L.append("## KB 语义描述（describe，基于形位框读数）\n")
+            L.append(desc if desc else "（无）")
+        elif r.get("final") == "TODO_未确认":
+            desc = describe(r.get("fixed_read") or r.get("copy_read") or r.get("rot_read") or r.get("best_read") or "")
+            L.append("## KB 语义描述（describe，基于 best 读数；未确认，仅供参照）\n")
+            L.append(desc if desc else "（无）")
         else:
             desc = describe(r.get("fixed_read") or r.get("copy_read") or r.get("rot_read") or r.get("best_read") or "")
             L.append("## KB 语义描述（describe，基于 best 读数）\n")
@@ -206,12 +239,14 @@ def main():
     def _part(g):
         c = Counter(x[0].get("final") for x in stat[g])
         return " + ".join("`%s` %d" % (k, v) for k, v in c.most_common())
-    R = ["# 待人工 2026-12-14 · 最新结论（2026-12-15 17:3x 重建，含「确证」步）\n",
+    R = ["# 待人工 2026-12-14 · 最新结论（2026-12-15 18:5x 最新逻辑重建）\n",
          "> 只保留**最新逻辑**的结果：600dpi 语义单元 + qwen 描述式 + 全量知识卡 system + 照抄式(约束触发) + 旋 90° 中性 + hunyuan OCR + 断言 + 双通道互补 cross_confirm + 约束校验 + **先怀疑→多方面比对→确证**（跨通道分离 / 图形符号内数字 / 同图旁证 / 未注公差表）。**不含历史 OCR/旧读数**。\n",
          "> 判定：`01_已完成`（%d）= %s；`02_有问题`（%d）= %s。\n" % (
              len(stat["01_已完成"]), _part("01_已完成"),
              len(stat["02_有问题"]), _part("02_有问题")),
-         "> 疑点只留确证不了的（反馈上游 L5）；已确证的序号连读按修正后读数重判，已证伪（未注公差表）按正常逻辑重判。\n"]
+         "> 疑点只留确证不了的（反馈上游 L5）；已确证的序号连读按修正后读数重判，已证伪（未注公差表）按正常逻辑重判。\n",
+         "> 互补确认带 **token 一致性门**（候选与契约 token 须同一标注，防张冠李戴）；偏差写法已归一（LaTeX 上标 / `+/-` / 斜杠 / 单侧上偏差）。\n",
+         "> `DONE_非标注` = 序号/倒三角内编号/表格标题栏/空白轮廓噪声/标注片段（逐条放大图探针核验，表 `non_dimension_86.json`）；`DONE_形位框` = 形位框值+基准与 token 一致。\n"]
     for g in ("01_已完成", "02_有问题"):
         R.append("\n## %s（%d 条）\n" % (g, len(stat[g])))
         R.append("| ID | 需求 | 目录 | 结论 |")

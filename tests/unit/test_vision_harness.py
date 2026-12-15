@@ -30,7 +30,24 @@ def main():
     f = RC.check_reading("38-∅5.8±0.2 0.6M ABCM")
     tests = [x["test"] for x in f]
     check("38-∅5.8 处数可疑被标红", "T1_count_warn" in tests, tests)
-    check("0.6M ABCM 形位框被标红", "T3_frame_unparsed" in tests, tests)
+    # `0.6M ABCM` 2026-12-15 起 parse_frame_loose 认得了 → 不再误红
+    check("0.6M ABCM 已可解析 → 不标 T3", "T3_frame_unparsed" not in tests, tests)
+    check("分开写 0.6Ⓜ A BⓂ CⓂ 不误红 T3",
+          not any(x["test"] == "T3_frame_unparsed"
+                  for x in RC.check_reading("▽3 8-∅5.8±0.2 0.6Ⓜ A BⓂ CⓂ")),
+          RC.check_reading("▽3 8-∅5.8±0.2 0.6Ⓜ A BⓂ CⓂ"))
+    check("单字母 10 A / 0.5 C 不是形位框 → 不查 T3",
+          RC.check_reading("10 A") == [] and RC.check_reading("0.5 C") == [],
+          RC.check_reading("10 A 0.5 C"))
+    # T3 断言本身：当 parser 拒绝一个「像形位框」的片段时必须标红
+    _orig_pfl = RC.parse_frame_loose
+    RC.parse_frame_loose = lambda s: None
+    try:
+        _f_t3 = RC.check_reading("8-∅5.8±0.2 0.6M ABCM")
+    finally:
+        RC.parse_frame_loose = _orig_pfl
+    check("parser 拒绝时 0.6M ABCM → T3 标红",
+          any(x["test"] == "T3_frame_unparsed" for x in _f_t3), _f_t3)
 
     # 读对的 → 不红
     check("8-∅5.8±0.2 不红", RC.check_reading("8-∅5.8±0.2") == [],
@@ -54,7 +71,7 @@ def main():
     check("KB 卡含螺纹代号", "螺纹标记代号" in card)
 
     # harness 循环：第一次坏、第二次好
-    seq = iter(["38-∅5.8±0.2 0.6M ABCM", "▽3 8-∅5.8±0.2 ⌖0.6Ⓜ A BⓂ CⓂ"])
+    seq = iter(["38-∅5.8±0.2 0.6M ABCM", "▽3 8-∅5.8±0.2 0.6Ⓜ A BⓂ CⓂ"])
     calls = []
 
     def fake(eng, img, prompt, mt, system=None):

@@ -249,56 +249,63 @@ def parse_frame_loose(text):
     s = _to_str(text).strip()
     if not s:
         return None
+    # 材料条件有时写成带圈字母 Ⓜ/Ⓛ/Ⓡ（VLM 照着字形输出）——按 M/L/R 认
     # 数值 + 一串**独立的**大写字母（字母前后不能还是字母）。
     # 原来写 `[A-Z]\s*`，会把 `STANDARD` 拆成 S、T、A、N、D、A 六个基准 ——
     # 实测 7 H66A三排 一条整体读数里的 `STANDARD U` 就这样变成了「基准 S、T、A、N、D、A」。
-    _L = r"(?<![A-Za-z])[A-Z](?![A-Za-z])"
+    _L = r"(?<![A-Za-z])[A-ZⓂⓁⓇ](?![A-Za-z])"
+    _MODOPT = r"(?:\(\s*[ML]\s*\)|[MLⓂⓁ])?"
     m = re.search(
-        r"(\d+(?:\.\d+)?)\s*([MLR]?)\s*"
-        r"((?:" + _L + r"\s*(?:\(\s*[ML]\s*\)|[ML])?\s*){1,6})", s)
-    if not m:
-        # 连写形态 `0.2MCMA`（VLM 常把空格丢了）：数字后紧跟 2~6 个大写字母。
-        # 上限 6 是为了挡英文单词 —— `STANDARD` 是 8 个字母，拒掉；
-        # `MCMA` 是 4 个（公差值材料条件 + 3 个基准里的一部分），认。
-        m2 = re.search(r"(\d+(?:\.\d+)?)\s*([MLR]?)\s*([A-Z]{2,6})(?![A-Za-z])", s)
-        if not m2:
-            return None
-        value, mod0, seq = m2.group(1), m2.group(2), m2.group(3)
-        letters = list(seq)
+        r"(?<![\d.])(\d+(?:\.\d+)?)\s*([MLRⓂⓁⓇ]?)\s*"
+        r"((?:" + _L + r"\s*" + _MODOPT + r"\s*){1,6})", s)
+    if m:
+        value, mod0, seq = m.group(1), m.group(2), m.group(3)
+        letters = re.findall(_L + r"\s*" + _MODOPT, seq)
         datums = []
-        for ch in letters:
-            if ch in "MLR":
-                # 连写里的 M/L/R 是材料条件：前面有基准就归它，没有就是公差值的
-                if datums:
-                    datums[-1]["mod"] = ch
-                continue
-            datums.append({"letter": ch, "mod": None})
-        if not datums:
-            return None
-        return {"symbol": None, "cylindrical": False, "value": value,
-                "datums": datums, "raw": m2.group(0).strip(),
-                "inferred": True,
-                "note": "图形符号未被读成字符，按「数值+字母串」结构推断（GB/T 1182 表2/表3）"}
-    value, mod0, seq = m.group(1), m.group(2), m.group(3)
-    letters = re.findall(_L + r"\s*(?:\(\s*[ML]\s*\)|[ML])?", seq)
-    if not letters:
+        for chunk in letters:
+            chunk = "".join(chunk.split())
+            letter = {"Ⓜ": "M", "Ⓛ": "L", "Ⓡ": "R"}.get(chunk[0], chunk[0])
+            rest = chunk[1:].strip("()")
+            mod = {"Ⓜ": "M", "Ⓛ": "L", "Ⓡ": "R"}.get(rest[:1], rest[:1]) or None
+            if mod not in ("M", "L"):
+                mod = None
+            if letter in "MLR" and not datums:
+                continue          # 孤立的 M/L 是公差值的材料条件，不是基准
+            datums.append({"letter": letter, "mod": mod})
+        # 至少要像形位框：2 个基准，或 1 个基准带材料条件（基准带 / 公差值带都算）
+        #   `0.6M A`（公差值带 MMC、单基准）是合法框格，不拒
+        if datums and (len(datums) >= 2 or datums[0].get("mod") or mod0):
+            return {"symbol": None, "cylindrical": False, "value": value,
+                    "datums": datums, "raw": m.group(0).strip(),
+                    "inferred": True,
+                    "note": "图形符号未被读成字符，按「数值+字母串」结构推断（GB/T 1182 表2/表3）"}
+
+    # 连写形态 `0.2MCMA` / `0.6M ABCM`（VLM 常把空格丢了）：数字后紧跟 2~6 个大写字母。
+    # 上限 6 是为了挡英文单词 —— `STANDARD` 是 8 个字母，拒掉；
+    # `MCMA` 是 4 个（公差值材料条件 + 3 个基准里的一部分），认。
+    m2 = re.search(r"(?<![\d.])(\d+(?:\.\d+)?)\s*([MLRⓂⓁⓇ]?)\s*"
+                   r"((?:[A-Z][MLⓂⓁⓇ]?){1,6})(?![A-Za-zⓂⓁⓇ])", s)
+    if not m2:
         return None
+    value, mod0, seq = m2.group(1), m2.group(2), m2.group(3)
+    # 逐项解：字母 + 可选材料条件（`ABCM` / `AⓁBⓂCⓁ` / `MCMA`）
+    _NORM = {"Ⓜ": "M", "Ⓛ": "L", "Ⓡ": "R"}
+    items = [(a, _NORM.get(b, b) or None)
+             for a, b in re.findall(r"([A-Z])([MLRⓂⓁⓇ]?)", seq)]
     datums = []
-    for chunk in letters:
-        chunk = chunk.replace(" ", "")
-        letter = chunk[0]
-        rest = chunk[1:].strip("()")
-        mod = (rest[:1] or None)
-        if letter in "MLR" and not datums:
-            continue          # 孤立的 M/L 是公差值的材料条件，不是基准
-        datums.append({"letter": letter, "mod": mod})
+    for ch, md in items:
+        if ch in "MLR":
+            # 连写里的 M/L/R 是材料条件：前面有基准就归它，没有就是公差值的
+            if datums:
+                datums[-1]["mod"] = ch
+            continue
+        datums.append({"letter": ch, "mod": md})
     if not datums:
         return None
-    # 至少要像形位框：2 个基准，或 1 个基准带材料条件
-    if len(datums) < 2 and not (datums and datums[0].get("mod")):
+    if len(datums) < 2 and not datums[0].get("mod") and not mod0:
         return None
     return {"symbol": None, "cylindrical": False, "value": value,
-            "datums": datums, "raw": m.group(0).strip(),
+            "datums": datums, "raw": m2.group(0).strip(),
             "inferred": True,
             "note": "图形符号未被读成字符，按「数值+字母串」结构推断（GB/T 1182 表2/表3）"}
 

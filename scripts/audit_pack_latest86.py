@@ -80,14 +80,31 @@ def main():
         cc = r.get("cc") or {}
         if cc.get("status") == "CONFIRMED" and cc.get("token"):
             import re as _re
-            _b = r.get("best_read") or ""
-            _in = cc["token"] in _b
+            # qwen 侧（描述式/照抄式/旋90 多次问同一 VLM）任一读数里有 → 认可
+            _q = " ".join(x for x in (r.get("qwen_read") or "", r.get("copy_read") or "",
+                                       r.get("rot_read") or "", r.get("best_read") or "") if x)
+            _in = cc["token"] in _q
             if not _in:
                 # 描述式读数会把 5.8 和 0.2 拆开写 → 退一步：数字集合覆盖
                 _n = _re.findall(r"\d+(?:\.\d+)?", cc["token"])
-                _in = all(x in _b for x in _n)
+                _in = all(x in _q for x in _n)
             if not _in:
-                errs.append("判定: 确认 token 不在 best 读数里 %s (%s)" % (dn, cc["token"]))
+                errs.append("判定: 确认 token 不在 qwen 侧读数里 %s (%s)" % (dn, cc["token"]))
+            # 张冠李戴闸：候选必须与契约 token 同一标注
+            sys.path.insert(0, os.path.join(ROOT, "src"))
+            import semantic_rules as _SR
+            if not _SR.token_consistent(r.get("token"), cc["token"]):
+                errs.append("张冠: 互补确认 token 与契约 token 不一致 %s (%s vs %s)"
+                            % (dn, r.get("token"), cc["token"]))
+        # 新类别自洽
+        if f == "DONE_非标注" and not (r.get("non_dim") or r.get("verdict") in ("SEQ_INDEX", "NOISE")):
+            errs.append("判定: DONE_非标注 但既非 SEQ/NOISE 也无 non_dim 核验 %s" % dn)
+        if f == "DONE_非标注" and r.get("non_dim") and not (r["non_dim"].get("reason")):
+            errs.append("判定: non_dim 核验缺理由 %s" % dn)
+        if f == "DONE_形位框" and not r.get("frame"):
+            errs.append("判定: DONE_形位框 但无 frame %s" % dn)
+        if f == "TODO_未确认" and (r.get("non_dim") or r.get("frame")):
+            errs.append("判定: TODO_未确认 但已有核验依据（应为已完成）%s" % dn)
         # 已完成 的 best 断言必须无红
         if grp == "01_已完成" and r.get("best_fails"):
             errs.append("判定: 已完成但 best 断言红 %s %s" % (dn, r["best_fails"]))

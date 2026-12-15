@@ -33,6 +33,7 @@ V1 = os.path.join(ROOT, "out", "exp_review86_harness.json")
 V2 = os.path.join(ROOT, "out", "exp_review86_v2_raw.json")
 OUT = os.path.join(ROOT, "out", "exp_review86_v2.json")
 DEMAND = r"D:/work/projects/工程实例/测试例子批次2/需求客户图纸"
+NONDIM = os.path.join(ROOT, "docs", "04-国标知识库", "tables", "non_dimension_86.json")
 
 
 def load_same_drawing():
@@ -64,6 +65,10 @@ def main():
     v2 = json.load(open(V2, encoding="utf-8"))
     v2k = {(r["req"], r["id"], r["ctr"]): r for r in v2}
     same_map = load_same_drawing()
+    ndmap = {(x["req"], x["id"]): x
+             for x in json.load(open(NONDIM, encoding="utf-8"))["rows"]}
+    zp = os.path.join(ROOT, "out", "probe_hunyuan_zoom9.json")
+    zoom_map = json.load(open(zp, encoding="utf-8")) if os.path.exists(zp) else {}
     rows = []
     for r in v1:
         r = dict(r)
@@ -88,7 +93,10 @@ def main():
         r["best_read"] = best
         r["best_src"] = src
         r["best_fails"] = [f["test"] for f in RC.check_reading(best)]
-        cc = SR.cross_confirm(best, r.get("hunyuan_read") or "")
+        # qwen 侧：描述式/照抄式/旋90 同属 qwen 家族 → 数字集合取并集（同一个 VLM，多次问）
+        qside = "\n".join(x for x in (r.get("qwen_read") or "", r.get("copy_read") or "",
+                                       r.get("rot_read") or "") if x)
+        cc = SR.cross_confirm(qside, r.get("hunyuan_read") or "", token=r.get("token"))
         r["cc"] = cc
         # 常识/合理性怀疑（先怀疑→确证；只在逐字读数上跑：照抄/旋90/hunyuan）
         sus, _seen = [], set()
@@ -123,7 +131,8 @@ def main():
                 r["best_read"] = fixed
                 r["best_src"] = (r.get("best_src") or "") + "+确证修正"
                 r["best_fails"] = []
-                cc = SR.cross_confirm(fixed, r.get("hunyuan_read") or "")
+                cc = SR.cross_confirm(fixed + "\n" + (r.get("qwen_read") or ""),
+                                      r.get("hunyuan_read") or "", token=r.get("token"))
                 r["cc"] = cc
                 r["fixed_read"] = fixed
         # 约束只在「照抄式/旋90」这种逐字读数上跑；描述式是分点列表（"- " 会被当负号）→ 不跑
@@ -131,8 +140,19 @@ def main():
         r["constraints"] = SR.check_constraints(_raw)
         r["grade"] = RC.surface_grade_verdict(r["best_read"], [r.get("hunyuan_read") or ""])
 
-        # 最新逻辑最终状态
+        # 900dpi 放大图 hunyuan 复读探针（out/probe_hunyuan_zoom9.json，仅作证据展示）
+        if zoom_map:
+            r["hunyuan_zoom"] = zoom_map.get(r["id"])
+        # 非标注核验表（放大图探针核验）+ 形位框确认
+        nd = ndmap.get((r["req"], r["id"]))
+        r["non_dim"] = nd
+        r["frame"] = None
         v = r["verdict"]
+        if (nd is None and cc["status"] != "CONFIRMED"
+                and v not in ("SEQ_INDEX", "NOISE", "GEOM_CONFLICT") and not unresolved):
+            r["frame"] = SR.frame_confirm(r.get("token"), readings)
+
+        # 最新逻辑最终状态
         if v in ("SEQ_INDEX", "NOISE"):
             r["final"] = "DONE_非标注"
         elif v == "GEOM_CONFLICT":
@@ -145,6 +165,10 @@ def main():
             r["final"] = "TODO_互斥"
         elif merges and fixed:
             r["final"] = "DONE_确证修正"
+        elif r.get("frame"):
+            r["final"] = "DONE_形位框"
+        elif nd:
+            r["final"] = "DONE_非标注"
         else:
             r["final"] = "TODO_未确认"
         stat[r["final"]] += 1

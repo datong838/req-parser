@@ -103,47 +103,201 @@ def _nums(s):
     return set(re.findall(r"\d+(?:\.\d+)?", s or ""))
 
 
-def cross_confirm(qwen_read, hunyuan_read):
+def normalize_dev_text(text):
+    """把各通道的偏差写法归一（LaTeX 上标 / `+/-` / 斜杠上下偏差 / 全角）。
+
+    实测 hunyuan 会把偏差写成 `Φ 29.6^{+0.1}_{-0.25}`（LaTeX 上标）或 `21+/-0.5`，
+    qwen 会写 `Φ29.6 +0.1 -0.25`、`10+0.1 -0.1` —— 字面不同、数字相同。
+    """
+    t = text or ""
+    # LaTeX 上标/下标：29.6^{+0.1}_{-0.25} → 29.6+0.1-0.25
+    t = re.sub(r"\^\s*\{([^{}]*)\}", r"\1", t)
+    t = re.sub(r"_\s*\{([^{}]*)\}", r"\1", t)
+    t = re.sub(r"\^\s*([+\-\u2212]?\d+(?:\.\d+)?)", r"\1", t)
+    t = re.sub(r"_\s*([+\-\u2212]?\d+(?:\.\d+)?)", r"\1", t)
+    # 全角 → 半角（只换符号，不动中文）
+    for a, b in (("＋", "+"), ("－", "-"), ("／", "/"), ("．", ".")):
+        t = t.replace(a, b)
+    # `+/-0.5` / `+ / - 0.5` → `±0.5`
+    t = re.sub(r"\+\s*/\s*[-\u2212]\s*(?=\d)", "±", t)
+    # 上下偏差用 `/` 或 `\` 隔开：`+0.1/-0.25` → `+0.1-0.25`
+    t = re.sub(r"([+\-\u2212]\s*\d+(?:\.\d+)?)\s*[/\\]\s*([+\-\u2212]\s*\d+(?:\.\d+)?)",
+               r"\1\2", t)
+    return t
+
+
+def _extract_candidates(h):
+    """从归一后的 hunyuan 文本里抽「名义+偏差」候选串（含单侧上偏差）。"""
+    cands, spans = [], []
+    pats = [
+        r"(?<![\d.])(" + _NUM + r")\s*±\s*(" + _NUM + r")",
+        r"(?<![\d.])(" + _NUM + r")\s*\+\s*(" + _NUM + r")\s*" + _MINUS + r"\s*(" + _NUM + r")",
+    ]
+    for pat in pats:
+        for m in re.finditer(pat, h):
+            cands.append(m.group(0)); spans.append((m.start(), m.end()))
+    # 单侧上偏差：`10+0.1` / `3+2`（下偏差没被读出/被截断）
+    for m in re.finditer(r"(?<![\d.])(" + _NUM + r")\s*\+\s*(" + _NUM + r")(?![\d.])", h):
+        if any(a <= m.start() < b or a < m.end() <= b for a, b in spans):
+            continue
+        # 排除范围后缀：`2 - 6 + 0.2` 里的 `6 + 0.2` 不是「6 的上偏差」
+        if re.search(r"\d\s*" + _MINUS + r"\s*$", h[:m.start()]):
+            continue
+        cands.append(m.group(0)); spans.append((m.start(), m.end()))
+    # 去重 + 去掉「被更长候选包住」的短候选（`10+0.1` ⊂ `10+0.1-0.1`）
+    uniq = []
+    for c in cands:
+        if any(c != o and c in o for o in cands):
+            continue
+        if c not in uniq:
+            uniq.append(c)
+    return uniq
+
+
+def _cand_sig(c):
+    """候选串 → (nominal, upper, lower)；单侧上偏差 lower=None。"""
+    s = (c or "").replace(" ", "")
+    m = re.match(r"(?<![\d.])(\d+(?:\.\d+)?)\s*±\s*(\d+(?:\.\d+)?)", s)
+    if m:
+        v = float(m.group(2))
+        return (m.group(1), v, -v)
+    m = re.match(r"(?<![\d.])(\d+(?:\.\d+)?)\s*\+\s*(\d+(?:\.\d+)?)\s*" + _MINUS + r"\s*(\d+(?:\.\d+)?)", c or "")
+    if m:
+        return (m.group(1), float(m.group(2)), -float(m.group(3)))
+    m = re.match(r"(?<![\d.])(\d+(?:\.\d+)?)\s*\+\s*(\d+(?:\.\d+)?)", s)
+    if m:
+        return (m.group(1), float(m.group(2)), None)
+    return None
+
+
+def _norm_sym(t):
+    t = (t or "").replace(" ", "").strip()
+    for ch in "φΦ∅⌀ø":
+        t = t.replace(ch, "Ø")
+    return t
+
+
+def _sub_ok(short, long_):
+    """short 是否是 long_ 里的同一标注片段（否则就是小数吞并/串位，如 `5+0.3` ⊂ `9.5+0.3`）。"""
+    if not short or not long_:
+        return False
+    i = long_.find(short)
+    while i >= 0:
+        j = i + len(short)
+        # 右边界：后面不能紧跟数字/小数点（挡 `0.2` 误配 `0.25`、`15+0.3` 误配 `15+0.30`）
+        if j >= len(long_) or not (long_[j].isdigit() or long_[j] == "."):
+            pre = long_[:i]
+            if not short[0].isdigit():
+                return True                     # 以符号开头（`±0.2`/`Ø6±0.1`）→ 片段引用
+            if (not pre) or (pre[-1] not in "0123456789."):
+                return True                     # 前面是符号/分隔符/串首
+            if re.fullmatch(r"\d{1,2}", pre):
+                return True                     # 序号连读前缀（`796.2±0.5` = 7 + `96.2±0.5`）
+        i = long_.find(short, i + 1)
+    return False
+
+
+def token_consistent(token, cand):
+    """候选与契约 token 是否同一标注（防张冠李戴：不能用同单元的别的尺寸来"确认"）。
+
+    真值来源：契约 token 是这一处的 OCR 原记录，候选是双通道读到的串。
+    允许三种关系：
+      · 一方是另一方片段（去空格/统一 ⌀ 后，带数字边界）：`3/8-∅5.8±0.2` ⊃ `5.8±0.2`、
+        `78.5±0.1` = 序号 7 + `8.5±0.1`
+      · token 的数字集合 ⊆ 候选（token 缺符号/缺下偏差，候选补全）：`5+0.15` ↔ `5±0.15`
+      · 候选数字 ⊆ token 数字
+    数字/片段都对不上 → 不是同一标注 → 不能拿它确认（如 token=`10` vs 候选=`5±0.15`、
+    token=`5+0.3` vs 候选=`9.5+0.3`）。
+    """
+    if not token:
+        return True                     # 未传 token：保持旧行为
+    tn, cn = _norm_sym(token), _norm_sym(cand)
+    if not tn or not cn:
+        return False
+    if _sub_ok(cn, tn) or _sub_ok(tn, cn):
+        return True
+    tns, cns = _nums(tn), _nums(cn)
+    if tns and tns <= cns:
+        return True
+    if cns and cns <= tns:
+        return True
+    return False
+
+
+def _covered(c, qn, qtext, hn):
+    """候选的数字是否被 qwen 读到（含「连读前缀」拆分：`2732.7` = 27 + 32.7）。"""
+    ns = _nums(c)
+    if not ns:
+        return False
+    if ns <= qn:
+        return True
+    for n in ns - qn:
+        ok = False
+        for q in qn:
+            if q != n and q.endswith(n) and len(q) > len(n):
+                p = q[:-len(n)]
+                # 前缀是序号（1~2 位）且 hunyuan 把它单独读出来了
+                if re.fullmatch(r"\d{1,2}", p) and p in hn:
+                    ok = True
+                    break
+        if not ok:
+            return False
+    return True
+
+
+def cross_confirm(qwen_read, hunyuan_read, token=None):
     """双通道理性互补（KB 兜底判定）。
 
     数据方向：
       · qwen 描述式：读到「数字：1.3、0.1」—— 可能漏掉 ± 这类连接符号
       · hunyuan OCR 式：读到整串 `1.3±0.1`
     判定：
-      · 候选（hunyuan 整串）的数字 ⊆ qwen 读到的数字 → **可互补**（一方看漏、另一方补全）
+      · 候选（hunyuan 整串）与契约 token 同一标注（token_consistent）
+        且候选数字 ⊆ qwen 读到的数字（含连读前缀拆分）→ **可互补**（一方看漏、另一方补全）
       · 同一名义出现不同候选偏差 → **互斥**（打架，不能互补）
       · 其它 → 不够（NEED_MORE）
 
     返回 {"status": "CONFIRMED"|"CONFLICT"|"NEED_MORE", "token": str|None, "candidates": [...], "why": str}
     """
-    h = hunyuan_read or ""
+    h = normalize_dev_text(hunyuan_read or "")
     qn = _nums(qwen_read)
-    cands = []
-    for m in re.finditer(r"(" + _NUM + r")\s*±\s*(" + _NUM + r")", h):
-        cands.append(m.group(0))
-    for m in re.finditer(r"(" + _NUM + r")\s*\+\s*(" + _NUM + r")\s*" + _MINUS + r"\s*(" + _NUM + r")", h):
-        cands.append(m.group(0))
-    cands = list(dict.fromkeys(cands))
+    hn = _nums(h)
+    cands = _extract_candidates(h)
 
-    # 互斥检测：同名义不同偏差
-    parsed = parse_deviations(" ; ".join(cands))
+    # 互斥检测：同名义不同偏差（单侧候选被同名义完整候选覆盖时不算打架）
     bynom = {}
-    for d in parsed:
-        bynom.setdefault(d["nominal"], set()).add((d["upper"], d["lower"]))
-    for nom, s in bynom.items():
-        if len(s) > 1:
-            return {"status": "CONFLICT", "token": None, "candidates": cands,
-                    "why": "同一名义 %s 有 %d 组不同偏差 → 互斥" % (nom, len(s))}
-
-    # 互补：候选的数字 ⊆ qwen 数字
     for c in cands:
-        ns = _nums(c)
-        if ns and ns <= qn:
-            return {"status": "CONFIRMED", "token": c, "candidates": cands,
-                    "why": "hunyuan `%s` 的数字 %s ⊆ qwen 数字 → 一方看漏符号、另一方补全（互补）"
-                           % (c, sorted(ns))}
-    return {"status": "NEED_MORE", "token": None, "candidates": cands,
-            "why": "候选数字不在 qwen 数字集合内（可能看漏了数，或读错）"}
+        sig = _cand_sig(c)
+        if sig:
+            bynom.setdefault(sig[0], []).append((c, sig))
+    for nom, arr in bynom.items():
+        comp = {sig for _, sig in arr if sig[2] is not None}
+        single = {sig[1] for _, sig in arr if sig[2] is None}
+        conflict = len(comp) > 1
+        if not conflict and comp:
+            # 单侧上偏差候选被同名义完整候选覆盖 → 不算打架
+            conflict = any(u not in {c[1] for c in comp} for u in single)
+        elif not conflict and single:
+            conflict = len(single) > 1
+        if conflict:
+            return {"status": "CONFLICT", "token": None, "candidates": cands,
+                    "why": "同一名义 %s 有 %d 组不同偏差 → 互斥" % (nom, len(comp) + len(single))}
+
+    # 互补：候选数字 ⊆ qwen 数字，且与 token 同一标注
+    for c in cands:
+        if not _covered(c, qn, qwen_read or "", hn):
+            continue
+        if not token_consistent(token, c):
+            continue
+        return {"status": "CONFIRMED", "token": c, "candidates": cands,
+                "why": "hunyuan `%s` 的数字 %s ⊆ qwen 数字 → 一方看漏符号、另一方补全（互补）"
+                       % (c, sorted(_nums(c)))}
+    why = "候选数字不在 qwen 数字集合内（可能看漏了数，或读错）"
+    if cands and token and not any(token_consistent(token, c) for c in cands):
+        why = "hunyuan 候选与契约 token 不是同一标注（疑似张冠李戴）：候选 %s" % cands[:3]
+    elif not cands and h.strip():
+        why = "hunyuan 文本里抽不出偏差候选"
+    return {"status": "NEED_MORE", "token": None, "candidates": cands, "why": why}
 
 
 _DATUM_FORBIDDEN = set("EIJMOPLRF")
@@ -385,6 +539,50 @@ def confirm_suspects(suspects, readings, orig_token=None, same_drawing=None):
                                   side_evidence=[], note="无确证规则")
             out.append(x)
     return out
+
+
+def frame_confirm(token, readings):
+    """形位框确认：某通道读到的「数值 + 基准字母串」与契约 token 一致 → 确认是形位框。
+
+    适用：token 是形位公差框的值/基准（如 `Ø0.4`、`0.2M AM`），VLM 读出来是
+    `⊕ ∅0.4 A BⓂ CⓂ` / `⊕ 0.2Ⓜ AⓂ`。判据（三样都对上才认）：
+      · 框值 == token 的数字（`Ø0.4` ↔ 0.4）
+      · token 里的基准字母 ⊆ 框里读到的基准字母
+      · token 带材料条件 M/L 时，框里确有该材料条件（公差值或基准上的 Ⓜ）
+    返回 {"src","value","mods","datums","raw"} 或 None。
+    """
+    from kb.semantic import parse_frame_loose
+    t = _norm_sym(token)
+    tn = _nums(t)
+    if not tn:
+        return None
+    tletters = re.findall(r"[A-Z]", t)
+    tdat = {x for x in tletters if x not in ("M", "L")}
+    tmods = {x for x in tletters if x in ("M", "L")}
+    for src, txt in (readings or {}).items():
+        if not txt:
+            continue
+        try:
+            fr = parse_frame_loose(txt)
+        except Exception:
+            fr = None
+        if not fr:
+            continue
+        try:
+            if float(fr.get("value")) not in {float(x) for x in tn}:
+                continue
+        except Exception:
+            continue
+        dletters = {d.get("letter") for d in fr.get("datums") or []}
+        fmods = {d.get("mod") for d in fr.get("datums") or [] if d.get("mod")}
+        if not tdat <= dletters:
+            continue
+        if tmods and not (tmods & fmods):
+            continue
+        return {"src": src, "value": fr.get("value"), "mods": sorted(fmods),
+                "datums": [(d.get("letter"), d.get("mod")) for d in fr.get("datums") or []],
+                "raw": (fr.get("raw") or "").replace("\n", " ")[:80]}
+    return None
 
 
 def analyze(qwen_read, hunyuan_read):

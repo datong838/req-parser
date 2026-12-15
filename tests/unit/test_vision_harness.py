@@ -78,6 +78,16 @@ def main():
     check("框特写 prompt 不预设「位置度」/「⌖」",
           ("位置度" not in VH.FRAME_PROMPT) and ("⌖" not in VH.FRAME_PROMPT))
 
+    # 竖排旋转追问（2026-12-15 I0023 实测：竖问全错，旋 90° 后 qwen 读出 14）
+    check("TRI_DIGIT_PROMPT 存在且不预设数字", "倒三角" in VH.TRI_DIGIT_PROMPT and "14" not in VH.TRI_DIGIT_PROMPT)
+    import os as _os
+    _im = "out/_vh_rot_test.png"
+    _os.makedirs("out", exist_ok=True)
+    from PIL import Image
+    Image.new("L", (40, 10), 255).save(_im)
+    VH.rotate_image_90(_im, "out/_vh_rot_test_r.png")
+    check("rotate_image_90 尺寸互换", Image.open("out/_vh_rot_test_r.png").size == (10, 40))
+
     print("VISION_HARNESS TEST %d/%d" % (PASS, PASS + FAIL))
     return 0 if FAIL == 0 else 1
 

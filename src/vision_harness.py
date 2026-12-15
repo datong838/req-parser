@@ -53,6 +53,22 @@ FRAME_PROMPT = ("这是一个机械图纸上的标注框格（形位公差框）
                 "只写看到的，不要推测。")
 
 
+# 三角内数字追问（2026-12-15，I0023 实测）：
+#   竖排直问「三角里是几」→ qwen「看不清」/ hunyuan「1/0/2」全错；
+#   把竖列**旋转 90° 成横排**再问 → qwen 读出 "14"（真值 ▽14 4-9.5±0.1，用户评审）。
+#   竖排 OCR 是通病（paddle 把整列读成 '全49510.1'）。
+TRI_DIGIT_PROMPT = ("这是一个机械图纸标注（已转成横排）。请从左到右逐段读出："
+                    "表面结构符号（倒三角）里有没有数字？各段数字/符号依次是什么？")
+
+
+def rotate_image_90(src_path, out_path, ccw=False):
+    """竖排标注列 → 横排（OCR 对横排远强于竖排）。"""
+    from PIL import Image
+    im = Image.open(src_path)
+    im.rotate(90 if ccw else -90, expand=True).save(out_path)
+    return out_path
+
+
 def read_prompt_for(engine):
     """按引擎取读图 prompt（qwen=描述式 / hunyuan=OCR 式）。"""
     return READ_PROMPT_BY_ENGINE.get(engine, READ_PROMPT)

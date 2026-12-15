@@ -44,6 +44,11 @@ class KB:
         except KBError:
             self._reserve = {}
         self._cl_idx = self._load("clauses_index.json")
+        # 表面光洁度等级表（∇1~∇14 → Ra/特征/工艺/应用）——可选文件，缺了不影响
+        try:
+            self._sf = self._load(os.path.join("tables", "surface_finish_grades.json"))
+        except KBError:
+            self._sf = {}
         self._pg_idx = self._load(os.path.join("pages", "_index.json"))
         # 符号反查表：canonical / alias / cn_name / key → key
         self._sym_map = {}
@@ -103,9 +108,21 @@ class KB:
         from . import semantic
         return semantic.parse_frame(token)
 
+    def surface_grade(self, n):
+        """旧国标光洁度等级 n（1~14）→ {ra, feature, process, application}。查无 → None。"""
+        try:
+            n = int(n)
+        except (TypeError, ValueError):
+            return None
+        for g in (self._sf or {}).get("grades") or []:
+            if g.get("grade") == n:
+                return g
+        return None
+
     def stats(self):
         """知识库规模（给探针/健康检查用）。"""
         return {
+            "surface_grades": len((self._sf or {}).get("grades") or []),
             "symbols": len(self._sym),
             "conventions": len(self._con),
             "reserve": len(self._reserve),

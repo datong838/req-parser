@@ -716,9 +716,16 @@ def describe(text, kb=None, target=None):
     out = []
     rest = s
 
-    # ① 表面结构（三角 + 数字）
+    # ① 表面结构（三角 + 数字）：等级语义（∇N → Ra/特征/工艺）
+    _surf = []
     for m in re.finditer(r"[▽◁△√]\s*(\d+(?:\.\d+)?)", rest):
-        out.append("表面结构（三角内数字 %s，旧称表面光洁度，GB/T 131）" % m.group(1))
+        n = m.group(1)
+        g = kb.surface_grade(n) if hasattr(kb, "surface_grade") else None
+        if g:
+            _surf.append("表面粗糙度 ∇%s（旧国标光洁度 %s 级，Ra %s，%s；数字越大越光滑）"
+                         % (n, n, g.get("ra"), g.get("feature")))
+        else:
+            _surf.append("表面结构（三角内数字 %s，旧称表面光洁度，GB/T 131）" % n)
     rest = re.sub(r"[▽◁△√]\s*\d+(?:\.\d+)?", " ", rest)
 
     # ② 形位公差框：从**符号所在位置**起解析
@@ -769,7 +776,29 @@ def describe(text, kb=None, target=None):
             seen.add(ph)
             out.append(ph)
 
-    d = "；".join(dict.fromkeys(out))
+    # 表面结构 ∇ 与尺寸同引线 → 双重控制（尺寸卡公差带 + 表面须达等级）
+    if _surf and any("，公差" in x or "公差 ±" in x for x in out):
+        out += _surf
+        d = "；".join(dict.fromkeys(out))
+        # 公差带展开：±x → [nom-x, nom+x]
+        # 只对尺寸行（直径 ⌀N / 半径 RN / 名义 N）展开；形位公差「公差值 0.6」不展开。
+        try:
+            for m in re.finditer(r"([\d.]+)，公差 ±([\d.]+)", d):
+                pre = d[max(0, m.start() - 12):m.start()]
+                if "公差值" in pre:
+                    continue
+                lo = round(float(m.group(1)) - float(m.group(2)), 6)
+                hi = round(float(m.group(1)) + float(m.group(2)), 6)
+                d = d.replace(m.group(0),
+                              "%s，公差 ±%s（尺寸须卡在 %s~%s）"
+                              % (m.group(1), m.group(2), _fmt(lo), _fmt(hi)), 1)
+                break
+        except Exception:
+            pass
+        d += "；该组尺寸与粗糙度标注同引线 = 双重控制：尺寸卡公差带，表面须达 ∇ 等级（含精修工序，可建议工艺）"
+    else:
+        out += _surf
+        d = "；".join(dict.fromkeys(out))
     if target:
         d = (d + "；" if d else "") + "作用于：%s" % target
     return d

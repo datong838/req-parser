@@ -21,6 +21,11 @@ def main():
     rows = h["rows"]
     cv = json.load(open(CLOSE, encoding="utf-8"))
     cmap = {(r["req"], r["id"]): r for r in cv["rows"]}
+    pr = {}
+    for x in json.load(open(os.path.join(ROOT, "docs", "04-国标知识库", "tables",
+                                         "probe_unit_best.json"), encoding="utf-8"))["rows"]:
+        for i in (x.get("ids") or []):
+            pr[(x["req"], i)] = x
 
     L = []
     L.append("# 待人工 53 条 · 新旧读数对照表（2026-12-14）\n")
@@ -28,6 +33,9 @@ def main():
              "`新 hunyuan`（本轮：600dpi + OCR 式 prompt）。\n")
     L.append("> 断言 `check_reading` 只是粗筛（52/53 无红），**对错以你人眼为准**。\n")
     L.append("> 已确认一例：**I0018 的「三角形：5」是对的**（倒三角内 5 = 表面结构/粗糙度代号，用户 2026-12-14 核对）。\n")
+    L.append("> ⚠️ `宽幅 best` 是 probe 四变体里挑的最全那个（常是 V4_wide_low）→ **会把邻居数字带进来**"
+             "（例：761_I0023 的 86.4±0.5 不在图上；40/53 的 best 比紧裁 V1 多数字）→ 以 `紧裁 V1` 为准。\n")
+    L.append("> ⚠️ `新 qwen / 新 hunyuan` 是模型原始输出，可能有幻觉（例 761_I0023 说了图上没有的 方框/带圈字母 H）。\n")
     L.append("")
 
     from collections import defaultdict
@@ -37,15 +45,17 @@ def main():
 
     for req in sorted(by):
         L.append("\n## %s（%d 条）\n" % (req, len(by[req])))
-        L.append("| ID | 链路 token | 旧整体读 | 新 qwen（描述式） | 新 hunyuan（OCR 式） | 图 |")
-        L.append("|---|---|---|---|---|---|")
+        L.append("| ID | 链路 token | 紧裁整体读 V1 | 宽幅 best | 新 qwen（描述式） | 新 hunyuan（OCR 式） | 图 |")
+        L.append("|---|---|---|---|---|---|---|")
         for r in sorted(by[req], key=lambda x: x["id"]):
             c = cmap.get((req, r["id"])) or {}
             tok = c.get("token") or ""
             dn = RP.dirname(req, r["id"], r["ctr"])
-            L.append("| `%s` | `%s` | %s | %s | %s | [%s/](%s/) |" % (
-                r["id"], tok, flat(r.get("prev_read"), 80), flat(r.get("qwen_read"), 220),
-                flat(r.get("hunyuan_read"), 120), dn, dn))
+            pv = pr.get((req, r["id"])) or {}
+            tight = (pv.get("variants", {}).get("V1_tight_mid") or {}).get("read", "")
+            L.append("| `%s` | `%s` | %s | %s | %s | %s | [%s/](%s/) |" % (
+                r["id"], tok, flat(tight, 60), flat(r.get("prev_read"), 60),
+                flat(r.get("qwen_read"), 180), flat(r.get("hunyuan_read"), 100), dn, dn))
         L.append("")
 
     L.append("\n---\n")

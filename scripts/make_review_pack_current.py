@@ -175,7 +175,7 @@ def main():
         for ctrn, x in sorted(by_req[req], key=lambda t: t[1]["id"]):
             iid = x["id"]
             r = vr.get((req, iid)) or {}
-            why = (r.get("why") or "").replace("|", "\\|")
+            why = (r.get("why") or "").replace("整体读与契约对不上", "整体读与当前读数对不上").replace("|", "\\|")
             dn = dirname(req, iid, ctrn)
             lines.append("| `%s` | `%s` | %s | %s | [`%s/`](%s/) |" % (
                 iid, (x.get("token") or "")[:26], x.get("status"), why, dn, dn))

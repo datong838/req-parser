@@ -139,7 +139,7 @@ def main():
         cons = r.get("constraints") or []
         L.append("- 约束校验：%s" % ("无" if not cons else "；".join("%s %s" % (x.get("rule"), x.get("msg")) for x in cons[:3])))
         L.append("")
-        desc = describe(r.get("best_read") or "")
+        desc = describe(r.get("copy_read") or r.get("rot_read") or r.get("best_read") or "")
         L.append("## KB 语义描述（describe，基于 best 读数）\n")
         L.append(desc if desc else "（无）")
         L.append("")
@@ -159,7 +159,8 @@ def main():
     # README
     R = ["# 待人工 2026-12-14 · 最新结论（2026-12-15 16:4x 重建）\n",
          "> 只保留**最新逻辑**的结果：600dpi 语义单元 + qwen 描述式 + 全量知识卡 system + 照抄式(约束触发) + 旋 90° 中性 + hunyuan OCR + 断言 + 双通道互补 cross_confirm + 约束校验。**不含历史 OCR/旧读数**。\n",
-         "> 判定：`DONE_互补确认`（41）· `DONE_非标注`（15，序号/噪声）→ `01_已完成`；`TODO_几何冲突`(3) · `TODO_互斥`(1) · `TODO_未确认`(39) → `02_有问题`。\n"]
+         "> 判定：`01_已完成`（43）= `DONE_互补确认` 28 + `DONE_非标注` 15（序号 13 + 噪声 2）；`02_有问题`（43）= `TODO_未确认` 39 + `TODO_几何冲突` 3 + `TODO_互斥` 1。\n",
+         "> （cross_confirm 全量 CONFIRMED=41：含序号 10 条 + 几何冲突 3 条）\n"]
     for g in ("01_已完成", "02_有问题"):
         R.append("\n## %s（%d 条）\n" % (g, len(stat[g])))
         R.append("| ID | 需求 | 目录 | 结论 |")

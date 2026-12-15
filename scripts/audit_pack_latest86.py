@@ -120,6 +120,38 @@ def main():
                 fx = s.get("fix") or {}
                 if not fx.get("from") or not fx.get("to"):
                     errs.append("判定: CONFIRMED_MERGE 缺 fix %s" % dn)
+        # ---------- 轮 3.5：describe 与判定不得矛盾（2026-12-15 I0059 用户指出） ----------
+        # ① 非标注条目：说明.md 的 describe 段必须「不做尺寸/公差语义描述」（不得给出公差区间）
+        # ② 已确认 token 的条目：describe 段不得出现「与确认 token 数字无关」的名义值（如照抄粘连的 1650.6）
+        _md = os.path.join(ROOT, "docs", "03-核查", "待人工_2026-12-14", grp, dn, "说明.md")
+        if os.path.exists(_md):
+            _txt = open(_md, encoding="utf-8").read()
+            import re as _re2
+            _m = _re2.search(r"## KB 语义描述[^\n]*\n+(.*?)(?=\n## |\Z)", _txt, _re2.S)
+            _desc = (_m.group(1) or "").strip() if _m else ""
+            if f == "DONE_非标注" and _desc and not any(
+                    k in _desc for k in ("不做尺寸/公差语义描述", "describe 不采信")):
+                errs.append("判定: DONE_非标注 但 describe 给了尺寸语义 %s :: %s" % (dn, _desc[:40]))
+            if (cc.get("status") == "CONFIRMED" and cc.get("token")) or f == "TODO_未确认":
+                _tok = cc.get("token") or ""
+                _tokn = _re2.findall(r"\d+(?:\.\d+)?", _tok)
+                _cc_n = set(_tokn)
+                # 派生区间 allowlist：token `N±t` → describe 里的 N-t、N+t（尺寸须卡在 a~b）
+                _allow = set(_cc_n)
+                try:
+                    if len(_tokn) >= 2 and "±" in _tok:
+                        _nom, _tol = float(_tokn[0]), float(_tokn[1])
+                        for _v in (_nom - _tol, _nom + _tol):
+                            _allow.add("%g" % _v)
+                            _allow.add(("%.2f" % _v).rstrip("0").rstrip("."))
+                except Exception:
+                    pass
+                _bad = [n for n in _re2.findall(r"\d+(?:\.\d+)?", _desc)
+                        if _cc_n and n not in _allow and float(n) >= 20
+                        and not any(float(n) == float(x) for x in _allow)]
+                if _cc_n and _bad and f == "DONE_互补确认":
+                    errs.append("判定: describe 出现确认 token 之外的大数 %s %s (确认 %s)"
+                                % (dn, _bad[:3], sorted(_cc_n)))
 
     # ---------- 轮 4：统计（只报告） ----------
     from collections import Counter

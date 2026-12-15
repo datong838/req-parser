@@ -330,6 +330,9 @@ def check_constraints(text):
 # 例：761_I0150 两家都读成 `182-5.7±0.2` → 182 处不合常识 → 怀疑「▽18 序号 + 2-」连读
 #     → 同图左缘序号列有 18 → 记疑点，不给「已完成」，反馈上游
 _RE_COUNT_PREFIX = re.compile(r"(?<![\d.])(\d{2,})\s*-\s*(\d+(?:\.\d+)?)")
+# S5 序号粘连：hunyuan 把「1 650.6±0.4」分开读（1 是倒三角序号），qwen 照抄粘成「1650.6±0.4」
+#   —— qwen 名义 = hunyuan 相邻两数拼接（无分隔粘连）→ 必须警觉（2026-12-15 用户 I0059 指出）
+_NUM_SPLIT = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)(?![\d.])")
 
 
 def sanity_suspects(text, ref_text=None):
@@ -366,6 +369,22 @@ def sanity_suspects(text, ref_text=None):
                 out.append({"rule": "S4_cross_channel_big", "token": "%g (vs %g)" % (x, near[0]),
                             "msg": "逐字读数多出大数 %g（描述式无，约 %g×%g）→ 疑似序号连读/拼接"
                                    % (x, round(x / near[0], 1), near[0])})
+    # S5 序号粘连（跨通道形态学，2026-12-15 用户 I0059 指出）：
+    #   hunyuan（OCR 式）把序号和尺寸**分开**读：`1 650.6±0.4`；qwen 照抄**粘**死：`1650.6±0.4`。
+    #   → 逐字读数里出现「另一通道相邻两数（空白分隔）的直接拼接」→ 必须警觉。
+    #   两通道给了不同答案本身就是警报；这里把它落成可执行断言，交给确证阶段比对。
+    #   （hunyuan 里若也有粘连形态 → 是两家都连读，归 S1 管，这里不重复触发）
+    if ref_text:
+        for m in re.finditer(r"(?<![\d.])(\d{1,3})(\s+)(\d+(?:\.\d+)?)(?![\d.])", ref_text):
+            a, b = m.group(1), m.group(3)
+            if a == b:
+                continue
+            glued = a + b
+            if re.search(r"(?<![\d.])" + re.escape(glued) + r"(?![\d.])", t) \
+                    and not re.search(r"(?<![\d.])" + re.escape(glued) + r"(?![\d.])", ref_text):
+                out.append({"rule": "S5_seq_glued", "token": glued, "seq": a, "value": b,
+                            "msg": "逐字读数 %s 疑似把另一通道分开读的 `%s %s`（序号+数值）粘连了"
+                                   % (glued, a, b)})
     # 去重（同 rule+token 只留一个）
     seen, uniq = set(), []
     for x in out:
@@ -521,6 +540,66 @@ def _confirm_s2(sus, readings, orig_token=None, same_drawing=None):
     return r
 
 
+def _confirm_s5(sus, readings, orig_token=None, same_drawing=None):
+    """S5（序号粘连）确证：另一通道分开读 `1 650.6±0.4`，本通道照抄粘成 `1650.6±0.4`。
+
+    证据（≥2 条独立证据才 CONFIRMED，否则记疑点——防「另一通道错拆真数值」误伤）：
+      ① 跨通道分离（S5 触发形态的重述，留档）
+      ② 图形符号内数字 = 序号（描述式「三角形内有数字 1」）
+      ③ 描述式数字集合含 value、不含 glued（粘连只发生在照抄阶段）
+      ④ 原记录 token = 序号本身，或其数字 ⊆ value（同一标注）——旁证
+      ⑤ 同图条目 —— 旁证
+    """
+    r = dict(sus)
+    glued = str(sus.get("token") or "")
+    seq = str(sus.get("seq") or "")
+    val = str(sus.get("value") or "")
+    ev, side = [], []
+    if not (glued and seq and val):
+        r.update(status="UNRESOLVED", fix=None, evidence=[], side_evidence=[],
+                 note="S5 字段不全")
+        return r
+    for ch, txt in (readings or {}).items():
+        if not txt:
+            continue
+        if re.search(r"(?<![\d.])%s\s+%s(?![\d.])" % (re.escape(seq), re.escape(val)), txt):
+            ev.append("跨通道分离：%s 读到 `%s %s`（序号与数值分开）" % (ch, seq, val))
+    for ch, txt in (readings or {}).items():
+        seg = _sym_has_number(txt, seq)
+        if seg:
+            ev.append("图形符号：%s 读到 `%s`（%s 是符号内序号）" % (ch, seg[:40], seq))
+            break
+    desc = (readings or {}).get("describe") or ""
+    dn = set(re.findall(r"\d+(?:\.\d+)?", desc))
+    if val in dn and glued not in dn:
+        ev.append("描述式数字 %s 含 `%s` 不含 `%s` → 粘连只发生在照抄阶段" % (sorted(dn)[:6], val, glued))
+    if orig_token:
+        ot = str(orig_token).replace(" ", "")
+        tn = set(re.findall(r"\d+(?:\.\d+)?", ot))
+        vn = set(re.findall(r"\d+(?:\.\d+)?", val))
+        if ot == seq:
+            side.append("原记录 token `%s` 即该序号" % ot)
+        elif tn and tn <= vn:
+            side.append("原记录 token `%s` 的数字 ⊆ `%s`（同一标注）" % (ot, val))
+    if same_drawing:
+        for it in same_drawing:
+            t = (it.get("token") or "").replace(" ", "")
+            if not t:
+                continue
+            if t == seq:
+                side.append("同图条目 %s token=`%s`（序号 %s 有该号）" % (it.get("id"), t, seq))
+            elif val in t:
+                side.append("同图条目 %s token=`%s` 含 `%s`" % (it.get("id"), t, val))
+    if len(ev) >= 2:
+        r.update(status="CONFIRMED_MERGE", fix={"from": glued, "to": val, "seq": seq},
+                 evidence=ev, side_evidence=side,
+                 note="确证：`%s` = 序号 %s + `%s`（照抄粘连；另一通道分开读）" % (glued, seq, val))
+    else:
+        r.update(status="UNRESOLVED", fix=None, evidence=ev, side_evidence=side,
+                 note="确证不了：仅有跨通道形态相似，无符号/描述式/token 独立旁证 → 记疑点")
+    return r
+
+
 def confirm_suspects(suspects, readings, orig_token=None, same_drawing=None):
     """对 sanity_suspects 的每条怀疑做「确证」（多方面比对）。
 
@@ -534,6 +613,8 @@ def confirm_suspects(suspects, readings, orig_token=None, same_drawing=None):
             out.append(_confirm_s1(s, readings, orig_token, same_drawing))
         elif s.get("rule", "").startswith("S2"):
             out.append(_confirm_s2(s, readings, orig_token, same_drawing))
+        elif s.get("rule", "").startswith("S5"):
+            out.append(_confirm_s5(s, readings, orig_token, same_drawing))
         else:
             x = dict(s); x.update(status="UNRESOLVED", fix=None, evidence=[],
                                   side_evidence=[], note="无确证规则")

@@ -142,6 +142,31 @@ def main():
     res = SR.confirm_suspects(s2b, readings={"copy": "0.1±0.15", "hunyuan": "0.1±0.15"})
     check("S2 无表格语境 → UNRESOLVED", res[0]["status"] == "UNRESOLVED", res[0])
 
+    # S5 序号粘连（2026-12-15 用户 I0059 指出）：qwen 照抄 `1650.6±0.4` vs hunyuan 分开 `1 650.6±0.4`
+    s5 = SR.sanity_suspects("1650.6±0.4", ref_text="1 650.6±0.4")
+    check("S5 自检：跨通道粘连形态触发（1650.6 = 1 + 650.6）",
+          any(x["rule"] == "S5_seq_glued" and x.get("seq") == "1"
+              and x.get("value") == "650.6" for x in s5), s5)
+    check("S5 不自扰：两通道读数一致不触发",
+          SR.sanity_suspects("1650.6±0.4", ref_text="1650.6±0.4") == [])
+    check("S5 不自扰：hunyuan 也粘连（两家都连读）不触发",
+          not any(x["rule"] == "S5_seq_glued"
+                  for x in SR.sanity_suspects("1650.6±0.4", ref_text="1650.6±0.4 950.6")))
+    r5 = SR.confirm_suspects(s5, readings={
+        "describe": "1) 图形符号：三角形 2) 数字：650.6, 0.4 3) 字母：无",
+        "copy": "1650.6±0.4", "hunyuan": "1 650.6±0.4"}, orig_token="1",
+        same_drawing=[{"id": "I0058", "token": "650.6±0.4"}])
+    check("S5 确证：描述式含 650.6 不含 1650.6 + hunyuan 分开读 → CONFIRMED_MERGE 修 1650.6→650.6",
+          r5[0]["status"] == "CONFIRMED_MERGE"
+          and r5[0]["fix"] == {"from": "1650.6", "to": "650.6", "seq": "1"}, r5[0])
+    # 只有形态相似，描述式/token 都站在粘连一边 → 确证不了（记疑点，防误伤真数值）
+    s5b = SR.sanity_suspects("1650.6±0.4", ref_text="1 650.6±0.4")
+    r5b = SR.confirm_suspects(s5b, readings={
+        "describe": "三角形 数字：1650.6, 0.4", "copy": "1650.6±0.4",
+        "hunyuan": "1 650.6±0.4"}, orig_token="1650.6±0.4")
+    check("S5 仅形态相似、无独立旁证 → UNRESOLVED（记疑点）",
+          r5b[0]["status"] == "UNRESOLVED" and r5b[0]["fix"] is None, r5b[0])
+
     # 数量前缀 n- 后接尺寸+上偏差（5-6.5+0.3）不应当被当成缺上偏差
     check("「5-6.5+0.3」不误报 C01（数量前缀+尺寸）",
           SR.check_constraints("5-6.5+0.3") == [], SR.check_constraints("5-6.5+0.3"))

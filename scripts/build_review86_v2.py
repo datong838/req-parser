@@ -99,11 +99,17 @@ def main():
         cc = SR.cross_confirm(qside, r.get("hunyuan_read") or "", token=r.get("token"))
         r["cc"] = cc
         # 常识/合理性怀疑（先怀疑→确证；只在逐字读数上跑：照抄/旋90/hunyuan）
+        #   S5 序号粘连需要**跨通道** ref：查 copy/rot 时以 hunyuan 为参照，查 hunyuan 时以 copy/rot 为参照
+        #   （2026-12-15 I0059：qwen 照抄 `1650.6±0.4` vs hunyuan `1 650.6±0.4` —— 两通道不同答案必须警觉）
         sus, _seen = [], set()
         for _f in ("copy_read", "rot_read", "hunyuan_read"):
-            # 只取稳定规则：S1 数量过百 / S2 公差≥名义（S4 跨通道在真实数据上被 hunyuan 行号误报 → 暂不启用）
-            for _x in SR.sanity_suspects(r.get(_f) or ""):
-                if _x.get("rule") not in ("S1_count_implausible", "S2_tol_ge_nominal"):
+            if _f == "hunyuan_read":
+                _ref = r.get("copy_read") or r.get("rot_read") or ""
+            else:
+                _ref = r.get("hunyuan_read") or ""
+            for _x in SR.sanity_suspects(r.get(_f) or "", ref_text=_ref or None):
+                if _x.get("rule") not in ("S1_count_implausible", "S2_tol_ge_nominal",
+                                          "S5_seq_glued"):
                     continue
                 _k = (_x.get("rule"), _x.get("msg"))
                 if _k not in _seen:
@@ -113,6 +119,12 @@ def main():
                     "rot": r.get("rot_read") or "", "hunyuan": r.get("hunyuan_read") or ""}
         r["suspects"] = SR.confirm_suspects(sus, readings, orig_token=r.get("token"),
                                             same_drawing=same_map.get(r["ctr"]))
+        # S1（连读 `910-3.5`）与 S5（粘连 `910`）会命中同一处 → 已有 S1 确证时 S5 不重复列
+        if any(s.get("rule", "").startswith("S1") and s.get("status") == "CONFIRMED_MERGE"
+               for s in r["suspects"]):
+            r["suspects"] = [s for s in r["suspects"]
+                             if not (s.get("rule", "").startswith("S5")
+                                     and s.get("status") == "CONFIRMED_MERGE")]
         unresolved = [s for s in r["suspects"] if s.get("status") == "UNRESOLVED"]
         merges = [s for s in r["suspects"] if s.get("status") == "CONFIRMED_MERGE"]
         r["merges"] = merges

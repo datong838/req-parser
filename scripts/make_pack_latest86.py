@@ -203,21 +203,34 @@ def main():
         elif refuted:
             L.append("## KB 语义描述（describe）\n")
             L.append("（确证为未注公差表 → 非尺寸标注，describe 不采信）")
-        elif r.get("final") == "DONE_非标注" and (r.get("non_dim") or not r.get("verdict") == "SEQ_INDEX"):
+        elif r.get("final") == "DONE_非标注":
+            # 序号/噪声/非尺寸标注（non_dim 表或 SEQ_INDEX/NOISE）一律不做尺寸/公差语义描述
             nd = r.get("non_dim") or {}
             L.append("## KB 语义描述（describe）\n")
-            L.append("（非尺寸标注（%s）→ 不做尺寸/公差语义描述，见上方核验）" % nd.get("kind", "序号/噪声"))
+            L.append("（非尺寸标注（%s）→ 不做尺寸/公差语义描述，见上方核验）"
+                     % (nd.get("kind") or "序号/噪声"))
         elif r.get("frame"):
             desc = describe(r.get("hunyuan_read") or r.get("rot_read") or r.get("copy_read") or r.get("best_read") or "")
             L.append("## KB 语义描述（describe，基于形位框读数）\n")
             L.append(desc if desc else "（无）")
         elif r.get("final") == "TODO_未确认":
-            desc = describe(r.get("fixed_read") or r.get("copy_read") or r.get("rot_read") or r.get("best_read") or "")
-            L.append("## KB 语义描述（describe，基于 best 读数；未确认，仅供参照）\n")
-            L.append(desc if desc else "（无）")
+            # 未确认：照抄读数可能粘连序号 → 只描述「已确认 token」（若有）或明确不采信逐字读数
+            _cc_tok = (r.get("cc") or {}).get("token")
+            if _cc_tok:
+                desc = describe(_cc_tok)
+                L.append("## KB 语义描述（describe，基于已确认 token）\n")
+                L.append(desc if desc else "（无）")
+            else:
+                L.append("## KB 语义描述（describe）\n")
+                L.append("（未确认且无确认 token → describe 不采信；照抄/描述式读数仅作参照，见上方判定）")
         else:
-            desc = describe(r.get("fixed_read") or r.get("copy_read") or r.get("rot_read") or r.get("best_read") or "")
-            L.append("## KB 语义描述（describe，基于 best 读数）\n")
+            # 已完成/确证修正：优先已确认 token → 修正读数 → 逐字读数
+            _cc_tok = (r.get("cc") or {}).get("token")
+            _src_for = (_cc_tok or r.get("fixed_read") or r.get("copy_read")
+                        or r.get("rot_read") or r.get("best_read") or "")
+            desc = describe(_src_for)
+            L.append("## KB 语义描述（describe，基于 %s）\n"
+                     % ("已确认 token" if _cc_tok else "best 读数"))
             L.append(desc if desc else "（无）")
         L.append("")
         L.append("## 看图\n")
@@ -246,6 +259,7 @@ def main():
              len(stat["02_有问题"]), _part("02_有问题")),
          "> 疑点只留确证不了的（反馈上游 L5）；已确证的序号连读按修正后读数重判，已证伪（未注公差表）按正常逻辑重判。\n",
          "> 互补确认带 **token 一致性门**（候选与契约 token 须同一标注，防张冠李戴）；偏差写法已归一（LaTeX 上标 / `+/-` / 斜杠 / 单侧上偏差）。\n",
+         "> **自检 S5（序号粘连）**：qwen 照抄与 hunyuan 给不同答案（`1650.6±0.4` vs `1 650.6±0.4`）→ 强制怀疑 1650.6 = 序号 1 + 650.6，须另一通道分开读 + 描述式数字/图形符号/token 独立旁证才确证修正；确证不了记疑点。\n",
          "> `DONE_非标注` = 序号/倒三角内编号/表格标题栏/空白轮廓噪声/标注片段（逐条放大图探针核验，表 `non_dimension_86.json`）；`DONE_形位框` = 形位框值+基准与 token 一致。\n"]
     for g in ("01_已完成", "02_有问题"):
         R.append("\n## %s（%d 条）\n" % (g, len(stat[g])))

@@ -116,7 +116,7 @@ def main():
         L = []
         L.append("# %s · %s\n" % (r["req"], r["id"]))
         L.append("**分类**：`%s` — %s\n" % (grp, line))
-        L.append("- 契约 token：`%s` · status `%s` · %s" % (
+        L.append("- 原记录 token：`%s` · status `%s` · %s" % (
             (it or {}).get("token"), (vr.get((r["req"], r["id"], r["ctr"])) or {}).get("status"), r["verdict"]))
         L.append("")
         L.append("## 最新读数（2026-12-15 新逻辑，600dpi 语义单元）\n")

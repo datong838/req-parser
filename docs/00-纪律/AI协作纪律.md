@@ -46,7 +46,7 @@ AI **不得**用 `ViewImage` 或自身视觉能力读图纸，作为真值、判
 统一工具：`scripts/vlm_verify.py`
 
 - 用 `gpu_lease.run_batch` **一次加载**读完全部标注区（M50 两页 78 处约 1 分钟）
-- 输出纯文本对比表：`页 | bbox | 契约 token | VLM 读出 | 是否一致`
+- 输出纯文本对比表：`页 | bbox | 原记录 token | VLM 读出 | 是否一致`
 - 机器可读版：`--out out/vlm_verify_<需求>.json`
 - AI 只读这张表，不看图
 

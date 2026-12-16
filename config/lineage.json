@@ -80,6 +80,7 @@
   "title_block",
   "tol_compare",
   "tol_conform",
+  "vector_table",
   "vlm_parse",
   "xengine_refill",
   "zoom_verify",

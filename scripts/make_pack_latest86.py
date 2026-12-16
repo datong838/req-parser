@@ -51,6 +51,60 @@ if os.path.exists(_CTX_FP):
     except Exception:
         DRAWING_CTX = {}
 
+# 表格/标题栏类非标注条目的表格原文（结构化）：KB describe 渲染为 Markdown 文字表格
+# （2026-12-16 用户指出 I0236/I0070：表格信息丰富，汉字没法描述，把图片表格变成文字表格）
+_TAB_FP = os.path.join(ROOT, "docs", "04-国标知识库", "tables", "drawing_tables_86.json")
+DRAWING_TABLES = {}
+if os.path.exists(_TAB_FP):
+    try:
+        for _t in (json.load(open(_TAB_FP, encoding="utf-8")).get("tables") or []):
+            DRAWING_TABLES[("%s_%s" % (_t.get("req"), _t.get("id")))] = _t
+    except Exception:
+        DRAWING_TABLES = {}
+
+
+def _md_cell(s):
+    return str(s or "").replace("\\", "\\\\").replace("|", "\\|").replace("\n", " ").strip()
+
+
+def render_table_md(tab):
+    """结构化表 → Markdown 文字表格（列 + 行）。"""
+    cols = tab.get("columns") or []
+    out = ["| " + " | ".join(_md_cell(c) for c in cols) + " |",
+           "|" + "|".join(["---"] * len(cols)) + "|"]
+    for row in (tab.get("rows") or []):
+        out.append("| " + " | ".join(_md_cell(c) for c in row) + " |")
+    return out
+
+
+def append_table_kb(L, r, tab):
+    """表格类非标注：KB 语义描述直接输出 Markdown 文字表格 + 来源/转写说明。"""
+    nd = r.get("non_dim") or {}
+    L.append("## KB 语义描述（describe，表格原文 → 文字表格）\n")
+    if tab.get("title"):
+        L.append("**%s**\n" % tab["title"])
+    L.extend(render_table_md(tab))
+    L.append("")
+    ev = tab.get("evidence") or {}
+    if tab.get("source") == "vector_dxf":
+        v = ev.get("vector") or {}
+        src = ("矢量 DXF 直读（`%s`，锚点 `%s`，%s 份副本；%s）"
+               % (v.get("dxf") or "", v.get("anchor") or "",
+                  v.get("copies"), v.get("text_entities") or ""))
+    else:
+        ch = ev.get("channels") or {}
+        src = ("系统 VLM 双通道读数重建（逐格覆盖：%s）"
+               % "、".join("%s %s" % (k, x) for k, x in ch.items() if x))
+    L.append("- 表格来源：%s" % src)
+    if tab.get("note"):
+        L.append("- 转写说明：%s" % tab["note"])
+    if nd:
+        L.append("- （本条为非尺寸标注（表格/标题栏）：%s → 以上为图面表格原文"
+                 "（未注公差表/工艺表），不单独计为本条尺寸；见上方核验）" % (nd.get("reason") or ""))
+    else:
+        L.append("- （本条为非尺寸标注（表格/标题栏）→ 以上为图面表格原文，"
+                 "不单独计为本条尺寸；见上方核验）")
+
 
 def classify(r):
     """返回 (组, 一句话结论) —— 最新逻辑（断言 + 互补 cross_confirm + 非标注）。"""
@@ -59,7 +113,9 @@ def classify(r):
     if f == "DONE_非标注":
         nd = r.get("non_dim")
         if nd:
-            return "01_已完成", "非尺寸标注（%s）：%s" % (nd.get("kind"), nd.get("reason"))
+            _suf = ("；KB 已按表格原文转 Markdown 文字表格"
+                    if "%s_%s" % (r["req"], r["id"]) in DRAWING_TABLES else "")
+            return "01_已完成", "非尺寸标注（%s）：%s%s" % (nd.get("kind"), nd.get("reason"), _suf)
         if r.get("verdict") == "SEQ_INDEX":
             return "01_已完成", "判定为序号（非标注）→ 不交付"
         return "01_已完成", "OCR 噪声碎片 → 丢弃"
@@ -289,8 +345,12 @@ def main():
             L.append("## KB 语义描述（describe）\n")
             L.append("（读数有未决疑点 → describe 不采信，见上方疑点）")
         elif refuted:
-            L.append("## KB 语义描述（describe）\n")
-            L.append("（确证为未注公差表 → 非尺寸标注，describe 不采信）")
+            _tabr = DRAWING_TABLES.get("%s_%s" % (r["req"], r["id"]))
+            if _tabr:
+                append_table_kb(L, r, _tabr)
+            else:
+                L.append("## KB 语义描述（describe）\n")
+                L.append("（确证为未注公差表 → 非尺寸标注，describe 不采信）")
         elif r.get("final") == "DONE_非标注":
             # 序号/噪声不做尺寸/公差语义描述；non_dim 片段若已确认到同一标注 token（如 I0065
             # 确认 `3+2/0` 的下偏差 0），或同语义单元已确证出标注读数（如 I0056/I0060 的
@@ -301,7 +361,12 @@ def main():
             _nd_fixed = r.get("fixed_read") or ""
             _nd_ref = _cc_tok or _nd_fixed
             _nd_desc = describe(_nd_ref) if (_nd_ref and nd) else None
-            if _nd_desc:
+            _tab = DRAWING_TABLES.get("%s_%s" % (r["req"], r["id"]))
+            if _tab:
+                # 2026-12-16 用户指出 I0236/I0070：表格信息丰富，汉字没法描述 → KB 语义直接
+                # 渲染为 Markdown 文字表格（矢量 DXF TEXT 优先，否则系统双通道读数重建）
+                append_table_kb(L, r, _tab)
+            elif _nd_desc:
                 _ref_lbl = ("所确认标注 token `%s`" % _cc_tok) if _cc_tok else (
                     "同单元确证标注 `%s`" % _nd_fixed)
                 L.append("## KB 语义描述（describe，基于%s）\n" % _ref_lbl)
@@ -436,7 +501,8 @@ def main():
          "> **展示框按「读数在看的语义」选**（2026-12-16，`H66A二排 I0209` 用户指出：条目 bbox 是小孔轮廓，01 只截到孔、没截到读到的 `6.8±0.1*4.8±0.1`）：判定不看墨迹占比（孔轮廓会把自身小框填满），改看**条目自身 token 像不像文字标注 + 同语义单元里有没有可读标注**——不是文字标注（孔/箭头/轮廓被读成 `0`/`1`/`5`）且单元内有标注 → 00~03 改用语义单元 bbox 并写「框定位说明」；单元内也无标注的真轮廓/空白保留原图并注明「展示框即该轮廓本身」。审计轮 1.6 强制校验。\n",
          "> **表格/标题栏类非标注圈整张表格**（2026-12-16，`H66A二排 I0236` / `H66A三排 I0070` 用户指出：bbox 只圈了表格里的一个单元格，像 `±0.0` / `11`）：条目 bbox 只是表格/表头中的某个单元格，00~03 展示框改为整张表格所在的语义单元（snap 边界外扩含整表，与 04/05 同区域），说明写「框定位说明：整张表格」；审计轮 1.6 校验。\n",
          "> **同一标注块整块圈出 + 完整语义**（2026-12-16，`H66A三排 I0124` 用户指出：红框只圈尺寸行 `8.2±0.1x6.2±0.1`，下方同一标注的形位框 `⊕0.2Ⓜ CⓂ A` 与文字说明 `安装孔，标记为'e'，共7处` 漏在框外，KB 也只描述了 `8.2±0.1` 一部分）：`callout_block_bbox` 把同语义单元里 x 对齐、y 紧邻的成员行（形位框/文字说明/同行第二尺寸）并入 00~03 展示框与 00_位置红框；`callout_block_lines` 按系统逐字读数的整行描述同一标注块（尺寸行 + 形位框行 + 说明行），KB 段列出完整语义；审计校验标注块条目必须含「含同一标注块其余行」并回验各行来源通道。\n",
-         "> **非标注条目的 KB 语义补全**（2026-12-16，`H66A二排 I0209` 用户指出：VLM 已读清 `6.8±0.1*4.8±0.1` / `⊕0.2Ⓜ A CⓂ`，describe 却写「不做尺寸/公差语义描述」）：`DONE_非标注` 若无已确认 token/修正读数，改从**同语义单元**取「模型读数覆盖的清晰标注」给出 KB 语义 —— 成员 token 须在逐字通道出现且数值/`±`/`∅` 形态对得上（防 `796.2` 误配 `96.2`、`8.2+0.2` 误配 `8.2±0.2`），读数里抽出的公差尺寸须 ≥2 通道一致（防单通道幻觉）；文字说明须 ≥2 通道一致。表格/标题栏与 OCR 噪声不做（表值不是尺寸）。仍注明「本条非尺寸标注，不单独计尺寸」。\n"]
+         "> **非标注条目的 KB 语义补全**（2026-12-16，`H66A二排 I0209` 用户指出：VLM 已读清 `6.8±0.1*4.8±0.1` / `⊕0.2Ⓜ A CⓂ`，describe 却写「不做尺寸/公差语义描述」）：`DONE_非标注` 若无已确认 token/修正读数，改从**同语义单元**取「模型读数覆盖的清晰标注」给出 KB 语义 —— 成员 token 须在逐字通道出现且数值/`±`/`∅` 形态对得上（防 `796.2` 误配 `96.2`、`8.2+0.2` 误配 `8.2±0.2`），读数里抽出的公差尺寸须 ≥2 通道一致（防单通道幻觉）；文字说明须 ≥2 通道一致。表格/标题栏与 OCR 噪声不做（表值不是尺寸）。仍注明「本条非尺寸标注，不单独计尺寸」。\n",
+         "> **表格类非标注的 KB 语义改为 Markdown 文字表格**（2026-12-16，`H66A二排 I0236` / `H66A三排 I0070` 用户指出：表格信息太丰富，汉字没法描述，把图片表格变成文字表格）：结构表存 `drawing_tables_86.json`（6 张：未注公差表 ×2 / 基准页码表 / Plastic 公差表 / 表2 耐候性要求 / Table 6 Test Cycle），`说明.md` 的 describe 直接渲染列头 + 行；**矢量优先**——`src/vector_table.py` 从内部加工图 DXF 按锚点 `STANDARD TOLERANCE LIMITS` 直读 TEXT 实体 + 网格（H67A I0188 / H66A二排 I0236，17/18 格逐字一致，末档 DXF 只写 `600~` 按图面补全 `>600~1200`）；**客户 PDF 是单层位图、源 DWG 文字已转曲线（无 TEXT）** 的（I0070/G68 I0159/M50 I0284/761 I0430）按系统 hunyuan OCR 表 + qwen 照抄读数交叉重建并逐格记覆盖度，M50 的 CASS 全称按图面校正并注明通道误读。审计校验表格逐行逐格一致、矢量源可复现。\n"]
     for g in ("01_已完成", "02_有问题"):
         R.append("\n## %s（%d 条）\n" % (g, len(stat[g])))
         R.append("| ID | 需求 | 目录 | 结论 |")

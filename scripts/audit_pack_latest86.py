@@ -24,6 +24,13 @@ import semantic_rules as SR
 
 BASE = os.path.join(ROOT, "docs", "03-核查", "待人工_2026-12-14")
 V2 = os.path.join(ROOT, "out", "exp_review86_v2.json")
+_TABLES = {}
+try:
+    for _t in (json.load(open(os.path.join(ROOT, "docs", "04-国标知识库", "tables",
+                                           "drawing_tables_86.json"), encoding="utf-8")).get("tables") or []):
+        _TABLES["%s_%s" % (_t.get("req"), _t.get("id"))] = _t
+except Exception:
+    _TABLES = {}
 
 
 def main():
@@ -264,10 +271,57 @@ def main():
                             if V1.annot_match_key(_toks) not in V1.annot_match_key(_chans2[_s]):
                                 errs.append("判定: 标注块 describe 的 `%s` 不在 %s 读数里 %s"
                                             % (_toks, _s, dn))
+            # 2026-12-16 用户指出表格类非标注（I0236/I0070）：表格用 Markdown 文字表格表达
+            _table_style = ("KB 语义描述（describe，表格原文" in _txt
+                            and "以上为图面表格原文" in _desc)
             if f == "DONE_非标注" and "本条为非尺寸标注" in _desc and not (
                     (cc.get("status") == "CONFIRMED" and cc.get("token")) or r.get("fixed_read")
-                    or _new_style):
+                    or _new_style or _table_style):
                 errs.append("判定: DONE_非标注 的 describe 说明了尺寸语义但无已确认 token/确证读数/同单元清晰标注 %s" % dn)
+            # 表格类条目：有结构化表就必须渲染 Markdown 表且逐行逐格一致 + 写明来源
+            _tabj = _TABLES.get("%s_%s" % (r["req"], r["id"]))
+            if _tabj and f == "DONE_非标注":
+                if not _table_style:
+                    errs.append("判定: 表格类非标注未按 Markdown 文字表格表达 %s" % dn)
+                else:
+                    _cols = _tabj.get("columns") or []
+                    _esc = lambda x: str(x or "").replace("|", "\\|").replace("\n", " ").strip()
+                    _want = ["| " + " | ".join(_esc(c) for c in _cols) + " |",
+                             "|" + "|".join(["---"] * len(_cols)) + "|"]
+                    for _rw in (_tabj.get("rows") or []):
+                        _want.append("| " + " | ".join(_esc(c) for c in _rw) + " |")
+                    for _ln in _want:
+                        if _ln not in _desc:
+                            errs.append("判定: 表格 describe 缺少/不符行 %s :: %s" % (dn, _ln[:60]))
+                    if "表格来源：" not in _desc:
+                        errs.append("判定: 表格 describe 未写「表格来源」 %s" % dn)
+                    if _tabj.get("source") == "vector_dxf":
+                        # 矢量来源必须能复现解析（TEXT 逐格一致；仅允许末档 `~` 上界补全）
+                        try:
+                            import glob as _g
+                            from vector_table import tolerance_limit_table as _vtt
+                            _dx = _tabj.get("evidence", {}).get("vector", {}).get("dxf") or ""
+                            _cands = [q for q in _g.glob(os.path.join(ROOT, "tmp", "_res_dxf", "*.dxf"))
+                                      if os.path.basename(q) == _dx]
+                            if not _cands:
+                                errs.append("判定: 矢量表格源 DXF 缺失 %s (%s)" % (dn, _dx))
+                            else:
+                                _vt = _vtt(_cands[0])
+                                if not _vt or len(_vt["rows"]) != len(_tabj["rows"]):
+                                    errs.append("判定: 矢量表格解析不一致 %s" % dn)
+                                else:
+                                    for _vr, _er in zip(_vt["rows"], _tabj["rows"]):
+                                        for _vc, _ec in zip(_vr, _er):
+                                            if _vc == _ec:
+                                                continue
+                                            if _ec.startswith(_vc) and _vc.endswith("~") and _ec[len(_vc):].isdigit():
+                                                continue
+                                            errs.append("判定: 矢量表格值与 DXF 不符 %s %r/%r" % (dn, _vc, _ec))
+                        except Exception as _e:
+                            errs.append("判定: 矢量表格复验失败 %s %s" % (dn, _e))
+                    else:
+                        if "逐格覆盖" not in _desc:
+                            errs.append("判定: 读数重建表格未记逐格覆盖度 %s" % dn)
             if f == "DONE_非标注" and "本条为非尺寸标注" in _desc and not ((r.get("non_dim") or {}) or _new_style):
                 errs.append("判定: 序号/噪声 不应生成尺寸语义 describe %s" % dn)
             if _new_style:

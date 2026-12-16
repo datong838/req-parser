@@ -118,6 +118,35 @@ def snap_crop_to_items(bbox, items, member_ids=(), pad=30, max_w=1200, max_h=650
     return crop
 
 
+def bbox_ink_ratio(src, page_no, bbox_px, page_size=(3507, 2480), dpi=300, thresh=200):
+    """bbox（page_px@300）内墨迹占比（0~1）——判断该框是否落在空白区。
+
+    2026-12-16 用户指出 3 G68_L2_I0056：契约 bbox 来自 hunyuan_l2 单源 OCR，y 偏到
+    倒三角 24 上方空白 → 01_裁剪/02_放大 是空白图。此处供打包时探测并回退到语义单元框。
+    """
+    import pymupdf
+    try:
+        doc = pymupdf.open(src)
+        if page_no - 1 >= doc.page_count:
+            return 1.0
+        page = doc[page_no - 1]
+        pw, ph = page_size
+        x0, y0, x1, y1 = bbox_px
+        rect = pymupdf.Rect(x0 * 72.0 / 300.0, y0 * 72.0 / 300.0,
+                            x1 * 72.0 / 300.0, y1 * 72.0 / 300.0) & page.rect
+        if rect.is_empty:
+            return 0.0
+        pix = page.get_pixmap(clip=rect, dpi=dpi, colorspace=pymupdf.csGRAY)
+        if pix.n == 0 or pix.width <= 0 or pix.height <= 0:
+            return 0.0
+        buf = pix.samples
+        n = pix.width * pix.height
+        dark = sum(1 for v in buf[:n] if v < thresh)
+        return dark / float(n)
+    except Exception:
+        return 1.0
+
+
 def render(src, page_no, bbox_px, out_path, pad_px=0, dpi=300, page_size=(3507, 2480),
            draw_box=None, jpeg=False):
     """按 **page_px@300** 坐标裁剪并渲染。bbox_px 与契约 coord.space 一致。

@@ -235,6 +235,14 @@ def main():
     check("describe 吃 3+2-0 也不写 -0 → 公差 +2/0", "公差 +2/0" in _db and "-0" not in _db, _db)
     _dc = k.describe("6+0.1/0")
     check("describe 6+0.1/0 → 6~6.1", "6~6.1" in _dc, _dc)
+    # 2026-12-16 G68_L2 I0056/I0060：数量前缀 + 单边公差（+0.3 后无下偏差）
+    _de = k.describe("5-6.5+0.3")
+    check("describe 5-6.5+0.3 → 5 处、6.5、上偏差 +0.3",
+          "5 处" in _de and "6.5" in _de and "上偏差 +0.3" in _de, _de)
+    _dg = k.describe("8-∅5.8±0.2")
+    check("describe 8-∅5.8±0.2 仍正确", "8 处" in _dg and "⌀5.8" in _dg and "公差 ±0.2" in _dg, _dg)
+    _dh = k.describe("29.6+0.1-0.25")
+    check("describe 29.6+0.1-0.25 仍正确", "公差 +0.1/-0.25" in _dh and "29.35~29.7" in _dh, _dh)
 
     print("KB_SEMANTIC TEST %d/%d" % (PASS, PASS + FAIL))
     return 0 if FAIL == 0 else 1

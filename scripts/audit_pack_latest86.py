@@ -44,6 +44,27 @@ def main():
             if not os.path.exists(os.path.join(BASE, "01_已完成" if dn in g1 else "02_有问题", dn, f)):
                 errs.append("结构: 缺文件 %s/%s" % (dn, f))
 
+    # ---------- 轮 1.5：01_裁剪 不得落到空白（2026-12-16 G68_L2 I0056 用户指出） ----------
+    # 例外：非标注表核验为「空白/轮廓噪声」的条目本来就没字（如 M50_I0248）
+    try:
+        from PIL import Image
+        _byd0 = {dirname(r["req"], r["id"], r["ctr"]): r for r in rows}
+        for dn in g1 + g2:
+            _r0 = _byd0.get(dn) or {}
+            _grp0 = "01_已完成" if dn in g1 else "02_有问题"
+            _p01 = os.path.join(BASE, _grp0, dn, "01_裁剪.png")
+            if not os.path.exists(_p01):
+                continue
+            _im = Image.open(_p01).convert("L")
+            _hist = _im.histogram()
+            _ink = sum(_hist[:200]) / float(max(1, _im.size[0] * _im.size[1]))
+            _kind0 = (_r0.get("non_dim") or {}).get("kind") or ""
+            _legit0 = _r0.get("final") == "DONE_非标注" and any(k in _kind0 for k in ("空白", "轮廓"))
+            if _ink < 0.015 and not _legit0:
+                errs.append("裁剪: 01_裁剪近乎空白（%s，关注框可能偏移）墨迹 %.4f" % (dn, _ink))
+    except Exception as _e:
+        errs.append("裁剪: 扫描失败 %s" % _e)
+
     # ---------- 轮 2：无张冠李戴 ----------
     bydn = {}
     for r in rows:
@@ -96,6 +117,7 @@ def main():
             if not _SR.token_consistent(r.get("token"), cc["token"]):
                 errs.append("张冠: 互补确认 token 与契约 token 不一致 %s (%s vs %s)"
                             % (dn, r.get("token"), cc["token"]))
+        _nd_kind = (r.get("non_dim") or {}).get("kind") or ""
         # 新类别自洽
         if f == "DONE_非标注" and not (r.get("non_dim") or r.get("verdict") in ("SEQ_INDEX", "NOISE")):
             errs.append("判定: DONE_非标注 但既非 SEQ/NOISE 也无 non_dim 核验 %s" % dn)
@@ -113,13 +135,21 @@ def main():
             errs.append("判定: DONE_确证修正 但无 CONFIRMED_MERGE 疑点 %s" % dn)
         if f == "DONE_确证修正" and not (r.get("fixed_read") or ""):
             errs.append("判定: DONE_确证修正 但无 fixed_read %s" % dn)
-        if f == "DONE_非标注" and r.get("fixed_read"):
+        if f == "DONE_非标注" and r.get("fixed_read") and not _nd_kind:
             errs.append("判定: DONE_非标注 但已有确证修正读数（应判 DONE_确证修正，否则 describe 与读数矛盾）%s"
                         % dn)
         # 序号条目（SEQ_INDEX）允许带 CONFIRMED_MERGE：如 I0221 token `22`，hunyuan 把 `221.2±0.1` 粘连、
         # 照抄读到 `22 1.2±0.1` → 确证的是「序号+值分开」，条目本身仍是非标注（不是把尺寸修正后交付）
-        if f == "DONE_非标注" and (r.get("merges") or []) and r.get("verdict") != "SEQ_INDEX":
+        # 有非标注核验表依据的条目同理（G68_L2 I0056 `24`=倒三角序号；I0060 `1`=尺寸线箭头轮廓；
+        # 二者与 I0059 同一语义单元，CONFIRMED_MERGE/fixed_read 是单元级证据，不是条目自身尺寸）
+        if f == "DONE_非标注" and (r.get("merges") or []) and r.get("verdict") != "SEQ_INDEX" and not _nd_kind:
             errs.append("判定: DONE_非标注 但有 CONFIRMED_MERGE 疑点 %s" % dn)
+        if f == "DONE_非标注" and _nd_kind == "符号内编号":
+            for s in (r.get("suspects") or []):
+                if s.get("status") == "CONFIRMED_MERGE":
+                    if (s.get("fix") or {}).get("seq") != r.get("token"):
+                        errs.append("判定: 符号内编号 连读分离的 seq 与 token 不一致 %s (%s vs %s)"
+                                    % (dn, (s.get("fix") or {}).get("seq"), r.get("token")))
         if f == "TODO_疑点" and not (r.get("unresolved") or []):
             errs.append("判定: TODO_疑点 但无 UNRESOLVED 疑点 %s" % dn)
         for s in (r.get("suspects") or []):
@@ -142,10 +172,17 @@ def main():
                     k in _desc for k in ("不做尺寸/公差语义描述", "describe 不采信", "本条为非尺寸标注")):
                 errs.append("判定: DONE_非标注 但 describe 给了尺寸语义 %s :: %s" % (dn, _desc[:40]))
             if f == "DONE_非标注" and "本条为非尺寸标注" in _desc and not (
-                    cc.get("status") == "CONFIRMED" and cc.get("token")):
-                errs.append("判定: DONE_非标注 的 describe 说明了尺寸语义但无已确认 token %s" % dn)
+                    (cc.get("status") == "CONFIRMED" and cc.get("token")) or r.get("fixed_read")):
+                errs.append("判定: DONE_非标注 的 describe 说明了尺寸语义但无已确认 token/确证读数 %s" % dn)
             if f == "DONE_非标注" and "本条为非尺寸标注" in _desc and not (r.get("non_dim") or {}):
                 errs.append("判定: 序号/噪声 不应生成尺寸语义 describe %s" % dn)
+            # 非标注片段所在单元已有确证标注（如 G68_L2 I0056/I0060 的 `5-6.5+0.3` 两模型已读出）
+            # → describe 必须描述该标注语义，不能只写「不做尺寸描述」（2026-12-16 用户指出）
+            if f == "DONE_非标注" and (r.get("non_dim") or {}).get("kind") and r.get("fixed_read"):
+                from kb.semantic import describe as _kbdesc
+                if _kbdesc(r["fixed_read"]) and "不做尺寸/公差语义描述" in _desc:
+                    errs.append("判定: 非标注片段同单元已确证标注 `%s` 但 describe 未描述 %s"
+                                % (r["fixed_read"], dn))
             if (cc.get("status") == "CONFIRMED" and cc.get("token")) or f == "TODO_未确认":
                 _tok = cc.get("token") or ""
                 _tokn = _re2.findall(r"\d+(?:\.\d+)?", _tok)

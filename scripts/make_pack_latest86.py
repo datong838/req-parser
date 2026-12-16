@@ -117,6 +117,7 @@ def main():
         items = d.get("items") or []
         it = next((x for x in items if x.get("id") == r["id"]), None)
         _focus = None
+        _box_note = None
         if it and cp:
             ctr_dir = os.path.dirname(cp)
             reqd = os.path.basename(os.path.dirname(os.path.dirname(ctr_dir)))
@@ -142,11 +143,37 @@ def main():
                           "（单元读数覆盖整块、含相邻标注，仅作语境）" % (
                               r.get("token"), _vzh, _fzh, len(_mem), _mtxt))
             nb = V1.neighbors(items, b, exclude_id=r["id"]) if src else []
-            if src and b != [0, 0, 0, 0]:
-                V1.render_page_with_box(src, page, b, os.path.join(idir, "00_位置.jpg"), psize)
-                V1.render(src, page, b, os.path.join(idir, "01_裁剪.png"), pad_px=90, dpi=300, page_size=psize)
-                V1.render(src, page, b, os.path.join(idir, "02_放大.png"), pad_px=10, dpi=900, page_size=psize)
-                V1.render_semantic(src, page, b, nb, os.path.join(idir, "03_上下文.png"),
+            # 展示框：契约 bbox 若落在空白（如 hunyuan_l2 单源 OCR 坐标偏移）或只有轮廓/箭头
+            # （如 G68_L2 I0060 的 bbox 落在尺寸线箭头，墨迹 4% 但无标注文字），
+            # 00~03 回退到语义单元 bbox（04/05 本来就用单元 bbox，读数不受影响）
+            _ndkind = ((r.get("non_dim") or {}).get("kind") or "")
+            _blank_kind = (r.get("final") == "DONE_非标注"
+                           and any(k in _ndkind for k in ("空白", "轮廓")))
+            bd = b
+            _box_note = None
+            if src and b != [0, 0, 0, 0] and ub != b:
+                _ink = V1.bbox_ink_ratio(src, page, b, psize)
+                _bsrc = "、".join(it.get("sources") or []) or "单源"
+                _barea = max(1.0, (b[2] - b[0]) * (b[3] - b[1]))
+                _uarea = max(0.0, (ub[2] - ub[0]) * (ub[3] - ub[1]))
+                if _blank_kind and _mem and _ink < 0.12 and (_ink < 0.05 or _uarea >= _barea * 8):
+                    # 非标注核验为空白/轮廓：own bbox 只剩细线/箭头 → 展示用同单元语义区
+                    bd = ub
+                    _box_note = ("- 框定位说明：原 bbox 只落在%s（无标注文字/目标），00~03 展示框改用语义单元 bbox"
+                                 "（与 04/05 同区域，含同单元清晰标注）；读数来自语义单元上下文"
+                                 % ("空白" if _ink < 0.004 else "轮廓/箭头"))
+                    nb = V1.neighbors(items, bd, exclude_id=r["id"]) if src else []
+                elif (not _blank_kind) and _ink < 0.004:
+                    bd = ub
+                    _box_note = ("- 框定位说明：原 bbox 落在空白（%s OCR 坐标偏移，框内无墨迹），"
+                                 "00~03 展示框改用语义单元 bbox（与 04/05 同区域）；读数以语义单元为准"
+                                 % _bsrc)
+                    nb = V1.neighbors(items, bd, exclude_id=r["id"]) if src else []
+            if src and bd != [0, 0, 0, 0]:
+                V1.render_page_with_box(src, page, bd, os.path.join(idir, "00_位置.jpg"), psize)
+                V1.render(src, page, bd, os.path.join(idir, "01_裁剪.png"), pad_px=90, dpi=300, page_size=psize)
+                V1.render(src, page, bd, os.path.join(idir, "02_放大.png"), pad_px=10, dpi=900, page_size=psize)
+                V1.render_semantic(src, page, bd, nb, os.path.join(idir, "03_上下文.png"),
                                    psize, pad=90, dpi=300, max_nb=4)
                 # 04 与 harness 同口径：单元 bbox ± pad，并把被切到一半的邻项整个包进来
                 _crop = V1.snap_crop_to_items(ub, items, _mem, pad=30)
@@ -171,6 +198,8 @@ def main():
             (it or {}).get("token"), (vr.get((r["req"], r["id"], r["ctr"])) or {}).get("status"), r["verdict"]))
         if _focus:
             L.append(_focus)
+        if _box_note:
+            L.append(_box_note)
         L.append("")
         L.append("## 最新读数（2026-12-15 新逻辑，600dpi 语义单元）\n")
         L.append("| 通道 | 读数 |")
@@ -238,15 +267,20 @@ def main():
             L.append("（确证为未注公差表 → 非尺寸标注，describe 不采信）")
         elif r.get("final") == "DONE_非标注":
             # 序号/噪声不做尺寸/公差语义描述；non_dim 片段若已确认到同一标注 token（如 I0065
-            # 确认 `3+2/0` 的下偏差 0），说明该 token 的语义并注明「本条为非尺寸标注，不单独计尺寸」
+            # 确认 `3+2/0` 的下偏差 0），或同语义单元已确证出标注读数（如 I0056/I0060 的
+            # `5-6.5+0.3`，两模型已读出），说明该标注的语义并注明「本条为非尺寸标注，不单独计尺寸」
             nd = r.get("non_dim") or {}
             _cc_tok = (r.get("cc") or {}).get("token")
-            _nd_desc = describe(_cc_tok) if (_cc_tok and nd) else None
+            _nd_fixed = r.get("fixed_read") or ""
+            _nd_ref = _cc_tok or _nd_fixed
+            _nd_desc = describe(_nd_ref) if (_nd_ref and nd) else None
             if _nd_desc:
-                L.append("## KB 语义描述（describe，基于所确认标注 token `%s`）\n" % _cc_tok)
+                _ref_lbl = ("所确认标注 token `%s`" % _cc_tok) if _cc_tok else (
+                    "同单元确证标注 `%s`" % _nd_fixed)
+                L.append("## KB 语义描述（describe，基于%s）\n" % _ref_lbl)
                 L.append(_nd_desc)
                 L.append("")
-                L.append("（本条为非尺寸标注（%s）：%s → 只说明所见片段指向的同一标注，不单独计为尺寸；见上方核验）"
+                L.append("（本条为非尺寸标注（%s）：%s → 只说明同一处标注/单元的语义，不单独计为本条尺寸；见上方核验）"
                          % (nd.get("kind") or "标注片段", nd.get("reason") or ""))
             else:
                 L.append("## KB 语义描述（describe）\n")
@@ -308,7 +342,8 @@ def main():
          "> **图纸语境（整体理解）**：标题栏/BOM/NOTE 说明本图工艺（如 G68 贴布），逐条标在 `说明.md`；来源表 `drawing_context_86.json`（用户人眼核对），不改读数。\n",
          "> **语义单元裁剪框自动外扩**（2026-12-16）：600dpi 单元图 = 单元 bbox ±30px，若切到非成员邻标的 bbox（只进一半）就外扩到把邻标整个包进来（闭包，上限 1200×650px；大块表格/文本不扩）。"
          "3 G68_L2 的 `192.5±0.3` / `15.7±0.3` 曾被切半，被读成 `92.5±0.5` / `2.5±0.3` / `15±0.5`；修复后整块读成 `16 192.5±0.3 / 17 96.2±0.5 / 18 15.7±0.3`。"
-         "每条的「本条关注」行列出原记录 token 与单元成员（哪条是本条、哪些是相邻语境）。\n"]
+         "每条的「本条关注」行列出原记录 token 与单元成员（哪条是本条、哪些是相邻语境）。\n",
+         "> **展示框空白/轮廓回退 + KB 片段描述**（2026-12-16）：契约 bbox 若落在空白或只有箭头/轮廓碎片（如 `G68_L2 I0056` 落在倒三角 24 上方空白、`I0060` 落在尺寸线箭头），00~03 展示图改用语义单元 bbox 并在说明标注；`M50_I0248` 等单元单条的真空白保留原图。非标注片段同单元已确证出标注读数时，KB describe 描述该标注语义（`I0056/I0060` → `5-6.5+0.3` → 「5 处，6.5，上偏差 +0.3」，并注明本条不单独计尺寸）；同时修复 `describe` 正则把「处数前缀+单边公差」`5-6.5+0.3` 拆成 `5-6.5` + `0.3` 导致 describe 为空的问题。\n"]
     for g in ("01_已完成", "02_有问题"):
         R.append("\n## %s（%d 条）\n" % (g, len(stat[g])))
         R.append("| ID | 需求 | 目录 | 结论 |")

@@ -135,15 +135,15 @@ def main():
         # 只有 RENDER 类（扫描件/文字转曲线）才需要截图喂 VLM。
         # 用户 2026-12-14：「你逻辑里早就定好了，开头 L0 就分流，PDF 有文字层或矢量解析的就不用走 OCR」。
         route, cls = "L0_RENDER", "?"
-        if c["src"].lower().endswith(".pdf"):
-            try:
-                r0 = l0_router.route(c["src"])
-                route = r0.get("route") or "L0_RENDER"
-                cls = (r0.get("meta") or {}).get("cls") or "?"
-            except Exception as ex:
-                print("    L0 分流失败（%s），按 RENDER 处理" % ex)
-        else:
-            route, cls = "L0_VECTOR", "DXF"
+        # 2026-12-16：所有输入统一走唯一路由源 l0_router.route()，不再按扩展名自判。
+        try:
+            r0 = l0_router.route(c["src"])
+            route = r0.get("route") or "L0_RENDER"
+            _m0 = r0.get("meta") or {}
+            cls = _m0.get("cls") or (
+                "DXF" if c["src"].lower().endswith(".dxf") else "?")
+        except Exception as ex:
+            print("    L0 分流失败（%s），按 RENDER 处理" % ex)
         need_render = route == "L0_RENDER"
         print("  [%s] items %d → 单元 %d  路由 %s/%s → %s" % (
             c["req"][:12], len(c["items"]), len(units), route, cls,

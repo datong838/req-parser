@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 import make_review_pack as V1
 import semantic_unit as SU
 from make_review_pack_current import dirname
+from page_overview import render_overview
 from kb.semantic import describe
 import read_checks as RC
 
@@ -65,6 +66,11 @@ if os.path.exists(_TAB_FP):
 
 def _md_cell(s):
     return str(s or "").replace("\\", "\\\\").replace("|", "\\|").replace("\n", " ").strip()
+
+
+def _ov_name(req, ctrn, page):
+    """整页总览文件名：<需求短名>_p<页>.jpg（G68 按 L1/L2 区分）。"""
+    return "%s_p%d.jpg" % (dirname(req, "", ctrn).rstrip("_"), int(page))
 
 
 def render_table_md(tab):
@@ -163,6 +169,7 @@ def main():
         ctr_map[os.path.basename(os.path.dirname(cp))] = cp
 
     stat = {"01_已完成": [], "02_有问题": []}
+    ov_groups = {}      # (req, ctr, page) → 整页总览数据（全量契约条目 + 本包复核条目）
     for r in rows:
         grp, line = classify(r)
         dn = dirname(r["req"], r["id"], r["ctr"])
@@ -176,6 +183,8 @@ def main():
         _focus = None
         _box_note = None
         u = None
+        _row_page = None
+        _row_src = None
         if it and cp:
             ctr_dir = os.path.dirname(cp)
             reqd = os.path.basename(os.path.dirname(os.path.dirname(ctr_dir)))
@@ -261,6 +270,17 @@ def main():
                 # 04 与 harness 同口径：单元 bbox ± pad，并把被切到一半的邻项整个包进来
                 V1.render(src, page, _crop, os.path.join(idir, "04_语义单元.png"),
                           pad_px=0, dpi=600, page_size=psize)
+            if src and page:
+                _row_page = page
+                _row_src = src
+                if bd and bd != [0, 0, 0, 0]:
+                    _gk = (r["req"], r["ctr"], page)
+                    _g = ov_groups.setdefault(_gk, {
+                        "req": r["req"], "ctr": r["ctr"], "page": page,
+                        "src": src, "psize": psize, "items": items, "reviewed": []})
+                    _g["reviewed"].append({
+                        "id": r["id"], "grp": grp, "dn": dn,
+                        "final": r.get("final"), "bbox": bd, "line": line})
         hp = r.get("png") or ""
         if hp and os.path.exists(hp):
             shutil.copy2(hp, os.path.join(idir, "05_harness600.png"))
@@ -474,9 +494,62 @@ def main():
                          ("05_harness600.png", "本轮 harness 读的 600dpi 单元图"),
                          ("06_rot90.png", "竖排 → 旋 90° 后的图（有则存在）")):
             L.append("| `%s` | %s |" % (fn, what))
+        if _row_src and _row_page:
+            _ovfn = _ov_name(r["req"], r["ctr"], _row_page)
+            L.append("")
+            L.append("- **整页总览**（本页全部解析细节 + 本包条目编号）：[`00_总览/%s`](../../00_总览/%s)"
+                     % (_ovfn, _ovfn))
         L.append("")
         open(os.path.join(idir, "说明.md"), "w", encoding="utf-8").write("\n".join(L))
         stat[grp].append((r, dn, line))
+
+    # ---- 整页总览（2026-12-16 用户要求：把解析细节都标到整体图上）----
+    # 每页一张：绿粗框+ID=01_已完成，红粗框+ID=02_有问题，灰细框=同页契约其余已解析条目
+    ovdir = os.path.join(OUT, "00_总览")
+    os.makedirs(ovdir, exist_ok=True)
+    ov_rows = []
+    for gk in sorted(ov_groups, key=lambda k: _ov_name(k[0], k[1], k[2])):
+        g = ov_groups[gk]
+        fn = _ov_name(g["req"], g["ctr"], g["page"])
+        ok = render_overview(g["src"], g["page"], g["items"], g["reviewed"],
+                             os.path.join(ovdir, fn), page_size=g["psize"], dpi=170)
+        _done = sum(1 for x in g["reviewed"] if x["grp"] == "01_已完成")
+        _todo = len(g["reviewed"]) - _done
+        _rids = {x["id"] for x in g["reviewed"]}
+        _other = sum(1 for it in g["items"]
+                     if (it.get("page") or 1) == g["page"] and it.get("id") not in _rids
+                     and it.get("bbox") and list(it.get("bbox")) != [0, 0, 0, 0])
+        ov_rows.append({"fn": fn, "ok": bool(ok), "g": g, "done": _done, "todo": _todo,
+                        "other": _other})
+
+    OM = ["# 整页总览（把解析细节全部标到整页图上）\n",
+          "> 每页一张整页总览图：**绿色粗框 + ID** = 本资料包 `01_已完成` 逐条复核条目；"
+          "**红色粗框 + ID** = `02_有问题` 条目；**灰色细框（无字）** = 同页契约里其余已解析条目"
+          "（全量对照，不标 ID 防遮挡）。\n",
+          "> 粗框口径与本包 `00~04` 展示框一致（含语义单元/整表/标注块回退）；"
+          "灰框为契约原始 bbox。顶部留白条为图例与计数，不压图面。\n",
+          "| 总览图 | 需求 | 图号 | 页 | 本包条目 | 已完成 | 有问题 | 同页其余解析条目 |",
+          "|---|---|---|---|---|---|---|---|"]
+    for o in ov_rows:
+        g = o["g"]
+        OM.append("| [%s](%s) | %s | %s | %d | %d | %d | %d | %d |" % (
+            o["fn"], o["fn"], _md_cell(g["req"]), _md_cell(g["ctr"]), g["page"],
+            o["done"] + o["todo"], o["done"], o["todo"], o["other"]))
+    OM.append("")
+    OM.append("## 逐页明细\n")
+    for o in ov_rows:
+        g = o["g"]
+        OM.append("### %s · 第 %d 页（%s）\n" % (g["req"], g["page"], g["ctr"]))
+        OM.append("![%s](%s)\n" % (o["fn"], o["fn"]))
+        _d = [x for x in g["reviewed"] if x["grp"] == "01_已完成"]
+        _t = [x for x in g["reviewed"] if x["grp"] != "01_已完成"]
+        OM.append("- 已完成（%d）：%s" % (len(_d), "、".join(
+            "[%s](../01_已完成/%s/)" % (x["id"], x["dn"]) for x in _d) or "无"))
+        OM.append("- 有问题（%d）：%s" % (len(_t), "、".join(
+            "[%s](../02_有问题/%s/)" % (x["id"], x["dn"]) for x in _t) or "无"))
+        OM.append("- 同页其余解析条目（契约全量对照）：%d 条（灰细框）" % o["other"])
+        OM.append("")
+    open(os.path.join(ovdir, "总览说明.md"), "w", encoding="utf-8").write("\n".join(OM))
 
     # README（计数从数据取，不手写）
     from collections import Counter
@@ -490,6 +563,7 @@ def main():
              len(stat["01_已完成"]), _part("01_已完成"),
              len(stat["02_有问题"]), _part("02_有问题")),
          "> 疑点只留确证不了的（反馈上游 L5）；已确证的序号连读按修正后读数重判，已证伪（未注公差表）按正常逻辑重判。\n",
+         "> **整页总览（全量标注）**：每页一张 `00_总览/<需求>_p<页>.jpg` —— **绿粗框+ID=已完成、红粗框+ID=有问题、灰细框=同页契约其余已解析条目（全量对照）**；索引与逐页明细见 [`00_总览/总览说明.md`](00_总览/总览说明.md)。\n",
          "> 互补确认带 **token 一致性门**（候选与契约 token 须同一标注，防张冠李戴）；偏差写法已归一（LaTeX 上标 / `+/-` / 斜杠 / 单侧上偏差 / **下偏差 0 就是 0：`3+2/0`、`3+2 0` → `3+2/0`，不写 `-0`**）。\n",
          "> **自检 S5（序号粘连）**：qwen 照抄与 hunyuan 给不同答案（`1650.6±0.4` vs `1 650.6±0.4`）→ 强制怀疑 1650.6 = 序号 1 + 650.6，须另一通道分开读 + 描述式数字/图形符号/token 独立旁证才确证修正；确证不了记疑点。\n",
          "> `DONE_非标注` = 序号/倒三角内编号/表格标题栏/空白轮廓噪声/标注片段（逐条放大图探针核验，表 `non_dimension_86.json`）；`DONE_形位框` = 形位框值+基准与 token 一致。\n",
@@ -503,6 +577,15 @@ def main():
          "> **同一标注块整块圈出 + 完整语义**（2026-12-16，`H66A三排 I0124` 用户指出：红框只圈尺寸行 `8.2±0.1x6.2±0.1`，下方同一标注的形位框 `⊕0.2Ⓜ CⓂ A` 与文字说明 `安装孔，标记为'e'，共7处` 漏在框外，KB 也只描述了 `8.2±0.1` 一部分）：`callout_block_bbox` 把同语义单元里 x 对齐、y 紧邻的成员行（形位框/文字说明/同行第二尺寸）并入 00~03 展示框与 00_位置红框；`callout_block_lines` 按系统逐字读数的整行描述同一标注块（尺寸行 + 形位框行 + 说明行），KB 段列出完整语义；审计校验标注块条目必须含「含同一标注块其余行」并回验各行来源通道。\n",
          "> **非标注条目的 KB 语义补全**（2026-12-16，`H66A二排 I0209` 用户指出：VLM 已读清 `6.8±0.1*4.8±0.1` / `⊕0.2Ⓜ A CⓂ`，describe 却写「不做尺寸/公差语义描述」）：`DONE_非标注` 若无已确认 token/修正读数，改从**同语义单元**取「模型读数覆盖的清晰标注」给出 KB 语义 —— 成员 token 须在逐字通道出现且数值/`±`/`∅` 形态对得上（防 `796.2` 误配 `96.2`、`8.2+0.2` 误配 `8.2±0.2`），读数里抽出的公差尺寸须 ≥2 通道一致（防单通道幻觉）；文字说明须 ≥2 通道一致。表格/标题栏与 OCR 噪声不做（表值不是尺寸）。仍注明「本条非尺寸标注，不单独计尺寸」。\n",
          "> **表格类非标注的 KB 语义改为 Markdown 文字表格**（2026-12-16，`H66A二排 I0236` / `H66A三排 I0070` 用户指出：表格信息太丰富，汉字没法描述，把图片表格变成文字表格）：结构表存 `drawing_tables_86.json`（6 张：未注公差表 ×2 / 基准页码表 / Plastic 公差表 / 表2 耐候性要求 / Table 6 Test Cycle），`说明.md` 的 describe 直接渲染列头 + 行；**矢量优先**——`src/vector_table.py` 从内部加工图 DXF 按锚点 `STANDARD TOLERANCE LIMITS` 直读 TEXT 实体 + 网格（H67A I0188 / H66A二排 I0236，17/18 格逐字一致，末档 DXF 只写 `600~` 按图面补全 `>600~1200`）；**客户 PDF 是单层位图、源 DWG 文字已转曲线（无 TEXT）** 的（I0070/G68 I0159/M50 I0284/761 I0430）按系统 hunyuan OCR 表 + qwen 照抄读数交叉重建并逐格记覆盖度，M50 的 CASS 全称按图面校正并注明通道误读。审计校验表格逐行逐格一致、矢量源可复现。\n"]
+    R.append("\n## 整页总览（%d 页，全部解析条目已标到整页图）\n" % len(ov_rows))
+    R.append("详细图例、逐页条目链接与整页大图见 [`00_总览/总览说明.md`](00_总览/总览说明.md)。\n")
+    R.append("| 总览图 | 需求 | 页 | 本包条目（已完成/有问题） | 同页其余解析条目 |")
+    R.append("|---|---|---|---|---|")
+    for o in ov_rows:
+        g = o["g"]
+        R.append("| [%s](00_总览/%s) | %s | %d | %d（%d/%d） | %d |" % (
+            o["fn"], o["fn"], _md_cell(g["req"]), g["page"],
+            o["done"] + o["todo"], o["done"], o["todo"], o["other"]))
     for g in ("01_已完成", "02_有问题"):
         R.append("\n## %s（%d 条）\n" % (g, len(stat[g])))
         R.append("| ID | 需求 | 目录 | 结论 |")

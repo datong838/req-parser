@@ -21,10 +21,12 @@
 - **隐藏文字层不是脏数据**：它是最准文本源，四类判据里没有"隐藏=坏"这条。
 - **疑似重复 ≠ 重复**：`dedup.compare` 的 `duplicate` 才算，`suspect` 只标。
 - **不解析**：本模块不产任何业务字段（尺寸、材料、公差都不碰）。
+- **不分路由**（2026-12-16 收敛）：route 唯一来源是 `l0_router.route()`，本模块只消费
+  其结论（含 DXF 文字转曲线的 A013 降级），不再自带扩展名→route 映射或直调文本层探针。
 """
 import os
 
-import l0_textlayer
+import l0_router
 
 # 入口处置（对外只认这几个值，别在下游再造同义词）
 ADMIT_QUEUE = "QUEUE"                  # 正常进解析队列
@@ -94,18 +96,27 @@ def admit(path, deep=False, source=None):
         return out
     out["kind"] = _EXT_KIND.get(out["ext"], "unknown")
 
+    # 路由只认唯一源 `l0_router.route()`（2026-12-16 收敛）：本模块不再自己判
+    # 扩展名→route，也不直接调文本层探针；否则 DXF 文字转曲线的 A013 降级在
+    # 入口路径上会被绕过，两套判据必然漂移。
+    rr = l0_router.route(path)
+    meta = rr.get("meta") or {}
+    out["route"] = rr.get("route")
+    out["cls"] = meta.get("cls")
+    out["why"] = meta.get("cls_why") or ""
     probe = None
     if out["kind"] == "pdf":
-        probe = l0_textlayer.probe_doc(path, with_drawings=deep)
-        out["cls"] = probe.get("cls")
-        out["route"] = probe.get("route")
-        out["pages"] = probe.get("n_pages") or 0
-        out["page_cls"] = probe.get("page_cls")
-        out["why"] = probe.get("why") or ""
-    else:
-        # 非 PDF 不进文本层判据：DXF/STEP 走矢量通道，DWG 必须先转换，图片只能渲染。
-        out["route"] = {"dxf": "L0_VECTOR", "dwg": "L0_DWG_CONVERT",
-                        "step": "L0_STEP", "image": "L0_IMAGE"}.get(out["kind"], "L0_UNKNOWN")
+        out["pages"] = meta.get("pages") or 0
+        out["page_cls"] = meta.get("page_cls")
+        probe = {
+            "error": meta.get("probe_error"),
+            "cls": meta.get("cls"),
+            "agg": {"read_ratio": meta.get("read_ratio"),
+                    "fffd": meta.get("fffd"), "pua": meta.get("pua")},
+        }
+        if meta.get("cls_why"):
+            probe["why"] = meta["cls_why"]
+    # 非 PDF：probe 保持 None（不进文本层判据）；route 已由 l0_router 给出。
 
     if source:
         dirty = {"markers": (["SUPPLEMENTARY"] if source in ("forum", "web", "thirdparty")

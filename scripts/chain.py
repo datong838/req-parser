@@ -635,6 +635,7 @@ def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
         return {"stage": "m1b", "admission": gate["admission"], "gate": gate}
 
     # ---- L0 分派 ----
+    # route 唯一源 = l0_router.route()（m1b.admit 透传），本脚本不再自判路由。
     route = gate["route"] or "L0_UNKNOWN"
     use_text_layer = route in TEXT_ROUTES
     _log("[L0] %s → %s" % (route, "文本层直读（零 OCR）" if use_text_layer else "渲染 + OCR"))

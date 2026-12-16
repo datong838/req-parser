@@ -114,10 +114,18 @@ def run_dwg(demand, dwg, out_dir):
         return {"file": os.path.basename(dwg), "type": "dwg", "status": "needs_convert",
                 "note": src, "outdir": os.path.relpath(out_dir, DEMAND_ROOT).replace("\\", "/")}
     import dxf_channel as DC
+    import l0_router
+    # 2026-12-16：路由只认唯一源 l0_router.route()（不在这里用 len(toks)==0 自判曲线）。
+    # A013：实体够多但 0 文字 → L0_RENDER；其余走 L0_VECTOR 直读。
+    r0 = l0_router.route(dxf)
+    route = r0.get("route") or "L0_VECTOR"
     r = DC.read(dxf)
     toks = r.get("tokens", [])
     dims = DC.split_dims(toks)
-    outlined = len(toks) == 0
+    outlined = route == "L0_RENDER"
+    if not outlined and not toks:
+        # 路由判 VECTOR 但通道读不出 token（异常/空图）：保留旧行为，不产空契约；不改路由本身。
+        outlined = True
     rec = {
         "file": os.path.basename(dwg), "type": "dwg", "status": "l0_direct_ok" if not outlined else "text_outlined",
         "source_dxf": src, "n_entities": r.get("n_entities"), "n_tokens": len(toks),

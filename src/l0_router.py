@@ -21,6 +21,13 @@ PDF 四类判据（v2 §十五 §5，实现唯一源 `src/l0_textlayer.py`）：
 有真实文本层的图也被送进 OCR（100 倍算力买更差结果）。
 旧常量 `TEXT_LAYER_SANE_MIN` 保留仅为兼容引用，**不再参与判定**。
 
+**唯一路由源**（2026-12-16 收敛）：
+  - 所有入口（`m1b.admit` / `run_per_demand` / `build_semantic_units` / 未来新入口）
+    一律调 `route()` 取路由结论，**不许在业务/编排代码里再写一套扩展名→route 映射**；
+  - 本模块只依赖两个纯探针 `l0_textlayer`（PDF 文本层质量）与 `l0_vector`（DXF 文字实体），
+    **不 import 任何读数/渲染/VLM/互证/仲裁的干活模块**，也不写任何文件；
+  - 干活模块（OCR/VLM/矢量直读/渲染/互证/L4）不决定“该走哪条路”，只消费 route。
+
 用法：
   from l0_router import route
   r = route(r"D:/x.pdf")   # → {"route", "meta", "detail"}；meta["cls"] 是四类之一
@@ -88,6 +95,9 @@ def route(path):
             pr = l0_textlayer.probe_doc(path)
             if pr.get("error"):
                 # 打不开 / 加密 / 零页：进不了解析链，fail-closed
+                # 入口拦截（m1b）要据此判 REJECT 并给出可读原因，这里一并带回 meta。
+                meta.update({"cls": pr.get("cls"), "cls_why": pr.get("why"),
+                             "probe_error": pr.get("error")})
                 return {"route": "L0_UNKNOWN", "meta": meta,
                         "reasons": pr["reasons"], "primary": pr["primary"],
                         "detail": "分流异常(fail-closed): %s（%s）"
@@ -109,6 +119,8 @@ def route(path):
             meta["cls"] = pr["cls"]
             meta["cls_why"] = pr["why"]
             meta["read_ratio"] = agg["read_ratio"]
+            meta["fffd"] = agg["fffd"]
+            meta["pua"] = agg["pua"]
             meta["rb"] = agg["rb"]
             meta["imgs"] = agg["imgs"]
             meta["img_area_pct"] = agg["img_area_pct"]

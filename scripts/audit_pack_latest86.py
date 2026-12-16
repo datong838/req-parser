@@ -4,6 +4,7 @@
 轮 1：结构（43+43=86，目录唯一，说明/图齐全）
 轮 2：无张冠李戴（目录 ↔ req·id ↔ 契约 token ↔ 05 图 md5 ↔ 读数吻合）
 轮 3：判定自洽（DONE 组 == DONE_*，TODO 组 == TODO_*；互补确认 token 在 best 里）
+轮 1.7：整页总览（00_总览：每页绿/红粗框+ID + 灰细框全量对照；每条链接可达）
 轮 4：断言/约束统计（不阻断，只为报告）
 """
 import glob
@@ -52,6 +53,40 @@ def main():
                   "04_语义单元.png", "05_harness600.png"):
             if not os.path.exists(os.path.join(BASE, "01_已完成" if dn in g1 else "02_有问题", dn, f)):
                 errs.append("结构: 缺文件 %s/%s" % (dn, f))
+
+    # ---------- 轮 1.7：整页总览（2026-12-16 用户要求：解析细节都标到整体图上）----------
+    try:
+        ovdir = os.path.join(BASE, "00_总览")
+        ovmd = os.path.join(ovdir, "总览说明.md")
+        if not os.path.isdir(ovdir) or not os.path.exists(ovmd):
+            errs.append("总览: 缺 00_总览/ 或 总览说明.md")
+        else:
+            osm = open(ovmd, encoding="utf-8").read()
+            if not all(k in osm for k in ("绿色粗框", "红色粗框", "灰色细框")):
+                errs.append("总览: 图例不完整（须写绿/红粗框+ID 与灰细框口径）")
+            jpgs = sorted(glob.glob(os.path.join(ovdir, "*.jpg")))
+            if not jpgs:
+                errs.append("总览: 无整页总览图")
+            for jp in jpgs:
+                if os.path.getsize(jp) < 20000:
+                    errs.append("总览: 总览图过小疑似空图 %s (%d bytes)"
+                                % (os.path.basename(jp), os.path.getsize(jp)))
+                if os.path.basename(jp) not in osm:
+                    errs.append("总览: 总览说明未引用 %s" % os.path.basename(jp))
+            for dn in g1 + g2:
+                grp = "01_已完成" if dn in g1 else "02_有问题"
+                md = open(os.path.join(BASE, grp, dn, "说明.md"), encoding="utf-8").read()
+                m = re.search(r"00_总览/([^)`\s]+\.jpg)", md)
+                if not m:
+                    errs.append("总览: %s/说明.md 缺整页总览链接" % dn)
+                    continue
+                ovf = m.group(1)
+                if not os.path.exists(os.path.join(ovdir, ovf)):
+                    errs.append("总览: %s 链接的总览图不存在 %s" % (dn, ovf))
+                if "../%s/%s/" % (grp, dn) not in osm:
+                    errs.append("总览: 总览说明未列出条目 %s" % dn)
+    except Exception as _e:
+        errs.append("总览: 检查失败 %s" % _e)
 
     # ---------- 轮 1.5：01_裁剪 不得落到空白（2026-12-16 G68_L2 I0056 用户指出） ----------
     # 例外：非标注表核验为「空白/轮廓噪声」的条目本来就没字（如 M50_I0248）

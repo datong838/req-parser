@@ -71,14 +71,17 @@ with tempfile.TemporaryDirectory() as td:
     check("SUPPLEMENTARY 仍进队列（不静默丢）", fi["admission"] != m1b.ADMIT_REJECT)
 
     # 6) 假文本层（PSEUDO）→ DEGRADED（等同 OCR 单通道）
-    orig = m1b.l0_textlayer.probe_doc
+    # 路由唯一源：入口拦截不再直接调文本层探针，而是读 l0_router.route() 的结论。
+    orig = m1b.l0_router.route
     try:
-        m1b.l0_textlayer.probe_doc = lambda *a, **k: {
-            "cls": "PSEUDO", "route": "L0_RENDER", "why": "乱码",
-            "agg": {"read_ratio": 0.12, "fffd": 30, "pua": 4}, "n_pages": 1}
+        m1b.l0_router.route = lambda *a, **k: {
+            "route": "L0_RENDER",
+            "meta": {"cls": "PSEUDO", "cls_why": "乱码", "pages": 1,
+                     "read_ratio": 0.12, "fffd": 30, "pua": 4},
+            "detail": "PSEUDO → L0_RENDER（乱码）"}
         p = m1b.admit(good)
     finally:
-        m1b.l0_textlayer.probe_doc = orig
+        m1b.l0_router.route = orig
     check("假文本层判 DEGRADED", p["admission"] == m1b.ADMIT_QUEUE_DEGRADED, p["admission"])
     check("DEGRADED 带直接证据", "read_ratio" in p["dirty_why"], p["dirty_why"])
 

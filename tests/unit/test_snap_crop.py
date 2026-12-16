@@ -92,5 +92,42 @@ it_contour = {"id": "I0034", "token": "0", "bbox": [1072, 903, 1192, 944]}
 bd3, why3 = V1.display_bbox(it_contour, [1072, 903, 1192, 944], [it_contour])
 check("单条真轮廓（单元里无标注）→ 保留自身框", why3 == "own" and bd3 == it_contour["bbox"], (bd3, why3))
 
+# 8) 非标注条目的「同单元清晰标注」（2026-12-16 H66A二排 I0209 用户指出：VLM 两通道把单元里
+#    6.8±0.1*4.8±0.1 / ⊕0.2Ⓜ A CⓂ / 安装孔…共6处 读清了，KB describe 却写「不做描述」）
+_rd_0209 = [("copy_read", "6.8 ±0.1*4.8 ±0.1\n0.2 M A C M\n安装孔，标记为'd'，共6处\n详图B\n缩放： 1:2"),
+            ("hunyuan_read", "6.8±0.1*4.8±0.1\n⊕  0.2Ⓜ  A   CⓂ\n安装孔，标记为'd'，共6处\n详图 B\n缩放： 1:2")]
+_mem_0209 = [{"id": "I0212", "token": "0.6M外管挤出截面轮廓度(2)6.8±0.1*4.8±0.1"},
+             {"id": "I0213", "token": "6.8±0.1"}, {"id": "I0213s2", "token": "4.8±0.1"},
+             {"id": "I0220", "token": "0.2"}, {"id": "I0224", "token": "A"},
+             {"id": "I0228", "token": "安装孔，标记为'd'，共6处"}, {"id": "I0291", "token": "⊕0.2 A C"}]
+_r0209 = dict((t, s) for t, s in V1.unit_annotation_refs(_mem_0209, _rd_0209))
+check("I0209：6.8±0.1 被两通道覆盖", _r0209.get("6.8±0.1") == ["copy_read", "hunyuan_read"], _r0209)
+check("I0209：4.8±0.1 被两通道覆盖", _r0209.get("4.8±0.1") == ["copy_read", "hunyuan_read"], _r0209)
+check("I0209：⊕0.2 A C（Ⓜ 修饰）匹配 hunyuan", _r0209.get("⊕0.2 A C") == ["hunyuan_read"], _r0209)
+check("I0209：文字说明 安装孔…共6处 两通道一致",
+      _r0209.get("安装孔，标记为'd'，共6处") == ["copy_read", "hunyuan_read"], _r0209)
+check("I0209：粘连长 token 不重复出", not any("0.6M" in t for t in _r0209), _r0209)
+check("I0209：6.8±0.1 只出一次", [t for t in _r0209].count("6.8±0.1") == 1 and len(_r0209) >= 4, _r0209)
+
+# 单通道幻觉（空白框照抄 100.000 ±0.005 mm）不得进 describe
+check("单通道抽出的公差尺寸被拒",
+      V1.unit_annotation_refs([], [("copy_read", "100.000 ±0.005 mm")]) == [])
+# 数值边界：796.2±0.5 不能配 17 96.2±0.5（读数里是 96.2）
+_rd_0032 = [("copy_read", "16 192.5±0.3 C 17 96.2±0.5 B 18 15.7±0.3"),
+            ("hunyuan_read", "16 192.5±0.3\nC\n17 96.2±0.5\nB\n18 15.7±0.3")]
+_r0032 = dict(V1.unit_annotation_refs([{"id": "I0028", "token": "796.2±0.5"}], _rd_0032))
+check("796.2±0.5 不误配 96.2±0.5", "796.2±0.5" not in _r0032, _r0032)
+check("I0032：读数抽出 192.5±0.3 / 96.2±0.5 / 15.7±0.3",
+      all(t in _r0032 for t in ("192.5±0.3", "96.2±0.5", "15.7±0.3")), _r0032)
+# 公差形态：± 与 单边 + 不能混配；但读数一致的单边 +0.2 可抽出
+_rd_82 = [("copy_read", "8.2+0.2"), ("hunyuan_read", "8.2 + 0.2")]
+_r82 = dict(V1.unit_annotation_refs([{"id": "I0058", "token": "8.2±0.2"}], _rd_82))
+check("8.2±0.2 不配 8.2+0.2", "8.2±0.2" not in _r82, _r82)
+check("8.2+0.2 两通道一致可抽出", "8.2+0.2" in _r82, _r82)
+# 直径符号/换行归一：Φ31+0.1/-0.25
+_r31 = dict(V1.unit_annotation_refs([], [("copy_read", "Φ31+0.1-0.25"),
+                                        ("hunyuan_read", "Φ 31 +0.1\n-0.25")]))
+check("Φ31 +0.1 -0.25 归一为 ∅31+0.1-0.25", "∅31+0.1-0.25" in _r31, _r31)
+
 print("SNAP_CROP TEST %d/%d" % (n_ok, n_all))
 sys.exit(0 if n_ok == n_all else 1)

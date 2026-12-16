@@ -151,6 +151,131 @@ def display_bbox(it, unit_bbox=None, members=()):
     return b, "own"
 
 
+_DIA_SIGNS = ("⌀", "φ", "Φ", "Ø")
+
+
+def _annot_compact(text):
+    """比对用紧凑串：直径符号统一 ∅、带圈字母转普通字母、+/- 与 /- 写法归一、去空白。"""
+    t = str(text or "")
+    for a in _DIA_SIGNS:
+        t = t.replace(a, "∅")
+    t = t.replace("Ⓜ", "M").replace("Ⓛ", "L").replace("Ⓡ", "R")
+    t = t.replace("+/-", "±").replace("/-", "-")
+    return re.sub(r"\s+", "", t)
+
+
+def annot_match_key(text):
+    """契约 token ↔ 模型逐字读数 的比对键：去材料条件修饰 (M)/(L)/(R) 与 M/L/R 字母差异。"""
+    t = _annot_compact(text)
+    t = re.sub(r"\((?:M|L|R)\)", "", t)
+    return re.sub(r"[MLR]", "", t)
+
+
+_RE_TOL_DIM = re.compile(
+    r"(?<![\d.])"
+    r"(?:\d+\s*[-x×]\s*)?"
+    r"[∅⌀φΦØ]?\s*"
+    r"\d+(?:\.\d+)?"
+    r"\s*(?:±\s*\d+(?:\.\d+)?"
+    r"|\+\s*\d+(?:\.\d+)?(?:\s*[/-]\s*\d+(?:\.\d+)?)?)"
+)
+
+
+def extract_tol_dims(text):
+    """从逐字读数里抽「带公差尺寸」写法（NN±t / NN+u-d / NN+u/-d / NN+u），空白归一去重。"""
+    t = str(text or "").replace("\r", " ").replace("\n", " ")
+    out = []
+    for m in _RE_TOL_DIM.finditer(t):
+        s = re.sub(r"\s+", "", m.group(0))
+        for a in _DIA_SIGNS:
+            s = s.replace(a, "∅")
+        s = s.replace("+/-", "±").replace("/-", "-")
+        if s not in out:
+            out.append(s)
+    return out
+
+
+def unit_annotation_refs(members, readings):
+    """非标注条目（孔/轮廓/序号/片段）同语义单元里「模型读数看得清」的标注 → [(token, [通道...])]。
+
+    2026-12-16 用户指出 H66A二排 I0209：VLM 两通道把单元里的 `6.8±0.1*4.8±0.1`、`⊕0.2Ⓜ A CⓂ`、
+    `安装孔，标记为'd'，共6处` 读得清清楚楚，但 KB describe 只写「不做尺寸/公差语义描述」——
+    旧逻辑只在 cc 确认 token / fixed_read 存在时才描述，孔轮廓被读成 `0` 的条目 cc 是 NEED_MORE，
+    同单元清晰标注被整体丢弃。此处按「契约成员 token + 逐字读数」两端对齐，给 describe 供料：
+
+      · 成员 token：比对键出现在某通道逐字读数里，且 token 数值全部对得上（防 `796.2` 误配 `96.2`）、
+        `±` / `∅` 形态一致（`8.2±0.2` 不配 `8.2+0.2`）；粘连长 token 若已被更短命中 token 覆盖则丢；
+      · 读数抽取：公差尺寸写法须 ≥2 个逐字通道一致（防单通道幻觉，如空白框照抄 `100.000 ±0.005 mm`）；
+      · 只认 copy/hunyuan/rot 逐字通道，不含描述式（描述式是转述，不作为逐字依据）。
+
+    返回去重后的 [(token, [通道名...])]，成员命中在前、读数抽取补漏在后。
+    """
+    reads = [(s, str(t or "")) for s, t in (readings or []) if t]
+    if not reads:
+        return []
+
+    def _seen(tok):
+        k = annot_match_key(tok)
+        if len(k) < 2:
+            return []
+        nums = re.findall(r"\d+(?:\.\d+)?", tok)
+        if not nums:
+            return []
+        srcs = []
+        for src, text in reads:
+            kt = annot_match_key(text)
+            if k not in kt:
+                continue
+            rnums = set(re.findall(r"\d+(?:\.\d+)?", text))
+            if not all(n in rnums for n in nums):
+                continue
+            if "±" in tok and "±" not in _annot_compact(text):
+                continue
+            if "∅" in k and "∅" not in kt:
+                continue
+            srcs.append(src)
+        return srcs
+
+    hit = []
+    for m in members or ():
+        tok = (m.get("token") or "").strip() if isinstance(m, dict) else ""
+        if not tok:
+            continue
+        srcs = _seen(tok)
+        if srcs:
+            hit.append((tok, srcs))
+    # 粘连 token（如 `0.6M…(2)6.8±0.1*4.8±0.1`）若已被更短命中 token 覆盖 → 丢掉，避免重复语义
+    keys = [annot_match_key(t) for t, _ in hit]
+    out, got_keys = [], []
+    for (tok, srcs), k in zip(hit, keys):
+        # 只丢「被更短、且本身像标注（key ≥4 字符）的命中 token 完整包含」的粘连长 token；
+        # 裸数字 `0.2` 不能把 `⊕0.2 A C` 当粘连品吃掉
+        if any(k2 != k and len(k2) >= 4 and k2 in k for k2 in keys):
+            continue
+        out.append((tok, srcs))
+        got_keys.append(k)
+
+    # 读数抽取补漏（成员 token 缺失/过时时，如 3 G68 I0032 的 192.5±0.3、H67A I0159 的 Φ31+0.1-0.25）
+    groups = {}
+    for src, text in reads:
+        for tok in extract_tol_dims(text):
+            canon = re.sub(r"/0$", "", tok)
+            g = groups.setdefault(canon, {"srcs": [], "forms": {}})
+            if src not in g["srcs"]:
+                g["srcs"].append(src)
+            g["forms"][tok] = g["forms"].get(tok, 0) + 1
+    for canon, g in groups.items():
+        if len(g["srcs"]) < 2:
+            continue
+        k = annot_match_key(canon)
+        if any(k == k2 or k in k2 for k2 in got_keys):
+            continue
+        form = max(g["forms"].items(), key=lambda kv: (kv[1], -len(kv[0])))[0]
+        out.append((form, g["srcs"]))
+        got_keys.append(k)
+    return out
+
+
 def bbox_ink_ratio(src, page_no, bbox_px, page_size=(3507, 2480), dpi=300, thresh=200):
     """bbox（page_px@300）内墨迹占比（0~1）——判断该框是否落在空白区。
 

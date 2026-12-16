@@ -15,6 +15,7 @@
 import glob
 import json
 import os
+import re
 import shutil
 import sys
 
@@ -118,6 +119,7 @@ def main():
         it = next((x for x in items if x.get("id") == r["id"]), None)
         _focus = None
         _box_note = None
+        u = None
         if it and cp:
             ctr_dir = os.path.dirname(cp)
             reqd = os.path.basename(os.path.dirname(os.path.dirname(ctr_dir)))
@@ -274,6 +276,7 @@ def main():
             # 确认 `3+2/0` 的下偏差 0），或同语义单元已确证出标注读数（如 I0056/I0060 的
             # `5-6.5+0.3`，两模型已读出），说明该标注的语义并注明「本条为非尺寸标注，不单独计尺寸」
             nd = r.get("non_dim") or {}
+            _ndkind = nd.get("kind") or ""
             _cc_tok = (r.get("cc") or {}).get("token")
             _nd_fixed = r.get("fixed_read") or ""
             _nd_ref = _cc_tok or _nd_fixed
@@ -287,9 +290,39 @@ def main():
                 L.append("（本条为非尺寸标注（%s）：%s → 只说明同一处标注/单元的语义，不单独计为本条尺寸；见上方核验）"
                          % (nd.get("kind") or "标注片段", nd.get("reason") or ""))
             else:
-                L.append("## KB 语义描述（describe）\n")
-                L.append("（非尺寸标注（%s）→ 不做尺寸/公差语义描述，见上方核验）"
-                         % (nd.get("kind") or "序号/噪声"))
+                # 2026-12-16 用户指出 H66A二排 I0209：VLM 两通道把同单元 `6.8±0.1*4.8±0.1`、
+                # `⊕0.2Ⓜ A CⓂ`、`安装孔，标记为'd'，共6处` 读得清清楚楚，但本条（孔轮廓被读成 `0`）
+                # cc 是 NEED_MORE、无 fixed_read → 旧逻辑只写「不做尺寸/公差语义描述」。
+                # 现在：同单元清晰标注（成员 token 被逐字读数覆盖 + 读数里 ≥2 通道一致的公差尺寸）
+                # 一律给 KB 语义并注明本条不单独计尺寸；表格/标题栏与 OCR 噪声不做（表值是公差表单元格，
+                # 误当尺寸描述会张冠李戴）。
+                _refs = []
+                _nd_skip = (_ndkind in ("表格/标题栏", "文字/日期") or r.get("verdict") == "NOISE")
+                if not _nd_skip:
+                    _reads = [(k, r.get(k)) for k in ("copy_read", "hunyuan_read", "rot_read") if r.get(k)]
+                    _members = [m for m in (((u or {}).get("members")) or []) if m.get("id") != r["id"]]
+                    _refs = V1.unit_annotation_refs(_members, _reads)
+                _dim_lines, _note_lines, _seen_desc = [], [], set()
+                for _tok, _srcs in _refs:
+                    _d = describe(_tok)
+                    if _d:
+                        if _d not in _seen_desc:
+                            _seen_desc.add(_d)
+                            _dim_lines.append("- `%s` → %s（%s 读到）" % (_tok, _d, "/".join(_srcs)))
+                    elif re.search(r"[\u4e00-\u9fff]", _tok) and len(_srcs) >= 2:
+                        _note_lines.append("- 文字说明（照抄，%s 一致）：`%s`" % ("/".join(_srcs), _tok))
+                if _dim_lines or _note_lines:
+                    L.append("## KB 语义描述（describe，基于同单元清晰标注）\n")
+                    L.extend(_dim_lines)
+                    L.extend(_note_lines)
+                    L.append("")
+                    L.append("（本条为非尺寸标注（%s）：%s → 只说明同一处标注/单元的语义，不单独计为本条尺寸；见上方核验）"
+                             % (nd.get("kind") or ("序号" if r.get("verdict") == "SEQ_INDEX" else "OCR 噪声"),
+                                nd.get("reason") or "放大图为序号"))
+                else:
+                    L.append("## KB 语义描述（describe）\n")
+                    L.append("（非尺寸标注（%s）→ 不做尺寸/公差语义描述，见上方核验）"
+                             % (nd.get("kind") or "序号/噪声"))
         elif r.get("frame"):
             desc = describe(r.get("hunyuan_read") or r.get("rot_read") or r.get("copy_read") or r.get("best_read") or "")
             L.append("## KB 语义描述（describe，基于形位框读数）\n")
@@ -348,7 +381,8 @@ def main():
          "3 G68_L2 的 `192.5±0.3` / `15.7±0.3` 曾被切半，被读成 `92.5±0.5` / `2.5±0.3` / `15±0.5`；修复后整块读成 `16 192.5±0.3 / 17 96.2±0.5 / 18 15.7±0.3`。"
          "每条的「本条关注」行列出原记录 token 与单元成员（哪条是本条、哪些是相邻语境）。\n",
          "> **展示框空白/轮廓回退 + KB 片段描述**（2026-12-16）：契约 bbox 若落在空白或只有箭头/轮廓碎片（如 `G68_L2 I0056` 落在倒三角 24 上方空白、`I0060` 落在尺寸线箭头），00~03 展示图改用语义单元 bbox 并在说明标注；`M50_I0248` 等单元单条的真空白保留原图。非标注片段同单元已确证出标注读数时，KB describe 描述该标注语义（`I0056/I0060` → `5-6.5+0.3` → 「5 处，6.5，上偏差 +0.3」，并注明本条不单独计尺寸）；同时修复 `describe` 正则把「处数前缀+单边公差」`5-6.5+0.3` 拆成 `5-6.5` + `0.3` 导致 describe 为空的问题。\n",
-         "> **展示框按「读数在看的语义」选**（2026-12-16，`H66A二排 I0209` 用户指出：条目 bbox 是小孔轮廓，01 只截到孔、没截到读到的 `6.8±0.1*4.8±0.1`）：判定不看墨迹占比（孔轮廓会把自身小框填满），改看**条目自身 token 像不像文字标注 + 同语义单元里有没有可读标注**——不是文字标注（孔/箭头/轮廓被读成 `0`/`1`/`5`）且单元内有标注 → 00~03 改用语义单元 bbox 并写「框定位说明」；单元内也无标注的真轮廓/空白保留原图并注明「展示框即该轮廓本身」。审计轮 1.6 强制校验。\n"]
+         "> **展示框按「读数在看的语义」选**（2026-12-16，`H66A二排 I0209` 用户指出：条目 bbox 是小孔轮廓，01 只截到孔、没截到读到的 `6.8±0.1*4.8±0.1`）：判定不看墨迹占比（孔轮廓会把自身小框填满），改看**条目自身 token 像不像文字标注 + 同语义单元里有没有可读标注**——不是文字标注（孔/箭头/轮廓被读成 `0`/`1`/`5`）且单元内有标注 → 00~03 改用语义单元 bbox 并写「框定位说明」；单元内也无标注的真轮廓/空白保留原图并注明「展示框即该轮廓本身」。审计轮 1.6 强制校验。\n",
+         "> **非标注条目的 KB 语义补全**（2026-12-16，`H66A二排 I0209` 用户指出：VLM 已读清 `6.8±0.1*4.8±0.1` / `⊕0.2Ⓜ A CⓂ`，describe 却写「不做尺寸/公差语义描述」）：`DONE_非标注` 若无已确认 token/修正读数，改从**同语义单元**取「模型读数覆盖的清晰标注」给出 KB 语义 —— 成员 token 须在逐字通道出现且数值/`±`/`∅` 形态对得上（防 `796.2` 误配 `96.2`、`8.2+0.2` 误配 `8.2±0.2`），读数里抽出的公差尺寸须 ≥2 通道一致（防单通道幻觉）；文字说明须 ≥2 通道一致。表格/标题栏与 OCR 噪声不做（表值不是尺寸）。仍注明「本条非尺寸标注，不单独计尺寸」。\n"]
     for g in ("01_已完成", "02_有问题"):
         R.append("\n## %s（%d 条）\n" % (g, len(stat[g])))
         R.append("| ID | 需求 | 目录 | 结论 |")

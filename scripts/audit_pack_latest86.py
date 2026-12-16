@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
 from make_review_pack_current import dirname
+import make_review_pack as V1
 import read_checks as RC
 import semantic_rules as SR
 
@@ -206,11 +207,41 @@ def main():
             if f == "DONE_非标注" and _desc and not any(
                     k in _desc for k in ("不做尺寸/公差语义描述", "describe 不采信", "本条为非尺寸标注")):
                 errs.append("判定: DONE_非标注 但 describe 给了尺寸语义 %s :: %s" % (dn, _desc[:40]))
+            # 2026-12-16：非标注条目也允许「基于同单元清晰标注」给 KB 语义（如 H66A二排 I0209：
+            # 孔轮廓 token `0` + 同单元两通道读清的 6.8±0.1 / 4.8±0.1 / ⊕0.2 A C）
+            _new_style = ("基于同单元清晰标注" in _txt) and ("本条为非尺寸标注" in _desc)
             if f == "DONE_非标注" and "本条为非尺寸标注" in _desc and not (
-                    (cc.get("status") == "CONFIRMED" and cc.get("token")) or r.get("fixed_read")):
-                errs.append("判定: DONE_非标注 的 describe 说明了尺寸语义但无已确认 token/确证读数 %s" % dn)
-            if f == "DONE_非标注" and "本条为非尺寸标注" in _desc and not (r.get("non_dim") or {}):
+                    (cc.get("status") == "CONFIRMED" and cc.get("token")) or r.get("fixed_read")
+                    or _new_style):
+                errs.append("判定: DONE_非标注 的 describe 说明了尺寸语义但无已确认 token/确证读数/同单元清晰标注 %s" % dn)
+            if f == "DONE_非标注" and "本条为非尺寸标注" in _desc and not ((r.get("non_dim") or {}) or _new_style):
                 errs.append("判定: 序号/噪声 不应生成尺寸语义 describe %s" % dn)
+            if _new_style:
+                _ndk2 = (r.get("non_dim") or {}).get("kind") or ""
+                if _ndk2 in ("表格/标题栏", "文字/日期") or r.get("verdict") == "NOISE":
+                    errs.append("判定: 表格/标题栏/噪声 不应生成同单元标注 describe %s" % dn)
+                _chans = {"copy_read": r.get("copy_read") or "",
+                          "hunyuan_read": r.get("hunyuan_read") or "",
+                          "rot_read": r.get("rot_read") or ""}
+                for _ln in _desc.splitlines():
+                    _ln = _ln.strip()
+                    if not _ln.startswith("- "):
+                        continue
+                    _m2 = _re2.match(r"- `([^`]+)` → .*（([a-z_/]+) 读到）", _ln)
+                    _m3 = _re2.match(r"- 文字说明（照抄，([a-z_/]+) 一致）：`([^`]+)`", _ln)
+                    if not _m2 and not _m3:
+                        errs.append("判定: 同单元 describe 行格式异常 %s :: %s" % (dn, _ln[:50]))
+                        continue
+                    _toks = _m2.group(1) if _m2 else _m3.group(2)
+                    _srcs = (_m2.group(2) if _m2 else _m3.group(1)).split("/")
+                    for _s in _srcs:
+                        if _s not in _chans or not _chans[_s]:
+                            errs.append("判定: 同单元 describe 引用非法通道 %s %s" % (dn, _s))
+                            continue
+                        _kt = V1.annot_match_key(_toks)
+                        _kr = V1.annot_match_key(_chans[_s])
+                        if not _kt or _kt not in _kr:
+                            errs.append("判定: 同单元 describe 的 `%s` 不在 %s 读数里 %s" % (_toks, _s, dn))
             # 非标注片段所在单元已有确证标注（如 G68_L2 I0056/I0060 的 `5-6.5+0.3` 两模型已读出）
             # → describe 必须描述该标注语义，不能只写「不做尺寸描述」（2026-12-16 用户指出）
             if f == "DONE_非标注" and (r.get("non_dim") or {}).get("kind") and r.get("fixed_read"):

@@ -219,11 +219,21 @@ def main():
             L.append("## KB 语义描述（describe）\n")
             L.append("（确证为未注公差表 → 非尺寸标注，describe 不采信）")
         elif r.get("final") == "DONE_非标注":
-            # 序号/噪声/非尺寸标注（non_dim 表或 SEQ_INDEX/NOISE）一律不做尺寸/公差语义描述
+            # 序号/噪声不做尺寸/公差语义描述；non_dim 片段若已确认到同一标注 token（如 I0065
+            # 确认 `3+2/0` 的下偏差 0），说明该 token 的语义并注明「本条为非尺寸标注，不单独计尺寸」
             nd = r.get("non_dim") or {}
-            L.append("## KB 语义描述（describe）\n")
-            L.append("（非尺寸标注（%s）→ 不做尺寸/公差语义描述，见上方核验）"
-                     % (nd.get("kind") or "序号/噪声"))
+            _cc_tok = (r.get("cc") or {}).get("token")
+            _nd_desc = describe(_cc_tok) if (_cc_tok and nd) else None
+            if _nd_desc:
+                L.append("## KB 语义描述（describe，基于所确认标注 token `%s`）\n" % _cc_tok)
+                L.append(_nd_desc)
+                L.append("")
+                L.append("（本条为非尺寸标注（%s）：%s → 只说明所见片段指向的同一标注，不单独计为尺寸；见上方核验）"
+                         % (nd.get("kind") or "标注片段", nd.get("reason") or ""))
+            else:
+                L.append("## KB 语义描述（describe）\n")
+                L.append("（非尺寸标注（%s）→ 不做尺寸/公差语义描述，见上方核验）"
+                         % (nd.get("kind") or "序号/噪声"))
         elif r.get("frame"):
             desc = describe(r.get("hunyuan_read") or r.get("rot_read") or r.get("copy_read") or r.get("best_read") or "")
             L.append("## KB 语义描述（describe，基于形位框读数）\n")

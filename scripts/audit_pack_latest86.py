@@ -137,8 +137,13 @@ def main():
             _m = _re2.search(r"## KB 语义描述[^\n]*\n+(.*?)(?=\n## |\Z)", _txt, _re2.S)
             _desc = (_m.group(1) or "").strip() if _m else ""
             if f == "DONE_非标注" and _desc and not any(
-                    k in _desc for k in ("不做尺寸/公差语义描述", "describe 不采信")):
+                    k in _desc for k in ("不做尺寸/公差语义描述", "describe 不采信", "本条为非尺寸标注")):
                 errs.append("判定: DONE_非标注 但 describe 给了尺寸语义 %s :: %s" % (dn, _desc[:40]))
+            if f == "DONE_非标注" and "本条为非尺寸标注" in _desc and not (
+                    cc.get("status") == "CONFIRMED" and cc.get("token")):
+                errs.append("判定: DONE_非标注 的 describe 说明了尺寸语义但无已确认 token %s" % dn)
+            if f == "DONE_非标注" and "本条为非尺寸标注" in _desc and not (r.get("non_dim") or {}):
+                errs.append("判定: 序号/噪声 不应生成尺寸语义 describe %s" % dn)
             if (cc.get("status") == "CONFIRMED" and cc.get("token")) or f == "TODO_未确认":
                 _tok = cc.get("token") or ""
                 _tokn = _re2.findall(r"\d+(?:\.\d+)?", _tok)

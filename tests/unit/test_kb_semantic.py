@@ -228,11 +228,11 @@ def main():
     check("describe 无 target 不写作用于", "作用于" not in k.describe("8-∅5.8±0.2"))
 
     # ---------- ⑫ 不对称公差 +u/0（2026-12-16 G68 I0062：3 +2/0 = 3~5）----------
-    _da = k.describe("3+2-0")
-    check("asym 展开 3，公差 +2/-0（尺寸须卡在 3~5）",
-          "公差 +2/-0" in _da and "3~5" in _da, _da)
-    _db = k.describe("3+2/0")
-    check("describe 直接吃 3+2/0 → 3~5", "3~5" in _db, _db)
+    _da = k.describe("3+2/0")
+    check("asym 展开 3，公差 +2/0（尺寸须卡在 3~5）",
+          "公差 +2/0" in _da and "3~5" in _da, _da)
+    _db = k.describe("3+2-0")
+    check("describe 吃 3+2-0 也不写 -0 → 公差 +2/0", "公差 +2/0" in _db and "-0" not in _db, _db)
     _dc = k.describe("6+0.1/0")
     check("describe 6+0.1/0 → 6~6.1", "6~6.1" in _dc, _dc)
 

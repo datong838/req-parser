@@ -35,6 +35,11 @@ def parse_deviations(text):
         out.append({"nominal": m.group(1), "upper": float(m.group(2)), "lower": -float(m.group(3)),
                     "raw": m.group(0), "complete": True, "symmetric": False})
 
+    # ②b 下偏差 0 不写负号：`3+2/0`（+2 在上、0 在下就是 0，不是 -0）
+    for m in re.finditer(r"(?<![\d.])(" + _NUM + r")\s*\+\s*(" + _NUM + r")\s*/\s*(0(?:\.0+)?)(?![\d.])", t):
+        out.append({"nominal": m.group(1), "upper": float(m.group(2)), "lower": 0.0,
+                    "raw": m.group(0), "complete": True, "symmetric": False})
+
     # ③ 只有单侧：`1.3 -0.1`（缺上偏差）—— 排除 ② 的尾巴 / 紧跟 ± 的「数量前缀+尺寸」如 16-5±0.15
     _spans = []
     for d in out:
@@ -111,26 +116,34 @@ def normalize_dev_text(text):
     """
     t = text or ""
     # LaTeX 上标/下标：29.6^{+0.1}_{-0.25} → 29.6+0.1-0.25
-    # 下偏差 0 常不写负号：3^{+2}_{0} → 3+2-0、3_{+0} → 3-0
+    # 下偏差 0 就是 0，不写负号：3^{+2}_{0} → 3+2/0（不产生 -0）
+    def _sub_with_sign(m):
+        sign = (m.group(1) or "").replace("\u2212", "-")
+        num = m.group(2)
+        if float(num) == 0 and sign != "+":
+            return "/" + num
+        return (sign or "-") + num
+
     t = re.sub(r"\^\s*\{([^{}]*)\}", r"\1", t)
-    t = re.sub(r"_\s*\{\s*([+\-\u2212]?)\s*(\d+(?:\.\d+)?)\s*\}",
-               lambda m: (m.group(1) or "-").replace("\u2212", "-") + m.group(2), t)
+    t = re.sub(r"_\s*\{\s*([+\-\u2212]?)\s*(\d+(?:\.\d+)?)\s*\}", _sub_with_sign, t)
     t = re.sub(r"\^\s*([+\-\u2212]?\d+(?:\.\d+)?)", r"\1", t)
-    t = re.sub(r"_\s*([+\-\u2212])?\s*(\d+(?:\.\d+)?)",
-               lambda m: (m.group(1) or "-").replace("\u2212", "-") + m.group(2), t)
+    t = re.sub(r"_\s*([+\-\u2212])?\s*(\d+(?:\.\d+)?)", _sub_with_sign, t)
     # 全角 → 半角（只换符号，不动中文）
     for a, b in (("＋", "+"), ("－", "-"), ("／", "/"), ("．", ".")):
         t = t.replace(a, b)
     # `+/-0.5` / `+ / - 0.5` → `±0.5`
     t = re.sub(r"\+\s*/\s*[-\u2212]\s*(?=\d)", "±", t)
-    # 上下偏差用 `/` 或 `\` 隔开：`+0.1/-0.25` → `+0.1-0.25`
+    # 下偏差为 0：`+2/0`、`+2/-0`、`+2\0` 统一成 `+2/0`（0 就是 0，不写 -0；2026-12-16 G68 I0062）
+    t = re.sub(r"([+\-\u2212]\s*\d+(?:\.\d+)?)\s*[/\\]\s*[+\-\u2212]?\s*(0(?:\.0+)?)(?![\d.])",
+               lambda m: m.group(1) + "/" + m.group(2), t)
+    # 上下偏差用 `/` 或 `\` 隔开（非零）：`+0.1/-0.25` → `+0.1-0.25`
     t = re.sub(r"([+\-\u2212]\s*\d+(?:\.\d+)?)\s*[/\\]\s*([+\-\u2212]\s*\d+(?:\.\d+)?)",
                r"\1\2", t)
-    # 下偏差为 0 图上不写负号：`3+2/0` → `3+2-0`（2026-12-16 G68 I0062：3 +2 在上、0 在下）
-    t = re.sub(r"([+\-]\s*\d+(?:\.\d+)?)\s*[/\\]\s*(0(?:\.0+)?)(?![\d.])", r"\1-\2", t)
-    # OCR 把叠写的上下偏差拆成空格（同一行）：`3+2 0`、`6 +0.1 0` → `3+2-0`、`6+0.1-0`
+    # 下偏差写成 `-0` 的也归回 `/0`（0 就是 0，不写 -0）
+    t = re.sub(r"(\+\s*\d+(?:\.\d+)?)\s*-\s*(0(?:\.0+)?)(?![\d.])", r"\1/\2", t)
+    # OCR 把叠写的上下偏差拆成空格（同一行）：`3+2 0`、`6 +0.1 0` → `3+2/0`（下偏差 0 保留 0）
     t = re.sub(r"(?<![\d.])(\d+(?:\.\d+)?)[ \t]*\+[ \t]*(\d+(?:\.\d+)?)[ \t]+(0(?:\.0+)?)(?![\d.])",
-               r"\1+\2-\3", t)
+               r"\1+\2/\3", t)
     return t
 
 
@@ -140,6 +153,7 @@ def _extract_candidates(h):
     pats = [
         r"(?<![\d.])(" + _NUM + r")\s*±\s*(" + _NUM + r")",
         r"(?<![\d.])(" + _NUM + r")\s*\+\s*(" + _NUM + r")\s*" + _MINUS + r"\s*(" + _NUM + r")",
+        r"(?<![\d.])(" + _NUM + r")\s*\+\s*(" + _NUM + r")\s*/\s*(0(?:\.0+)?)(?![\d.])",
     ]
     for pat in pats:
         for m in re.finditer(pat, h):
@@ -172,6 +186,9 @@ def _cand_sig(c):
     m = re.match(r"(?<![\d.])(\d+(?:\.\d+)?)\s*\+\s*(\d+(?:\.\d+)?)\s*" + _MINUS + r"\s*(\d+(?:\.\d+)?)", c or "")
     if m:
         return (m.group(1), float(m.group(2)), -float(m.group(3)))
+    m = re.match(r"(?<![\d.])(\d+(?:\.\d+)?)\s*\+\s*(\d+(?:\.\d+)?)\s*/\s*0(?:\.0+)?", s)
+    if m:
+        return (m.group(1), float(m.group(2)), 0.0)
     m = re.match(r"(?<![\d.])(\d+(?:\.\d+)?)\s*\+\s*(\d+(?:\.\d+)?)", s)
     if m:
         return (m.group(1), float(m.group(2)), None)

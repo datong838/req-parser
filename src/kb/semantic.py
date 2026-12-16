@@ -685,7 +685,11 @@ def _dim_phrase(tok):
     if mode == "sym":
         bits.append("公差 ±%s" % _fmt(tol.get("sym")))
     elif mode == "asym":
-        bits.append("公差 +%s/-%s" % (_fmt(tol.get("up")), _fmt(tol.get("down"))))
+        _dn = tol.get("down") or 0
+        if _dn == 0:
+            bits.append("公差 +%s/0" % _fmt(tol.get("up")))
+        else:
+            bits.append("公差 +%s/-%s" % (_fmt(tol.get("up")), _fmt(_dn)))
     elif mode == "one":
         if tol.get("up") is not None:
             bits.append("上偏差 +%s" % _fmt(tol.get("up")))
@@ -808,13 +812,14 @@ def describe(text, kb=None, target=None):
                           "%s，公差 ±%s（尺寸须卡在 %s~%s）"
                           % (m.group(1), m.group(2), _fmt(lo), _fmt(hi)), 1)
             break
-        # 不对称公差同样展开：`3，公差 +2/-0` → [3-0, 3+2] = 3~5
-        for m in re.finditer(r"([\d.]+)，公差 \+([\d.]+)/-([\d.]+)", d):
-            lo = round(float(m.group(1)) - float(m.group(3)), 6)
+        # 不对称公差同样展开：`3，公差 +2/0` → [3-0, 3+2] = 3~5（下偏差 0 保留 0，不写 -0）
+        for m in re.finditer(r"([\d.]+)，公差 \+([\d.]+)/(-?)([\d.]+)", d):
+            lo = round(float(m.group(1)) - float(m.group(4)), 6)
             hi = round(float(m.group(1)) + float(m.group(2)), 6)
+            down = m.group(3) + m.group(4) if float(m.group(4)) != 0 else "0"
             d = d.replace(m.group(0),
-                          "%s，公差 +%s/-%s（尺寸须卡在 %s~%s）"
-                          % (m.group(1), m.group(2), m.group(3), _fmt(lo), _fmt(hi)), 1)
+                          "%s，公差 +%s/%s（尺寸须卡在 %s~%s）"
+                          % (m.group(1), m.group(2), down, _fmt(lo), _fmt(hi)), 1)
             break
     except Exception:
         pass

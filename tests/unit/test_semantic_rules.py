@@ -171,6 +171,18 @@ def main():
     check("「5-6.5+0.3」不误报 C01（数量前缀+尺寸）",
           SR.check_constraints("5-6.5+0.3") == [], SR.check_constraints("5-6.5+0.3"))
 
+    # 下偏差 0 不写负号（2026-12-16 G68 I0062：`▽2 3 +2/0`，3~5mm）
+    check("normalize：3+2/0 → 3+2-0（斜杠后裸 0 是下偏差）",
+          SR.normalize_dev_text("2 3+2/0") == "2 3+2-0", SR.normalize_dev_text("2 3+2/0"))
+    check("normalize：3+2 0（同空格拆开）→ 3+2-0",
+          SR.normalize_dev_text("2 3+2 0") == "2 3+2-0", SR.normalize_dev_text("2 3+2 0"))
+    check("normalize：跨行不拼（10+0.1\\n8 不变）",
+          SR.normalize_dev_text("10+0.1\n8") == "10+0.1\n8", SR.normalize_dev_text("10+0.1\n8"))
+    _cc62 = SR.cross_confirm(
+        "1) 图形符号：三角形\n2) 数字：2, 3, 2, 0\n3) 字母：无\n2 3+2/0", "2 3+2 0", token="3+2")
+    check("cross_confirm：I0062 确认 token = 3+2-0（含下偏差 0）",
+          _cc62["status"] == "CONFIRMED" and _cc62["token"] == "3+2-0", _cc62)
+
     # 规则表完整性
     import json
     fp = os.path.join(ROOT, "docs", "04-国标知识库", "tables", "semantic_constraints.json")

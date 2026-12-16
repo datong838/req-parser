@@ -143,7 +143,7 @@ def main():
                 _tok = cc.get("token") or ""
                 _tokn = _re2.findall(r"\d+(?:\.\d+)?", _tok)
                 _cc_n = set(_tokn)
-                # 派生区间 allowlist：token `N±t` → describe 里的 N-t、N+t（尺寸须卡在 a~b）
+                # 派生区间 allowlist：token `N±t` → N-t、N+t；`N+u-d` → N-d、N+u（describe 展开的尺寸须卡在 a~b）
                 _allow = set(_cc_n)
                 try:
                     if len(_tokn) >= 2 and "±" in _tok:
@@ -151,6 +151,14 @@ def main():
                         for _v in (_nom - _tol, _nom + _tol):
                             _allow.add("%g" % _v)
                             _allow.add(("%.2f" % _v).rstrip("0").rstrip("."))
+                    else:
+                        _ma = _re2.match(r"\s*(\d+(?:\.\d+)?)\s*\+\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)", _tok)
+                        if _ma:
+                            _nom, _up, _dn = (float(_ma.group(1)), float(_ma.group(2)),
+                                              float(_ma.group(3)))
+                            for _v in (_nom - _dn, _nom + _up):
+                                _allow.add("%g" % _v)
+                                _allow.add(("%.2f" % _v).rstrip("0").rstrip("."))
                 except Exception:
                     pass
                 _bad = [n for n in _re2.findall(r"\d+(?:\.\d+)?", _desc)

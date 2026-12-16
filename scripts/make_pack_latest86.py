@@ -39,6 +39,17 @@ USER_NOTES = {
              "`182` = 两家 VLM 同时看错（序号 18 与 2- 连读）→ 记疑点反馈上游，不能当已完成。",
 }
 
+# 图纸级语境（整体理解）：标题栏/BOM/NOTE 说明本图工艺 → 某条标注的工艺含义（不动读数）
+_CTX_FP = os.path.join(ROOT, "docs", "04-国标知识库", "tables", "drawing_context_86.json")
+DRAWING_CTX = {}
+if os.path.exists(_CTX_FP):
+    try:
+        for _n in (json.load(open(_CTX_FP, encoding="utf-8")).get("notes") or []):
+            for _id in (_n.get("ids") or []):
+                DRAWING_CTX.setdefault("%s_%s" % (_n.get("req"), _id), []).append(_n)
+    except Exception:
+        DRAWING_CTX = {}
+
 
 def classify(r):
     """返回 (组, 一句话结论) —— 最新逻辑（断言 + 互补 cross_confirm + 非标注）。"""
@@ -196,6 +207,10 @@ def main():
             L.append("- **疑点已证伪（先怀疑→多方面比对）**：%s" % (s.get("note") or ""))
             for e in (s.get("evidence") or []):
                 L.append("  - 依据：%s" % e)
+        for dc in DRAWING_CTX.get("%s_%s" % (r["req"], r["id"]), []):
+            L.append("- **图纸语境（整体理解 · %s）**：标题栏「%s」；BOM %s；%s → %s"
+                     % (dc.get("source") or "用户指出", dc.get("title_block") or "",
+                        dc.get("bom") or "", dc.get("note") or "", dc.get("meaning") or ""))
         L.append("")
         if unresolved:
             L.append("## KB 语义描述（describe）\n")
@@ -253,15 +268,16 @@ def main():
     def _part(g):
         c = Counter(x[0].get("final") for x in stat[g])
         return " + ".join("`%s` %d" % (k, v) for k, v in c.most_common())
-    R = ["# 待人工 2026-12-14 · 最新结论（2026-12-15 18:5x 最新逻辑重建）\n",
+    R = ["# 待人工 2026-12-14 · 最新结论（2026-12-16 最新逻辑重建）\n",
          "> 只保留**最新逻辑**的结果：600dpi 语义单元 + qwen 描述式 + 全量知识卡 system + 照抄式(约束触发) + 旋 90° 中性 + hunyuan OCR + 断言 + 双通道互补 cross_confirm + 约束校验 + **先怀疑→多方面比对→确证**（跨通道分离 / 图形符号内数字 / 同图旁证 / 未注公差表）。**不含历史 OCR/旧读数**。\n",
          "> 判定：`01_已完成`（%d）= %s；`02_有问题`（%d）= %s。\n" % (
              len(stat["01_已完成"]), _part("01_已完成"),
              len(stat["02_有问题"]), _part("02_有问题")),
          "> 疑点只留确证不了的（反馈上游 L5）；已确证的序号连读按修正后读数重判，已证伪（未注公差表）按正常逻辑重判。\n",
-         "> 互补确认带 **token 一致性门**（候选与契约 token 须同一标注，防张冠李戴）；偏差写法已归一（LaTeX 上标 / `+/-` / 斜杠 / 单侧上偏差）。\n",
+         "> 互补确认带 **token 一致性门**（候选与契约 token 须同一标注，防张冠李戴）；偏差写法已归一（LaTeX 上标 / `+/-` / 斜杠 / 单侧上偏差 / **下偏差 0 不写负号 `3+2/0`、`3+2 0` → `3+2-0`**）。\n",
          "> **自检 S5（序号粘连）**：qwen 照抄与 hunyuan 给不同答案（`1650.6±0.4` vs `1 650.6±0.4`）→ 强制怀疑 1650.6 = 序号 1 + 650.6，须另一通道分开读 + 描述式数字/图形符号/token 独立旁证才确证修正；确证不了记疑点。\n",
-         "> `DONE_非标注` = 序号/倒三角内编号/表格标题栏/空白轮廓噪声/标注片段（逐条放大图探针核验，表 `non_dimension_86.json`）；`DONE_形位框` = 形位框值+基准与 token 一致。\n"]
+         "> `DONE_非标注` = 序号/倒三角内编号/表格标题栏/空白轮廓噪声/标注片段（逐条放大图探针核验，表 `non_dimension_86.json`）；`DONE_形位框` = 形位框值+基准与 token 一致。\n",
+         "> **图纸语境（整体理解）**：标题栏/BOM/NOTE 说明本图工艺（如 G68 贴布），逐条标在 `说明.md`；来源表 `drawing_context_86.json`（用户人眼核对），不改读数。\n"]
     for g in ("01_已完成", "02_有问题"):
         R.append("\n## %s（%d 条）\n" % (g, len(stat[g])))
         R.append("| ID | 需求 | 目录 | 结论 |")

@@ -165,10 +165,14 @@ def main():
             r["frame"] = SR.frame_confirm(r.get("token"), readings)
 
         # 最新逻辑最终状态
+        # 非标注核验表（逐条放大图人眼核验）优先于互补确认：I0065 token `0` 只是 I0062/I0063 的
+        # 下偏差片段，修了 `3+2/0` 归一后 cc 会把它"确认"成 3+2-0 → 仍按核验表判非标注（2026-12-16）
         if v == "GEOM_CONFLICT":
             r["final"] = "TODO_几何冲突"
         elif unresolved:
             r["final"] = "TODO_疑点"
+        elif nd:
+            r["final"] = "DONE_非标注"
         elif cc["status"] == "CONFIRMED":
             r["final"] = "DONE_互补确认"
         elif cc["status"] == "CONFLICT":

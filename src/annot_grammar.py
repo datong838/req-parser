@@ -117,6 +117,8 @@ _RE_NUM = re.compile(r"^\d+(?:\.\d+)?")
 _RE_SYM = re.compile(r"^±\s*(\d+(?:\.\d+)?)")
 _RE_UP = re.compile(r"^\+\s*(\d+(?:\.\d+)?)")
 _RE_DOWN = re.compile(r"^[-−]\s*(\d+(?:\.\d+)?)")
+# 下偏差 0 图上不写负号（叠写 +2 在上、0 在下）→ `3+2/0` 的 0 是下偏差，不是尾巴
+_RE_DOWN_ZERO = re.compile(r"^(0(?:\.0+)?)(?![.\d])")
 _RE_TAIL = re.compile(r"^(.*)$")
 
 # 后缀里出现即视为"结构要素"，不影响数值
@@ -439,8 +441,12 @@ def _parse_impl(text, require_shape=False):
             if mu:
                 up = float(mu.group(1))
                 s2 = s[mu.end():].lstrip()
+                had_slash = bool(re.match(r"^[/／]", s2))
                 s2 = s2.lstrip("/／").lstrip()      # `/` 是上下偏差的分隔符
                 md = _RE_DOWN.match(s2)
+                if not md and had_slash:
+                    # `3+2/0`：显式斜杠后的裸 0 是下偏差（= 0），不是尾巴
+                    md = _RE_DOWN_ZERO.match(s2)
                 if md:
                     out["tol"] = {"mode": "asym", "sym": None,
                                   "up": up, "down": float(md.group(1))}

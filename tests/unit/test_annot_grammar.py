@@ -216,6 +216,19 @@ check("[11] 不存索引（索引也会错位）", "_dup_idx" not in _DUP_ITEMS[
 check("[11] 不再写不稳定的 dup_of 字符串", "dup_of" not in _DUP_ITEMS[0], True)
 
 
+# ---------------- [12] 不对称公差下偏差 0 不写负号（2026-12-16 G68 I0062 `3 +2/0` = 3~5） ----------------
+print("[12] `3+2/0`：斜杠后的裸 0 是下偏差")
+_p = G.parse("3+2/0")
+check("[12] 3+2/0 → asym up=2 down=0",
+      _p["ok"] and _p["tol"]["mode"] == "asym"
+      and _p["tol"]["up"] == 2.0 and _p["tol"]["down"] == 0.0, _p["tol"])
+check("[12] 3+2/0 尾巴不再残留 0", (_p.get("tail") or "") == "", _p.get("tail"))
+check("[12] 3+2（无斜杠）仍是单边 one", G.parse("3+2")["tol"]["mode"] == "one")
+check("[12] 6+0.1/0 → asym", G.parse("6+0.1/0")["tol"] ==
+      {"mode": "asym", "sym": None, "up": 0.1, "down": 0.0}, G.parse("6+0.1/0")["tol"])
+check("[12] 855+0.6/-0 仍是 asym", G.parse("855+0.6/-0")["tol"]["mode"] == "asym")
+
+
 # ---------------------------------------------------------------- 汇总
 
 def main():

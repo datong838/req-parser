@@ -808,6 +808,14 @@ def describe(text, kb=None, target=None):
                           "%s，公差 ±%s（尺寸须卡在 %s~%s）"
                           % (m.group(1), m.group(2), _fmt(lo), _fmt(hi)), 1)
             break
+        # 不对称公差同样展开：`3，公差 +2/-0` → [3-0, 3+2] = 3~5
+        for m in re.finditer(r"([\d.]+)，公差 \+([\d.]+)/-([\d.]+)", d):
+            lo = round(float(m.group(1)) - float(m.group(3)), 6)
+            hi = round(float(m.group(1)) + float(m.group(2)), 6)
+            d = d.replace(m.group(0),
+                          "%s，公差 +%s/-%s（尺寸须卡在 %s~%s）"
+                          % (m.group(1), m.group(2), m.group(3), _fmt(lo), _fmt(hi)), 1)
+            break
     except Exception:
         pass
     # 双重控制：仅当表面粗糙度已认定（有 Ra 语境）才成立；裸数字倒三角不算

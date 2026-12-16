@@ -132,6 +132,8 @@ def main():
             u = next((x for x in units if any(m.get("id") == r["id"] for m in x["members"])), None)
             ub = (u or {}).get("bbox") or b
             _mem = [m.get("id") for m in ((u or {}).get("members") or [])]
+            _block_bbox, _block_ids = (V1.callout_block_bbox(r["id"], b, (u or {}).get("members") or [])
+                                       if b != [0, 0, 0, 0] else (b, {r["id"]}))
             if _mem:
                 _mtxt = " / ".join("%s `%s`" % (m.get("id"), (m.get("token") or "").replace("\n", " ")[:24])
                                    for m in (u.get("members") or []))
@@ -182,6 +184,12 @@ def main():
                             _box_note = ("- 框定位说明：原 bbox 只落在轮廓/图形（token `%s` 非文字标注，框内无可读文字），"
                                          "00~03 展示框改用语义单元 bbox（与 04/05 同区域，含同单元尺寸语义）；"
                                          "读数来自语义单元上下文" % r.get("token"))
+                    if (bd == b and not _blank_kind and r.get("final") != "DONE_非标注"
+                            and _block_bbox != b):
+                        # 同一标注块（尺寸行+形位框行+文字说明行）一起圈：2026-12-16 H66A三排 I0124
+                        bd = _block_bbox
+                        _box_note = ("- 框定位说明：原 bbox 只框了标注首行；同一标注块的相邻行"
+                                     "（形位框/文字说明/同行第二尺寸）已并入 00~03 展示框与 00_位置红框")
                 if bd != b:
                     nb = V1.neighbors(items, bd, exclude_id=r["id"]) if src else []
             if _box_note is None and _blank_kind and b != [0, 0, 0, 0]:
@@ -336,9 +344,24 @@ def main():
                     L.append("（非尺寸标注（%s）→ 不做尺寸/公差语义描述，见上方核验）"
                              % (nd.get("kind") or "序号/噪声"))
         elif r.get("frame"):
-            desc = describe(r.get("hunyuan_read") or r.get("rot_read") or r.get("copy_read") or r.get("best_read") or "")
-            L.append("## KB 语义描述（describe，基于形位框读数）\n")
-            L.append(desc if desc else "（无）")
+            # 形位框条目：同一标注块若含尺寸行/说明行，同样按逐字读数行给完整语义
+            _fr_src = r.get("hunyuan_read") or r.get("rot_read") or r.get("copy_read") or r.get("best_read") or ""
+            _blk_members = [m for m in ((u or {}).get("members") or [])
+                            if m.get("id") in _block_ids]
+            _blk_reads = [(k, r.get(k)) for k in ("copy_read", "hunyuan_read", "rot_read") if r.get(k)]
+            _extra = V1.callout_block_lines(r["id"], _blk_members, _blk_reads, r.get("token") or "")
+            if _extra["frames"] or _extra["notes"]:
+                L.append("## KB 语义描述（describe，基于形位框读数，含同一标注块其余行）\n")
+                for ent in _extra["dims"]:
+                    L.append("- `%s` → %s（%s 读到）" % (ent["line"], ent["desc"], "/".join(ent["srcs"])))
+                for ent in _extra["frames"]:
+                    L.append("- 形位框 `%s` → %s（%s 读到）" % (ent["line"], ent["desc"], "/".join(ent["srcs"])))
+                for shown, srcs in _extra["notes"]:
+                    L.append("- 文字说明：`%s`（%s 读到）" % (shown, "/".join(srcs)))
+            else:
+                desc = describe(_fr_src)
+                L.append("## KB 语义描述（describe，基于形位框读数）\n")
+                L.append(desc if desc else "（无）")
         elif r.get("final") == "TODO_未确认":
             # 未确认：照抄读数可能粘连序号 → 只描述「已确认 token」（若有）或明确不采信逐字读数
             _cc_tok = (r.get("cc") or {}).get("token")
@@ -357,8 +380,25 @@ def main():
             desc = describe(_src_for)
             _desc_src = ("已确认 token" if _cc_tok else
                          ("确证修正读数" if r.get("fixed_read") else "best 读数"))
-            L.append("## KB 语义描述（describe，基于 %s）\n" % _desc_src)
-            L.append(desc if desc else "（无）")
+            # 同一标注块其余行（形位框/文字说明/同行第二尺寸）：2026-12-16 H66A三排 I0124
+            # 用户指出「只说了一部分」→ 标注块有形位框/说明行时，按系统逐字读数行给完整语义
+            _blk_members = [m for m in ((u or {}).get("members") or [])
+                            if m.get("id") in _block_ids]
+            _blk_reads = [(k, r.get(k)) for k in ("copy_read", "hunyuan_read", "rot_read") if r.get(k)]
+            _extra = V1.callout_block_lines(r["id"], _blk_members, _blk_reads, _src_for)
+            if _extra["frames"] or _extra["notes"]:
+                L.append("## KB 语义描述（describe，基于 %s，含同一标注块其余行）\n" % _desc_src)
+                for ent in _extra["dims"]:
+                    L.append("- `%s` → %s（%s 读到）" % (ent["line"], ent["desc"], "/".join(ent["srcs"])))
+                if not _extra["dims"]:
+                    L.append("- `%s` → %s" % (_src_for, desc if desc else "（无）"))
+                for ent in _extra["frames"]:
+                    L.append("- 形位框 `%s` → %s（%s 读到）" % (ent["line"], ent["desc"], "/".join(ent["srcs"])))
+                for shown, srcs in _extra["notes"]:
+                    L.append("- 文字说明：`%s`（%s 读到）" % (shown, "/".join(srcs)))
+            else:
+                L.append("## KB 语义描述（describe，基于 %s）\n" % _desc_src)
+                L.append(desc if desc else "（无）")
         L.append("")
         L.append("## 看图\n")
         L.append("| 文件 | 看什么 |")
@@ -395,6 +435,7 @@ def main():
          "> **展示框空白/轮廓回退 + KB 片段描述**（2026-12-16）：契约 bbox 若落在空白或只有箭头/轮廓碎片（如 `G68_L2 I0056` 落在倒三角 24 上方空白、`I0060` 落在尺寸线箭头），00~03 展示图改用语义单元 bbox 并在说明标注；`M50_I0248` 等单元单条的真空白保留原图。非标注片段同单元已确证出标注读数时，KB describe 描述该标注语义（`I0056/I0060` → `5-6.5+0.3` → 「5 处，6.5，上偏差 +0.3」，并注明本条不单独计尺寸）；同时修复 `describe` 正则把「处数前缀+单边公差」`5-6.5+0.3` 拆成 `5-6.5` + `0.3` 导致 describe 为空的问题。\n",
          "> **展示框按「读数在看的语义」选**（2026-12-16，`H66A二排 I0209` 用户指出：条目 bbox 是小孔轮廓，01 只截到孔、没截到读到的 `6.8±0.1*4.8±0.1`）：判定不看墨迹占比（孔轮廓会把自身小框填满），改看**条目自身 token 像不像文字标注 + 同语义单元里有没有可读标注**——不是文字标注（孔/箭头/轮廓被读成 `0`/`1`/`5`）且单元内有标注 → 00~03 改用语义单元 bbox 并写「框定位说明」；单元内也无标注的真轮廓/空白保留原图并注明「展示框即该轮廓本身」。审计轮 1.6 强制校验。\n",
          "> **表格/标题栏类非标注圈整张表格**（2026-12-16，`H66A二排 I0236` / `H66A三排 I0070` 用户指出：bbox 只圈了表格里的一个单元格，像 `±0.0` / `11`）：条目 bbox 只是表格/表头中的某个单元格，00~03 展示框改为整张表格所在的语义单元（snap 边界外扩含整表，与 04/05 同区域），说明写「框定位说明：整张表格」；审计轮 1.6 校验。\n",
+         "> **同一标注块整块圈出 + 完整语义**（2026-12-16，`H66A三排 I0124` 用户指出：红框只圈尺寸行 `8.2±0.1x6.2±0.1`，下方同一标注的形位框 `⊕0.2Ⓜ CⓂ A` 与文字说明 `安装孔，标记为'e'，共7处` 漏在框外，KB 也只描述了 `8.2±0.1` 一部分）：`callout_block_bbox` 把同语义单元里 x 对齐、y 紧邻的成员行（形位框/文字说明/同行第二尺寸）并入 00~03 展示框与 00_位置红框；`callout_block_lines` 按系统逐字读数的整行描述同一标注块（尺寸行 + 形位框行 + 说明行），KB 段列出完整语义；审计校验标注块条目必须含「含同一标注块其余行」并回验各行来源通道。\n",
          "> **非标注条目的 KB 语义补全**（2026-12-16，`H66A二排 I0209` 用户指出：VLM 已读清 `6.8±0.1*4.8±0.1` / `⊕0.2Ⓜ A CⓂ`，describe 却写「不做尺寸/公差语义描述」）：`DONE_非标注` 若无已确认 token/修正读数，改从**同语义单元**取「模型读数覆盖的清晰标注」给出 KB 语义 —— 成员 token 须在逐字通道出现且数值/`±`/`∅` 形态对得上（防 `796.2` 误配 `96.2`、`8.2+0.2` 误配 `8.2±0.2`），读数里抽出的公差尺寸须 ≥2 通道一致（防单通道幻觉）；文字说明须 ≥2 通道一致。表格/标题栏与 OCR 噪声不做（表值不是尺寸）。仍注明「本条非尺寸标注，不单独计尺寸」。\n"]
     for g in ("01_已完成", "02_有问题"):
         R.append("\n## %s（%d 条）\n" % (g, len(stat[g])))

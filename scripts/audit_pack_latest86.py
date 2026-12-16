@@ -10,6 +10,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -108,6 +109,21 @@ def main():
                             encoding="utf-8").read()
                 if "整张表格" not in _s1b:
                     errs.append("裁剪: 表格/标题栏条目未圈整张表格（展示框仍是单元格）%s" % dn)
+            # 2026-12-16 用户指出 H66A三排 I0124：同一标注块（尺寸行 + 形位框行 + 文字说明行）
+            # 必须整块圈出并描述完整语义；describe 逐行回验来源通道真实包含该行
+            if _r1.get("final") != "DONE_非标注" and _it1.get("bbox"):
+                _bb1, _bids1 = V1.callout_block_bbox(_r1["id"], _it1["bbox"],
+                                                     (_u1 or {}).get("members") or [])
+                _bms1 = [m for m in ((_u1 or {}).get("members") or [])
+                         if m.get("id") in _bids1 and m.get("id") != _r1["id"]]
+                _has_fn = any(V1._is_frame_token(m.get("token"))
+                              or re.search(r"[\u4e00-\u9fff]", str(m.get("token") or ""))
+                              for m in _bms1)
+                if _has_fn and _bb1 != _it1.get("bbox"):
+                    _s1c = open(os.path.join(BASE, "01_已完成" if dn in g1 else "02_有问题",
+                                             dn, "说明.md"), encoding="utf-8").read()
+                    if "含同一标注块其余行" not in _s1c or "框定位说明" not in _s1c:
+                        errs.append("描述: 同一标注块含形位框/说明行但未整块圈出并给完整语义 %s" % dn)
     except Exception as _e:
         errs.append("裁剪: 展示框检查失败 %s" % _e)
 
@@ -220,6 +236,34 @@ def main():
             # 2026-12-16：非标注条目也允许「基于同单元清晰标注」给 KB 语义（如 H66A二排 I0209：
             # 孔轮廓 token `0` + 同单元两通道读清的 6.8±0.1 / 4.8±0.1 / ⊕0.2 A C）
             _new_style = ("基于同单元清晰标注" in _txt) and ("本条为非尺寸标注" in _desc)
+            _blk_tokens = []
+            if "含同一标注块其余行" in _txt:
+                _chans2 = {"copy_read": r.get("copy_read") or "",
+                           "hunyuan_read": r.get("hunyuan_read") or "",
+                           "rot_read": r.get("rot_read") or ""}
+                for _ln in _desc.splitlines():
+                    _ln = _ln.strip()
+                    if not _ln.startswith("- "):
+                        continue
+                    _m2 = re.match(r"- `([^`]+)` → .*（([a-z_/]+) 读到）$", _ln) \
+                        or re.match(r"- 形位框 `([^`]+)` → .*（([a-z_/]+) 读到）$", _ln) \
+                        or re.match(r"- 文字说明：`([^`]+)`（([a-z_/]+) 读到）$", _ln)
+                    if not _m2:
+                        errs.append("判定: 标注块 describe 行格式异常 %s :: %s" % (dn, _ln[:50]))
+                        continue
+                    _toks = _m2.group(1)
+                    _blk_tokens.append(_toks)
+                    for _s in _m2.group(2).split("/"):
+                        if _s not in _chans2 or not _chans2[_s]:
+                            errs.append("判定: 标注块 describe 引用非法通道 %s %s" % (dn, _s))
+                            continue
+                        if "文字说明" in _ln:
+                            if V1._plain_text(_toks) not in V1._plain_text(_chans2[_s]):
+                                errs.append("判定: 标注块说明 `%s` 不在 %s 读数里 %s" % (_toks, _s, dn))
+                        else:
+                            if V1.annot_match_key(_toks) not in V1.annot_match_key(_chans2[_s]):
+                                errs.append("判定: 标注块 describe 的 `%s` 不在 %s 读数里 %s"
+                                            % (_toks, _s, dn))
             if f == "DONE_非标注" and "本条为非尺寸标注" in _desc and not (
                     (cc.get("status") == "CONFIRMED" and cc.get("token")) or r.get("fixed_read")
                     or _new_style):
@@ -281,6 +325,8 @@ def main():
                                 _allow.add(("%.2f" % _v).rstrip("0").rstrip("."))
                 except Exception:
                     pass
+                for _bt2 in _blk_tokens:
+                    _allow.update(re.findall(r"\d+(?:\.\d+)?", _bt2))
                 _bad = [n for n in _re2.findall(r"\d+(?:\.\d+)?", _desc)
                         if _cc_n and n not in _allow and float(n) >= 20
                         and not any(float(n) == float(x) for x in _allow)]

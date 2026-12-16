@@ -151,6 +151,176 @@ def display_bbox(it, unit_bbox=None, members=()):
     return b, "own"
 
 
+def _x_overlap(a, b):
+    return max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+
+
+def _y_gap(a, b):
+    if min(a[3], b[3]) >= max(a[1], b[1]):
+        return 0.0
+    return min(abs(a[1] - b[3]), abs(b[1] - a[3]))
+
+
+def callout_block_bbox(own_id, own_bbox, members):
+    """同一标注块 bbox：从自身 bbox 出发，纳入同语义单元里 x 对齐、y 紧邻的成员行。
+
+    2026-12-16 用户指出 H66A三排 I0124：红框只圈 `8.2±0.1x6.2±0.1` 尺寸行，下面同一标注的
+    形位框 `⊕0.2Ⓜ CⓂ A` 与文字说明 `安装孔，标记为'e'，共7处` 被漏在框外（「它们是一起的」）。
+    用「行高相近 + 水平重叠 ≥60% + 中心对齐 + 垂直间隙 ≤ max(15px, 0.35 行高)」把同一标注块的
+    相邻行并入（闭包），不跨到旁边另一处标注（中心不对齐即停）。
+    返回 (bbox, 成员 id 集合)。
+    """
+    b = list(own_bbox or [0, 0, 0, 0])
+    ids = {own_id}
+    if b == [0, 0, 0, 0]:
+        return b, ids
+    W = max(1.0, b[2] - b[0]); H = max(1.0, b[3] - b[1])
+    cx = (b[0] + b[2]) / 2.0
+    changed = True
+    while changed:
+        changed = False
+        cur_w = max(1.0, b[2] - b[0])
+        for m in members or ():
+            mid = m.get("id")
+            if mid in ids or not m.get("bbox"):
+                continue
+            b2 = m["bbox"]
+            w2 = max(1.0, b2[2] - b2[0]); h2 = max(1.0, b2[3] - b2[1])
+            if h2 > 2.5 * H or h2 < 0.2 * H:
+                continue
+            if _x_overlap(b, b2) < 0.6 * min(cur_w, w2):
+                continue
+            if _y_gap(b, b2) > max(15.0, 0.35 * H):
+                continue
+            c2 = (b2[0] + b2[2]) / 2.0
+            if abs(c2 - cx) > max(30.0, 0.35 * W):
+                continue
+            ids.add(mid)
+            b = [min(b[0], b2[0]), min(b[1], b2[1]), max(b[2], b2[2]), max(b[3], b2[3])]
+            changed = True
+    return b, ids
+
+
+def _plain_text(s):
+    return re.sub(r"[^\u4e00-\u9fff0-9A-Za-z]", "", str(s or ""))
+
+
+def _has_key(hay, key):
+    """hay 里是否含完整 key（前后不能紧贴数字/小数点，防 `8.2±0.1` 误配 `18.2±0.1`）。"""
+    if not key:
+        return False
+    start = 0
+    while True:
+        i = hay.find(key, start)
+        if i < 0:
+            return False
+        before = hay[i - 1] if i > 0 else ""
+        after = hay[i + len(key)] if i + len(key) < len(hay) else ""
+        if not (before.isdigit() or before == ".") and not (after.isdigit() or after == "."):
+            return True
+        start = i + 1
+
+
+def _is_frame_token(tok):
+    from kb.semantic import _frame_symbols
+    t = str(tok or "").strip()
+    if not t:
+        return False
+    syms = _frame_symbols()
+    if any(c in syms for c in t):
+        return True
+    return bool(re.match(r"^\s*\d+(?:\.\d+)?\s*[MLR]", t))
+
+
+def callout_block_lines(own_id, block_members, readings, primary_token):
+    """同一标注块（尺寸行 + 形位框行 + 文字说明行）按系统逐字读数行给出完整语义。
+
+    只对「同一标注块里除自身外还有形位框行或中文说明行」的标注块返回内容（普通单行尺寸返回空）。
+    读数行必须在对应通道原文里真实出现（尺寸/形位框按 annot_match_key 比对、带边界防误配；
+    中文说明按去标点后匹配），随后交给 KB describe 生成语义句。
+    返回 {"dims": [(line, desc, [通道])], "frames": [(line, desc, [通道])],
+          "notes": [(token, [通道])]}。
+    """
+    from kb.semantic import describe, _frame_symbols
+    reads = [(s, str(t or "")) for s, t in (readings or []) if t]
+    if not reads:
+        return {"dims": [], "frames": [], "notes": []}
+    others = [m for m in (block_members or []) if m.get("id") != own_id]
+    frame_toks = [str(m.get("token") or "").strip() for m in others if _is_frame_token(m.get("token"))]
+    frame_keys = [annot_match_key(t) for t in frame_toks if len(annot_match_key(t)) >= 2]
+    note_toks = [str(m.get("token") or "").strip() for m in others
+                 if re.search(r"[\u4e00-\u9fff]", str(m.get("token") or ""))
+                 and len(_plain_text(m.get("token"))) >= 4]
+    if not frame_keys and not note_toks:
+        return {"dims": [], "frames": [], "notes": []}
+
+    dim_keys = ([annot_match_key(primary_token)]
+                if (primary_token and not _is_frame_token(primary_token)) else [])
+    for m in others:
+        tok = str(m.get("token") or "").strip()
+        if not tok or _is_frame_token(tok) or re.search(r"[\u4e00-\u9fff]", tok):
+            continue
+        if describe(tok):
+            k = annot_match_key(tok)
+            if len(k) >= 2 and k not in dim_keys:
+                dim_keys.append(k)
+
+    frsyms = _frame_symbols()
+    dims, frames = {}, {}
+    for src, text in reads:
+        for raw in text.splitlines():
+            line = raw.strip()
+            if not line:
+                continue
+            if any(c in frsyms for c in line):
+                lk = annot_match_key(line)
+                if frame_keys and any(_has_key(lk, k) for k in frame_keys):
+                    d = describe(line)
+                    if d:
+                        k = _annot_compact(line)
+                        ent = frames.setdefault(k, {"line": line, "desc": d, "srcs": []})
+                        if src not in ent["srcs"]:
+                            ent["srcs"].append(src)
+                continue
+            if re.search(r"[\u4e00-\u9fff]", line):
+                continue
+            lk = annot_match_key(line)
+            if dim_keys and any(_has_key(lk, k) for k in dim_keys):
+                d = describe(line)
+                if d:
+                    k = _annot_compact(line)
+                    ent = dims.setdefault(k, {"line": line, "desc": d, "srcs": []})
+                    if src not in ent["srcs"]:
+                        ent["srcs"].append(src)
+
+    # 文字说明：去标点后在某通道逐字读数里出现；被更长说明覆盖的短片段丢掉
+    notes = []
+    for tok in note_toks:
+        tp = _plain_text(tok)
+        srcs, shown = [], None
+        for src, text in reads:
+            mm = None
+            for raw in text.splitlines():
+                if tp and tp in _plain_text(raw):
+                    mm = raw.strip()
+                    break
+            if mm:
+                srcs.append(src)
+                if shown is None:
+                    shown = mm
+        if srcs:
+            notes.append((shown or tok, srcs, tp))
+    ded, seen_tp = [], set()
+    for shown, srcs, tp in notes:
+        if any(tp != tp2 and tp in tp2 for _, _, tp2 in notes):
+            continue
+        if tp in seen_tp:
+            continue
+        seen_tp.add(tp)
+        ded.append((shown, srcs))
+    return {"dims": list(dims.values()), "frames": list(frames.values()), "notes": ded}
+
+
 _DIA_SIGNS = ("⌀", "φ", "Φ", "Ø")
 
 

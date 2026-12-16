@@ -65,6 +65,41 @@ def main():
     except Exception as _e:
         errs.append("裁剪: 扫描失败 %s" % _e)
 
+    # ---------- 轮 1.6：展示框必须框住读到的尺寸语义（2026-12-16 H66A二排 I0209 用户指出） ----------
+    # 条目自身 token 不像文字标注（孔/箭头/轮廓被读成 0/1/5）、同语义单元里有可读标注
+    # → 00~03 必须用语义单元框，并在说明写「框定位说明」
+    try:
+        import make_review_pack as V1
+        import semantic_unit as SU
+        _DEMAND = r"D:/work/projects/工程实例/测试例子批次2/需求客户图纸"
+        _cmap = {}
+        for _cp in glob.glob(os.path.join(_DEMAND, "*", "解析", "*", "contract.json")):
+            _cmap[os.path.basename(os.path.dirname(_cp))] = _cp
+        _byd1 = {dirname(r["req"], r["id"], r["ctr"]): r for r in rows}
+        _ccache = {}
+        for dn in g1 + g2:
+            _r1 = _byd1.get(dn) or {}
+            _cp1 = _cmap.get(_r1.get("ctr"))
+            if not _cp1 or not _r1:
+                continue
+            if _cp1 not in _ccache:
+                _ccache[_cp1] = json.load(open(_cp1, encoding="utf-8")).get("items") or []
+            _items1 = _ccache[_cp1]
+            _it1 = next((x for x in _items1 if x.get("id") == _r1["id"]), None)
+            if not _it1:
+                continue
+            _u1 = next((x for x in SU.build_units(_items1)
+                        if any(m.get("id") == _r1["id"] for m in x["members"])), None)
+            _ub1 = (_u1 or {}).get("bbox") or _it1.get("bbox")
+            _picked, _why1 = V1.display_bbox(_it1, _ub1, (_u1 or {}).get("members") or [])
+            if _why1 == "unit":
+                _s1 = open(os.path.join(BASE, "01_已完成" if dn in g1 else "02_有问题", dn, "说明.md"),
+                           encoding="utf-8").read()
+                if "框定位说明" not in _s1:
+                    errs.append("裁剪: 展示框停在图形/轮廓、未框住同单元尺寸语义 %s" % dn)
+    except Exception as _e:
+        errs.append("裁剪: 展示框检查失败 %s" % _e)
+
     # ---------- 轮 2：无张冠李戴 ----------
     bydn = {}
     for r in rows:

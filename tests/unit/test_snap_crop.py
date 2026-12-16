@@ -75,5 +75,22 @@ check("成员 hbox 不触发外扩", crop5 == [70, 70, 230, 190], crop5)
 # 6) 零框
 check("零框返回零", V1.snap_crop_to_items([0, 0, 0, 0], items, mem) == [0, 0, 0, 0])
 
+# 7) 展示框选择（2026-12-16 H66A二排 I0209 用户指出：条目 bbox 是小孔轮廓，01 只截到孔、
+#    没截到同单元读到的尺寸语义 6.8±0.1*4.8±0.1）→ 按「自身 token 是否文字标注 + 单元有无文字」
+check("文字标注 token：数字带公差算标注", V1.token_is_annotation("650.6±0.4"))
+check("文字标注 token：文字算标注", V1.token_is_annotation("安装孔，标记为'd'，共6处"))
+check("文字标注 token：孤立数字 0 不算标注", not V1.token_is_annotation("0"))
+check("文字标注 token：序号 24 不算标注", not V1.token_is_annotation("24"))
+it_hole = {"id": "I0209", "token": "0", "bbox": [1800, 1948, 1834, 1980]}
+members = [it_hole, {"id": "I0213", "token": "6.8±0.1"}, {"id": "I0212", "token": "轮廓度"}]
+bd, why = V1.display_bbox(it_hole, [1800, 1948, 2253, 2108], members)
+check("I0209：轮廓条目 + 单元内有标注 → 展示框用单元框", why == "unit" and bd == [1800, 1948, 2253, 2108], (bd, why))
+it_dim = {"id": "I0213", "token": "6.8±0.1", "bbox": [1853, 1988, 2166, 2018]}
+bd2, why2 = V1.display_bbox(it_dim, [1853, 1988, 2200, 2073], members)
+check("自身是文字标注 → 保留自身框", why2 == "own" and bd2 == it_dim["bbox"], (bd2, why2))
+it_contour = {"id": "I0034", "token": "0", "bbox": [1072, 903, 1192, 944]}
+bd3, why3 = V1.display_bbox(it_contour, [1072, 903, 1192, 944], [it_contour])
+check("单条真轮廓（单元里无标注）→ 保留自身框", why3 == "own" and bd3 == it_contour["bbox"], (bd3, why3))
+
 print("SNAP_CROP TEST %d/%d" % (n_ok, n_all))
 sys.exit(0 if n_ok == n_all else 1)

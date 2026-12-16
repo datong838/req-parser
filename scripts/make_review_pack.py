@@ -118,6 +118,39 @@ def snap_crop_to_items(bbox, items, member_ids=(), pad=30, max_w=1200, max_h=650
     return crop
 
 
+def token_is_annotation(tok):
+    """token 像是图上可读的标注文字（尺寸/符号/文字），而不是图形轮廓被误读出的孤立数字。
+
+    2026-12-16 用户指出 H66A二排 I0209：条目 token=`0` 其实是小孔轮廓被 paddle 读成 0，
+    读数（6.8±0.1*4.8±0.1 / 安装孔 6 处）来自同语义单元的标注；只凭「墨迹占比」判不出
+    框里是字还是轮廓（孔轮廓把自身小框填得很满），所以改用「自身 token 像不像文字 + 单元里有没有文字」。
+    """
+    t = (tok or "").strip()
+    if not t:
+        return False
+    if any(ch in t for ch in ("±", ".", "×", "*")):
+        return True
+    # 纯数字（`0`/`20`/`24`）= 可能是序号/轮廓误读，不算文字标注；含字母/中文算（基准字母、文字说明）
+    return bool(re.search(r"[A-Za-z\u4e00-\u9fff]", t))
+
+
+def display_bbox(it, unit_bbox=None, members=()):
+    """00~03 展示框选择 → (bbox, kind)，kind ∈ {"own", "unit"}。
+
+    自身 token 不像文字标注（如孔/箭头轮廓被读成 `0`），而同语义单元里有可读标注
+    → 展示框改用语义单元 bbox（把读到的尺寸语义截进来）。其余情况用自身 bbox。
+    """
+    b = (it or {}).get("bbox") or [0, 0, 0, 0]
+    ub = unit_bbox or b
+    if ub != b and b != [0, 0, 0, 0] and not token_is_annotation((it or {}).get("token")):
+        for m in members or ():
+            if m.get("id") == (it or {}).get("id"):
+                continue
+            if token_is_annotation(m.get("token")):
+                return ub, "unit"
+    return b, "own"
+
+
 def bbox_ink_ratio(src, page_no, bbox_px, page_size=(3507, 2480), dpi=300, thresh=200):
     """bbox（page_px@300）内墨迹占比（0~1）——判断该框是否落在空白区。
 

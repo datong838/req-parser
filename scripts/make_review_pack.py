@@ -79,6 +79,45 @@ def find_source(req, contract_dir):
     return None
 
 
+def snap_crop_to_items(bbox, items, member_ids=(), pad=30, max_w=1200, max_h=650,
+                       item_max_side=500):
+    """语义单元裁剪框：bbox ± pad，再**自动外扩**把被切到一半的邻项整个包进来。
+
+    2026-12-16 用户指出 3 G68_L2_I0032：
+      单元 bbox 顶边 y=509.7（pad=30 到 479.7）切到上方 `192.5±0.3`（y=465~514）下半截，
+      右缘切到 `15.7±0.3`（x=2583~2799）的 `15` →
+      qwen 读成 `92.5±0.5` / `15±0.5`、hunyuan 读成 `2.5±0.3`（都是半个字的残读）。
+    规则：裁剪框与**非成员条目** bbox 相交而不完全包住它 → 扩张到包住它（迭代到闭包），
+    图里不出现「半个字」。大块文本/表格（bbox 边长 > item_max_side）或扩张后超过上限
+    （max_w × max_h）→ 放弃本次扩，退回原框。
+    """
+    if not bbox or list(bbox) == [0, 0, 0, 0]:
+        return [0, 0, 0, 0]
+    crop = [bbox[0] - pad, bbox[1] - pad, bbox[2] + pad, bbox[3] + pad]
+    mem = set(member_ids or ())
+    for _ in range(8):
+        nb = list(crop)
+        for it in items:
+            if it.get("id") in mem:
+                continue
+            bb = it.get("bbox") or [0, 0, 0, 0]
+            if bb == [0, 0, 0, 0]:
+                continue
+            if bb[2] <= crop[0] or bb[0] >= crop[2] or bb[3] <= crop[1] or bb[1] >= crop[3]:
+                continue
+            if crop[0] <= bb[0] and crop[1] <= bb[1] and crop[2] >= bb[2] and crop[3] >= bb[3]:
+                continue
+            if (bb[2] - bb[0]) > item_max_side or (bb[3] - bb[1]) > item_max_side:
+                return crop
+            nb = [min(nb[0], bb[0]), min(nb[1], bb[1]), max(nb[2], bb[2]), max(nb[3], bb[3])]
+        if nb == crop:
+            break
+        if (nb[2] - nb[0]) > max_w or (nb[3] - nb[1]) > max_h:
+            return crop
+        crop = nb
+    return crop
+
+
 def render(src, page_no, bbox_px, out_path, pad_px=0, dpi=300, page_size=(3507, 2480),
            draw_box=None, jpeg=False):
     """按 **page_px@300** 坐标裁剪并渲染。bbox_px 与契约 coord.space 一致。

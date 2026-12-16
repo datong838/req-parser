@@ -116,6 +116,7 @@ def main():
         d = json.load(open(cp, encoding="utf-8")) if cp else {}
         items = d.get("items") or []
         it = next((x for x in items if x.get("id") == r["id"]), None)
+        _focus = None
         if it and cp:
             ctr_dir = os.path.dirname(cp)
             reqd = os.path.basename(os.path.dirname(os.path.dirname(ctr_dir)))
@@ -127,6 +128,19 @@ def main():
             units = SU.build_units(items)
             u = next((x for x in units if any(m.get("id") == r["id"] for m in x["members"])), None)
             ub = (u or {}).get("bbox") or b
+            _mem = [m.get("id") for m in ((u or {}).get("members") or [])]
+            if _mem:
+                _mtxt = " / ".join("%s `%s`" % (m.get("id"), (m.get("token") or "").replace("\n", " ")[:24])
+                                   for m in (u.get("members") or []))
+                _vzh = {"SEQ_INDEX": "序号·非尺寸", "NOISE": "OCR 噪声", "NEEDS_HUMAN": "待确认",
+                        "CONFIRMED": "已确认", "GEOM_CONFLICT": "几何冲突"}.get(r.get("verdict"), r.get("verdict"))
+                _fzh = {"DONE_非标注": "非标注（已完成）", "DONE_互补确认": "互补确认（已完成）",
+                        "DONE_确证修正": "确证修正（已完成）", "DONE_形位框": "形位框（已完成）",
+                        "TODO_未确认": "未确认", "TODO_几何冲突": "几何冲突", "TODO_疑点": "疑点",
+                        "TODO_互斥": "互斥"}.get(r.get("final"), r.get("final"))
+                _focus = ("- 本条关注：原记录 token `%s`（原判定 %s → 最新结论 %s）；语义单元 %d 条一起读：%s"
+                          "（单元读数覆盖整块、含相邻标注，仅作语境）" % (
+                              r.get("token"), _vzh, _fzh, len(_mem), _mtxt))
             nb = V1.neighbors(items, b, exclude_id=r["id"]) if src else []
             if src and b != [0, 0, 0, 0]:
                 V1.render_page_with_box(src, page, b, os.path.join(idir, "00_位置.jpg"), psize)
@@ -134,8 +148,10 @@ def main():
                 V1.render(src, page, b, os.path.join(idir, "02_放大.png"), pad_px=10, dpi=900, page_size=psize)
                 V1.render_semantic(src, page, b, nb, os.path.join(idir, "03_上下文.png"),
                                    psize, pad=90, dpi=300, max_nb=4)
-                V1.render_semantic(src, page, ub, [], os.path.join(idir, "04_语义单元.png"),
-                                   psize, pad=50, dpi=600, max_nb=0)
+                # 04 与 harness 同口径：单元 bbox ± pad，并把被切到一半的邻项整个包进来
+                _crop = V1.snap_crop_to_items(ub, items, _mem, pad=30)
+                V1.render(src, page, _crop, os.path.join(idir, "04_语义单元.png"),
+                          pad_px=0, dpi=600, page_size=psize)
         hp = r.get("png") or ""
         if hp and os.path.exists(hp):
             shutil.copy2(hp, os.path.join(idir, "05_harness600.png"))
@@ -153,6 +169,8 @@ def main():
         L.append("**分类**：`%s` — %s\n" % (grp, line))
         L.append("- 原记录 token：`%s` · status `%s` · %s" % (
             (it or {}).get("token"), (vr.get((r["req"], r["id"], r["ctr"])) or {}).get("status"), r["verdict"]))
+        if _focus:
+            L.append(_focus)
         L.append("")
         L.append("## 最新读数（2026-12-15 新逻辑，600dpi 语义单元）\n")
         L.append("| 通道 | 读数 |")
@@ -264,7 +282,7 @@ def main():
         L.append("|---|---|")
         for fn, what in (("00_位置.jpg", "整页 + 红框"), ("01_裁剪.png", "本条 pad 90px"),
                          ("02_放大.png", "3× 笔画"), ("03_上下文.png", "本条 ∪ 邻居"),
-                         ("04_语义单元.png", "语义单元联合特写 600dpi"),
+                         ("04_语义单元.png", "语义单元联合特写 600dpi（边界自动外扩，不切邻标）"),
                          ("05_harness600.png", "本轮 harness 读的 600dpi 单元图"),
                          ("06_rot90.png", "竖排 → 旋 90° 后的图（有则存在）")):
             L.append("| `%s` | %s |" % (fn, what))
@@ -287,7 +305,10 @@ def main():
          "> 互补确认带 **token 一致性门**（候选与契约 token 须同一标注，防张冠李戴）；偏差写法已归一（LaTeX 上标 / `+/-` / 斜杠 / 单侧上偏差 / **下偏差 0 就是 0：`3+2/0`、`3+2 0` → `3+2/0`，不写 `-0`**）。\n",
          "> **自检 S5（序号粘连）**：qwen 照抄与 hunyuan 给不同答案（`1650.6±0.4` vs `1 650.6±0.4`）→ 强制怀疑 1650.6 = 序号 1 + 650.6，须另一通道分开读 + 描述式数字/图形符号/token 独立旁证才确证修正；确证不了记疑点。\n",
          "> `DONE_非标注` = 序号/倒三角内编号/表格标题栏/空白轮廓噪声/标注片段（逐条放大图探针核验，表 `non_dimension_86.json`）；`DONE_形位框` = 形位框值+基准与 token 一致。\n",
-         "> **图纸语境（整体理解）**：标题栏/BOM/NOTE 说明本图工艺（如 G68 贴布），逐条标在 `说明.md`；来源表 `drawing_context_86.json`（用户人眼核对），不改读数。\n"]
+         "> **图纸语境（整体理解）**：标题栏/BOM/NOTE 说明本图工艺（如 G68 贴布），逐条标在 `说明.md`；来源表 `drawing_context_86.json`（用户人眼核对），不改读数。\n",
+         "> **语义单元裁剪框自动外扩**（2026-12-16）：600dpi 单元图 = 单元 bbox ±30px，若切到非成员邻标的 bbox（只进一半）就外扩到把邻标整个包进来（闭包，上限 1200×650px；大块表格/文本不扩）。"
+         "3 G68_L2 的 `192.5±0.3` / `15.7±0.3` 曾被切半，被读成 `92.5±0.5` / `2.5±0.3` / `15±0.5`；修复后整块读成 `16 192.5±0.3 / 17 96.2±0.5 / 18 15.7±0.3`。"
+         "每条的「本条关注」行列出原记录 token 与单元成员（哪条是本条、哪些是相邻语境）。\n"]
     for g in ("01_已完成", "02_有问题"):
         R.append("\n## %s（%d 条）\n" % (g, len(stat[g])))
         R.append("| ID | 需求 | 目录 | 结论 |")

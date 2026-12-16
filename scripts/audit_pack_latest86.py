@@ -116,7 +116,9 @@ def main():
         if f == "DONE_非标注" and r.get("fixed_read"):
             errs.append("判定: DONE_非标注 但已有确证修正读数（应判 DONE_确证修正，否则 describe 与读数矛盾）%s"
                         % dn)
-        if f == "DONE_非标注" and (r.get("merges") or []):
+        # 序号条目（SEQ_INDEX）允许带 CONFIRMED_MERGE：如 I0221 token `22`，hunyuan 把 `221.2±0.1` 粘连、
+        # 照抄读到 `22 1.2±0.1` → 确证的是「序号+值分开」，条目本身仍是非标注（不是把尺寸修正后交付）
+        if f == "DONE_非标注" and (r.get("merges") or []) and r.get("verdict") != "SEQ_INDEX":
             errs.append("判定: DONE_非标注 但有 CONFIRMED_MERGE 疑点 %s" % dn)
         if f == "TODO_疑点" and not (r.get("unresolved") or []):
             errs.append("判定: TODO_疑点 但无 UNRESOLVED 疑点 %s" % dn)

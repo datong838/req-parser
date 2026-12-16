@@ -165,9 +165,7 @@ def main():
             r["frame"] = SR.frame_confirm(r.get("token"), readings)
 
         # 最新逻辑最终状态
-        if v in ("SEQ_INDEX", "NOISE"):
-            r["final"] = "DONE_非标注"
-        elif v == "GEOM_CONFLICT":
+        if v == "GEOM_CONFLICT":
             r["final"] = "TODO_几何冲突"
         elif unresolved:
             r["final"] = "TODO_疑点"
@@ -176,7 +174,11 @@ def main():
         elif cc["status"] == "CONFLICT":
             r["final"] = "TODO_互斥"
         elif merges and fixed:
+            # 序号粘连修正后读到真实尺寸（I0059：序号1+650.6 → 650.6±0.4；I0041：29+5.5 → 5.5±0.5）
+            # 必须排在 SEQ_INDEX/NOISE 前，否则落「非标注」→ describe 写「不做尺寸描述」与修正读数矛盾
             r["final"] = "DONE_确证修正"
+        elif v in ("SEQ_INDEX", "NOISE"):
+            r["final"] = "DONE_非标注"
         elif r.get("frame"):
             r["final"] = "DONE_形位框"
         elif nd:

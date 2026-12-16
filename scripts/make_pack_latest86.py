@@ -229,8 +229,9 @@ def main():
             _src_for = (_cc_tok or r.get("fixed_read") or r.get("copy_read")
                         or r.get("rot_read") or r.get("best_read") or "")
             desc = describe(_src_for)
-            L.append("## KB 语义描述（describe，基于 %s）\n"
-                     % ("已确认 token" if _cc_tok else "best 读数"))
+            _desc_src = ("已确认 token" if _cc_tok else
+                         ("确证修正读数" if r.get("fixed_read") else "best 读数"))
+            L.append("## KB 语义描述（describe，基于 %s）\n" % _desc_src)
             L.append(desc if desc else "（无）")
         L.append("")
         L.append("## 看图\n")

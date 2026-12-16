@@ -111,6 +111,13 @@ def main():
         # 确证自洽：DONE_确证修正 必须有 CONFIRMED_MERGE；TODO_疑点 必须还有未决疑点
         if f == "DONE_确证修正" and not (r.get("merges") or []):
             errs.append("判定: DONE_确证修正 但无 CONFIRMED_MERGE 疑点 %s" % dn)
+        if f == "DONE_确证修正" and not (r.get("fixed_read") or ""):
+            errs.append("判定: DONE_确证修正 但无 fixed_read %s" % dn)
+        if f == "DONE_非标注" and r.get("fixed_read"):
+            errs.append("判定: DONE_非标注 但已有确证修正读数（应判 DONE_确证修正，否则 describe 与读数矛盾）%s"
+                        % dn)
+        if f == "DONE_非标注" and (r.get("merges") or []):
+            errs.append("判定: DONE_非标注 但有 CONFIRMED_MERGE 疑点 %s" % dn)
         if f == "TODO_疑点" and not (r.get("unresolved") or []):
             errs.append("判定: TODO_疑点 但无 UNRESOLVED 疑点 %s" % dn)
         for s in (r.get("suspects") or []):

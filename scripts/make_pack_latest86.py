@@ -151,24 +151,37 @@ def main():
             _ndkind = ((r.get("non_dim") or {}).get("kind") or "")
             _blank_kind = (r.get("final") == "DONE_非标注"
                            and any(k in _ndkind for k in ("空白", "轮廓")))
+            # 表格/标题栏类非标注：条目 bbox 往往只是表格中的一个单元格（如未注公差表的
+            # `±0.0`/`±0.7`、耐候表的 `0.5`），展示必须圈整张表格 → 用语义单元框（snap 外扩）
+            _table_kind = (r.get("final") == "DONE_非标注"
+                           and any(k in _ndkind for k in ("表格", "标题栏"))
+                           and len(_mem) >= 3)
+            _crop = (V1.snap_crop_to_items(ub, items, _mem, pad=30)
+                     if (src and b != [0, 0, 0, 0]) else ub)
             bd = b
             _box_note = None
             if src and b != [0, 0, 0, 0] and ub != b:
-                _ink = V1.bbox_ink_ratio(src, page, b, psize)
-                _bsrc = "、".join(it.get("sources") or []) or "单源"
-                _members = (u or {}).get("members") or []
-                if _ink < 0.004:
-                    bd = ub
-                    _box_note = ("- 框定位说明：原 bbox 落在空白（%s OCR 坐标偏移，框内无墨迹），"
-                                 "00~03 展示框改用语义单元 bbox（与 04/05 同区域）；读数以语义单元为准"
-                                 % _bsrc)
+                if _table_kind:
+                    bd = _crop
+                    _box_note = ("- 框定位说明：本条为非尺寸标注（%s），原 bbox 只是表格中的一个单元格/文字"
+                                 "（token `%s`）；00~03 展示框改为整张表格所在的语义单元"
+                                 "（与 04/05 同区域，边界自动外扩含整表）" % (_ndkind, r.get("token")))
                 else:
-                    _picked, _why = V1.display_bbox(it, ub, _members)
-                    if _why == "unit":
+                    _ink = V1.bbox_ink_ratio(src, page, b, psize)
+                    _bsrc = "、".join(it.get("sources") or []) or "单源"
+                    _members = (u or {}).get("members") or []
+                    if _ink < 0.004:
                         bd = ub
-                        _box_note = ("- 框定位说明：原 bbox 只落在轮廓/图形（token `%s` 非文字标注，框内无可读文字），"
-                                     "00~03 展示框改用语义单元 bbox（与 04/05 同区域，含同单元尺寸语义）；"
-                                     "读数来自语义单元上下文" % r.get("token"))
+                        _box_note = ("- 框定位说明：原 bbox 落在空白（%s OCR 坐标偏移，框内无墨迹），"
+                                     "00~03 展示框改用语义单元 bbox（与 04/05 同区域）；读数以语义单元为准"
+                                     % _bsrc)
+                    else:
+                        _picked, _why = V1.display_bbox(it, ub, _members)
+                        if _why == "unit":
+                            bd = ub
+                            _box_note = ("- 框定位说明：原 bbox 只落在轮廓/图形（token `%s` 非文字标注，框内无可读文字），"
+                                         "00~03 展示框改用语义单元 bbox（与 04/05 同区域，含同单元尺寸语义）；"
+                                         "读数来自语义单元上下文" % r.get("token"))
                 if bd != b:
                     nb = V1.neighbors(items, bd, exclude_id=r["id"]) if src else []
             if _box_note is None and _blank_kind and b != [0, 0, 0, 0]:
@@ -182,7 +195,6 @@ def main():
                 V1.render_semantic(src, page, bd, nb, os.path.join(idir, "03_上下文.png"),
                                    psize, pad=90, dpi=300, max_nb=4)
                 # 04 与 harness 同口径：单元 bbox ± pad，并把被切到一半的邻项整个包进来
-                _crop = V1.snap_crop_to_items(ub, items, _mem, pad=30)
                 V1.render(src, page, _crop, os.path.join(idir, "04_语义单元.png"),
                           pad_px=0, dpi=600, page_size=psize)
         hp = r.get("png") or ""
@@ -382,6 +394,7 @@ def main():
          "每条的「本条关注」行列出原记录 token 与单元成员（哪条是本条、哪些是相邻语境）。\n",
          "> **展示框空白/轮廓回退 + KB 片段描述**（2026-12-16）：契约 bbox 若落在空白或只有箭头/轮廓碎片（如 `G68_L2 I0056` 落在倒三角 24 上方空白、`I0060` 落在尺寸线箭头），00~03 展示图改用语义单元 bbox 并在说明标注；`M50_I0248` 等单元单条的真空白保留原图。非标注片段同单元已确证出标注读数时，KB describe 描述该标注语义（`I0056/I0060` → `5-6.5+0.3` → 「5 处，6.5，上偏差 +0.3」，并注明本条不单独计尺寸）；同时修复 `describe` 正则把「处数前缀+单边公差」`5-6.5+0.3` 拆成 `5-6.5` + `0.3` 导致 describe 为空的问题。\n",
          "> **展示框按「读数在看的语义」选**（2026-12-16，`H66A二排 I0209` 用户指出：条目 bbox 是小孔轮廓，01 只截到孔、没截到读到的 `6.8±0.1*4.8±0.1`）：判定不看墨迹占比（孔轮廓会把自身小框填满），改看**条目自身 token 像不像文字标注 + 同语义单元里有没有可读标注**——不是文字标注（孔/箭头/轮廓被读成 `0`/`1`/`5`）且单元内有标注 → 00~03 改用语义单元 bbox 并写「框定位说明」；单元内也无标注的真轮廓/空白保留原图并注明「展示框即该轮廓本身」。审计轮 1.6 强制校验。\n",
+         "> **表格/标题栏类非标注圈整张表格**（2026-12-16，`H66A二排 I0236` / `H66A三排 I0070` 用户指出：bbox 只圈了表格里的一个单元格，像 `±0.0` / `11`）：条目 bbox 只是表格/表头中的某个单元格，00~03 展示框改为整张表格所在的语义单元（snap 边界外扩含整表，与 04/05 同区域），说明写「框定位说明：整张表格」；审计轮 1.6 校验。\n",
          "> **非标注条目的 KB 语义补全**（2026-12-16，`H66A二排 I0209` 用户指出：VLM 已读清 `6.8±0.1*4.8±0.1` / `⊕0.2Ⓜ A CⓂ`，describe 却写「不做尺寸/公差语义描述」）：`DONE_非标注` 若无已确认 token/修正读数，改从**同语义单元**取「模型读数覆盖的清晰标注」给出 KB 语义 —— 成员 token 须在逐字通道出现且数值/`±`/`∅` 形态对得上（防 `796.2` 误配 `96.2`、`8.2+0.2` 误配 `8.2±0.2`），读数里抽出的公差尺寸须 ≥2 通道一致（防单通道幻觉）；文字说明须 ≥2 通道一致。表格/标题栏与 OCR 噪声不做（表值不是尺寸）。仍注明「本条非尺寸标注，不单独计尺寸」。\n"]
     for g in ("01_已完成", "02_有问题"):
         R.append("\n## %s（%d 条）\n" % (g, len(stat[g])))

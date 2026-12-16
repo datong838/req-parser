@@ -98,6 +98,16 @@ def main():
                            encoding="utf-8").read()
                 if "框定位说明" not in _s1:
                     errs.append("裁剪: 展示框停在图形/轮廓、未框住同单元尺寸语义 %s" % dn)
+            # 表格/标题栏类非标注（2026-12-16 用户指出 I0236/I0070）：条目 bbox 只是表格中的
+            # 一个单元格，00~03 必须改圈整张表格（语义单元 snap 框）并在说明写「整张表格」
+            _kind1 = (_r1.get("non_dim") or {}).get("kind") or ""
+            if (_r1.get("final") == "DONE_非标注"
+                    and any(k in _kind1 for k in ("表格", "标题栏"))
+                    and len((_u1 or {}).get("members") or []) >= 3 and _ub1 != _it1.get("bbox")):
+                _s1b = open(os.path.join(BASE, "01_已完成" if dn in g1 else "02_有问题", dn, "说明.md"),
+                            encoding="utf-8").read()
+                if "整张表格" not in _s1b:
+                    errs.append("裁剪: 表格/标题栏条目未圈整张表格（展示框仍是单元格）%s" % dn)
     except Exception as _e:
         errs.append("裁剪: 展示框检查失败 %s" % _e)
 

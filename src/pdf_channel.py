@@ -145,6 +145,25 @@ def extract_text_tokens(path, pages=None, min_chars=1):
     return tokens
 
 
+def read_text_layer(path, page, dpi=300):
+    """① L0_TEXT 直读通道：PDF 文本层 → token（bbox 从 pt 换算到 page_px@dpi）。
+
+    从 `scripts/chain.py` 收进通道自己的文件（2026-12-17 通道隔离优化）：
+    以前这段 ① 直读逻辑住在 1818 行的编排脚本里，改编排容易误伤它；
+    现在 ① 的干活代码归 `pdf_channel`，编排层只调本函数。
+    行为不变：span 粒度合并成行（`310.2` 与 `±0.2` 不切开），坐标系用
+    `coord.from_points`（唯一换算入口），引擎名 `pdf_text`。
+    """
+    import coord
+    import text_blocks
+    toks = extract_text_tokens(path, pages=[page - 1])
+    out = []
+    for t in toks:
+        out.append({"text": t["text"], "bbox": coord.from_points(t["bbox"], dpi),
+                    "page": page, "engine": "pdf_text"})
+    return text_blocks.merge_text_lines(out)
+
+
 def pdf_info(path):
     """快速探测：页数、是否可读、每页文本字符量（供 l0_router 复用）。"""
     import pymupdf

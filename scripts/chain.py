@@ -96,19 +96,12 @@ def gate_finish(infos):
 
 
 def read_text_layer(path, page, dpi=DPI):
-    """文本层直读：PDF 文本 → token（bbox 从 pt 放大到 px）。
+    """文本层直读：委托通道文件 `pdf_channel.read_text_layer`（① 直读通道归它）。
 
-    这一步存在的意义：TEXT_RICH 页的文本层是**最准的文本源**（比 OCR 准），
-    走 OCR 等于用 100 倍算力买更差的结果（方案 §十五）。
+    编排层只做调用，不再持有 ① 的实现（2026-12-17 通道隔离优化）；
+    保留本函数名兼容既有调用与单测。
     """
-    toks = pdf_channel.extract_text_tokens(path, pages=[page - 1])
-    out = []
-    for t in toks:
-        out.append({"text": t["text"], "bbox": scale_bbox(t["bbox"], dpi),
-                    "page": page, "engine": "pdf_text"})
-    # PDF span 粒度太细：`310.2` 与 `±0.2` 会被切成两条，尺寸语义直接丢。
-    # 合并成行后再进互证，和 L1 的 output 粒度对齐。
-    return text_blocks.merge_text_lines(out)
+    return pdf_channel.read_text_layer(path, page, dpi)
 
 
 def read_l1(png, page):
@@ -656,7 +649,7 @@ def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
         try:
             _sys2 = __import__("sys")
             _sys2.path.insert(0, os.path.join(ROOT, "src"))
-            import p2_hardspots as _p2c2
+            import vector_curve as _p2c2      # ② 矢量无文字层：独立通道文件
             _probe = _p2c2.probe_outlined_pages(path)
             if page in (_probe.get("outlined") or []):
                 _c2eng = (globals().get("chain_state") and getattr(chain_state, "l3_adapter", None))

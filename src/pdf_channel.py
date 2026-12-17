@@ -164,6 +164,26 @@ def read_text_layer(path, page, dpi=300):
     return text_blocks.merge_text_lines(out)
 
 
+def read_text_direct(path, page, dpi=300, t0=None):
+    """① L0_TEXT 直读通道的读数出口：返回 {"reads","infos","tables","layouts"}（零 OCR）。
+
+    编排层（`chain.run_text_direct`）在 route == L0_TEXT 时只调这里；
+    与 `render_channel.read_page` 同形，编排层拿到的是同一口径的读数结果。
+    文本层是确定性事实，不进三票（互证走 `crosscheck.direct`，由编排层决定）。
+    `t0` 供编排层传入总起始时刻，infos.sec 口径与拆分前一致。
+    """
+    import time
+    _t0 = time.time() if t0 is None else t0
+    toks = read_text_layer(path, page, dpi)
+    return {
+        "reads": {"pdf_text": toks},
+        "infos": {"pdf_text": {"n": len(toks), "src": "PDF 文本层",
+                               "sec": round(time.time() - _t0, 1)}},
+        "tables": [],
+        "layouts": [],
+    }
+
+
 def pdf_info(path):
     """快速探测：页数、是否可读、每页文本字符量（供 l0_router 复用）。"""
     import pymupdf

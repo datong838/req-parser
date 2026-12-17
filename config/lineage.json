@@ -64,6 +64,7 @@
   "queue_metrics",
   "range_table",
   "reason_codes",
+  "render_channel",
   "render_review",
   "repair",
   "report_check",

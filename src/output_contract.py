@@ -395,6 +395,24 @@ def _semantics_of(it):
     return out
 
 
+def _position_semantics_of(it, img_size=None):
+    """位置语义明细（① 通道升级）。dim_layout 是纯函数、零 IO，失败只留 None，
+    绝不让契约生不出来。只投影给有有效 bbox 的条目。"""
+    bbox = it.get("bbox")
+    if not bbox or len(bbox) < 4:
+        return None
+    try:
+        if not any(float(v) for v in bbox):
+            return None
+    except (TypeError, ValueError):
+        return None
+    try:
+        import dim_layout
+        return dim_layout.describe(it, img_size)
+    except Exception:
+        return None
+
+
 def _item_out(it, index, zones=None, img_size=None):
     # `dimension_override` 供通道在**明确知道解析会错**时直接给出正确解析。
     # 目前唯一使用者是 DWG 通道：`4-<>` 的 `<>` 按测量值填成 `4-3.5` 后，
@@ -469,6 +487,12 @@ def _item_out(it, index, zones=None, img_size=None):
         # 语义解释（看懂层）：这条到底是什么、各成分是什么、依据哪条国标。
         # 只解释不决策 —— 采信与否仍看 status / review_required。
         "semantics": _semantics_of(it),
+        # 位置语义明细（2026-12-17 ① 通道升级）：这条尺寸/文字在整图的带区/区段、
+        # 语义角色、置信分级、规则链、国标依据、指边能力。解决"散明细拼不回原图、
+        # 讲不清、没法向上游交付"。与 semantics 不冲突：semantics 解释 token 内部结构
+        # （公差/符号），position_semantics 解释"这条在整图的位置与角色"。
+        # edge_claim 永不伪造 closed（当前不产尺寸界线几何），low 强制 needs_human。
+        "position_semantics": _position_semantics_of(it, img_size),
     }
 
 

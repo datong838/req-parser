@@ -176,36 +176,18 @@ def run_render(path, page, png, W, H, out_dir, l1_tokens=None):
                                     reads=reads, infos=infos)
 
 
-def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
-    t_all = time.time()
-    out_dir = out_dir or os.path.join(ROOT, "out", "chain", os.path.splitext(os.path.basename(path))[0])
-    os.makedirs(out_dir, exist_ok=True)
+def finalize_page(path, page, out_dir, png, W, H, route, gate,
+                  use_text_layer, reads, infos, tables, layouts, t_all):
+    """③④① 共享的后处理 + 契约构建（从 run() 拆出，函数体逐字搬移）。
 
-    # ---- M1b 入口 ----
-    gate = m1b.admit(path, deep=False)
-    _log("[M1b] %s | %s | %s" % (gate["admission"], gate["cls"] or "-", gate["why"][:60]))
-    if gate["admission"] in (m1b.ADMIT_REJECT, m1b.ADMIT_DUPLICATE):
-        return {"stage": "m1b", "admission": gate["admission"], "gate": gate}
-
-    # ---- L0 分派 ----
-    # route 唯一源 = l0_router.route()（m1b.admit 透传），本脚本不再自判路由。
-    route = gate["route"] or "L0_UNKNOWN"
-    use_text_layer = route in TEXT_ROUTES
-    _log("[L0] %s → %s" % (route, "文本层直读（零 OCR）" if use_text_layer else "渲染 + OCR"))
-
-    png = pdf_channel.render_pages(path, dpi=DPI, outdir=os.path.join(out_dir, "pages"),
-                                   pages=[page])[0]["png"]
-    from PIL import Image
-    W, H = Image.open(png).size
-
-    # ---- 读数：按 L0 路由分派到各自通道（干活的只管干活，编排只管编排）----
-    if use_text_layer:
-        _res = run_text_direct(path, page, out_dir, t0=t_all)
-    else:
-        _res = run_render(path, page, png, W, H, out_dir, l1_tokens=l1_tokens)
-    reads, infos = _res["reads"], _res["infos"]
-    tables, layouts = _res["tables"], _res["layouts"]
-
+    顺序契约（改任一步位置必须同步 docs 方案 §顺序契约 与守卫测试）：
+      ground → (cell) → (prim) → coord → fuse → sweep → B1
+      → geom/semantics → L4 → OCR补码 → 域重判 → token归一 → 主从
+      → symbol → symbol_refill → seq_marks → aux_classify → range_table
+      → build → tol_conform → field_projection → validate/dump → summary
+    括号 = 直读页跳过；任何读数通道读数完成后都汇入这里。
+    返回值与拆分前 run() 完全一致（summary dict）。
+    """
     # ---- 接地：VLM 读数按文本锚点落坐标 ----
     # 不接地的话 L2/L3 的 token 没有可用 bbox，互证聚不到一起 → 全判单源
     # （2026-12-02 首次跑通时就是这样：217 项全 SINGLE，L3 的 98 条一个都没进票）。
@@ -305,7 +287,7 @@ def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
         try:
             _sys2 = __import__("sys")
             _sys2.path.insert(0, os.path.join(ROOT, "src"))
-            import p2_hardspots as _p2sw
+            import p2_sweep as _p2sw
             if fused is not None:
                 _kept, p2_dropped_items = _p2sw.sweep_items(fused["items"], log=_log)
                 fused["items"] = _kept
@@ -795,6 +777,42 @@ def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
          % (summary["contract"], doc["counts"]["items"], doc["counts"]["review"],
             doc["counts"].get("review_groups"), summary["wall_s"]))
     return summary
+
+
+def run(path, page=1, out_dir=None, verbose=True, l1_tokens=None):
+    t_all = time.time()
+    out_dir = out_dir or os.path.join(ROOT, "out", "chain", os.path.splitext(os.path.basename(path))[0])
+    os.makedirs(out_dir, exist_ok=True)
+
+    # ---- M1b 入口 ----
+    gate = m1b.admit(path, deep=False)
+    _log("[M1b] %s | %s | %s" % (gate["admission"], gate["cls"] or "-", gate["why"][:60]))
+    if gate["admission"] in (m1b.ADMIT_REJECT, m1b.ADMIT_DUPLICATE):
+        return {"stage": "m1b", "admission": gate["admission"], "gate": gate}
+
+    # ---- L0 分派 ----
+    # route 唯一源 = l0_router.route()（m1b.admit 透传），本脚本不再自判路由。
+    route = gate["route"] or "L0_UNKNOWN"
+    use_text_layer = route in TEXT_ROUTES
+    _log("[L0] %s → %s" % (route, "文本层直读（零 OCR）" if use_text_layer else "渲染 + OCR"))
+
+    png = pdf_channel.render_pages(path, dpi=DPI, outdir=os.path.join(out_dir, "pages"),
+                                   pages=[page])[0]["png"]
+    from PIL import Image
+    W, H = Image.open(png).size
+
+    # ---- 读数：按 L0 路由分派到各自通道（干活的只管干活，编排只管编排）----
+    if use_text_layer:
+        _res = run_text_direct(path, page, out_dir, t0=t_all)
+    else:
+        _res = run_render(path, page, png, W, H, out_dir, l1_tokens=l1_tokens)
+    reads, infos = _res["reads"], _res["infos"]
+    tables, layouts = _res["tables"], _res["layouts"]
+
+    # ---- 后处理 + 契约（顺序敏感，作为内聚单元交 finalize_page）----
+    return finalize_page(path, page, out_dir, png, W, H, route, gate,
+                         use_text_layer, reads, infos, tables, layouts, t_all)
+
 
 
 def _pages_of(path, page=1, pages=None, all_pages=False):

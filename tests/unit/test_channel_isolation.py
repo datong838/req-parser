@@ -286,6 +286,95 @@ finally:
     (render_channel.read_page, pdf_channel.read_text_layer,
      vector_curve.probe_outlined_pages, vector_curve.recover_vector_text) = _rr_orig
 
+# ---- 9) 规则层按域拆分：纯规则模块只依赖 p2_config，调用方只 import 自己那条规则 ----
+RULE_MODS = ("p2_config", "p2_grammar", "p2_noise", "p2_struct",
+             "p2_ambiguity", "p2_vertical", "p2_sweep")
+STDLIB = {"os", "re", "json", "sys", "time", "math", "collections"}
+ALLOWED_RULE_DEPS = set(RULE_MODS) | {"annot_grammar", "output_contract"} | STDLIB
+for m in RULE_MODS:
+    im = _imports(os.path.join(SRC, m + ".py"))
+    bad = {x for x in im if x not in ALLOWED_RULE_DEPS}
+    check("纯规则模块不依赖通道/路由/引擎: %s" % m, not bad, str(sorted(bad)))
+check("p2_config 零依赖（唯一 CFG 源）",
+      not ({x for x in _imports(os.path.join(SRC, "p2_config.py"))} - {"os"}))
+
+# 聚合层只做 re-export + C2 懒转发 + selfcheck，不定义任何规则实现
+_h = open(os.path.join(SRC, "p2_hardspots.py"), encoding="utf-8").read()
+_ht = ast.parse(_h)
+_rule_impls = ("is_range_not_count", "split_count_leading", "split_glued_dims",
+               "is_repeat_run_noise", "is_junk_fragment", "screen_token",
+               "is_part_number_token", "pick_digit_prefix_ambiguous",
+               "is_vertical_box", "vertical_run", "re_read_vertical", "a9_destructive",
+               "enhance_vertical_tokens", "sweep_items", "_split_item")
+for fn in _rule_impls:
+    check("聚合层不再定义规则实现: %s" % fn,
+          ("def %s(" % fn) not in _h)
+check("聚合层保留 selfcheck 与 __getattr__",
+      {n.name for n in _ht.body if isinstance(n, ast.FunctionDef)}
+      >= {"selfcheck", "__getattr__"})
+
+# 三个共享调用方：只 import 自己那条规则，不再碰大一统聚合层
+for caller, target, others in (
+        ("crosscheck", "p2_struct", ("p2_hardspots", "p2_noise", "p2_grammar")),
+        ("annot_grammar", "p2_grammar", ("p2_hardspots", "p2_noise", "p2_struct")),
+        ("repair", "p2_noise", ("p2_hardspots", "p2_grammar", "p2_struct"))):
+    src_c = open(os.path.join(SRC, caller + ".py"), encoding="utf-8").read()
+    check("调用方 import 自己那条规则: %s → %s" % (caller, target),
+          ("import %s" % target) in src_c)
+    check("调用方不依赖聚合层/别的规则: %s" % caller,
+          not any(("import %s" % o) in src_c for o in others))
+_vc_im = _imports(os.path.join(SRC, "vector_curve.py"))
+check("vector_curve 改依赖 p2_config/p2_vertical（不碰聚合层）",
+      {"p2_config", "p2_vertical"} <= _vc_im and "p2_hardspots" not in _vc_im,
+      str(sorted(_vc_im)))
+check("chain sweep 走 p2_sweep", "import p2_sweep as _p2sw" in open(
+    os.path.join(ROOT, "scripts", "chain.py"), encoding="utf-8").read())
+check("render_channel A9 走 p2_vertical", "import p2_vertical as _p2a9" in open(
+    os.path.join(SRC, "render_channel.py"), encoding="utf-8").read())
+
+# 行为不变：聚合层 re-export == 各规则模块实现；CFG 全链同一对象
+import p2_config as _pc
+for fn, mod in (("is_range_not_count", "p2_grammar"), ("split_glued_dims", "p2_grammar"),
+                ("is_repeat_run_noise", "p2_noise"), ("is_junk_fragment", "p2_noise"),
+                ("is_part_number_token", "p2_struct"),
+                ("pick_digit_prefix_ambiguous", "p2_ambiguity"),
+                ("enhance_vertical_tokens", "p2_vertical"), ("sweep_items", "p2_sweep")):
+    check("聚合层 re-export 同一对象: %s" % fn,
+          getattr(p2_hardspots, fn) is getattr(__import__(mod), fn))
+check("CFG 全链同一对象（p2_config 唯一源）",
+      all(getattr(__import__(m), "CFG") is _pc.CFG for m in RULE_MODS))
+_ok_rules, _bad_rules = p2_hardspots.selfcheck()
+check("p2_hardspots selfcheck 33/33", not _bad_rules and len(_ok_rules) == 33,
+      "bad=%s" % _bad_rules)
+
+# ---- 10) prim_container 跨通道依赖下沉到 prim_deps（可注入，改通道不牵动它）----
+import prim_deps  # noqa: E402
+_pc_im = _imports(os.path.join(SRC, "prim_container.py"))
+check("prim_container 不再直接 import ocr_l1", "ocr_l1" not in _pc_im, str(sorted(_pc_im)))
+check("prim_container 不再直接 import pdf_channel", "pdf_channel" not in _pc_im,
+      str(sorted(_pc_im)))
+check("prim_container 改走 prim_deps 适配层", "prim_deps" in _pc_im)
+_pd_im = _imports(os.path.join(SRC, "prim_deps.py"))
+check("prim_deps 惰性 import 具体通道/引擎（不在顶层）",
+      "ocr_l1" in _pd_im and "pdf_channel" in _pd_im)
+for fn in ("set_ocr_factory", "set_render_clip", "ocr_engine", "render_clip"):
+    check("prim_deps 提供注入/取用口: %s" % fn, callable(getattr(prim_deps, fn, None)))
+# 行为不变：默认惰性 + 替身注入可接管，用完复位不污染后续测试
+_o0, _r0 = prim_deps._OCR_FACTORY, prim_deps._RENDER_CLIP
+try:
+    prim_deps.set_ocr_factory(None)
+    prim_deps.set_render_clip(None)
+    check("prim_deps 默认工厂可复位", prim_deps._OCR_FACTORY is None
+          and prim_deps._RENDER_CLIP is None)
+    prim_deps.set_ocr_factory(lambda: "FAKE_OCR")
+    prim_deps.set_render_clip(lambda *a, **k: {"png": "x", "scale": 3.0})
+    check("prim_deps 注入替身生效（ocr_engine）", prim_deps.ocr_engine() == "FAKE_OCR")
+    check("prim_deps 注入替身生效（render_clip）",
+          prim_deps.render_clip("p", 1, [0, 0, 1, 1])["scale"] == 3.0)
+finally:
+    prim_deps.set_ocr_factory(_o0)
+    prim_deps.set_render_clip(_r0)
+
 
 def main():
     ok = sum(1 for _, c, _ in results if c)

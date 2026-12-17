@@ -4,6 +4,7 @@
 1. 坐标换算：PDF 文本层是 pt，L1/L2 是 300dpi 像素；不换算就聚不到一起。
 2. 交付闸门：弃权通道的 length 不该拦交付；真截断必须拦。
 """
+import io
 import os
 import sys
 
@@ -127,6 +128,73 @@ check("[C4] 三条 id 互不相同",
       len({x["id"] for x in _items}) == 3, [x["id"] for x in _items])
 check("[C4] 相同孔仍并到首条", _items[2].get("repeat_of") == _items[0]["id"],
       _items[2].get("repeat_of"))
+
+
+# ===== 后处理顺序契约（2026-12-17 第3项：finalize_page 从 run 拆出后固化次序）=====
+# finalize_page 有 20+ 个共享后处理步骤，彼此顺序敏感（如 coord 必须在 cell/prim
+# 之后、fuse 必须在 coord 之后、sweep/B1 必须在 fuse 之后、build 必须在所有
+# 改 items 的步骤之后）。这里用 AST 锚定每步"关键调用/赋值"的首次出现行号，
+# 断言严格递增——任何一步被挪动/删除，守卫立刻红。
+import ast as _ast  # noqa: E402
+
+_chain_path = os.path.join(ROOT, "scripts", "chain.py")
+_ct = _ast.parse(io.open(_chain_path, encoding="utf-8").read())
+_fp = next((n for n in _ct.body
+            if isinstance(n, _ast.FunctionDef) and n.name == "finalize_page"), None)
+check("chain 定义 finalize_page（后处理内聚单元）", _fp is not None)
+if _fp is not None:
+    _fn_src = "\n".join(io.open(_chain_path, encoding="utf-8").read().splitlines()
+                        [_fp.lineno - 1:_fp.end_lineno])
+
+    def _anchor(sub):
+        """锚点语句在 finalize_page 里的首次出现行号（相对）。"""
+        for i, ln in enumerate(_fn_src.splitlines()):
+            if sub in ln:
+                return i
+        return -1
+
+    # 顺序契约：(名字, 源码锚点) —— 严格按执行先后排列
+    _contract = [
+        ("ground",     "reads[k] = ground.ground("),
+        ("cell",       "cell_assembly.detect_cells("),
+        ("prim",       "prim_container.read("),
+        ("coord",      "reads, coord_audit = coord.enforce("),
+        ("fuse",       "fused = crosscheck."),
+        ("sweep",      "_p2sw.sweep_items("),
+        ("geom",       "geom_by_item, gev = geom_authority.bind("),
+        ("semantics",  "_K.explain("),
+        ("l4",         "l4 = l4_arbitrate.arbitrate_items("),
+        ("ocr_code",   "C023_OCR_NOISE_FRAGMENT"),
+        ("domain",     "annot_grammar.domain_of(_it.get(\"token\")"),
+        ("token_norm", "annot_grammar.normalize_tokens("),
+        ("same_place", "annot_grammar.link_same_place("),
+        ("symbol",     "symbol_channel.read_page("),
+        ("sym_refill", "symbol_refill.refill("),
+        ("seq",        "_seq.sweep("),
+        ("aux",        "_auxc.classify("),
+        ("range",      "_rtg.parse_from_items("),
+        ("build",      "doc = oc.build("),
+        ("tol_check",  "tcr = tol_conform.check("),
+        ("field",      "fld = field_projection.project("),
+        ("validate",   "oc.validate(doc)"),
+        ("summary",    "return summary"),
+    ]
+    _pos = [(nm, _anchor(anc)) for nm, anc in _contract]
+    _missing = [nm for nm, p in _pos if p < 0]
+    check("顺序契约所有锚点存在", not _missing, "缺:%s" % _missing)
+    _bad_order = [(a[0], b[0]) for a, b in zip(_pos, _pos[1:])
+                  if not (a[1] < b[1])]
+    check("顺序契约严格递增（22 步无错位）", not _bad_order, "逆序:%s" % _bad_order)
+    # run() 只做调度，不再持有后处理实现
+    _run = next(n for n in _ct.body
+                if isinstance(n, _ast.FunctionDef) and n.name == "run")
+    check("run() 是薄调度（<50 行）", _run.end_lineno - _run.lineno + 1 < 50,
+          str(_run.end_lineno - _run.lineno + 1))
+    check("run() 调用 finalize_page 完成后续",
+          "return finalize_page(" in _ast.unparse(_run))
+    check("finalize_page 签名含读数四元组与坐标",
+          {"reads", "infos", "tables", "layouts", "png", "W", "H"}
+          <= {a.arg for a in _fp.args.args})
 
 
 def main():

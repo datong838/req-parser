@@ -1069,7 +1069,7 @@ def fuse(tokens_by_engine, expected_engines=None, enforce=True,
         # P2 C016（2026-12-09 新基线重做）：`26111A00262-01` / `26111A00262` 这类
         # 字母夹在数字中间的零件号截断，以及 5 位以上连号，都不许给尺寸佐证。只多拦不放行。
         try:
-            import p2_hardspots as _p2
+            import p2_struct as _p2
             if _p2.is_part_number_token(tk):
                 return False
         except Exception:

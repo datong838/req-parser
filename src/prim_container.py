@@ -35,6 +35,9 @@
 3. **置信闸门**：rec < 0.90 不产出。实测正确读数 0.99+、错误读数 0.1~0.6，闸门分得干净。
 4. **保坐标**：产出原生 bbox（page_px@DPI），`container` 字段留几何溯源。
 5. **算力**：纯 CPU；rec 走批量（一次 predict 多张），不占 GPU、不进 VLM。
+6. **通道隔离**（2026-12-17）：行级 OCR 引擎与局部超采样渲染不再直接 import
+   `ocr_l1` / `pdf_channel`，统一走中立适配层 `prim_deps`（可外部注入替身），
+   改那两条通道不再牵动本文件。
 """
 import os
 import sys
@@ -153,8 +156,8 @@ def _ocr_line(img):
     """行级 det+rec（paddle 整块）。返回 [{text,conf,bbox}]（图内坐标）。"""
     global _OCR
     if _OCR is None:
-        from ocr_l1 import _engine
-        _OCR = _engine()
+        import prim_deps
+        _OCR = prim_deps.ocr_engine()
     p = _save(img, "_prim_line.png")
     _REC_CALLS[0] += 1
     try:
@@ -596,9 +599,9 @@ def _read_window_hi(pdf_path, page, rect_px, glyph_h, dpi, k_rec=None):
 
     返回 (text, conf, n_lines, dpi)。
     """
-    import pdf_channel
+    import prim_deps
     try:
-        r = pdf_channel.render_clip(pdf_path, page, rect_px, src_dpi=300, dpi=dpi)
+        r = prim_deps.render_clip(pdf_path, page, rect_px, src_dpi=300, dpi=dpi)
     except Exception:
         return None, 0.0, 0, dpi
     gray = _load_gray(r["png"])

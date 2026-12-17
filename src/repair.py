@@ -187,7 +187,7 @@ def plausibility(text):
     # 会被 _RE_DIM 当合法尺寸放行（旧 C023 只拦了 isdigit 之后的路径，实际拦不到）。
     # C3 只吃「多字母碎渣 OA/AO」和「无意义单汉字（称/号残渣）」，单大写基准字母 A/B 不碰。
     try:
-        import p2_hardspots as _p2
+        import p2_noise as _p2
         if _p2.is_repeat_run_noise(t):
             return {"plausible": False, "kind": "箭头碎片",
                     "reason": "P2_A7_同数字连打≥3(%s)" % t}

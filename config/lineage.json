@@ -59,6 +59,13 @@
   "outcome",
   "output_contract",
   "p2_hardspots",
+  "p2_config",
+  "p2_grammar",
+  "p2_noise",
+  "p2_struct",
+  "p2_ambiguity",
+  "p2_vertical",
+  "p2_sweep",
   "page_envelope",
   "pdf_channel",
   "queue_metrics",
@@ -108,6 +115,7 @@
   "foundation_check",
   "channel_intake",
   "prim_container",
+  "prim_deps",
   "kb",
   "kb/cli"
  ]

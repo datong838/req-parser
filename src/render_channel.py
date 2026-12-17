@@ -620,7 +620,7 @@ def read_page(png, page, W, H, out_dir, l1_tokens=None, reads=None, infos=None):
     # ---- P2-A9：竖排标注按列重读（读不出只标记 p2_vertical_unresolved，不猜数）----
     if os.environ.get("P2_A9", "1") != "0":
         try:
-            import p2_hardspots as _p2a9
+            import p2_vertical as _p2a9
             _a9eng = P2L3Adapter(infos.get("teleocr_l3"), log=_log)
             if _a9eng is not None:
                 _page_pil = Image.open(png)

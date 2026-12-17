@@ -10,7 +10,8 @@
 纪律不变：读不出就留 unresolved，不猜数；探针/聚类失败 fail-open 回原路由。
 开关仍沿用 p2_hardspots.CFG（P2_C2* 环境变量，导入时读取）。
 """
-from p2_hardspots import CFG, is_vertical_box, vertical_run
+from p2_config import CFG
+from p2_vertical import is_vertical_box, vertical_run
 
 
 # ---------------------------------------------------------------- C2 矢量文字（PDF 字转线）

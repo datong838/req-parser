@@ -263,7 +263,7 @@ def rescue_form_text(s):
 def parse(text, require_shape=False):
     # P2 A8：`10 15±0.3` → 只解析首段，尾段经 p2_glued_tail 交调用方补成第二条
     try:
-        import p2_hardspots as _p2
+        import p2_grammar as _p2
         _sp = _p2.split_glued_dims((text or "").strip())
         if len(_sp) > 1:
             _r = _parse_impl(_sp[0], require_shape)
